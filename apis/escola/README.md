@@ -446,8 +446,8 @@ Die Datei dafür erzeugt der CMI-Converter (`cmi2escola.py`, Claude-Projekt ESCO
   es nicht (nur Zwischenablage), ein neuer Import ist ohne Termin geplant. Sammeltransfer mit Datum: Klasse unter
   „Schüler:innen (Klassen)“ → SuS anhaken → „SuS in eine Klasse transferieren (aktuelles SJ)“ → „Klassenwechsel ab“.
 - Escola prüft die **AHV-Prüfziffer**: ungültige Nummern werden nicht übernommen (Meldung mit Namen), die Person wird angelegt.
-- Alle importierbaren Felder (151) und exportierbaren Felder (227, Vorlage „ALLES“ der Konfigurierbaren Liste):
-  Claude-Projekt ESCOLA `escola-import-feldtest.md` und `escola-export-alle-felder.md`.
+- Alle importierbaren Felder (150 + «nicht importieren») und exportierbaren Felder (92 je Person, Vorlage «ALLES»
+  246 Spalten), live erhoben 28.11.2026: [`FELDER.md`](FELDER.md).
 
 ### Neue Mitarbeitende
 
@@ -766,7 +766,7 @@ H_A1a 92, Arbeitsgruppe TEST 3). Ins Repo kamen nur Aufrufe, Feldnamen und erfun
 - `?abschnitte=name,personalien` begrenzt auf einzelne Reiter.
 - `?format=csv` liefert eine Tabelle (Abschnitt, Feld, Label, Typ, Wert).
 - Feldtypen: `text`, `zahl`, `mehrzeilig`, `auswahl`, `auswahlknopf`, `checkbox`, `datum`.
-- Alle Felder einer Schülerin sind in `escola-schueler-felder.md` (ESCOLA-Projekt) beschrieben.
+- Alle speicherbaren Felder (API, Import, Export im Vergleich): [`FELDER.md`](FELDER.md).
 
 ### Schreiben
 

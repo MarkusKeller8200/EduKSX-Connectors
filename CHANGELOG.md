@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Escola: `apis/escola/FELDER.md` – alle speicherbaren Felder live erhoben (API 100, Import 150, Export 92 je Person)
+  mit Zuordnung API ↔ Import ↔ Export
 - Testplattform 0.3.0: Seite «Dokumentation» je API (`#/doku/<api>`) mit Endpunkten nach Themen, Parametern und
   Body-Feldern; auf GitHub Pages ohne laufende API lesbar (Beschreibung jeder API wird beim Bau als
   `manifeste/<api>.json` abgelegt; `pages.yml` installiert dafür die Abhängigkeiten der APIs)
