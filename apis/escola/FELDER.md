@@ -7,7 +7,7 @@ Ersetzt die Erhebung vom 14.11.2026 in `_old/projekt-escola/escola-schueler-feld
 |---|---|---|
 | **API** (Reiter einer Person) | **100** Felder: 75 bei SuS, 82 bei Lehrpersonen, 57 bei beiden; 80 über `PATCH` schreibbar | `GET /schueler/650?optionen=true`, `GET /personen/649?optionen=true` |
 | **Import** «Schüler:innen (Klassen)» | **150** Zielfelder (+ «nicht importieren»), davon 68 für Vertreter 1/2 | Spaltenzuordnung, Klasse TEST_A1a (abgebrochen, nichts importiert) |
-| **Export** Konfigurierbare Liste | **92** Felder (+ «leeres Feld»), jedes auch für eine Bezugsperson wählbar (1.–10. Bezugsperson, 1.–3. Mutter/Vater/Vormund …) | Spaltenauswahl, Gruppe «Schüler:innen (Klassen)»; Vorlage «ALLES» hat 246 Spalten |
+| **Export** Konfigurierbare Liste | **227** Felder (+ «leeres Feld»), darunter Mutter, Vater, 25 Felder «Bezugsperson (dynamisch)» (wählbar als 1.–10. Bezugsperson bzw. 1.–3. Mutter/Vater/Vormund …), Klassenlehrpersonen | Spaltenauswahl aus «Schüler:innen (Klassen)» **mit einer Klasse, die SuS enthält** (H_A1a). Aus einer leeren Klasse zeigt Escola nur 92 Felder ohne Bezugspersonen. Vorlagen: «ALLES_DEV_BP» (252 Spalten: alle 227, die 25 dynamischen mit 1. Bezugsperson, dazu dieselben 25 mit 2. Bezugsperson), «MINIMAL» (Name, Vorname) |
 
 Nicht enthalten: Reiter **Gesundheit & Ernährung** über die API (nur mit `ESCOLA_GESUNDHEIT=1`, noch nicht erhoben);
 seine 22 Felder kennt man aus dem Import (unten). Zusammen sind es rund **125 speicherbare Felder pro Person**.
@@ -187,6 +187,11 @@ Spaltenname jeweils «Vertreter 1 …» bzw. «Vertreter 2 …». Über die API:
 (Person, Funktion, Sorgerecht, abholberechtigt) und danach die Felder der Bezugsperson mit `PATCH /personen/{id}`.
 
 ## 3. Nur im Export (berechnet oder Systemangaben, nicht speicherbar)
+
+Zusätzlich zu den Feldern unten bietet der Export (mit SuS in der Klasse) Feldgruppen für Mutter, Vater,
+«Bezugsperson (dynamisch)», Bezüge zu Personen und Klassenlehrpersonen (aktuelles und kommendes SJ).
+Vollständige Liste: Vorlage «ALLES_DEV_BP» in Escola laden.
+
 
 Alter · Name Vorname · Vorname Name · offizieller Name · offizieller Vorname · PLZ Ort · Wohnkanton ·
 Kartenansicht: Koordinate · ID der Person, bei der die Person wohnt · MS Benutzername/Passwort «Microsoft School Data
