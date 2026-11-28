@@ -1,0 +1,902 @@
+[
+ {
+  "abschnitt": "Name",
+  "intern": "name",
+  "label": "Name",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Name",
+  "intern": "vorname",
+  "label": "Vorname",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Name",
+  "intern": "student_number",
+  "label": "Schüler:innen-Nummer",
+  "typ": "zahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Name",
+  "intern": "titel",
+  "label": "Titel",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Name",
+  "intern": "alternative_last_name",
+  "label": "alternativer Name (optional)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Name",
+  "intern": "alternative_first_name",
+  "label": "alternativer Vorname (optional)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Name",
+  "intern": "geschlecht",
+  "label": "Geschlecht",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Name",
+  "intern": "abbr",
+  "label": "Abkürzung",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "benutzername",
+  "label": "Benutzername",
+  "typ": "text",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "main_email_address",
+  "label": "Haupt-E-Mail-Adresse",
+  "typ": "auswahlknopf",
+  "schreibbar": false,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "benachrichtigung",
+  "label": "Benachrichtigung",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "email_pub",
+  "label": "Kontaktmöglichkeit",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "user_can_edit_username",
+  "label": "Person kann den Benutzernamen ändern",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "user_can_edit_password",
+  "label": "Person kann das Passwort ändern",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "messenger_read_state_invisible",
+  "label": "Nachrichten: Andere sehen, ob ich ihre Nachricht geöffnet habe",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "student_dossier_notification",
+  "label": "Schülerdossier: Benachrichtigung (als KLP)",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "student_dossier_notification_course_teacher",
+  "label": "Schülerdossier: Benachrichtigung (als FLP)",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "absences_notification",
+  "label": "Absenzen: Benachrichtigung (als KLP)",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "absences_notification_course_teacher",
+  "label": "Absenzen: Benachrichtigung (als FLP)",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "absence_suggestion_class_teacher_notification",
+  "label": "Absenz-Anträge: Benachrichtigung (als KLP)",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "nicht_anzeigen",
+  "label": "Anzeige auf der öffentlichen Lehrpersonen-Liste",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Login & Einstellungen",
+  "intern": "portrait_image_high_res_and_download_allowed",
+  "label": "Portraitbild: grössere Ansicht und Download erlauben",
+  "typ": "checkbox",
+  "schreibbar": false,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "geburtstag",
+  "label": "Geburtsdatum",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "beruf",
+  "label": "Beruf",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "nationality_id",
+  "label": "Nationalität",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "nationalitaet",
+  "label": "Nationalität (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "heimatort",
+  "label": "Heimatort",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "place_of_birth",
+  "label": "Geburtsort",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "colloquial_language_id",
+  "label": "Umgangssprache",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "sprache",
+  "label": "Umgangssprache (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "mothertongue_id",
+  "label": "Erstsprache (Muttersprache)",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "muttersprache",
+  "label": "Erstsprache (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "other_languages",
+  "label": "weitere Sprachen",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "residence_permit",
+  "label": "Aufenthaltsbewilligung",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "residence_permit_valid_from",
+  "label": "Aufenthaltsbewilligung gültig von",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "residence_permit_valid_until",
+  "label": "Aufenthaltsbewilligung gültig bis",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "religion",
+  "label": "Religion",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "konfession",
+  "label": "Konfession",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "ahv",
+  "label": "AHV-Nummer",
+  "typ": "text",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "civil_status",
+  "label": "Zivilstand",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "civil_status_date",
+  "label": "Zivilstandsdatum",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "funktion",
+  "label": "Funktion",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "eintritt",
+  "label": "Eintrittsdatum",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "entry_date_kindergarden",
+  "label": "Eintrittsdatum Kindergarten",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "entry_date_first_class",
+  "label": "Eintrittsdatum 1. Klasse",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "entry_date_secondary_school",
+  "label": "Eintrittsdatum Oberstufe",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "austritt",
+  "label": "Austrittsdatum",
+  "typ": "datum",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "iban",
+  "label": "IBAN",
+  "typ": "text",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "swift",
+  "label": "BIC/SWIFT",
+  "typ": "text",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "departure_timestamp",
+  "label": "Wegzugsdatum",
+  "typ": "datum",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "departure_municipality_name",
+  "label": "Name Wegzugsgemeinde",
+  "typ": "text",
+  "schreibbar": false,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "arrival_timestamp",
+  "label": "Zuzugsdatum",
+  "typ": "datum",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "arrival_municipality_name",
+  "label": "Name Zuzugsgemeinde",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Personalien",
+  "intern": "foreign_id",
+  "label": "Fremd-ID",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "strasse",
+  "label": "Strasse, Nr.",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "private_town_id",
+  "label": "PLZ & Wohnort",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "plz",
+  "label": "PLZ (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "ort",
+  "label": "Ort (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "private_civil_commune_federal_statistical_office_code",
+  "label": "Politische Gemeinde",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "private_country_id",
+  "label": "Land",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "land",
+  "label": "Land (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "care_of",
+  "label": "c/o-Adresszusatz",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "telefon",
+  "label": "Telefon 1",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "telefon_2",
+  "label": "Telefon 2",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "natel",
+  "label": "Telefon mobil",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "fax",
+  "label": "Fax",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "email_privat",
+  "label": "E-Mail privat",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "website",
+  "label": "Homepage",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "emergency_phone",
+  "label": "Notfall-Telefon: Nummer",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "emergency_phone_person",
+  "label": "Notfall-Telefon: Person",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "emergency_phone_2",
+  "label": "Notfall-Telefon 2: Nummer",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "emergency_phone_2_person",
+  "label": "Notfall-Telefon 2: Person",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "class_allocation_future_address_street",
+  "label": "Zukünftige Adresse: Strasse",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "class_allocation_future_address_house_number",
+  "label": "Zukünftige Adresse: Hausnummer",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "class_allocation_future_address_commune_id",
+  "label": "Zukünftige Adresse: PLZ & Ort",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "class_allocation_future_address_fallback_zip_code",
+  "label": "Zukünftige Adresse: PLZ (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "class_allocation_future_address_fallback_city",
+  "label": "Zukünftige Adresse: Ort (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "class_allocation_future_address_country_id",
+  "label": "Zukünftige Adresse: Land",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "class_allocation_future_address_fallback_country",
+  "label": "Zukünftige Adresse: Land (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Privat",
+  "intern": "class_allocation_future_address_care_of",
+  "label": "Zukünftige Adresse: c/o",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "firma",
+  "label": "Schule, Firma",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "firma_abteilung",
+  "label": "Abteilung",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "strasse_g",
+  "label": "Strasse, Nr. (Geschäft)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "business_town_id",
+  "label": "PLZ & Ort (Geschäft)",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "plz_g",
+  "label": "PLZ Geschäft (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "ort_g",
+  "label": "Ort Geschäft (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "postfach_g",
+  "label": "Postfach",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "business_country_id",
+  "label": "Land (Geschäft)",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "land_g",
+  "label": "Land Geschäft (Freitext)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "telefon_g",
+  "label": "Telefon 1 (Geschäft)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "telefon_g_2",
+  "label": "Telefon 2 (Geschäft)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "natel_g",
+  "label": "Telefon mobil (Geschäft)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "fax_g",
+  "label": "Fax (Geschäft)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": false,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "email",
+  "label": "E-Mail (Schule)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "Schule / Geschäft",
+  "intern": "website_g",
+  "label": "Homepage (Schule)",
+  "typ": "text",
+  "schreibbar": true,
+  "sus": true,
+  "lp": true
+ },
+ {
+  "abschnitt": "BISTA",
+  "intern": "bista_former_school_location",
+  "label": "Schulort Vorjahr",
+  "typ": "auswahlknopf",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "BISTA",
+  "intern": "bista_plan_stat",
+  "label": "Lehrplanstatus",
+  "typ": "auswahlknopf",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "BISTA",
+  "intern": "bista_is",
+  "label": "Integrierte Sonderschulung",
+  "typ": "auswahlknopf",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "BISTA",
+  "intern": "bista_special_school_commune",
+  "label": "abweichende Schulgemeinde (Sgem)",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ },
+ {
+  "abschnitt": "BISTA",
+  "intern": "specific_bista_school_type",
+  "label": "Bista-Code SA/Schulart",
+  "typ": "auswahl",
+  "schreibbar": true,
+  "sus": true,
+  "lp": false
+ }
+]
