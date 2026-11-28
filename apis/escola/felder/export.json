@@ -3,1362 +3,1816 @@
   "intern": "abbr",
   "gruppe": "Personalien",
   "label": "Abkürzung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `abbr`",
+  "api_schreiben": "`PATCH …/{id}` `abbr`"
  },
  {
   "intern": "age",
   "gruppe": "Personalien",
   "label": "Alter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "aus `geburtstag` berechnen",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "ahv",
   "gruppe": "Personalien",
   "label": "AHV-Nummer",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `ahv` (***)",
+  "api_schreiben": "`PUT /personen/{id}/ahv`"
  },
  {
   "intern": "alternative_first_name",
   "gruppe": "Personalien",
   "label": "alternativer Vorname (optional)",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `alternative_first_name`",
+  "api_schreiben": "`PATCH …/{id}` `alternative_first_name`"
  },
  {
   "intern": "alternative_last_name",
   "gruppe": "Personalien",
   "label": "alternativer Name (optional)",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `alternative_last_name`",
+  "api_schreiben": "`PATCH …/{id}` `alternative_last_name`"
  },
  {
   "intern": "beruf",
   "gruppe": "Personalien",
   "label": "Beruf",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `beruf`",
+  "api_schreiben": "`PATCH …/{id}` `beruf`"
  },
  {
   "intern": "care_of",
   "gruppe": "Personalien",
   "label": "c/o-Adresszusatz",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `care_of`",
+  "api_schreiben": "`PATCH …/{id}` `care_of`"
  },
  {
   "intern": "civil_commune_name",
   "gruppe": "Personalien",
   "label": "Politische Gemeinde",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `private_civil_commune_federal_statistical_office_code`",
+  "api_schreiben": "`PATCH …/{id}` `private_civil_commune_federal_statistical_office_code`"
  },
  {
   "intern": "firma",
   "gruppe": "Personalien",
   "label": "Firma/Schule",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `firma`",
+  "api_schreiben": "`PATCH …/{id}` `firma`"
  },
  {
   "intern": "firma_abteilung",
   "gruppe": "Personalien",
   "label": "Abteilung Firma/Schule",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `firma_abteilung`",
+  "api_schreiben": "`PATCH …/{id}` `firma_abteilung`"
  },
  {
   "intern": "funktion",
   "gruppe": "Personalien",
   "label": "Funktion",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `funktion`",
+  "api_schreiben": "`PATCH …/{id}` `funktion`"
  },
  {
   "intern": "geburtstag",
   "gruppe": "Personalien",
   "label": "Geburtsdatum",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `geburtstag`",
+  "api_schreiben": "`PATCH …/{id}` `geburtstag`"
  },
  {
   "intern": "geschlecht",
   "gruppe": "Personalien",
   "label": "Geschlecht",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `geschlecht`",
+  "api_schreiben": "`PATCH …/{id}` `geschlecht`"
  },
  {
   "intern": "heimatort",
   "gruppe": "Personalien",
   "label": "Heimatort",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `heimatort`",
+  "api_schreiben": "`PATCH …/{id}` `heimatort`"
  },
  {
   "intern": "konfession",
   "gruppe": "Personalien",
   "label": "Konfession",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `konfession`",
+  "api_schreiben": "`PATCH …/{id}` `konfession`"
  },
  {
   "intern": "land",
   "gruppe": "Personalien",
   "label": "Land",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `private_country_id`",
+  "api_schreiben": "`PATCH …/{id}` `private_country_id`"
  },
  {
   "intern": "land_g",
   "gruppe": "Personalien",
   "label": "Land Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `business_country_id`",
+  "api_schreiben": "`PATCH …/{id}` `business_country_id`"
  },
  {
   "intern": "map_view_coordinate",
   "gruppe": "Personalien",
   "label": "Kartenansicht: Koordinate",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "muttersprache",
   "gruppe": "Personalien",
   "label": "Erstsprache",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `mothertongue_id`",
+  "api_schreiben": "`PATCH …/{id}` `mothertongue_id`"
  },
  {
   "intern": "name",
   "gruppe": "Personalien",
   "label": "Name",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `name`",
+  "api_schreiben": "`PATCH …/{id}` `name`"
  },
  {
   "intern": "name_vorname",
   "gruppe": "Personalien",
   "label": "Name Vorname",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `name`, `vorname`",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "nationalitaet",
   "gruppe": "Personalien",
   "label": "Nationalität",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `nationality_id`",
+  "api_schreiben": "`PATCH …/{id}` `nationality_id`"
  },
  {
   "intern": "officialFirstName",
   "gruppe": "Personalien",
   "label": "offizieller Vorname",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "officialLastName",
   "gruppe": "Personalien",
   "label": "offizieller Name",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "ort",
   "gruppe": "Personalien",
   "label": "Ort",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `private_town_id`",
+  "api_schreiben": "`PATCH …/{id}` `private_town_id`"
  },
  {
   "intern": "ort_g",
   "gruppe": "Personalien",
   "label": "Ort Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `business_town_id`",
+  "api_schreiben": "`PATCH …/{id}` `business_town_id`"
  },
  {
   "intern": "other_languages",
   "gruppe": "Personalien",
   "label": "weitere Sprachen",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `other_languages`",
+  "api_schreiben": "`PATCH …/{id}` `other_languages`"
  },
  {
   "intern": "place_of_birth",
   "gruppe": "Personalien",
   "label": "Geburtsort",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `place_of_birth`",
+  "api_schreiben": "`PATCH …/{id}` `place_of_birth`"
  },
  {
   "intern": "plz",
   "gruppe": "Personalien",
   "label": "PLZ",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `private_town_id`",
+  "api_schreiben": "`PATCH …/{id}` `private_town_id`"
  },
  {
   "intern": "plz_g",
   "gruppe": "Personalien",
   "label": "PLZ Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `business_town_id`",
+  "api_schreiben": "`PATCH …/{id}` `business_town_id`"
  },
  {
   "intern": "plz_ort",
   "gruppe": "Personalien",
   "label": "PLZ Ort",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `private_town_id`",
+  "api_schreiben": "`PATCH …/{id}` `private_town_id`"
  },
  {
   "intern": "religion",
   "gruppe": "Personalien",
   "label": "Religion",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `religion`",
+  "api_schreiben": "`PATCH …/{id}` `religion`"
  },
  {
   "intern": "same-address-as-id",
   "gruppe": "Personalien",
   "label": "ID der Person, bei der die Person wohnt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "– (über `same_address_as` beim Anlegen/Import)"
  },
  {
   "intern": "sprache",
   "gruppe": "Personalien",
   "label": "Umgangssprache",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `colloquial_language_id`",
+  "api_schreiben": "`PATCH …/{id}` `colloquial_language_id`"
  },
  {
   "intern": "strasse",
   "gruppe": "Personalien",
   "label": "Strasse",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `strasse`",
+  "api_schreiben": "`PATCH …/{id}` `strasse`"
  },
  {
   "intern": "strasse_g",
   "gruppe": "Personalien",
   "label": "Strasse Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `strasse_g`",
+  "api_schreiben": "`PATCH …/{id}` `strasse_g`"
  },
  {
   "intern": "title",
   "gruppe": "Personalien",
   "label": "Titel",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `titel`",
+  "api_schreiben": "`PATCH …/{id}` `titel`"
  },
  {
   "intern": "vorname",
   "gruppe": "Personalien",
   "label": "Vorname",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `vorname`",
+  "api_schreiben": "`PATCH …/{id}` `vorname`"
  },
  {
   "intern": "vorname_name",
   "gruppe": "Personalien",
   "label": "Vorname Name",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `name`, `vorname`",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "wohnkanton",
   "gruppe": "Personalien",
   "label": "Wohnkanton",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "aus `private_civil_commune…` ableiten",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "email",
   "gruppe": "Kontaktangaben",
   "label": "E-Mail Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `email`",
+  "api_schreiben": "`PATCH …/{id}` `email`"
  },
  {
   "intern": "email_privat",
   "gruppe": "Kontaktangaben",
   "label": "E-Mail privat",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `email_privat`",
+  "api_schreiben": "`PATCH …/{id}` `email_privat`"
  },
  {
   "intern": "fax",
   "gruppe": "Kontaktangaben",
   "label": "Fax",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `fax`",
+  "api_schreiben": "`PATCH …/{id}` `fax`"
  },
  {
   "intern": "fax_g",
   "gruppe": "Kontaktangaben",
   "label": "Fax Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `fax_g`",
+  "api_schreiben": "`PATCH …/{id}` `fax_g`"
  },
  {
   "intern": "iban",
   "gruppe": "Kontaktangaben",
   "label": "IBAN",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `iban` (***)",
+  "api_schreiben": "– (gesperrt)"
  },
  {
   "intern": "main_email_adress",
   "gruppe": "Kontaktangaben",
   "label": "Haupt-E-Mail-Adresse",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `main_email_address`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "natel",
   "gruppe": "Kontaktangaben",
   "label": "Mobiltelefon",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `natel`",
+  "api_schreiben": "`PATCH …/{id}` `natel`"
  },
  {
   "intern": "natel_g",
   "gruppe": "Kontaktangaben",
   "label": "Mobiltelefon Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `natel_g`",
+  "api_schreiben": "`PATCH …/{id}` `natel_g`"
  },
  {
   "intern": "postfach_g",
   "gruppe": "Kontaktangaben",
   "label": "Postfach Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `postfach_g`",
+  "api_schreiben": "`PATCH …/{id}` `postfach_g`"
  },
  {
   "intern": "swift",
   "gruppe": "Kontaktangaben",
   "label": "BIC/SWIFT",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `swift` (***)",
+  "api_schreiben": "– (gesperrt)"
  },
  {
   "intern": "telefon",
   "gruppe": "Kontaktangaben",
   "label": "Telefon",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `telefon`",
+  "api_schreiben": "`PATCH …/{id}` `telefon`"
  },
  {
   "intern": "telefon_2",
   "gruppe": "Kontaktangaben",
   "label": "Telefon 2",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `telefon_2`",
+  "api_schreiben": "`PATCH …/{id}` `telefon_2`"
  },
  {
   "intern": "telefon_g",
   "gruppe": "Kontaktangaben",
   "label": "Telefon Geschäft",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `telefon_g`",
+  "api_schreiben": "`PATCH …/{id}` `telefon_g`"
  },
  {
   "intern": "website",
   "gruppe": "Kontaktangaben",
   "label": "Homepage",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `website`",
+  "api_schreiben": "`PATCH …/{id}` `website`"
  },
  {
   "intern": "website_g",
   "gruppe": "Kontaktangaben",
   "label": "Homepage der Schule",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `website_g`",
+  "api_schreiben": "`PATCH …/{id}` `website_g`"
  },
  {
   "intern": "accept_iodine_tablets",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Zustimmung Abgabe Jod-Tabletten",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "accident_insurance",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Unfallversicherung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "accident_insurance_number",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Policennummer Unfallversicherung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "activeMeasurements",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "aktive Massnahmen",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "blood_type",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Blutgruppe",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "dentist",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Zahnärztin/Zahnarzt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "diet_type",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Ernährungsform",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "eating_notes",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Weitere Bemerkungen (Ernährung)",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "emergency_phone",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Notfall-Telefon",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `emergency_phone`",
+  "api_schreiben": "`PATCH …/{id}` `emergency_phone`"
  },
  {
   "intern": "emergency_phone_2",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Notfall-Telefon 2",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `emergency_phone_2`",
+  "api_schreiben": "`PATCH …/{id}` `emergency_phone_2`"
  },
  {
   "intern": "emergency_phone_2_person",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Notfall-Telefon: Person 2",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `emergency_phone_2_person`",
+  "api_schreiben": "`PATCH …/{id}` `emergency_phone_2_person`"
  },
  {
   "intern": "emergency_phone_person",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Notfall-Telefon: Person",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `emergency_phone_person`",
+  "api_schreiben": "`PATCH …/{id}` `emergency_phone_person`"
  },
  {
   "intern": "family_doctor",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Hausärztin/Hausarzt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "fluoro_treatment",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Fluor-Behandlung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "general_allergies",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Allergien allgemein",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "has_food_allergies",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Lebensmittel-Allergien",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "has_food_intolerances",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Lebensmittel-Intoleranzen",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "health_insurance",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Krankenkasse",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "health_insurance_number",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Policennummer Krankenkasse",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "health_notes",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Weitere Bemerkungen (Gesundheit)",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "is_gluten_free",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "glutenfrei",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "is_lactose_free",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "laktosefrei",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "last_tetanus_vaccination",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "letzte Starrkrampf-Impfung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "medication",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "nimmt folgende Medikamente ein",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "medication_taking",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "Medikamenten-Einnahme",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "physical_handicaps",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "körperliche Beschwerden",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "psychological_problems",
   "gruppe": "Gesundheit / Ernährung / Notfall",
   "label": "psychische Probleme",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}?abschnitte=health` (nur mit `ESCOLA_GESUNDHEIT=1`; Feldname noch nicht erhoben)",
+  "api_schreiben": "`PATCH /schueler/{id}` (nur mit `ESCOLA_GESUNDHEIT=1`)"
  },
  {
   "intern": "business_email_mother",
   "gruppe": "Mutter",
   "label": "E-Mail Geschäft Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `email`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `email`"
  },
  {
   "intern": "care_of_mother",
   "gruppe": "Mutter",
   "label": "c/o-Adresszusatz Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `care_of`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `care_of`"
  },
  {
   "intern": "city_mother",
   "gruppe": "Mutter",
   "label": "Ort Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "civil_commune_name_mother",
   "gruppe": "Mutter",
   "label": "Politische Gemeinde Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `private_civil_commune_federal_statistical_office_code`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_civil_commune_federal_statistical_office_code`"
  },
  {
   "intern": "civil_status_date_mother",
   "gruppe": "Mutter",
   "label": "Zivilstandsdatum Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `civil_status_date`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `civil_status_date`"
  },
  {
   "intern": "civil_status_mother",
   "gruppe": "Mutter",
   "label": "Zivilstand Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `civil_status`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `civil_status`"
  },
  {
   "intern": "country_mother",
   "gruppe": "Mutter",
   "label": "Land Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `private_country_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_country_id`"
  },
  {
   "intern": "custodian_type_mother",
   "gruppe": "Mutter",
   "label": "Mutter: erziehungs-/informationsberechtigt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` `sorgerecht` (Funktion Mutter)",
+  "api_schreiben": "`PATCH /schueler/{id}/bezugspersonen/{beziehung_id}` `sorgerecht`"
  },
  {
   "intern": "entitled_to_pick_up_mother",
   "gruppe": "Mutter",
   "label": "Mutter: ist abholberechtigt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` `abholberechtigt` (Funktion Mutter)",
+  "api_schreiben": "`PATCH /schueler/{id}/bezugspersonen/{beziehung_id}` `abholberechtigt`"
  },
  {
   "intern": "first_name_last_name_mother",
   "gruppe": "Mutter",
   "label": "Vorname Name Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `name`, `vorname`",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "first_name_mother",
   "gruppe": "Mutter",
   "label": "Vorname Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `vorname`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `vorname`"
  },
  {
   "intern": "gender_mother",
   "gruppe": "Mutter",
   "label": "Geschlecht Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `geschlecht`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `geschlecht`"
  },
  {
   "intern": "last_name_first_name_mother",
   "gruppe": "Mutter",
   "label": "Name Vorname Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `name`, `vorname`",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "last_name_mother",
   "gruppe": "Mutter",
   "label": "Name Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `name`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `name`"
  },
  {
   "intern": "map_view_coordinate_mother",
   "gruppe": "Mutter",
   "label": "Kartenansicht: Koordinate Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "– (Funktion Mutter)",
+  "api_schreiben": "–"
  },
  {
   "intern": "mobile_phone_mother",
   "gruppe": "Mutter",
   "label": "Mobiltelefon Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `natel`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `natel`"
  },
  {
   "intern": "password_mother",
   "gruppe": "Mutter",
   "label": "Passwort Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "– (Funktion Mutter)",
+  "api_schreiben": "–"
  },
  {
   "intern": "private_email_mother",
   "gruppe": "Mutter",
   "label": "E-Mail privat Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `email_privat`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `email_privat`"
  },
  {
   "intern": "private_phone_1_mother",
   "gruppe": "Mutter",
   "label": "Telefon 1 Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `telefon`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `telefon`"
  },
  {
   "intern": "private_phone_2_mother",
   "gruppe": "Mutter",
   "label": "Telefon 2 Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `telefon_2`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `telefon_2`"
  },
  {
   "intern": "social_security_number_mother",
   "gruppe": "Mutter",
   "label": "AHV-Nummer Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `ahv` (***)",
+  "api_schreiben": "`PUT /personen/{person_id}/ahv`"
  },
  {
   "intern": "street_mother",
   "gruppe": "Mutter",
   "label": "Strasse Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `strasse`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `strasse`"
  },
  {
   "intern": "title_mother",
   "gruppe": "Mutter",
   "label": "Titel Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `titel`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `titel`"
  },
  {
   "intern": "username_mother",
   "gruppe": "Mutter",
   "label": "Benutzername Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `benutzername`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "zip_city_mother",
   "gruppe": "Mutter",
   "label": "PLZ Ort Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "zip_mother",
   "gruppe": "Mutter",
   "label": "PLZ Mutter",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Mutter) → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "business_email_father",
   "gruppe": "Vater",
   "label": "E-Mail Geschäft Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `email`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `email`"
  },
  {
   "intern": "care_of_father",
   "gruppe": "Vater",
   "label": "c/o-Adresszusatz Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `care_of`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `care_of`"
  },
  {
   "intern": "city_father",
   "gruppe": "Vater",
   "label": "Ort Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "civil_commune_name_father",
   "gruppe": "Vater",
   "label": "Politische Gemeinde Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `private_civil_commune_federal_statistical_office_code`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_civil_commune_federal_statistical_office_code`"
  },
  {
   "intern": "civil_status_date_father",
   "gruppe": "Vater",
   "label": "Zivilstandsdatum Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `civil_status_date`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `civil_status_date`"
  },
  {
   "intern": "civil_status_father",
   "gruppe": "Vater",
   "label": "Zivilstand Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `civil_status`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `civil_status`"
  },
  {
   "intern": "country_father",
   "gruppe": "Vater",
   "label": "Land Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `private_country_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_country_id`"
  },
  {
   "intern": "custodian_type_father",
   "gruppe": "Vater",
   "label": "Vater: erziehungs-/informationsberechtigt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` `sorgerecht` (Funktion Vater)",
+  "api_schreiben": "`PATCH /schueler/{id}/bezugspersonen/{beziehung_id}` `sorgerecht`"
  },
  {
   "intern": "entitled_to_pick_up_father",
   "gruppe": "Vater",
   "label": "Vater: ist abholberechtigt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` `abholberechtigt` (Funktion Vater)",
+  "api_schreiben": "`PATCH /schueler/{id}/bezugspersonen/{beziehung_id}` `abholberechtigt`"
  },
  {
   "intern": "first_name_father",
   "gruppe": "Vater",
   "label": "Vorname Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `vorname`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `vorname`"
  },
  {
   "intern": "first_name_last_name_father",
   "gruppe": "Vater",
   "label": "Vorname Name Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `name`, `vorname`",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "gender_father",
   "gruppe": "Vater",
   "label": "Geschlecht Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `geschlecht`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `geschlecht`"
  },
  {
   "intern": "last_name_father",
   "gruppe": "Vater",
   "label": "Name Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `name`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `name`"
  },
  {
   "intern": "last_name_first_name_father",
   "gruppe": "Vater",
   "label": "Name Vorname Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `name`, `vorname`",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "map_view_coordinate_father",
   "gruppe": "Vater",
   "label": "Kartenansicht: Koordinate Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "– (Funktion Vater)",
+  "api_schreiben": "–"
  },
  {
   "intern": "mobile_phone_father",
   "gruppe": "Vater",
   "label": "Mobiltelefon Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `natel`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `natel`"
  },
  {
   "intern": "password_father",
   "gruppe": "Vater",
   "label": "Passwort Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "– (Funktion Vater)",
+  "api_schreiben": "–"
  },
  {
   "intern": "private_email_father",
   "gruppe": "Vater",
   "label": "E-Mail privat Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `email_privat`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `email_privat`"
  },
  {
   "intern": "private_phone_1_father",
   "gruppe": "Vater",
   "label": "Telefon 1 Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `telefon`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `telefon`"
  },
  {
   "intern": "private_phone_2_father",
   "gruppe": "Vater",
   "label": "Telefon 2 Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `telefon_2`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `telefon_2`"
  },
  {
   "intern": "social_security_number_father",
   "gruppe": "Vater",
   "label": "AHV-Nummer Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `ahv` (***)",
+  "api_schreiben": "`PUT /personen/{person_id}/ahv`"
  },
  {
   "intern": "street_father",
   "gruppe": "Vater",
   "label": "Strasse Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `strasse`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `strasse`"
  },
  {
   "intern": "title_father",
   "gruppe": "Vater",
   "label": "Titel Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `titel`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `titel`"
  },
  {
   "intern": "username_father",
   "gruppe": "Vater",
   "label": "Benutzername Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `benutzername`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "zip_city_father",
   "gruppe": "Vater",
   "label": "PLZ Ort Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "zip_father",
   "gruppe": "Vater",
   "label": "PLZ Vater",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` (Funktion Vater) → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "guardian_at_index_business_email",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Email (Geschäft)",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `email`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `email`"
  },
  {
   "intern": "guardian_at_index_care_of",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: c/o-Adresszusatz",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `care_of`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `care_of`"
  },
  {
   "intern": "guardian_at_index_city",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Ort",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "guardian_at_index_civil_commune_name",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Politische Gemeinde",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `private_civil_commune_federal_statistical_office_code`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_civil_commune_federal_statistical_office_code`"
  },
  {
   "intern": "guardian_at_index_civil_status",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Zivilstand",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `civil_status`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `civil_status`"
  },
  {
   "intern": "guardian_at_index_civil_status_date",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Zivilstand (Datum)",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `civil_status_date`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `civil_status_date`"
  },
  {
   "intern": "guardian_at_index_country",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Land",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `private_country_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_country_id`"
  },
  {
   "intern": "guardian_at_index_custodian_type",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: erziehungs-/informationsberechtigt",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` `sorgerecht`",
+  "api_schreiben": "`PATCH /schueler/{id}/bezugspersonen/{beziehung_id}` `sorgerecht`"
  },
  {
   "intern": "guardian_at_index_description_of_relationship",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Art des Bezugs",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` `funktion`",
+  "api_schreiben": "`POST /schueler/{id}/bezugspersonen` `funktion` (beim Verknüpfen)"
  },
  {
   "intern": "guardian_at_index_entitled_to_pick_up",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: abholberechtigt",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` `abholberechtigt`",
+  "api_schreiben": "`PATCH /schueler/{id}/bezugspersonen/{beziehung_id}` `abholberechtigt`"
  },
  {
   "intern": "guardian_at_index_first_name",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Vorname",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `vorname`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `vorname`"
  },
  {
   "intern": "guardian_at_index_first_name_last_name",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Vorname Nachname",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `name`, `vorname`",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "guardian_at_index_last_name",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Nachname",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `name`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `name`"
  },
  {
   "intern": "guardian_at_index_last_name_first_name",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Nachname Vorname",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `name`, `vorname`",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "guardian_at_index_map_view_coordinate",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Kartenansicht: Koordinate",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "guardian_at_index_password",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Passwort",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "guardian_at_index_private_email",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Email (privat)",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `email_privat`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `email_privat`"
  },
  {
   "intern": "guardian_at_index_private_phone_1",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Telefon 1",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `telefon`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `telefon`"
  },
  {
   "intern": "guardian_at_index_private_phone_2",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Telefon 2",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `telefon_2`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `telefon_2`"
  },
  {
   "intern": "guardian_at_index_private_phone_mobile",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Telefon Mobil",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `natel`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `natel`"
  },
  {
   "intern": "guardian_at_index_street",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Strasse",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `strasse`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `strasse`"
  },
  {
   "intern": "guardian_at_index_title",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Titel",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `titel`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `titel`"
  },
  {
   "intern": "guardian_at_index_username",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: Benutzername",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `benutzername`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "guardian_at_index_zip_code",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: PLZ",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "guardian_at_index_zip_code_city",
   "gruppe": "Bezugsperson (dynamisch)",
   "label": "Bezugsperson: PLZ Ort",
-  "bezugsperson_waehlbar": true
+  "bezugsperson_waehlbar": true,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen` → `GET /personen/{person_id}` `private_town_id`",
+  "api_schreiben": "`PATCH /personen/{person_id}` `private_town_id`"
  },
  {
   "intern": "educators",
   "gruppe": "Bezüge zu Personen",
   "label": "gesetzliche Vertreter (z.B. Eltern)",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/bezugspersonen`",
+  "api_schreiben": "`POST/PATCH/DELETE /schueler/{id}/bezugspersonen…`"
  },
  {
   "intern": "has_older_siblings_in_active_classes",
   "gruppe": "Bezüge zu Personen",
   "label": "hat ältere Geschwister in aktiven Klassen",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "oldest_sibling_in_active_classes",
   "gruppe": "Bezüge zu Personen",
   "label": "älteste Schwester/ältester Bruder in aktiven Klassen",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "– (berechnet)"
  },
  {
   "intern": "siblings",
   "gruppe": "Bezüge zu Personen",
   "label": "Geschwister",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "austritt",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Austrittsdatum",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `austritt`",
+  "api_schreiben": "`POST …/{id}/austritt` `datum`"
  },
  {
   "intern": "division",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Abteilung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/schullaufbahn`",
+  "api_schreiben": "–"
  },
  {
   "intern": "division_next_schoolyear",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Abteilung kommendes Schuljahr",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/schullaufbahn`",
+  "api_schreiben": "–"
  },
  {
   "intern": "eigentliche_klasse",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Jahrgangsstufe",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/schullaufbahn` `felder.Jahrgangsstufe`",
+  "api_schreiben": "– (ergibt sich aus der Klasse)"
  },
  {
   "intern": "eigentliche_klasse_plan",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Jahrgangsstufe kommendes SJ",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/schullaufbahn` (kommendes SJ)",
+  "api_schreiben": "– (ergibt sich aus der Klasse)"
  },
  {
   "intern": "eintritt",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Eintrittsdatum",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `eintritt`",
+  "api_schreiben": "`PATCH …/{id}` `eintritt`"
  },
  {
   "intern": "entry_date_first_class",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Eintrittsdatum 1. Klasse",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `entry_date_first_class`",
+  "api_schreiben": "`PATCH …/{id}` `entry_date_first_class`"
  },
  {
   "intern": "entry_date_kindergarden",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Eintrittsdatum Kindergarten",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `entry_date_kindergarden`",
+  "api_schreiben": "`PATCH …/{id}` `entry_date_kindergarden`"
  },
  {
   "intern": "entry_date_secondary_school",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Eintrittsdatum Oberstufe",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `entry_date_secondary_school`",
+  "api_schreiben": "`PATCH …/{id}` `entry_date_secondary_school`"
  },
  {
   "intern": "expected_admission_schoolyear",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Voraussichtlicher Eintritt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "– (nur Import)"
  },
  {
   "intern": "expected_schoolclass_level",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Voraussichtliche Jahrgangsstufe",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "– (nur Import)"
  },
  {
   "intern": "klassen_id",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Klasse",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler` `klasse_id`, `klasse`",
+  "api_schreiben": "`POST /schueler/{id}/klasse` `{klasse_id, stichtag}`"
  },
  {
   "intern": "klassen_id_plan",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Klasse kommendes SJ",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler?schuljahr=1`",
+  "api_schreiben": "`POST /schueler/{id}/klasse` `{klasse_id, schuljahr: 1}`"
  },
  {
   "intern": "school_unit_current_school_year",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Schuleinheit aktuelles SJ",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler` `schulhaus`",
+  "api_schreiben": "– (ergibt sich aus der Klasse)"
  },
  {
   "intern": "school_unit_next_school_year",
   "gruppe": "Schul- und klassenbezogene Daten",
   "label": "Schuleinheit kommendes SJ",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler?schuljahr=1` `schulhaus`",
+  "api_schreiben": "– (ergibt sich aus der Klasse)"
  },
  {
   "intern": "class_teacher_1_f_lastname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson [V. Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_1_firstname_lastname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson [Vorname Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_1_lastname_firstname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson [Name Vorname]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_2_f_lastname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson B [V. Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_2_firstname_lastname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson B [Vorname Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_2_lastname_firstname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson B [Name Vorname]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_3_f_lastname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson C [V. Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_3_firstname_lastname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson C [Vorname Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_3_lastname_firstname",
   "gruppe": "Klassenlehrpersonen",
   "label": "Klassenlehrperson C [Name Vorname]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `aktuell`"
  },
  {
   "intern": "class_teacher_1_next_schoolyear_f_lastname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson kommendes SJ [V. Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "class_teacher_1_next_schoolyear_firstname_lastname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson kommendes SJ [Vorname Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "class_teacher_1_next_schoolyear_lastname_firstname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson kommendes SJ [Name Vorname]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "class_teacher_2_next_schoolyear_f_lastname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson B kommendes SJ [V. Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "class_teacher_2_next_schoolyear_firstname_lastname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson B kommendes SJ [Vorname Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "class_teacher_2_next_schoolyear_lastname_firstname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson B kommendes SJ [Name Vorname]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "class_teacher_3_next_schoolyear_f_lastname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson C kommendes SJ [V. Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "class_teacher_3_next_schoolyear_firstname_lastname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson C kommendes SJ [Vorname Name]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "class_teacher_3_next_schoolyear_lastname_firstname",
   "gruppe": "Klassenlehrpersonen kommendes SJ",
   "label": "Klassenlehrperson C kommendes SJ [Name Vorname]",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /klassen/{klasse_id}/klassenlehrpersonen` `kommend`",
+  "api_schreiben": "`PUT /klassen/{klasse_id}/klassenlehrpersonen` `kommend`"
  },
  {
   "intern": "arrival_municipality_name",
   "gruppe": "Aufenthalt",
   "label": "Name Zuzugsgemeinde",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `arrival_municipality_name`",
+  "api_schreiben": "`PATCH …/{id}` `arrival_municipality_name`"
  },
  {
   "intern": "arrival_timestamp",
   "gruppe": "Aufenthalt",
   "label": "Zuzugsdatum",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `arrival_timestamp`",
+  "api_schreiben": "`PATCH …/{id}` `arrival_timestamp`"
  },
  {
   "intern": "departure_municipality_name",
   "gruppe": "Aufenthalt",
   "label": "Name Wegzugsgemeinde",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `departure_municipality_name`",
+  "api_schreiben": "`POST …/austritt` `wegzugsgemeinde`"
  },
  {
   "intern": "departure_timestamp",
   "gruppe": "Aufenthalt",
   "label": "Wegzugsdatum",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `departure_timestamp`",
+  "api_schreiben": "`POST …/austritt` `wegzugsdatum`"
  },
  {
   "intern": "residence_permit",
   "gruppe": "Aufenthalt",
   "label": "Aufenthaltsbewilligung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `residence_permit`",
+  "api_schreiben": "`PATCH …/{id}` `residence_permit`"
  },
  {
   "intern": "residence_permit_valid_from",
   "gruppe": "Aufenthalt",
   "label": "Aufenthaltsbewilligung gültig von",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `residence_permit_valid_from`",
+  "api_schreiben": "`PATCH …/{id}` `residence_permit_valid_from`"
  },
  {
   "intern": "residence_permit_valid_until",
   "gruppe": "Aufenthalt",
   "label": "Aufenthaltsbewilligung gültig bis",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `residence_permit_valid_until`",
+  "api_schreiben": "`PATCH …/{id}` `residence_permit_valid_until`"
  },
  {
   "intern": "benachrichtigung",
   "gruppe": "Einstellungen",
   "label": "Benachrichtigung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `benachrichtigung`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "messages_read_time_visible_for_other_users",
   "gruppe": "Einstellungen",
   "label": "Nachrichten: gelesen-Zeit sichtbar",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `messenger_read_state_invisible`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "messages_translation_language",
   "gruppe": "Einstellungen",
   "label": "Nachrichten: Zielsprache Übersetzung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "user_can_edit_password",
   "gruppe": "Einstellungen",
   "label": "Person kann das Passwort ändern",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `user_can_edit_password`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "user_can_edit_username",
   "gruppe": "Einstellungen",
   "label": "Person kann den Benutzernamen ändern",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `user_can_edit_username`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "ms_sds_password_6",
   "gruppe": "Einstellungen",
   "label": "MS Passwort 'Microsoft School Data Sync'",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "ms_sds_username_6",
   "gruppe": "MS Dos",
   "label": "MS Benutzername 'Microsoft School Data Sync'",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "additional_field_bista_former_school_location",
   "gruppe": "Benutzerdefinierte Felder",
   "label": "Schulort Vorjahr",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `bista_former_school_location`",
+  "api_schreiben": "`PATCH …/{id}` `bista_former_school_location`"
  },
  {
   "intern": "additional_field_bista_is",
   "gruppe": "Benutzerdefinierte Felder",
   "label": "Integrierte Sonderschulung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `bista_is`",
+  "api_schreiben": "`PATCH …/{id}` `bista_is`"
  },
  {
   "intern": "additional_field_bista_plan_stat",
   "gruppe": "Benutzerdefinierte Felder",
   "label": "Lehrplanstatus",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `bista_plan_stat`",
+  "api_schreiben": "`PATCH …/{id}` `bista_plan_stat`"
  },
  {
   "intern": "additional_field_bista_special_school_commune",
   "gruppe": "Benutzerdefinierte Felder",
   "label": "abweichende Schulgemeinde (Sgem)",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `bista_special_school_commune`",
+  "api_schreiben": "`PATCH …/{id}` `bista_special_school_commune`"
  },
  {
   "intern": "additional_field_specific_bista_school_type",
   "gruppe": "Benutzerdefinierte Felder",
   "label": "Bista-Code SA/Schulart",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `specific_bista_school_type`",
+  "api_schreiben": "`PATCH …/{id}` `specific_bista_school_type`"
  },
  {
   "intern": "benutzername",
   "gruppe": "Statistik",
   "label": "Benutzername",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `benutzername`",
+  "api_schreiben": "– (Login gesperrt)"
  },
  {
   "intern": "counter",
   "gruppe": "Statistik",
   "label": "Zähler",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "created",
   "gruppe": "Statistik",
   "label": "Erstellung",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "foreign_id",
   "gruppe": "Statistik",
   "label": "Fremd-ID",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `foreign_id`",
+  "api_schreiben": "`PATCH …/{id}` `foreign_id`"
  },
  {
   "intern": "id",
   "gruppe": "Statistik",
   "label": "Escola-ID",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`id` in jeder Antwort",
+  "api_schreiben": "–"
  },
  {
   "intern": "last_login",
   "gruppe": "Statistik",
   "label": "Letzter Login",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /personen/{id}/app` `letzter_login`",
+  "api_schreiben": "–"
  },
  {
   "intern": "logins",
   "gruppe": "Statistik",
   "label": "Anzahl Logins",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /personen/{id}/app` `anzahl_logins`",
+  "api_schreiben": "–"
  },
  {
   "intern": "password",
   "gruppe": "Statistik",
   "label": "Passwort",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "qr_code_data",
   "gruppe": "Statistik",
   "label": "QR-Code-Inhalt",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "–",
+  "api_schreiben": "–"
  },
  {
   "intern": "roles",
   "gruppe": "Statistik",
   "label": "Rollen",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /personen/{id}/rollen`",
+  "api_schreiben": "`PATCH /personen/{id}/rollen`, `POST …/rollen/ausgetreten`"
  },
  {
   "intern": "studentNumber",
   "gruppe": "Statistik",
   "label": "SuS-Nummer",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET …/{id}` `student_number`",
+  "api_schreiben": "`PATCH …/{id}` `student_number`"
  },
  {
   "intern": "years_in_school",
   "gruppe": "Statistik",
   "label": "Anzahl Schuljahre",
-  "bezugsperson_waehlbar": false
+  "bezugsperson_waehlbar": false,
+  "api_lesen": "`GET /schueler/{id}/schullaufbahn` (zählen)",
+  "api_schreiben": "– (berechnet)"
  }
 ]
