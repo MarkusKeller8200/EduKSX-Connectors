@@ -3,6 +3,9 @@
 Stand: **28.11.2026**, live aus Escola gelesen (Escola-API 1.19.10, Import-Spaltenzuordnung, Konfigurierbare Liste).
 Ersetzt die Erhebung vom 14.11.2026 in `_old/projekt-escola/escola-schueler-felder.md`.
 
+**Vollständige Listen:** [Export – 227 Felder](felder/EXPORT.md) · [Import – 150 Zielfelder und Escolas Feldliste](felder/IMPORT.md) ·
+maschinenlesbar [`felder/api.json`](felder/api.json), [`felder/export.json`](felder/export.json), [`felder/import.json`](felder/import.json).
+
 | Quelle | Anzahl | Wie erhoben |
 |---|---|---|
 | **API** (Reiter einer Person) | **100** Felder: 75 bei SuS, 82 bei Lehrpersonen, 57 bei beiden; 80 über `PATCH` schreibbar | `GET /schueler/650?optionen=true`, `GET /personen/649?optionen=true` |

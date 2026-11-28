@@ -1,0 +1,1364 @@
+[
+ {
+  "intern": "abbr",
+  "gruppe": "Personalien",
+  "label": "Abkürzung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "age",
+  "gruppe": "Personalien",
+  "label": "Alter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "ahv",
+  "gruppe": "Personalien",
+  "label": "AHV-Nummer",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "alternative_first_name",
+  "gruppe": "Personalien",
+  "label": "alternativer Vorname (optional)",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "alternative_last_name",
+  "gruppe": "Personalien",
+  "label": "alternativer Name (optional)",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "beruf",
+  "gruppe": "Personalien",
+  "label": "Beruf",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "care_of",
+  "gruppe": "Personalien",
+  "label": "c/o-Adresszusatz",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "civil_commune_name",
+  "gruppe": "Personalien",
+  "label": "Politische Gemeinde",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "firma",
+  "gruppe": "Personalien",
+  "label": "Firma/Schule",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "firma_abteilung",
+  "gruppe": "Personalien",
+  "label": "Abteilung Firma/Schule",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "funktion",
+  "gruppe": "Personalien",
+  "label": "Funktion",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "geburtstag",
+  "gruppe": "Personalien",
+  "label": "Geburtsdatum",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "geschlecht",
+  "gruppe": "Personalien",
+  "label": "Geschlecht",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "heimatort",
+  "gruppe": "Personalien",
+  "label": "Heimatort",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "konfession",
+  "gruppe": "Personalien",
+  "label": "Konfession",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "land",
+  "gruppe": "Personalien",
+  "label": "Land",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "land_g",
+  "gruppe": "Personalien",
+  "label": "Land Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "map_view_coordinate",
+  "gruppe": "Personalien",
+  "label": "Kartenansicht: Koordinate",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "muttersprache",
+  "gruppe": "Personalien",
+  "label": "Erstsprache",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "name",
+  "gruppe": "Personalien",
+  "label": "Name",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "name_vorname",
+  "gruppe": "Personalien",
+  "label": "Name Vorname",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "nationalitaet",
+  "gruppe": "Personalien",
+  "label": "Nationalität",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "officialFirstName",
+  "gruppe": "Personalien",
+  "label": "offizieller Vorname",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "officialLastName",
+  "gruppe": "Personalien",
+  "label": "offizieller Name",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "ort",
+  "gruppe": "Personalien",
+  "label": "Ort",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "ort_g",
+  "gruppe": "Personalien",
+  "label": "Ort Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "other_languages",
+  "gruppe": "Personalien",
+  "label": "weitere Sprachen",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "place_of_birth",
+  "gruppe": "Personalien",
+  "label": "Geburtsort",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "plz",
+  "gruppe": "Personalien",
+  "label": "PLZ",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "plz_g",
+  "gruppe": "Personalien",
+  "label": "PLZ Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "plz_ort",
+  "gruppe": "Personalien",
+  "label": "PLZ Ort",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "religion",
+  "gruppe": "Personalien",
+  "label": "Religion",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "same-address-as-id",
+  "gruppe": "Personalien",
+  "label": "ID der Person, bei der die Person wohnt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "sprache",
+  "gruppe": "Personalien",
+  "label": "Umgangssprache",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "strasse",
+  "gruppe": "Personalien",
+  "label": "Strasse",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "strasse_g",
+  "gruppe": "Personalien",
+  "label": "Strasse Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "title",
+  "gruppe": "Personalien",
+  "label": "Titel",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "vorname",
+  "gruppe": "Personalien",
+  "label": "Vorname",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "vorname_name",
+  "gruppe": "Personalien",
+  "label": "Vorname Name",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "wohnkanton",
+  "gruppe": "Personalien",
+  "label": "Wohnkanton",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "email",
+  "gruppe": "Kontaktangaben",
+  "label": "E-Mail Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "email_privat",
+  "gruppe": "Kontaktangaben",
+  "label": "E-Mail privat",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "fax",
+  "gruppe": "Kontaktangaben",
+  "label": "Fax",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "fax_g",
+  "gruppe": "Kontaktangaben",
+  "label": "Fax Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "iban",
+  "gruppe": "Kontaktangaben",
+  "label": "IBAN",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "main_email_adress",
+  "gruppe": "Kontaktangaben",
+  "label": "Haupt-E-Mail-Adresse",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "natel",
+  "gruppe": "Kontaktangaben",
+  "label": "Mobiltelefon",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "natel_g",
+  "gruppe": "Kontaktangaben",
+  "label": "Mobiltelefon Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "postfach_g",
+  "gruppe": "Kontaktangaben",
+  "label": "Postfach Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "swift",
+  "gruppe": "Kontaktangaben",
+  "label": "BIC/SWIFT",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "telefon",
+  "gruppe": "Kontaktangaben",
+  "label": "Telefon",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "telefon_2",
+  "gruppe": "Kontaktangaben",
+  "label": "Telefon 2",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "telefon_g",
+  "gruppe": "Kontaktangaben",
+  "label": "Telefon Geschäft",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "website",
+  "gruppe": "Kontaktangaben",
+  "label": "Homepage",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "website_g",
+  "gruppe": "Kontaktangaben",
+  "label": "Homepage der Schule",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "accept_iodine_tablets",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Zustimmung Abgabe Jod-Tabletten",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "accident_insurance",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Unfallversicherung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "accident_insurance_number",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Policennummer Unfallversicherung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "activeMeasurements",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "aktive Massnahmen",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "blood_type",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Blutgruppe",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "dentist",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Zahnärztin/Zahnarzt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "diet_type",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Ernährungsform",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "eating_notes",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Weitere Bemerkungen (Ernährung)",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "emergency_phone",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Notfall-Telefon",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "emergency_phone_2",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Notfall-Telefon 2",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "emergency_phone_2_person",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Notfall-Telefon: Person 2",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "emergency_phone_person",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Notfall-Telefon: Person",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "family_doctor",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Hausärztin/Hausarzt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "fluoro_treatment",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Fluor-Behandlung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "general_allergies",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Allergien allgemein",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "has_food_allergies",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Lebensmittel-Allergien",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "has_food_intolerances",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Lebensmittel-Intoleranzen",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "health_insurance",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Krankenkasse",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "health_insurance_number",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Policennummer Krankenkasse",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "health_notes",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Weitere Bemerkungen (Gesundheit)",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "is_gluten_free",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "glutenfrei",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "is_lactose_free",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "laktosefrei",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "last_tetanus_vaccination",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "letzte Starrkrampf-Impfung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "medication",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "nimmt folgende Medikamente ein",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "medication_taking",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "Medikamenten-Einnahme",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "physical_handicaps",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "körperliche Beschwerden",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "psychological_problems",
+  "gruppe": "Gesundheit / Ernährung / Notfall",
+  "label": "psychische Probleme",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "business_email_mother",
+  "gruppe": "Mutter",
+  "label": "E-Mail Geschäft Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "care_of_mother",
+  "gruppe": "Mutter",
+  "label": "c/o-Adresszusatz Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "city_mother",
+  "gruppe": "Mutter",
+  "label": "Ort Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "civil_commune_name_mother",
+  "gruppe": "Mutter",
+  "label": "Politische Gemeinde Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "civil_status_date_mother",
+  "gruppe": "Mutter",
+  "label": "Zivilstandsdatum Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "civil_status_mother",
+  "gruppe": "Mutter",
+  "label": "Zivilstand Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "country_mother",
+  "gruppe": "Mutter",
+  "label": "Land Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "custodian_type_mother",
+  "gruppe": "Mutter",
+  "label": "Mutter: erziehungs-/informationsberechtigt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "entitled_to_pick_up_mother",
+  "gruppe": "Mutter",
+  "label": "Mutter: ist abholberechtigt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "first_name_last_name_mother",
+  "gruppe": "Mutter",
+  "label": "Vorname Name Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "first_name_mother",
+  "gruppe": "Mutter",
+  "label": "Vorname Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "gender_mother",
+  "gruppe": "Mutter",
+  "label": "Geschlecht Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "last_name_first_name_mother",
+  "gruppe": "Mutter",
+  "label": "Name Vorname Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "last_name_mother",
+  "gruppe": "Mutter",
+  "label": "Name Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "map_view_coordinate_mother",
+  "gruppe": "Mutter",
+  "label": "Kartenansicht: Koordinate Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "mobile_phone_mother",
+  "gruppe": "Mutter",
+  "label": "Mobiltelefon Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "password_mother",
+  "gruppe": "Mutter",
+  "label": "Passwort Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "private_email_mother",
+  "gruppe": "Mutter",
+  "label": "E-Mail privat Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "private_phone_1_mother",
+  "gruppe": "Mutter",
+  "label": "Telefon 1 Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "private_phone_2_mother",
+  "gruppe": "Mutter",
+  "label": "Telefon 2 Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "social_security_number_mother",
+  "gruppe": "Mutter",
+  "label": "AHV-Nummer Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "street_mother",
+  "gruppe": "Mutter",
+  "label": "Strasse Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "title_mother",
+  "gruppe": "Mutter",
+  "label": "Titel Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "username_mother",
+  "gruppe": "Mutter",
+  "label": "Benutzername Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "zip_city_mother",
+  "gruppe": "Mutter",
+  "label": "PLZ Ort Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "zip_mother",
+  "gruppe": "Mutter",
+  "label": "PLZ Mutter",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "business_email_father",
+  "gruppe": "Vater",
+  "label": "E-Mail Geschäft Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "care_of_father",
+  "gruppe": "Vater",
+  "label": "c/o-Adresszusatz Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "city_father",
+  "gruppe": "Vater",
+  "label": "Ort Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "civil_commune_name_father",
+  "gruppe": "Vater",
+  "label": "Politische Gemeinde Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "civil_status_date_father",
+  "gruppe": "Vater",
+  "label": "Zivilstandsdatum Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "civil_status_father",
+  "gruppe": "Vater",
+  "label": "Zivilstand Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "country_father",
+  "gruppe": "Vater",
+  "label": "Land Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "custodian_type_father",
+  "gruppe": "Vater",
+  "label": "Vater: erziehungs-/informationsberechtigt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "entitled_to_pick_up_father",
+  "gruppe": "Vater",
+  "label": "Vater: ist abholberechtigt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "first_name_father",
+  "gruppe": "Vater",
+  "label": "Vorname Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "first_name_last_name_father",
+  "gruppe": "Vater",
+  "label": "Vorname Name Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "gender_father",
+  "gruppe": "Vater",
+  "label": "Geschlecht Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "last_name_father",
+  "gruppe": "Vater",
+  "label": "Name Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "last_name_first_name_father",
+  "gruppe": "Vater",
+  "label": "Name Vorname Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "map_view_coordinate_father",
+  "gruppe": "Vater",
+  "label": "Kartenansicht: Koordinate Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "mobile_phone_father",
+  "gruppe": "Vater",
+  "label": "Mobiltelefon Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "password_father",
+  "gruppe": "Vater",
+  "label": "Passwort Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "private_email_father",
+  "gruppe": "Vater",
+  "label": "E-Mail privat Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "private_phone_1_father",
+  "gruppe": "Vater",
+  "label": "Telefon 1 Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "private_phone_2_father",
+  "gruppe": "Vater",
+  "label": "Telefon 2 Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "social_security_number_father",
+  "gruppe": "Vater",
+  "label": "AHV-Nummer Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "street_father",
+  "gruppe": "Vater",
+  "label": "Strasse Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "title_father",
+  "gruppe": "Vater",
+  "label": "Titel Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "username_father",
+  "gruppe": "Vater",
+  "label": "Benutzername Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "zip_city_father",
+  "gruppe": "Vater",
+  "label": "PLZ Ort Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "zip_father",
+  "gruppe": "Vater",
+  "label": "PLZ Vater",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "guardian_at_index_business_email",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Email (Geschäft)",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_care_of",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: c/o-Adresszusatz",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_city",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Ort",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_civil_commune_name",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Politische Gemeinde",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_civil_status",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Zivilstand",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_civil_status_date",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Zivilstand (Datum)",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_country",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Land",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_custodian_type",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: erziehungs-/informationsberechtigt",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_description_of_relationship",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Art des Bezugs",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_entitled_to_pick_up",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: abholberechtigt",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_first_name",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Vorname",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_first_name_last_name",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Vorname Nachname",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_last_name",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Nachname",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_last_name_first_name",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Nachname Vorname",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_map_view_coordinate",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Kartenansicht: Koordinate",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_password",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Passwort",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_private_email",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Email (privat)",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_private_phone_1",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Telefon 1",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_private_phone_2",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Telefon 2",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_private_phone_mobile",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Telefon Mobil",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_street",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Strasse",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_title",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Titel",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_username",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: Benutzername",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_zip_code",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: PLZ",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "guardian_at_index_zip_code_city",
+  "gruppe": "Bezugsperson (dynamisch)",
+  "label": "Bezugsperson: PLZ Ort",
+  "bezugsperson_waehlbar": true
+ },
+ {
+  "intern": "educators",
+  "gruppe": "Bezüge zu Personen",
+  "label": "gesetzliche Vertreter (z.B. Eltern)",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "has_older_siblings_in_active_classes",
+  "gruppe": "Bezüge zu Personen",
+  "label": "hat ältere Geschwister in aktiven Klassen",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "oldest_sibling_in_active_classes",
+  "gruppe": "Bezüge zu Personen",
+  "label": "älteste Schwester/ältester Bruder in aktiven Klassen",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "siblings",
+  "gruppe": "Bezüge zu Personen",
+  "label": "Geschwister",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "austritt",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Austrittsdatum",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "division",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Abteilung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "division_next_schoolyear",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Abteilung kommendes Schuljahr",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "eigentliche_klasse",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Jahrgangsstufe",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "eigentliche_klasse_plan",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Jahrgangsstufe kommendes SJ",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "eintritt",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Eintrittsdatum",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "entry_date_first_class",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Eintrittsdatum 1. Klasse",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "entry_date_kindergarden",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Eintrittsdatum Kindergarten",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "entry_date_secondary_school",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Eintrittsdatum Oberstufe",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "expected_admission_schoolyear",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Voraussichtlicher Eintritt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "expected_schoolclass_level",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Voraussichtliche Jahrgangsstufe",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "klassen_id",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Klasse",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "klassen_id_plan",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Klasse kommendes SJ",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "school_unit_current_school_year",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Schuleinheit aktuelles SJ",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "school_unit_next_school_year",
+  "gruppe": "Schul- und klassenbezogene Daten",
+  "label": "Schuleinheit kommendes SJ",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_1_f_lastname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson [V. Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_1_firstname_lastname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson [Vorname Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_1_lastname_firstname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson [Name Vorname]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_2_f_lastname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson B [V. Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_2_firstname_lastname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson B [Vorname Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_2_lastname_firstname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson B [Name Vorname]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_3_f_lastname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson C [V. Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_3_firstname_lastname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson C [Vorname Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_3_lastname_firstname",
+  "gruppe": "Klassenlehrpersonen",
+  "label": "Klassenlehrperson C [Name Vorname]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_1_next_schoolyear_f_lastname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson kommendes SJ [V. Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_1_next_schoolyear_firstname_lastname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson kommendes SJ [Vorname Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_1_next_schoolyear_lastname_firstname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson kommendes SJ [Name Vorname]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_2_next_schoolyear_f_lastname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson B kommendes SJ [V. Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_2_next_schoolyear_firstname_lastname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson B kommendes SJ [Vorname Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_2_next_schoolyear_lastname_firstname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson B kommendes SJ [Name Vorname]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_3_next_schoolyear_f_lastname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson C kommendes SJ [V. Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_3_next_schoolyear_firstname_lastname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson C kommendes SJ [Vorname Name]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "class_teacher_3_next_schoolyear_lastname_firstname",
+  "gruppe": "Klassenlehrpersonen kommendes SJ",
+  "label": "Klassenlehrperson C kommendes SJ [Name Vorname]",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "arrival_municipality_name",
+  "gruppe": "Aufenthalt",
+  "label": "Name Zuzugsgemeinde",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "arrival_timestamp",
+  "gruppe": "Aufenthalt",
+  "label": "Zuzugsdatum",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "departure_municipality_name",
+  "gruppe": "Aufenthalt",
+  "label": "Name Wegzugsgemeinde",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "departure_timestamp",
+  "gruppe": "Aufenthalt",
+  "label": "Wegzugsdatum",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "residence_permit",
+  "gruppe": "Aufenthalt",
+  "label": "Aufenthaltsbewilligung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "residence_permit_valid_from",
+  "gruppe": "Aufenthalt",
+  "label": "Aufenthaltsbewilligung gültig von",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "residence_permit_valid_until",
+  "gruppe": "Aufenthalt",
+  "label": "Aufenthaltsbewilligung gültig bis",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "benachrichtigung",
+  "gruppe": "Einstellungen",
+  "label": "Benachrichtigung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "messages_read_time_visible_for_other_users",
+  "gruppe": "Einstellungen",
+  "label": "Nachrichten: gelesen-Zeit sichtbar",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "messages_translation_language",
+  "gruppe": "Einstellungen",
+  "label": "Nachrichten: Zielsprache Übersetzung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "user_can_edit_password",
+  "gruppe": "Einstellungen",
+  "label": "Person kann das Passwort ändern",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "user_can_edit_username",
+  "gruppe": "Einstellungen",
+  "label": "Person kann den Benutzernamen ändern",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "ms_sds_password_6",
+  "gruppe": "Einstellungen",
+  "label": "MS Passwort 'Microsoft School Data Sync'",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "ms_sds_username_6",
+  "gruppe": "MS Dos",
+  "label": "MS Benutzername 'Microsoft School Data Sync'",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "additional_field_bista_former_school_location",
+  "gruppe": "Benutzerdefinierte Felder",
+  "label": "Schulort Vorjahr",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "additional_field_bista_is",
+  "gruppe": "Benutzerdefinierte Felder",
+  "label": "Integrierte Sonderschulung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "additional_field_bista_plan_stat",
+  "gruppe": "Benutzerdefinierte Felder",
+  "label": "Lehrplanstatus",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "additional_field_bista_special_school_commune",
+  "gruppe": "Benutzerdefinierte Felder",
+  "label": "abweichende Schulgemeinde (Sgem)",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "additional_field_specific_bista_school_type",
+  "gruppe": "Benutzerdefinierte Felder",
+  "label": "Bista-Code SA/Schulart",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "benutzername",
+  "gruppe": "Statistik",
+  "label": "Benutzername",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "counter",
+  "gruppe": "Statistik",
+  "label": "Zähler",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "created",
+  "gruppe": "Statistik",
+  "label": "Erstellung",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "foreign_id",
+  "gruppe": "Statistik",
+  "label": "Fremd-ID",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "id",
+  "gruppe": "Statistik",
+  "label": "Escola-ID",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "last_login",
+  "gruppe": "Statistik",
+  "label": "Letzter Login",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "logins",
+  "gruppe": "Statistik",
+  "label": "Anzahl Logins",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "password",
+  "gruppe": "Statistik",
+  "label": "Passwort",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "qr_code_data",
+  "gruppe": "Statistik",
+  "label": "QR-Code-Inhalt",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "roles",
+  "gruppe": "Statistik",
+  "label": "Rollen",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "studentNumber",
+  "gruppe": "Statistik",
+  "label": "SuS-Nummer",
+  "bezugsperson_waehlbar": false
+ },
+ {
+  "intern": "years_in_school",
+  "gruppe": "Statistik",
+  "label": "Anzahl Schuljahre",
+  "bezugsperson_waehlbar": false
+ }
+]

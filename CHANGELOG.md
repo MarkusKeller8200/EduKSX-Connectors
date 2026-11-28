@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Escola: Feldlisten `apis/escola/felder/` – Export 227 Felder (`EXPORT.md`), Import 150 Zielfelder und Escolas
+  Import-Feldliste aus dem Support-Artikel mit Abgleich (`IMPORT.md`), maschinenlesbar als JSON
 - Escola: `apis/escola/FELDER.md` – alle speicherbaren Felder live erhoben (API 100, Import 150, Export 92 je Person)
   mit Zuordnung API ↔ Import ↔ Export
 - Testplattform 0.3.0: Seite «Dokumentation» je API (`#/doku/<api>`) mit Endpunkten nach Themen, Parametern und
