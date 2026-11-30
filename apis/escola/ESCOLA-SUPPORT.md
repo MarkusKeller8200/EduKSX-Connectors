@@ -22,7 +22,7 @@ importiert und Feld für Feld mit dem Export verglichen; den Abbruch durch schri
 |---|---|
 | **Frage** | Import direkt in die Klasse und Transfer gelten ab Importtag; nötig wäre ab Schuljahresbeginn (1.8.) bzw. Eintrittsdatum. Transfer erlaubt kein vergangenes Datum, nur nachträglich je Person in der Schullaufbahn. Lässt sich das Datum beim Import oder Sammeltransfer setzen? Wunsch: Importfelder «Klasse» und «Klasse ab» pro Zeile (ein Import für alle Klassen). |
 | **Escola** | Eine neue Klassenzuordnung im laufenden Schuljahr beginnt am Tag der Erfassung. Bei einer Migration der Schullaufbahnen aus CMI Schule durch Escola würden die Schullaufbahnen bis Sommer 2027 ohnehin überschrieben. Sonst kann Escola die Schullaufbahnen nach dem Import per SQL gesammelt anpassen. |
-| **Stand** | Bleibt so. Wir korrigieren über die API: `POST /klassen/{id}/klassenbeginn` bzw. `PUT /schueler/{id}/klasse/beginn` (L19, live geprüft). Alternative: SQL-Anpassung durch Escola nach dem Import anfragen. Wunsch «Klasse»/«Klasse ab» pro Zeile nicht beantwortet. |
+| **Stand** | Bleibt so. Entscheid 30.11.2026: keine Migration durch Escola, wir korrigieren nach jedem Klassen-Import über die API (`POST /klassen/{id}/klassenbeginn`, L19, live geprüft). Wunsch «Klasse»/«Klasse ab» pro Zeile nicht beantwortet. |
 
 ## 3. Weitere Beobachtungen
 
@@ -48,11 +48,20 @@ importiert und Feld für Feld mit dem Export verglichen; den Abbruch durch schri
 | Datei-Upload statt Zwischenablage geplant? | Heute nur Zwischenablage. Ein neuer Import mit Datei-Upload ist geplant, ohne Zeithorizont. |
 | Sammeltransfer mit Datum? | Gibt es: Klasse unter «Schüler:innen (Klassen)» öffnen → Schüler:innen anhaken → Aktion «SuS in eine Klasse transferieren (aktuelles SJ)» → bei «Klassenwechsel ab» das Datum setzen. |
 
-## Offen bzw. für die Übernahme zu beachten
+## Entscheid und Vorgehen für die Übernahme (30.11.2026)
 
-- **Klassenbeginn:** nach dem Import über die API korrigieren (`POST /klassen/{id}/klassenbeginn`) oder Escola um die
-  SQL-Anpassung bitten; klären, ob Escola die Schullaufbahnen aus CMI migriert (dann überschreibt Escola bis Sommer 2027).
+**Keine Migration durch Escola.** Wir importieren die Daten selbst:
+
+1. Die Schule bereitet **pro Klasse eine Importdatei** auf (Spaltennamen gemäss [`felder/IMPORT.md`](felder/IMPORT.md),
+   Berechtigung als «EB»/«IB»/«Keine», Ja/Nein-Felder als ja/nein).
+2. Claude importiert jede Datei in Escola: «Schüler:innen (Klassen)» → Klasse wählen → Import → ERGÄNZEN →
+   Zwischenablage → Zuordnung prüfen → «Daten importieren»; danach Stichprobe gegen die Datei.
+3. Direkt danach Klassenbeginn korrigieren: `POST /klassen/{id}/klassenbeginn` (Schuljahresbeginn bzw. Eintrittsdatum),
+   weil Escola die Klasse ab dem Importtag setzt. Die SQL-Anpassung durch Escola brauchen wir damit nicht.
+
+Dabei zu beachten:
 - **Jahrgangsstufe kommendes SJ:** erst setzen, wenn die SuS im kommenden SJ in einer Klasse ist, oder die Escola-Funktion
   zum Erhöhen der Jahrgangsstufen nutzen.
-- **Berechtigung bestehender Vertreter:innen:** nur mit ÜBERSCHREIBEN änderbar.
-- **Wunsch «Klasse» / «Klasse ab» pro Zeile:** von Escola nicht beantwortet.
+- **Berechtigung bestehender Vertreter:innen** (z. B. Geschwister in einer schon importierten Klasse): nur mit
+  ÜBERSCHREIBEN änderbar.
+- **Wunsch «Klasse» / «Klasse ab» pro Zeile:** von Escola nicht beantwortet; mit einer Datei pro Klasse nicht nötig.

@@ -408,6 +408,9 @@ curl -X POST 'localhost:8080/klassen/120/klassenbeginn?probelauf=true' … -d '{
 
 Anfrage an Escola mit allen Antworten und unserem Stand: [`ESCOLA-SUPPORT.md`](ESCOLA-SUPPORT.md).
 
+**Entscheid 30.11.2026:** keine Migration durch Escola. Die Schule bereitet pro Klasse eine Importdatei auf, Claude importiert sie
+und korrigiert danach den Klassenbeginn über die API (Ablauf: [`ESCOLA-SUPPORT.md`](ESCOLA-SUPPORT.md) › Entscheid).
+
 Der Massenimport läuft in Escola selbst (nicht über die API): Personen → Gruppe wählen → „Import“ → ERGÄNZEN/ÜBERSCHREIBEN →
 Excel-Zeilen **inkl. Kopfzeile in ein Textfeld einfügen** (kein Datei-Upload) → Spaltenzuordnung → „Daten importieren“.
 Die Datei dafür erzeugt der CMI-Converter (`cmi2escola.py`, Claude-Projekt ESCOLA: `cmi-escola-converter.md`).

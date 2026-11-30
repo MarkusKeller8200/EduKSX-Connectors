@@ -23,7 +23,7 @@ Test-Arbeitsgruppe TEST 3).
 | WF-08 | Schüler:in wechselt die Klasse ab Datum | ✅ | ✔️ 28.11.2026 | – |
 | WF-09 | Schüler:in verlässt die Schule zum Zeitpunkt X | ✅ | ✔️ 28.11.2026 | Zurücknehmen: Wegzug ausdrücklich leeren |
 | WF-10 | Schüler:in zieht um | ✅ | ✔️ 28.11.2026 | Ausführung ab Datum: IDA/CONNECT (L5); gemeinsame Adresse mit Eltern |
-| WF-11 | Massenimport Schüler:innen und Eltern (Einschulung) | ⚠️ | ◐ | Import in Escola per Zwischenablage, live getestet 24.11.2026, Escola-Korrekturen nachgeprüft 27.11.2026 ✔️; Klassenbeginn ✅ `POST /klassen/{id}/klassenbeginn` (L19); Upload über die API offen ([#2](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/2)) |
+| WF-11 | Massenimport Schüler:innen und Eltern (Einschulung) | ⚠️ | ◐ | Entscheid 30.11.2026: Importdatei pro Klasse, Import durch Claude, danach Klassenbeginn per API; Import in Escola per Zwischenablage, live getestet 24.11.2026, Escola-Korrekturen nachgeprüft 27.11.2026 ✔️; Klassenbeginn ✅ `POST /klassen/{id}/klassenbeginn` (L19); Upload über die API offen ([#2](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/2)) |
 | WF-12 | Übertrittsformular ins Schülerdossier | ❌ | – | Dokumente ablegen ([#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3)) |
 | WF-13 | Klasseneinteilung durch die Schulleitung, Kontrolle | ✅ | 🧪 | Einteilung im Escola-Tool; Kontrolle `GET /klassenlisten` |
 | WF-14 | App-Zugang für Eltern, Nachfassen | ⚠️ | 🧪 | Eltern je Klasse ✅ `GET /klassen/{id}/eltern`; App-Status ([#4](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/4)) |
