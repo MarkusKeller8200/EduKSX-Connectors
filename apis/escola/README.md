@@ -406,6 +406,8 @@ curl -X POST 'localhost:8080/klassen/120/klassenbeginn?probelauf=true' … -d '{
 
 ### Personenimport von Escola (WF-11, Tests 24.11.2026, Nachprüfung 27.11.2026)
 
+Anfrage an Escola mit allen Antworten und unserem Stand: [`ESCOLA-SUPPORT.md`](ESCOLA-SUPPORT.md).
+
 Der Massenimport läuft in Escola selbst (nicht über die API): Personen → Gruppe wählen → „Import“ → ERGÄNZEN/ÜBERSCHREIBEN →
 Excel-Zeilen **inkl. Kopfzeile in ein Textfeld einfügen** (kein Datei-Upload) → Spaltenzuordnung → „Daten importieren“.
 Die Datei dafür erzeugt der CMI-Converter (`cmi2escola.py`, Claude-Projekt ESCOLA: `cmi-escola-converter.md`).
@@ -437,12 +439,13 @@ Die Datei dafür erzeugt der CMI-Converter (`cmi2escola.py`, Claude-Projekt ESCO
 - **Adresse neuer SuS:** andere Strasse als Vertreter 1 → „Eigene Adresse“; gleiche Strasse → mit Vertreter 1 verknüpft
   (zieht beim Umzug mit). Bis 26.11.2026 bekamen neue SuS immer die Adresse von Vertreter 1.
 - **ÜBERSCHREIBEN** ändert nur die Spalten der Datei; nicht enthaltene Felder (Gesundheit, Adresse, Geschäft) bleiben.
-- **Klassenbeginn = Importtag** (von Escola so gewollt) → danach `POST /klassen/{id}/klassenbeginn`.
+- **Klassenbeginn = Importtag** (von Escola so gewollt) → danach `POST /klassen/{id}/klassenbeginn`; Escola bietet
+  alternativ an, die Schullaufbahnen nach dem Import per SQL gesammelt anzupassen.
 - **So gewollt** (Antwort Escola 27.11.2026): Wohnt die SuS bei Vertreter 1, zeigt Escola dessen ganzen Adressblock inkl.
   c/o → c/o in „Vertreter 1 c/o Adresszusatz“; der eigene c/o bleibt gespeichert und erscheint mit „Eigene Adresse“.
   Der alternative Name ist der Rufname in Escola, Zeugnisse nutzen den amtlichen Namen. „Jahrgangsstufe/Abteilung
   (SJ kommendes)“ wird nur gesetzt, wenn die SuS im kommenden SJ schon in einer Klasse ist.
-- **Mengen** (Escola): keine feste Grenze; empfohlen SuS klassenweise, Personal in Batches bis 200. Datei-Upload gibt
+- **Mengen** (Escola): keine feste Grenze (technisch etwa ab 10'000 Zellen Schluss); empfohlen SuS klassenweise, Personal in Batches bis 200. Datei-Upload gibt
   es nicht (nur Zwischenablage), ein neuer Import ist ohne Termin geplant. Sammeltransfer mit Datum: Klasse unter
   „Schüler:innen (Klassen)“ → SuS anhaken → „SuS in eine Klasse transferieren (aktuelles SJ)“ → „Klassenwechsel ab“.
 - Escola prüft die **AHV-Prüfziffer**: ungültige Nummern werden nicht übernommen (Meldung mit Namen), die Person wird angelegt.
