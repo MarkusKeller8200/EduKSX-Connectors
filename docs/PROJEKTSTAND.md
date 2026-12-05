@@ -1,5 +1,9 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-05: Deepsign-API 0.1.0 (`apis/deepsign`, Branch `funktion/deepsign`, nicht gemergt) nach
+> öffentlicher Doku gebaut – Tests nur gegen nachgebautes Deepsign, keine echten Aufrufe. Offene Punkte Z1–Z10 in
+> `apis/deepsign/README.md` › ZU PRÜFEN. Issue legt der Projektverantwortliche an (gh hier ohne Token).
+>
 > Stand 2026-11-28 (01:00): Escola-API 1.19.0 (Branch `funktion/escola-erkundung-28-11`, PR): Erkundung der offenen
 > Issues im Browser, nur lesend – Dokumente (#3), App-Status (#4), Absenzen (#9), Stundenplan Arbeitsgruppen (#13)
 > eingebaut; #11 braucht eine Test-Zuordnung, #5/#7 Rundgang bzw. Antwort Escola. Escola hat ausser H_A1a noch keine SuS.

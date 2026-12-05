@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Deepsign-API 0.1.0 (`apis/deepsign`, Port 8083): PDFs über Deepsign fortgeschritten unterschreiben lassen
+  (AES, ZertES) – anlegen mit Unterzeichnenden und Feldern, starten, Status (höchstens alle 15 Min.), erinnern,
+  zurückziehen, signiertes PDF, löschen (`DEEPSIGN_LOESCHEN`), Webhook mit HMAC; Protokolle ohne Personendaten;
+  nach öffentlicher Doku, Tests gegen nachgebautes Deepsign, nicht live. Workflow WF-28
 - Escola: `ESCOLA-SUPPORT.md` – Anfrage zum Personenimport mit Escolas Antworten und unserem Stand
 - Escola: `felder/EXPORT.md` und `export.json` je Exportfeld mit API-Aufruf zum Lesen und Schreiben (204 lesbar, 173 schreibbar)
 - Escola: Feldlisten `apis/escola/felder/` – Export 227 Felder (`EXPORT.md`), Import 150 Zielfelder und Escolas

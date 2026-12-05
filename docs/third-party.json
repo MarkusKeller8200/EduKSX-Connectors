@@ -12,7 +12,9 @@
   },
   "items": [
     {"id": "app", "group": "app", "name": "EduKSX-Connectors", "use": "Dieses Projekt", "license": "–", "url": "https://github.com/MarkusKeller8200/eduksx-connectors"},
-    {"id": "python-multipart", "group": "laufzeit", "name": "python-multipart", "use": "Datei-Upload der CMI-API (FastAPI-Formulare)", "license": "Apache-2.0", "url": "https://github.com/Kludex/python-multipart"},
+    {"id": "python-multipart", "group": "laufzeit", "name": "python-multipart", "use": "Datei-Upload der CMI- und der Deepsign-API (FastAPI-Formulare)", "license": "Apache-2.0", "url": "https://github.com/Kludex/python-multipart"},
+    {"id": "deepsign", "group": "dienst", "name": "Deepsign / DeepCloud (DeepCloud AG)", "use": "Fremdsystem der Deepsign-API (digitale Unterschrift AES/ZertES)", "license": "proprietär (Vertrag der Schule)", "url": "https://www.deepcloud.swiss"},
+    {"id": "deepsign-api-docs", "group": "vorlage", "name": "Deepsign API-Dokumentation", "use": "Beschreibung der Deepsign-API (nur gelesen, nicht kopiert)", "license": "proprietär (öffentlich lesbar)", "url": "https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html"},
     {"id": "cmi-cloud", "group": "dienst", "name": "CMI Cloud / CMI-Proxy (CM Informatik AG)", "use": "Fremdsystem der CMI-API", "license": "proprietär (Vertrag der Schule)", "url": "https://cmiag.ch"},
     {"id": "cmi-connector-swagger", "group": "vorlage", "name": "CMI Power-Platform-Connector, apiDefinition.swagger.json", "use": "Beschreibung der CMI-API (nur gelesen, nicht kopiert)", "license": "MIT (Repository microsoft/PowerPlatformConnectors)", "url": "https://github.com/microsoft/PowerPlatformConnectors/tree/dev/certified-connectors/CM%20Informatik%20AG"}
   ]
