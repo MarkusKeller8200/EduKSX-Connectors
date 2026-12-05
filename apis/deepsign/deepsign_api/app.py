@@ -1,0 +1,566 @@
+"""Deepsign-API: digitale Unterschriften (AES nach ZertES) über Deepsign (DeepCloud AG) für registry und weitere
+EduKSX-Module.
+
+Ablauf: PDF mit Unterzeichnenden und Unterschriftsfeldern hochladen (Entwurf) → starten → Status verfolgen (Webhook
+und Polling höchstens alle 15 Minuten) → signiertes PDF holen → bei Deepsign löschen bzw. zurückziehen.
+
+Lesen ist immer erlaubt. Schreiben nur mit DEEPSIGN_SCHREIBEN=1 und API-Key, Löschen zusätzlich mit
+DEEPSIGN_LOESCHEN=1; jeder schreibende Aufruf kennt `?probelauf=true` und liest danach zur Kontrolle neu.
+Protokolle enthalten keine Personendaten (keine Namen, E-Mail-Adressen, Mobilnummern, keine documentUrl).
+Regeln: docs/konventionen.md.
+
+Start:  uvicorn deepsign_api.app:app --port 8083
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import re
+import time
+from collections import deque
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, ValidationError
+
+from .client import (EREIGNISSE, MAX_BYTES, AnmeldungFehlt, DeepsignClient, DeepsignConfig, DeepsignFehler,
+                     NichtGefunden, ZuVieleAnfragen, signatur_gueltig)
+
+PRAEFIX = "DEEPSIGN_"
+VERSION = json.loads((Path(__file__).resolve().parent.parent / "api.json").read_text(encoding="utf-8"))["version"]
+log = logging.getLogger("deepsign_api")
+
+
+def _env(name: str, standard: str = "") -> str:
+    return os.environ.get(PRAEFIX + name, standard)
+
+
+API_KEY = _env("API_KEY")
+SCHREIBEN = _env("SCHREIBEN", "0") == "1"
+LOESCHEN = _env("LOESCHEN", "0") == "1"
+ABSENDER = _env("ABSENDER", "Sekundarschule Bülach")      # initiatorAliasName (in den Einladungen sichtbar)
+MAIL = _env("MAIL", "others")                              # sendMail: all | others | none
+WEBHOOK_URL = _env("WEBHOOK_URL")                          # Vorgabe für callbackUrl (leer = kein Webhook)
+WEBHOOK_SECRET = _env("WEBHOOK_SECRET")                    # callbackSecret, prüft auch POST /webhook
+POLL_SEKUNDEN = int(float(_env("POLL_MINUTEN", "15")) * 60)
+
+STATUS_DE = {"draft": "entwurf", "in-progress": "zur_unterschrift", "signed": "unterschrieben",
+             "withdrawn": "zurueckgezogen", "rejected": "abgelehnt"}
+SIGNEE_DE = {"on-hold": "wartet", "pending": "eingeladen", "in-progress": "in_bearbeitung",
+             "signed": "unterschrieben", "rejected": "abgelehnt"}
+AHV = re.compile(r"756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}")
+MAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+ID_RE = re.compile(r"^[A-Za-z0-9-]{1,64}$")
+
+
+def config_aus_env() -> DeepsignConfig:
+    cfg = DeepsignConfig(client_id=_env("CLIENT_ID"), client_secret=_env("CLIENT_SECRET"),
+                         benutzer=_env("BENUTZER"), passwort=_env("PASSWORT"), timeout=float(_env("TIMEOUT", "60")))
+    if _env("BASE_URL"):
+        cfg.base_url = _env("BASE_URL")
+    if _env("TOKEN_URL"):
+        cfg.token_url = _env("TOKEN_URL")
+    return cfg
+
+
+_client: DeepsignClient | None = None
+# Zwischenspeicher je Dokument: (Zeitpunkt, Zusammenfassung) – Polling höchstens alle POLL_SEKUNDEN
+_status_cache: dict[str, tuple[float, dict]] = {}
+_ereignisse: deque[dict] = deque(maxlen=1000)
+
+
+def client() -> DeepsignClient:
+    global _client
+    if _client is None:
+        _client = DeepsignClient(config_aus_env())
+    if not _client.konfiguriert:
+        raise HTTPException(501, f"Deepsign nicht eingerichtet ({PRAEFIX}CLIENT_ID, {PRAEFIX}CLIENT_SECRET, "
+                                 f"{PRAEFIX}BENUTZER, {PRAEFIX}PASSWORT in .env setzen, siehe .env.example)")
+    return _client
+
+
+def api_key_pruefen(request: Request, x_api_key: str | None = Header(None)):
+    if request.url.path == "/webhook":  # Deepsign kennt den API-Key nicht; dort gilt die HMAC-Signatur
+        return
+    if API_KEY and x_api_key != API_KEY:
+        raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
+
+
+def schreib_check(probelauf: bool = False):
+    if probelauf:
+        return
+    if not SCHREIBEN:
+        raise HTTPException(403, f"Schreiben ist deaktiviert ({PRAEFIX}SCHREIBEN=1 setzen)")
+    if not API_KEY:
+        raise HTTPException(403, f"Zum Schreiben muss {PRAEFIX}API_KEY gesetzt sein")
+
+
+def _id_pruefen(dokument_id: str) -> str:
+    if not ID_RE.match(dokument_id):
+        raise HTTPException(400, "ungültige Dokument-ID")
+    return dokument_id
+
+
+THEMEN = [
+    {"name": "Status", "description": "Version, Einrichtung und Schalter der API."},
+    {"name": "Dokumente", "description": "PDF zur Unterschrift hochladen, Status lesen, signiertes PDF holen."},
+    {"name": "Unterschrift", "description": "Starten, erinnern, zurückziehen und löschen bei Deepsign."},
+    {"name": "Webhook", "description": "Benachrichtigungen von Deepsign (HMAC-geprüft) und deren Abruf."},
+]
+
+app = FastAPI(title="Deepsign-API", version=VERSION, dependencies=[Depends(api_key_pruefen)], openapi_tags=THEMEN,
+              description="Deepsign (DeepCloud AG): PDFs fortgeschritten (AES, ZertES) unterschreiben lassen. "
+                          "Schreiben mit `?probelauf=true` testen. Nicht live geprüft.")
+
+
+@app.exception_handler(AnmeldungFehlt)
+def _anmeldung(_, e):
+    return JSONResponse({"detail": str(e)}, status_code=401)
+
+
+@app.exception_handler(NichtGefunden)
+def _fehlt(_, e):
+    return JSONResponse({"detail": "Bei Deepsign nicht gefunden"}, status_code=404)
+
+
+@app.exception_handler(ZuVieleAnfragen)
+def _zu_viele(_, e):
+    return JSONResponse({"detail": str(e)}, status_code=429, headers={"Retry-After": str(POLL_SEKUNDEN)})
+
+
+@app.exception_handler(DeepsignFehler)
+def _ds_fehler(_, e: DeepsignFehler):
+    status = 409 if e.status == 409 else 502 if e.status >= 500 else 400
+    return JSONResponse({"detail": f"Deepsign: {e}", "status_deepsign": e.status}, status_code=status)
+
+
+# ================================================================ Modelle
+
+class Position(BaseModel):
+    seite: int = Field(1, ge=1, description="Seite (ab 1)", examples=[1])
+    x: float = Field(..., ge=0, description="Abstand vom linken Rand (Einheit laut Deepsign, ZU PRÜFEN)",
+                     examples=[60])
+    y: float = Field(..., ge=0, description="Abstand vom oberen Rand (ZU PRÜFEN)", examples=[700])
+    breite: float = Field(..., gt=0, examples=[180])
+    hoehe: float = Field(..., gt=0, examples=[50])
+
+
+class Unterzeichnende(BaseModel):
+    email: str = Field(..., max_length=254, description="E-Mail für die Einladung (nur erfundene in Tests)",
+                       examples=["lea.muster@sekbuelach.example"])
+    reihenfolge: int = Field(1, ge=1, le=50, description="signOrder: kleinere zuerst, gleiche parallel",
+                             examples=[1])
+    position: Position | None = Field(None, description="Unterschriftsfeld (autographPosition); leer = Deepsign "
+                                                        "bzw. vordefinierte Felder")
+
+
+class Auftrag(BaseModel):
+    titel: str = Field(..., min_length=3, max_length=120,
+                       description="Neutraler Titel ohne Namen (wird Dateiname und Dokumentname bei Deepsign)",
+                       examples=["Übertrittsformular Sek Bülach – Ref. 3F2A"])
+    referenz: str | None = Field(None, max_length=64, description="Eigene Referenz (z. B. UUID aus registry), "
+                                                                  "nur in der Antwort", examples=["3f2a9c1e"])
+    modus: Literal["advanced", "qualified"] = Field("advanced", description="signatureMode (AES = advanced)")
+    rechtsraum: Literal["zertes", "eidas"] = Field("zertes", description="jurisdiction")
+    unterzeichnende: list[Unterzeichnende] = Field(..., min_length=1, max_length=20)
+    starten: bool = Field(False, description="nach dem Anlegen gleich starten (Einladungen gehen hinaus)")
+    vordefinierte_felder: bool = Field(False, description="scanPredefined: Unterschriftsfelder im PDF verwenden")
+    webhook_url: str | None = Field(None, description="callbackUrl (https), übersteuert DEEPSIGN_WEBHOOK_URL",
+                                    examples=["https://registry.example/webhooks/deepsign/abc"])
+
+
+AUFTRAG_BEISPIEL = json.dumps({
+    "titel": "Übertrittsformular Sek Bülach – Ref. 3F2A", "referenz": "3f2a9c1e", "modus": "advanced",
+    "rechtsraum": "zertes", "starten": False,
+    "unterzeichnende": [
+        {"email": "klp.muster@sekbuelach.example", "reihenfolge": 1,
+         "position": {"seite": 2, "x": 60, "y": 700, "breite": 180, "hoehe": 50}},
+        {"email": "lea.muster@example.org", "reihenfolge": 2,
+         "position": {"seite": 2, "x": 300, "y": 700, "breite": 180, "hoehe": 50}}]}, ensure_ascii=False)
+
+
+# ================================================================ Hilfen
+
+def _zusammenfassung(d: dict) -> dict:
+    """Details von Deepsign ohne Personendaten und ohne documentUrl. Feldnamen der Signees: ZU PRÜFEN."""
+    status = d.get("documentStatus")
+    unterzeichnende = []
+    for s in d.get("signees") or []:
+        ss = s.get("signStatus") or s.get("status")
+        unterzeichnende.append({"signee_id": s.get("signeeId") or s.get("id"), "reihenfolge": s.get("signOrder"),
+                                "status": SIGNEE_DE.get(ss, ss), "status_deepsign": ss})
+    return {"dokument_id": d.get("documentId"), "titel": d.get("documentName"), "status": STATUS_DE.get(status, status),
+            "status_deepsign": status, "erstellt": d.get("creationTime"), "unterzeichnende": unterzeichnende}
+
+
+def _lesen(dokument_id: str, frisch: bool = True) -> tuple[dict, dict | None]:
+    """Zusammenfassung (und bei frischem Lesen die Details). Ohne `frisch` aus dem Zwischenspeicher, solange
+    jünger als POLL_SEKUNDEN und kein Webhook dazwischenkam."""
+    jetzt = time.time()
+    if not frisch and dokument_id in _status_cache:
+        zeit, z = _status_cache[dokument_id]
+        if jetzt - zeit < POLL_SEKUNDEN:
+            return {**z, "zwischengespeichert": True, "gelesen": _iso(zeit),
+                    "naechste_abfrage_ab": _iso(zeit + POLL_SEKUNDEN)}, None
+    d = client().dokument(dokument_id)
+    z = _zusammenfassung(d)
+    _status_cache[dokument_id] = (jetzt, z)
+    return {**z, "zwischengespeichert": False, "gelesen": _iso(jetzt)}, d
+
+
+def _iso(t: float) -> str:
+    return datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="seconds")
+
+
+def _dateiname(titel: str) -> str:
+    name = re.sub(r"[\\/:*?\"<>|\r\n\t]+", " ", titel).strip()
+    return re.sub(r"\s+", " ", name)[:120] + ".pdf"
+
+
+def _auftrag_lesen(text: str) -> Auftrag:
+    try:
+        return Auftrag.model_validate_json(text)
+    except ValidationError as e:
+        # nur Ort und Art des Fehlers, nie die Eingabewerte (E-Mail-Adressen) zurückgeben
+        raise HTTPException(422, [{"loc": list(f["loc"]), "msg": f["msg"]} for f in e.errors()])
+
+
+def _auftrag_pruefen(a: Auftrag, inhalt: bytes) -> list[str]:
+    f = []
+    if not inhalt:
+        f.append("PDF fehlt oder ist leer")
+    elif not inhalt.startswith(b"%PDF-"):
+        f.append("Datei ist kein PDF")
+    if len(inhalt) > MAX_BYTES:
+        f.append("PDF grösser als 40 MB (Grenze von Deepsign)")
+    if "@" in a.titel or AHV.search(a.titel):
+        f.append("Titel muss neutral sein (keine E-Mail-Adresse, keine AHV-Nummer)")
+    if a.referenz is not None and not ID_RE.match(a.referenz):
+        f.append("referenz: nur Buchstaben, Ziffern und Bindestrich")
+    mails = [u.email.strip().lower() for u in a.unterzeichnende]
+    if any(not MAIL_RE.match(m) for m in mails):
+        f.append("unterzeichnende: ungültige E-Mail-Adresse")
+    if len(set(mails)) != len(mails):
+        f.append("unterzeichnende: gleiche E-Mail-Adresse mehrfach")
+    url = a.webhook_url or WEBHOOK_URL
+    if url and not url.startswith("https://"):
+        f.append("webhook_url muss mit https:// beginnen")
+    if url and not WEBHOOK_SECRET:
+        f.append(f"Webhook verlangt {PRAEFIX}WEBHOOK_SECRET")
+    return f
+
+
+def _daten(a: Auftrag) -> dict:
+    """`data`-Teil für POST /documents/file."""
+    d = {"initiatorAliasName": ABSENDER, "sendMail": MAIL, "signatureMode": a.modus, "jurisdiction": a.rechtsraum,
+         "scanPredefined": a.vordefinierte_felder}
+    url = a.webhook_url or WEBHOOK_URL
+    if url:
+        d.update(callbackUrl=url, callbackSecret=WEBHOOK_SECRET, callbackEventTypes=list(EREIGNISSE))
+    return d
+
+
+def _signee(u: Unterzeichnende) -> dict:
+    s: dict = {"email": u.email.strip(), "signOrder": u.reihenfolge}
+    if u.position:
+        p = u.position
+        s["autographPosition"] = {"pageNumber": p.seite, "x": p.x, "y": p.y, "width": p.breite, "height": p.hoehe}
+    return s
+
+
+def _schritt(name: str, ok: bool, **mehr) -> dict:
+    return {"schritt": name, "ok": ok, **mehr}
+
+
+# ================================================================ Status
+
+@app.get("/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe")
+def status():
+    z = _client.zaehler if _client else None
+    return {"ok": True, "version": VERSION, "konfiguriert": (_client.cfg if _client else config_aus_env()).vollstaendig,
+            "schreiben": SCHREIBEN, "loeschen": LOESCHEN, "api_key": bool(API_KEY),
+            "webhook": {"url_vorgabe": bool(WEBHOOK_URL), "geheimnis": bool(WEBHOOK_SECRET)},
+            "poll_minuten": POLL_SEKUNDEN / 60, "mail": MAIL,
+            "aufrufe": {"lesen": z.lesen, "schreiben": z.schreiben} if z else {"lesen": 0, "schreiben": 0}}
+
+
+# ================================================================ Dokumente
+
+@app.post("/dokumente", tags=["Dokumente"], status_code=201,
+          summary="PDF zur Unterschrift anlegen (Entwurf, Unterzeichnende, optional starten)",
+          openapi_extra={"x-eduksx": {"note": "Legt bei Deepsign einen Entwurf an und fügt die Unterzeichnenden "
+                                              "hinzu; mit «starten» gehen die Einladungen per E-Mail hinaus. Scheitert "
+                                              "ein Schritt, wird der Entwurf wieder gelöscht."}})
+def dokument_anlegen(datei: UploadFile = File(..., description="PDF, höchstens 40 MB, ohne AHV-Nummer"),
+                     auftrag: str = Form(..., description="Auftrag als JSON (titel, unterzeichnende, …)",
+                                         examples=[AUFTRAG_BEISPIEL]),
+                     probelauf: bool = Query(False, description="nur prüfen, nichts an Deepsign senden"),
+                     _=Depends(schreib_check)):
+    a = _auftrag_lesen(auftrag)
+    inhalt = datei.file.read(MAX_BYTES + 1)
+    fehler = _auftrag_pruefen(a, inhalt)
+    if fehler:
+        raise HTTPException(400, {"meldung": "Eingabe ungültig – nichts an Deepsign gesendet", "fehler": fehler})
+    plan = {"titel": a.titel, "dateiname": _dateiname(a.titel), "referenz": a.referenz, "bytes": len(inhalt),
+            "sha256": hashlib.sha256(inhalt).hexdigest(), "modus": a.modus, "rechtsraum": a.rechtsraum,
+            "webhook": bool(a.webhook_url or WEBHOOK_URL), "starten": a.starten,
+            "unterzeichnende": [{"nr": i + 1, "reihenfolge": u.reihenfolge, "position": bool(u.position)}
+                                for i, u in enumerate(a.unterzeichnende)]}
+    aufrufe = ["POST /documents/file"] + ["POST /documents/{id}/signees"] * len(a.unterzeichnende)
+    if a.starten:
+        aufrufe += ["PUT /documents/{id}/start", "GET /documents/{id}"]
+    if probelauf:
+        return JSONResponse({"probelauf": True, **plan, "aufrufe": aufrufe}, status_code=200)
+
+    c = client()
+    d = c.hochladen(plan["dateiname"], inhalt, _daten(a))
+    dok_id = str(d.get("documentId") or "")
+    if not dok_id:
+        raise HTTPException(502, "Deepsign hat keine documentId zurückgegeben")
+    schritte = [_schritt("hochladen", True, dokument_id=dok_id)]
+    ergebnis = []
+    for i, u in enumerate(a.unterzeichnende):
+        try:
+            s = c.unterzeichnende_hinzufuegen(dok_id, _signee(u))
+        except (DeepsignFehler, NichtGefunden) as e:
+            schritte.append(_schritt("unterzeichnende", False, nr=i + 1, fehler=str(e)))
+            schritte.append(_rueckbau(c, dok_id))
+            return JSONResponse({"probelauf": False, "vollstaendig": False, **plan, "dokument_id": dok_id,
+                                 "schritte": schritte}, status_code=409)
+        ergebnis.append({"nr": i + 1, "signee_id": s.get("signeeId"), "reihenfolge": u.reihenfolge,
+                         "status": SIGNEE_DE.get(s.get("signStatus"), s.get("signStatus"))})
+        schritte.append(_schritt("unterzeichnende", True, nr=i + 1))
+    antwort = {"probelauf": False, **plan, "dokument_id": dok_id, "unterzeichnende": ergebnis}
+    if a.starten:
+        schritte += _starten(c, dok_id)
+    else:
+        z, _ = _lesen(dok_id)
+        ok = z["status_deepsign"] == "draft"
+        schritte.append(_schritt("kontrolle", ok, status=z["status"]))
+    antwort.update(status=_status_cache[dok_id][1]["status"], schritte=schritte,
+                   vollstaendig=all(s["ok"] for s in schritte))
+    log.info("Dokument %s angelegt (%d Unterzeichnende, gestartet: %s)", dok_id, len(ergebnis), a.starten)
+    return JSONResponse(antwort, status_code=201 if antwort["vollstaendig"] else 409)
+
+
+def _rueckbau(c: DeepsignClient, dok_id: str) -> dict:
+    """Halben Entwurf bei Deepsign wieder löschen (Entwürfe lassen sich löschen; sonst löscht Deepsign nach 7 Tagen)."""
+    try:
+        c.loeschen(dok_id)
+        _status_cache.pop(dok_id, None)
+        return _schritt("rueckbau_entwurf_geloescht", True)
+    except (DeepsignFehler, NichtGefunden) as e:
+        return _schritt("rueckbau_entwurf_geloescht", False, fehler=str(e))
+
+
+def _starten(c: DeepsignClient, dok_id: str) -> list[dict]:
+    c.starten(dok_id)
+    z, _ = _lesen(dok_id)
+    ok = z["status_deepsign"] in ("in-progress", "signed")
+    return [_schritt("starten", True), _schritt("kontrolle", ok, status=z["status"])]
+
+
+@app.get("/dokumente", tags=["Dokumente"], summary="Dokumente bei Deepsign (Übersicht, ohne Personendaten)")
+def dokumente(status: Literal["draft", "in-progress", "signed", "withdrawn", "rejected"] | None = Query(
+                  None, description="filterDocumentStatus"),
+              offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
+    d = client().uebersicht(offset=offset, limit=limit, order="creationTime desc", filterDocumentStatus=status)
+    liste = d.get("documents") if isinstance(d, dict) else d
+    return {"anzahl": d.get("size") if isinstance(d, dict) else None, "offset": offset, "limit": limit,
+            "dokumente": [{"dokument_id": x.get("documentId"), "titel": x.get("documentName"),
+                           "status": STATUS_DE.get(x.get("documentStatus"), x.get("documentStatus")),
+                           "status_deepsign": x.get("documentStatus"), "erstellt": x.get("creationTime")}
+                          for x in liste or []]}
+
+
+@app.get("/dokumente/{dokument_id}", tags=["Dokumente"],
+         summary="Status eines Dokuments und seiner Unterzeichnenden",
+         description="Liest bei Deepsign höchstens alle 15 Minuten (DEEPSIGN_POLL_MINUTEN), sonst aus dem "
+                     "Zwischenspeicher; ein gültiger Webhook macht den Zwischenspeicher ungültig. Ohne E-Mail-Adressen "
+                     "und ohne documentUrl.")
+def dokument_status(dokument_id: str):
+    z, _ = _lesen(_id_pruefen(dokument_id), frisch=False)
+    return z
+
+
+@app.get("/dokumente/{dokument_id}/signiert", tags=["Dokumente"], summary="Signiertes PDF herunterladen",
+         response_class=Response,
+         openapi_extra={"x-eduksx": {"note": "Nur bei Status «unterschrieben». Antwort mit Cache-Control: no-store "
+                                             "und Prüfsumme in X-Sha256; Deepsign löscht 14 Tage nach der letzten "
+                                             "Statusänderung.", "permission": "DEEPSIGN_API_KEY gesetzt"}})
+def signiert(dokument_id: str):
+    if not API_KEY:
+        raise HTTPException(403, f"Signierte PDFs nur mit gesetztem {PRAEFIX}API_KEY")
+    z, d = _lesen(_id_pruefen(dokument_id))
+    if z["status_deepsign"] != "signed":
+        raise HTTPException(409, f"Dokument ist nicht unterschrieben (Status {z['status']})")
+    inhalt = client().pdf(d or {})
+    if not inhalt.startswith(b"%PDF-"):
+        raise HTTPException(502, "Deepsign hat kein PDF geliefert")
+    sha = hashlib.sha256(inhalt).hexdigest()
+    return Response(inhalt, media_type="application/pdf", headers={
+        "Cache-Control": "no-store", "X-Sha256": sha,
+        "Content-Disposition": f'attachment; filename="signiert-{dokument_id}.pdf"'})
+
+
+# ================================================================ Unterschrift
+
+@app.post("/dokumente/{dokument_id}/starten", tags=["Unterschrift"], summary="Unterschriftsprozess starten",
+          openapi_extra={"x-eduksx": {"note": "Deepsign verschickt die Einladungen an die Unterzeichnenden."}})
+def starten(dokument_id: str, probelauf: bool = Query(False), _=Depends(schreib_check)):
+    _id_pruefen(dokument_id)
+    z, _d = _lesen(dokument_id)
+    if z["status_deepsign"] != "draft":
+        raise HTTPException(409, f"Nur Entwürfe lassen sich starten (Status {z['status']})")
+    if not z["unterzeichnende"]:
+        raise HTTPException(409, "Dokument hat keine Unterzeichnenden")
+    if probelauf:
+        return {"probelauf": True, "dokument_id": dokument_id, "status": z["status"],
+                "unterzeichnende": len(z["unterzeichnende"]),
+                "aufrufe": ["PUT /documents/{id}/start", "GET /documents/{id}"]}
+    schritte = _starten(client(), dokument_id)
+    antwort = {"probelauf": False, "dokument_id": dokument_id, "status": _status_cache[dokument_id][1]["status"],
+               "schritte": schritte, "vollstaendig": all(s["ok"] for s in schritte)}
+    return antwort if antwort["vollstaendig"] else JSONResponse(antwort, status_code=409)
+
+
+@app.post("/dokumente/{dokument_id}/erinnern", tags=["Unterschrift"],
+          summary="Einladung erneut senden (alle Offenen oder eine Person)",
+          openapi_extra={"x-eduksx": {"note": "Deepsign sendet erneut E-Mails an Unterzeichnende."}})
+def erinnern(dokument_id: str, signee_id: str | None = Query(None, description="nur diese Person (signee_id)"),
+             probelauf: bool = Query(False), _=Depends(schreib_check)):
+    _id_pruefen(dokument_id)
+    z, _d = _lesen(dokument_id)
+    if z["status_deepsign"] != "in-progress":
+        raise HTTPException(409, f"Erinnern nur bei laufender Unterschrift (Status {z['status']})")
+    offen = [u for u in z["unterzeichnende"] if u["status_deepsign"] not in ("signed", "rejected")]
+    if signee_id:
+        if not ID_RE.match(signee_id):
+            raise HTTPException(400, "ungültige signee_id")
+        offen = [u for u in offen if u["signee_id"] == signee_id]
+        if not offen:
+            raise HTTPException(409, "Diese Person ist nicht (mehr) offen")
+    ziele = [u["signee_id"] for u in offen if u["signee_id"]]
+    if probelauf:
+        return {"probelauf": True, "dokument_id": dokument_id, "erinnern": ziele,
+                "aufrufe": ["POST /documents/{id}/signees/{signeeId}/resend-invitation"] * len(ziele)}
+    c = client()
+    schritte = []
+    for sid in ziele:
+        try:
+            c.erinnern(dokument_id, sid)
+            schritte.append(_schritt("erinnern", True, signee_id=sid))
+        except (DeepsignFehler, NichtGefunden) as e:
+            schritte.append(_schritt("erinnern", False, signee_id=sid, fehler=str(e)))
+    antwort = {"probelauf": False, "dokument_id": dokument_id, "schritte": schritte,
+               "vollstaendig": all(s["ok"] for s in schritte)}
+    return antwort if antwort["vollstaendig"] else JSONResponse(antwort, status_code=409)
+
+
+@app.post("/dokumente/{dokument_id}/zurueckziehen", tags=["Unterschrift"], summary="Unterschriftsprozess zurückziehen",
+          openapi_extra={"x-eduksx": {"note": "Endgültig: ein zurückgezogenes Dokument lässt sich nicht neu starten."}})
+def zurueckziehen(dokument_id: str, probelauf: bool = Query(False), _=Depends(schreib_check)):
+    _id_pruefen(dokument_id)
+    z, _d = _lesen(dokument_id)
+    if z["status_deepsign"] not in ("draft", "in-progress"):
+        raise HTTPException(409, f"Zurückziehen nur bei Entwurf oder laufender Unterschrift (Status {z['status']})")
+    if probelauf:
+        return {"probelauf": True, "dokument_id": dokument_id, "status": z["status"],
+                "aufrufe": ["PUT /documents/{id}/withdraw", "GET /documents/{id}"]}
+    client().zurueckziehen(dokument_id)
+    z2, _d = _lesen(dokument_id)
+    ok = z2["status_deepsign"] == "withdrawn"
+    antwort = {"probelauf": False, "dokument_id": dokument_id, "status": z2["status"],
+               "schritte": [_schritt("zurueckziehen", True), _schritt("kontrolle", ok, status=z2["status"])],
+               "vollstaendig": ok}
+    return antwort if ok else JSONResponse(antwort, status_code=409)
+
+
+@app.delete("/dokumente/{dokument_id}", tags=["Unterschrift"], summary="Dokument bei Deepsign löschen",
+            openapi_extra={"x-eduksx": {"permission": "DEEPSIGN_LOESCHEN=1",
+                                        "note": "Laut Doku nur Entwürfe und zurückgezogene Dokumente; laufende zuerst "
+                                                "zurückziehen. Signierte erst nach dem Abholen (ZU PRÜFEN, ob Deepsign "
+                                                "das zulässt)."}})
+def loeschen(dokument_id: str, probelauf: bool = Query(False), _=Depends(schreib_check)):
+    _id_pruefen(dokument_id)
+    if not probelauf and not LOESCHEN:
+        raise HTTPException(403, f"Löschen ist deaktiviert ({PRAEFIX}LOESCHEN=1 setzen)")
+    z, _d = _lesen(dokument_id)
+    if z["status_deepsign"] == "in-progress":
+        raise HTTPException(409, "Laufende Unterschrift zuerst zurückziehen")
+    if probelauf:
+        return {"probelauf": True, "dokument_id": dokument_id, "status": z["status"],
+                "aufrufe": ["DELETE /documents/{id}", "GET /documents/{id}"]}
+    c = client()
+    c.loeschen(dokument_id)
+    _status_cache.pop(dokument_id, None)
+    try:
+        c.dokument(dokument_id)
+        ok = False
+    except NichtGefunden:
+        ok = True
+    antwort = {"probelauf": False, "dokument_id": dokument_id, "geloescht": ok,
+               "schritte": [_schritt("loeschen", True), _schritt("kontrolle", ok)], "vollstaendig": ok}
+    return antwort if ok else JSONResponse(antwort, status_code=409)
+
+
+# ================================================================ Webhook
+
+@app.post("/webhook", tags=["Webhook"], summary="Benachrichtigung von Deepsign empfangen (HMAC-geprüft)",
+          openapi_extra={"x-eduksx": {"effect": "read", "danger": False,
+                                      "note": "Wird von Deepsign aufgerufen (ohne X-API-Key). Prüft "
+                                              "X-DeepSign-Signature-256; speichert nur Ereignis, Dokument- und "
+                                              "Signee-ID; protokolliert keine Inhalte."}})
+async def webhook(request: Request, x_deepsign_signature_256: str | None = Header(None)):
+    if not WEBHOOK_SECRET:
+        raise HTTPException(501, f"Webhook nicht eingerichtet ({PRAEFIX}WEBHOOK_SECRET setzen)")
+    roh = await request.body()
+    if len(roh) > 16 * 1024:
+        raise HTTPException(413, "zu gross")
+    if not signatur_gueltig(WEBHOOK_SECRET, roh, x_deepsign_signature_256):
+        log.warning("Webhook mit ungültiger Signatur abgewiesen")
+        raise HTTPException(401, "Signatur ungültig")
+    try:
+        d = json.loads(roh)
+    except ValueError:
+        raise HTTPException(400, "kein JSON")
+    ereignis, dok_id = d.get("eventType"), str(d.get("documentId") or "")
+    if ereignis not in EREIGNISSE or not ID_RE.match(dok_id):
+        raise HTTPException(400, "unbekanntes Ereignis")
+    sid = d.get("signeeId")
+    _status_cache.pop(dok_id, None)  # nächste Statusabfrage liest frisch
+    _ereignisse.append({"ereignis": ereignis, "dokument_id": dok_id,
+                        "signee_id": str(sid) if sid and ID_RE.match(str(sid)) else None,
+                        "zeit_deepsign": str(d.get("timestamp") or "")[:40] or None, "eingang": _iso(time.time())})
+    log.info("Webhook angenommen")
+    return {"ok": True}
+
+
+@app.get("/ereignisse", tags=["Webhook"], summary="Empfangene Webhook-Ereignisse (nur im Arbeitsspeicher)")
+def ereignisse(seit: str | None = Query(None, description="nur Ereignisse ab diesem Zeitpunkt (ISO, UTC)",
+                                        examples=["2026-12-05T08:00:00+00:00"]),
+               dokument_id: str | None = Query(None)):
+    return [e for e in _ereignisse
+            if (not seit or e["eingang"] >= seit) and (not dokument_id or e["dokument_id"] == dokument_id)]
+
+
+# Plugin-Beschreibung für Testplattform und Intranet (GET /plugin.json, #42). Fehlt shared/ (z. B. im Docker-Image),
+# entfällt /plugin.json; die Testplattform erzeugt die Beschreibung dann selbst aus /openapi.json.
+def _plugin_json_einbinden(app) -> None:
+    import sys
+    wurzel = str(Path(__file__).resolve().parents[3])
+    if wurzel not in sys.path:
+        sys.path.append(wurzel)
+    try:
+        from shared.plugin_export import einbinden
+    except ImportError:
+        return
+    einbinden(app, Path(__file__).resolve().parents[1])
+
+
+_plugin_json_einbinden(app)
