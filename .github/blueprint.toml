@@ -122,7 +122,7 @@ zusatzlabels = [{ name = "barrierefreiheit", farbe = "5319e7", beschreibung = "Z
 # Sammlungen Fehler / Verbesserungen / Funktionen anlegen und neue Issues danach zuordnen
 sammlungen = true
 # erster Release-Meilenstein, leer = keiner
-erster_release = "0.1.0 – Escola live getestet"
+erster_release = "0.1.0 – Testplattform"
 
 [versionierung]
 # Datei mit der Versionsnummer: VERSION, version.py, package.json, composer.json, pyproject.toml
