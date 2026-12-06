@@ -6,6 +6,7 @@
     python3 .github/blueprint/release.py check                Version, CHANGELOG, Plugin-Versionen prüfen
     python3 .github/blueprint/release.py notes [X.Y.Z]        Abschnitt aus dem CHANGELOG (Text für das Release)
     python3 .github/blueprint/release.py set X.Y.Z [--commit] Version setzen, «Unveröffentlicht» → [X.Y.Z] – Datum
+                                                              (erstes Release: X.Y.Z = Startversion ohne Tag geht)
     python3 .github/blueprint/release.py github-release [--sha SHA] [--nachtragen]
                                                               (nur in GitHub Actions) Tag + Release anlegen
 
@@ -36,10 +37,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # release_checks, cleanup
-CONFIG = ROOT / ".github" / "blueprint.toml"
+# Im Blueprint selbst gilt dessen eigene Konfiguration (Version in .github/blueprint/VERSION), in Projekten blueprint.toml
+CONFIG = ROOT / ".github" / ("blueprint-repo.toml" if (ROOT / ".github" / "blueprint-repo.toml").exists() else "blueprint.toml")
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$")
 UNRELEASED = "## [Unveröffentlicht]"
 SEC_START, SEC_END = "<!-- blueprint:versionen -->", "<!-- /blueprint:versionen -->"
+
+
+PROPRIETAER = {"proprietär", "proprietaer", "proprietary", "alle rechte vorbehalten"}
+
+
+def proprietaer(cfg: dict) -> bool:
+    """Proprietäre Lizenz (projekt.lizenz «proprietär» bzw. «LicenseRef-…»): keine Sponsor-Seite nötig."""
+    lic = str(cfg.get("projekt", {}).get("lizenz", "")).strip()
+    return lic.lower() in PROPRIETAER or lic.startswith("LicenseRef-")
+
+
+def vertraulich(cfg: dict) -> bool:
+    """Schutzbedarf «vertraulich» oder «geheim»: GitHub Pages ist freiwillig, weil die Seite öffentlich ist."""
+    return str(cfg.get("datenschutz", {}).get("schutzbedarf", "")).strip().lower() in ("vertraulich", "geheim")
 
 
 def config() -> dict:
@@ -125,6 +141,49 @@ def notes(text: str, version: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+def release_text(text: str) -> str:
+    """CHANGELOG-Text für GitHub-Releases: Folgezeilen eines Listenpunkts anhängen. Im CHANGELOG sind Zeilen bei 120
+    Zeichen umbrochen; GitHub zeigt in Releases jeden Zeilenumbruch an, das ergäbe zerhackte Absätze (#52)."""
+    return re.sub(r"\n[ \t]+(?=\S)", " ", text)
+
+
+TRENNER = "\n\n---\n"
+
+
+def body_mit_notes(body: str, neu: str) -> str:
+    """Release-Text mit neuen Notes; was nach dem Trenner steht (Prüfsummen, SBOM, VirusTotal, «Rückwirkend»), bleibt."""
+    i = (body or "").find(TRENNER)
+    return neu + (body[i:] if i >= 0 else "")
+
+
+def notes_nachfuehren(repo: str, text: str) -> list[str]:
+    """Texte bestehender Releases aus dem CHANGELOG nachführen, wenn sich dort der Abschnitt der Version geändert hat
+    (#52). Angehängte Dateien und der Zusatz nach «---» bleiben. → nachgeführte Tags."""
+    geaendert: list[str] = []
+    page = 1
+    while True:
+        r = gh("api", f"repos/{repo}/releases?per_page=100&page={page}", check_ok=False)
+        if r.returncode != 0:
+            print(f"::warning title=Release-Texte::Releases nicht lesbar ({r.stderr.strip()[:200]})")
+            return geaendert
+        releases = json.loads(r.stdout or "[]")
+        for rel in releases:
+            tag = rel.get("tag_name", "")
+            n = notes(text, tag[1:]) if tag.startswith("v") else ""
+            if not n:
+                continue
+            neu = body_mit_notes(rel.get("body") or "", release_text(n))
+            if neu.strip() != (rel.get("body") or "").replace("\r\n", "\n").strip():
+                gh("api", "-X", "PATCH", f"repos/{repo}/releases/{rel['id']}", "-f", f"body={neu}", "--silent")
+                geaendert.append(tag)
+        if len(releases) < 100:
+            break
+        page += 1
+    for tag in geaendert:
+        print(f"✓ Release-Text {tag} aus dem CHANGELOG nachgeführt")
+    return geaendert
+
+
 def planned(version: str, text: str) -> str:
     m = SEMVER.match(version or "")
     if not m:
@@ -140,7 +199,7 @@ def planned(version: str, text: str) -> str:
 # --- Git -----------------------------------------------------------------------------------------------------
 
 def git(*args: str) -> str | None:
-    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, encoding="utf-8")
     return r.stdout.strip() if r.returncode == 0 else None
 
 
@@ -186,8 +245,9 @@ def security_table(version: str) -> str:
     """Tabelle «Unterstützte Versionen»: die aktuelle Minor-Reihe wird unterstützt, ältere nicht."""
     m = SEMVER.match(version)
     line = f"{m.group(1)}.{m.group(2)}"
-    return (f"{SEC_START}\n| Version | Unterstützt |\n| ------- | ----------- |\n| {line + '.x':<7} | ✅          |\n"
-            f"| {'< ' + line:<7} | ❌          |\n{SEC_END}")
+    import formatieren                                   # Tabelle wie Prettier/Oxfmt (#91)
+    tabelle = formatieren.markdown(f"| Version | Unterstützt |\n| --- | --- |\n| {line}.x | ✅ |\n| < {line} | ❌ |\n")
+    return f"{SEC_START}\n\n{tabelle}\n{SEC_END}"
 
 
 def update_security(version: str) -> bool:
@@ -204,11 +264,17 @@ def update_security(version: str) -> bool:
     return True
 
 
+def local_or_remote_tag(tag: str) -> bool:
+    """Gibt es den Tag lokal oder auf origin? (Ohne Remote zählt nur der lokale Tag.)"""
+    return bool(git("tag", "-l", tag)) or bool(git("ls-remote", "--tags", "origin", f"refs/tags/{tag}"))
+
+
 def set_version(cfg: dict, version: str, commit: bool) -> None:
     if not SEMVER.match(version):
         raise ValueError(f"«{version}» ist keine gültige Version (z. B. 0.2.0).")
     current = read_version(cfg)
-    if SEMVER.match(current or "") and key(version) <= key(current):
+    first = SEMVER.match(current or "") and key(version) == key(current) and not local_or_remote_tag(f"v{version}")
+    if SEMVER.match(current or "") and key(version) <= key(current) and not first:
         raise ValueError(f"Die neue Version muss grösser sein als die aktuelle ({current}).")
     text = changelog()
     if f"## [{version}]" in text:
@@ -218,8 +284,11 @@ def set_version(cfg: dict, version: str, commit: bool) -> None:
     if "-" not in version:
         today = datetime.date.today().isoformat()
         (ROOT / "CHANGELOG.md").write_text(text.replace(UNRELEASED, f"{UNRELEASED}\n\n## [{version}] – {today}", 1), encoding="utf-8")
-    write_version(cfg, version)
-    print(f"✓ {version_file(cfg).name}: {current} → {version}")
+    if first:   # erstes Release mit der Startversion: Versionsdatei stimmt schon, nur der CHANGELOG-Abschnitt fehlt
+        print(f"✓ {version_file(cfg).name}: {version} (Startversion, noch ohne Tag)")
+    else:
+        write_version(cfg, version)
+        print(f"✓ {version_file(cfg).name}: {current} → {version}")
     files = [str(version_file(cfg).relative_to(ROOT)), "CHANGELOG.md"]
     if update_security(version):
         files.append("SECURITY.md")
@@ -233,7 +302,7 @@ def set_version(cfg: dict, version: str, commit: bool) -> None:
 # --- GitHub Actions: Tag + Release ---------------------------------------------------------------------------
 
 def gh(*args: str, check_ok: bool = True) -> subprocess.CompletedProcess:
-    r = subprocess.run(["gh", *args], capture_output=True, text=True)
+    r = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8")
     if check_ok and r.returncode != 0:
         raise RuntimeError(f"gh {' '.join(args[:3])} …: {r.stderr.strip()}")
     return r
@@ -332,6 +401,40 @@ def release_gate(cfg: dict) -> tuple[str, str]:
                        "(z. B. [\"pruefungen\"]) oder die Ausnahme in versionierung.ohne_pruefung begründen.")
 
 
+def sbom_file(repo: str, folder: Path) -> Path | None:
+    """SBOM (SPDX) aus dem Abhängigkeitsgraphen von GitHub; None, wenn sie nicht verfügbar ist."""
+    r = gh("api", f"repos/{repo}/dependency-graph/sbom", check_ok=False)
+    if r.returncode != 0:
+        print(f"::warning title=SBOM::nicht verfügbar ({(r.stderr or r.stdout).strip()[:200]}) – Abhängigkeitsgraph eingeschaltet?")
+        return None
+    try:
+        data = json.loads(r.stdout).get("sbom")
+    except ValueError:
+        data = None
+    if not data:
+        print("::warning title=SBOM::leere Antwort – keine SBOM angehängt")
+        return None
+    target = folder / "sbom.spdx.json"
+    target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return target
+
+
+def start_after_release(cfg: dict, tag: str) -> list[str]:
+    """Workflows aus versionierung.nach_release per workflow_dispatch mit der Eingabe «tag» starten (#46).
+    Ein mit dem GITHUB_TOKEN angelegtes Release löst «release: published» nicht aus; workflow_dispatch schon.
+    Fehler sind nur Warnungen – das Release steht bereits. → Liste der gestarteten Workflows."""
+    started = []
+    ref = cfg.get("repository", {}).get("standard_branch", "main") or "main"
+    for name in cfg.get("versionierung", {}).get("nach_release", []):
+        r = gh("workflow", "run", name, "--ref", ref, "-f", f"tag={tag}", check_ok=False)
+        if r.returncode == 0:
+            started.append(name)
+            print(f"✓ Workflow «{name}» für {tag} gestartet")
+        else:
+            print(f"::warning title=Nach dem Release::Workflow «{name}» nicht gestartet: {r.stderr.strip()}")
+    return started
+
+
 def github_release(cfg: dict, sha: str, backfill: bool) -> None:
     repo = os.environ["GH_REPO"]
     text = changelog()
@@ -349,7 +452,7 @@ def github_release(cfg: dict, sha: str, backfill: bool) -> None:
             if not tag_exists(repo, f"v{version}"):
                 print(f"::warning title=Tag fehlt::v{version} – zuerst lokal setzen und pushen (siehe docs/GITHUB-ABLAUF.md)")
                 continue
-            body = (notes(text, version) or "–") + "\n\n---\n_Rückwirkend angelegt._\n"
+            body = (release_text(notes(text, version)) or "–") + "\n\n---\n_Rückwirkend angelegt._\n"
             gh("release", "create", f"v{version}", "--verify-tag", "--title", title(cfg, version), "--notes", body,
                f"--latest={'true' if i == len(lines) - 1 else 'false'}")
             print(f"✓ Release v{version} ({commit[:7]})")
@@ -360,6 +463,7 @@ def github_release(cfg: dict, sha: str, backfill: bool) -> None:
         return
     if not SEMVER.match(version):
         raise ValueError(f"Ungültige Version «{version}» in {version_file(cfg).name}.")
+    notes_nachfuehren(repo, text)
     if tag_exists(repo, f"v{version}"):
         print(f"Tag v{version} gibt es schon – Developer Release, kein neues Release.")
         return
@@ -379,14 +483,20 @@ def github_release(cfg: dict, sha: str, backfill: bool) -> None:
         raise RuntimeError("Prüfung fehlgeschlagen: " + "; ".join(errors))
     with tempfile.TemporaryDirectory() as tmp:
         files, extra = release_files(cfg, run_ids, Path(tmp))
-        body = notes(text, version) or unreleased_text(text) or "–"
+        if cfg.get("release_dateien", {}).get("sbom", True):
+            sbom = sbom_file(repo, Path(tmp))
+            if sbom:
+                files.append(sbom)
+                extra = "\n\n".join(e for e in (extra, "Stückliste der Abhängigkeiten: `sbom.spdx.json` (SPDX, aus dem Abhängigkeitsgraphen von GitHub).") if e)
+        body = release_text(notes(text, version) or unreleased_text(text)) or "–"
         if extra:
-            body += "\n\n---\n\n" + extra
+            body += TRENNER + "\n" + extra
         args = ["release", "create", f"v{version}", "--target", sha, "--title", title(cfg, version), "--notes", body]
         if "-" in version:
             args.append("--prerelease")
         gh(*args, *map(str, files))
     print(f"::notice title=Release angelegt::Tag v{version} und «{title(cfg, version)}» auf {sha[:7]}")
+    start_after_release(cfg, f"v{version}")
     if "-" not in version and cfg.get("versionierung", {}).get("vorabversionen_aufraeumen", False):
         import cleanup  # noqa: E402  (liegt neben diesem Skript)
         try:

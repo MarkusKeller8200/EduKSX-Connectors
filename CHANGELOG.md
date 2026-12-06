@@ -6,6 +6,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Geändert
+- GitHub-Blueprint von 0.1.0 auf 0.7.3 aktualisiert (`apply.py --aktualisieren --nur-dateien`): Skripte und Workflows
+  nachgeführt; neu die Workflows «Blueprint aktualisieren», «Branch aufräumen», «Einstellungen anwenden» und
+  «Konformität prüfen», dazu `CODE_OF_CONDUCT.md`, `docs/DATENSCHUTZ.md`, `docs/LIZENZEN.md` und
+  `docs/PROJEKTSTAND-ARCHIV.md`. In `.github/blueprint.toml` Topics, Website, Datenschutz (Personendaten,
+  vertraulich, IDG ZH, öffentliches Organ) und Umgebungen (test, produktion) ergänzt
+
 ## [0.1.0] – 2026-12-06
 
 ### Hinzugefügt
