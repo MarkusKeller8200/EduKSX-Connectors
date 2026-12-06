@@ -6,6 +6,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+## [0.1.0] – 2026-12-06
+
 ### Hinzugefügt
 - Escola: `ESCOLA-SUPPORT.md` – Anfrage zum Personenimport mit Escolas Antworten und unserem Stand
 - Escola: `felder/EXPORT.md` und `export.json` je Exportfeld mit API-Aufruf zum Lesen und Schreiben (204 lesbar, 173 schreibbar)
