@@ -42,8 +42,8 @@ sprache = "de-CH"
 sprachen_auslieferung = []
 # Lizenz als SPDX-Kennung, z. B. "MIT", "Apache-2.0", "GPL-3.0-or-later"; legt LICENSE aus der GitHub-Vorlage an,
 # wenn sie fehlt. Leer = keine (öffentliche Repositorys ohne Lizenz erhalten einen Hinweis).
-lizenz = ""
-lizenz_inhaber = ""               # Name in der LICENSE (leer = projekt.name)
+lizenz = "proprietär"
+lizenz_inhaber = ""                          # Name in der LICENSE (leer = projekt.name)
 verhaltenskodex = "auto"          # CODE_OF_CONDUCT.md (Contributor Covenant 2.1, Deutsch); auto: öffentlich an
 verhaltenskodex_kontakt = ""      # wohin Verstösse melden (E-Mail); leer = sicherheit_kontakt
 sicherheit_antwortzeit = "5 Arbeitstagen"
