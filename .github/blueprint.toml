@@ -42,8 +42,8 @@ sprache = "de-CH"
 sprachen_auslieferung = []
 # Lizenz als SPDX-Kennung, z. B. "MIT", "Apache-2.0", "GPL-3.0-or-later"; legt LICENSE aus der GitHub-Vorlage an,
 # wenn sie fehlt. Leer = keine (öffentliche Repositorys ohne Lizenz erhalten einen Hinweis).
-lizenz = ""
-lizenz_inhaber = ""               # Name in der LICENSE (leer = projekt.name)
+lizenz = "proprietär"
+lizenz_inhaber = ""                          # Name in der LICENSE (leer = projekt.name)
 verhaltenskodex = "auto"          # CODE_OF_CONDUCT.md (Contributor Covenant 2.1, Deutsch); auto: öffentlich an
 verhaltenskodex_kontakt = ""      # wohin Verstösse melden (E-Mail); leer = sicherheit_kontakt
 sicherheit_antwortzeit = "5 Arbeitstagen"
@@ -58,7 +58,7 @@ nur_doku = false                  # reines Dokumentations-Repository: tests/test
 [repository]
 # «oeffentlich» oder «privat». Geändert wird die Sichtbarkeit NUR mit «apply.py --sichtbarkeit» (Schutz vor
 # versehentlichem Veröffentlichen); «auto»-Werte unten richten sich nach der Sichtbarkeit.
-sichtbarkeit = "privat"
+sichtbarkeit = "oeffentlich"
 standard_branch = "main"          # Workflows des Blueprints erwarten «main»
 beschreibung = "Schnittstellen (APIs) zu den Fremdsystemen der Sek Bülach, zuerst Escola, damit IDA und CONNECT Verwaltungsabläufe automatisieren können." # Text bei «About»
 webseite = "auto"                 # "auto" = Pages- bzw. App-Adresse, sonst README
@@ -122,7 +122,7 @@ zusatzlabels = [{ name = "barrierefreiheit", farbe = "5319e7", beschreibung = "Z
 # Sammlungen Fehler / Verbesserungen / Funktionen anlegen und neue Issues danach zuordnen
 sammlungen = true
 # erster Release-Meilenstein, leer = keiner
-erster_release = "0.1.0 – Escola live getestet"
+erster_release = "0.1.0 – Testplattform"
 
 [versionierung]
 # Datei mit der Versionsnummer: VERSION, version.py, package.json, composer.json, pyproject.toml
@@ -393,10 +393,10 @@ kanaele = ["entwicklung", "beta", "stabil"]
 workflow = true
 label = "blueprint"
 # «Include in the home page» (Releases, Packages, Deployments) hat keine API: von Hand prüfen, dann true setzen
-startseite_geprueft = false
+startseite_geprueft = true
 # Erledigte Einstellungen «von Hand» (Kennungen aus .github/blueprint/von_hand.py, z. B. ["release_immutability",
 # "push_limit"]). Auch durch einen KI-Agenten im eingebauten Browser – nur mit Zustimmung der verantwortlichen Person.
-von_hand_erledigt = []
+von_hand_erledigt = ["release_immutability", "push_limit", "auto_close_issues", "code_review_limits", "startseite"]
 
 [einstellungen]
 # Workflow «Einstellungen anwenden»: setzt die Repository-Einstellungen dieser Datei auf GitHub, sobald sie auf main
