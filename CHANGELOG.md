@@ -7,6 +7,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- Unterordner je API berücksichtigt: Dependabot prüft die `requirements.txt` von Escola, CMI, SL-Planer, Vorlage
+  und Testplattform; `docs/third-party.json` und `docs/LIZENZEN.md` um fastapi, uvicorn, httpx, beautifulsoup4,
+  lxml und pytest ergänzt (`third_party.py --erfassen` liest nur die `requirements.txt` im Hauptordner)
 - GitHub-Blueprint von 0.1.0 auf 0.7.3 aktualisiert (`apply.py --aktualisieren --nur-dateien`): Skripte und Workflows
   nachgeführt; neu die Workflows «Blueprint aktualisieren», «Branch aufräumen», «Einstellungen anwenden» und
   «Konformität prüfen», dazu `CODE_OF_CONDUCT.md`, `docs/DATENSCHUTZ.md`, `docs/LIZENZEN.md` und
