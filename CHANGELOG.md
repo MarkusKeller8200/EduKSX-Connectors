@@ -7,8 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
-- CodeQL-Funde vorübergehend nicht mehr als Issues (`[codeql] issues = false`): der Blueprint legt im Security-Tab
-  verworfene Funde nach jedem Lauf neu an; die Funde bleiben unter Security → Code scanning sichtbar
+- CodeQL-Funde wieder als Issues; als «Nicht geplant» geschlossene Issues werden nicht neu angelegt (Fix in
+  `.github/blueprint/codeql_issues.py`, vorab vor der Übernahme in den Blueprint)
 
 ### Behoben
 - CodeQL-Funde: Escola-API 1.19.11 (Weiterleitung nach der Anmeldung nur auf bekannte Seiten, API-Key beim Start
