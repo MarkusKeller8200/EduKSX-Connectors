@@ -97,5 +97,6 @@ Aus dem GitHub-Blueprint, Details in `docs/GITHUB-ABLAUF.md`.
 - **Prüfungen nie mit `paths-ignore`:** Workflows mit Pflichtprüfungen laufen bei jedem Pull Request; reine Doku-Änderungen überspringt der Job selbst (bleibt grün), sonst blockiert die fehlende Prüfung den Merge (#63, `docs/GITHUB-ABLAUF.md` §6).
 - Schutzbedarf «vertraulich»: nur erfundene Testdaten; keine echten Daten in Issues, Commits oder Bildschirmfotos
 - Barrierefreiheit: Oberfläche nach WCAG 2.1 AA (eCH-0059) gestalten und prüfen
+- Meilensteine pro API versioniert: «<API>-API X.Y.Z» (z. B. «Escola-API 1.20.0»), Version wie in apis/<api>/api.json; nach dem Release der API Meilenstein schliessen und den nächsten anlegen. Release-Meilensteine des ganzen Repositorys heissen «X.Y.Z – Thema»
 
 <!-- /blueprint:github-ablauf -->
