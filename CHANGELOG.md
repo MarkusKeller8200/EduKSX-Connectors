@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- Meilensteine pro API versioniert («Escola-API 1.20.0», «CMI-API 0.10.0», «SL-Planer-API 0.3.0»); Regel in
+  AGENTS.md und `docs/GITHUB-ABLAUF.md`
 - Repository öffentlich mit proprietärer Lizenz (`LICENSE`: alle Rechte vorbehalten); `blueprint.toml` entsprechend,
   Einstellungen von Hand als erledigt vermerkt; neu Workflow «CodeQL erweitert»
 - Unterordner je API berücksichtigt: Dependabot prüft die `requirements.txt` von Escola, CMI, SL-Planer, Vorlage
