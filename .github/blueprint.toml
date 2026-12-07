@@ -197,7 +197,7 @@ umgebung = {}                     # Umgebungsvariablen für Vorbereiten und Prü
 # (sicherheit.code_scanning) und kein eigener CodeQL-Workflow im Repository liegt; dann schaltet apply.py das
 # Standard-Setup aus. false = Standard-Setup wie bisher.
 workflow = "auto"
-issues = false                    # vorübergehend aus: Blueprint legt verworfene Funde nach jedem Lauf neu als Issue an (bis zum Fix im Blueprint)
+issues = true                     # Funde als Issues (Labels fehler, sicherheit, codeql, triage); als «Nicht geplant» geschlossene werden nicht neu angelegt
 sprachen = "auto"                 # auto: aus den Dateien erkannt; sonst z. B. ["python", "javascript-typescript", "actions"]
 build_modus = {}                  # z. B. { "java-kotlin" = "autobuild", "c-cpp" = "manual" }
 bau_befehl = ""                   # nur für build_modus «manual»
