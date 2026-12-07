@@ -12,6 +12,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Dateien nur aus fester Liste; #125–#127)
 
 ### Geändert
+- Meilensteine pro API versioniert («Escola-API 1.20.0», «CMI-API 0.10.0», «SL-Planer-API 0.3.0»); Regel in
+  AGENTS.md und `docs/GITHUB-ABLAUF.md`
 - Repository öffentlich mit proprietärer Lizenz (`LICENSE`: alle Rechte vorbehalten); `blueprint.toml` entsprechend,
   Einstellungen von Hand als erledigt vermerkt; neu Workflow «CodeQL erweitert»
 - Unterordner je API berücksichtigt: Dependabot prüft die `requirements.txt` von Escola, CMI, SL-Planer, Vorlage
@@ -22,6 +24,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   «Konformität prüfen», dazu `CODE_OF_CONDUCT.md`, `docs/DATENSCHUTZ.md`, `docs/LIZENZEN.md` und
   `docs/PROJEKTSTAND-ARCHIV.md`. In `.github/blueprint.toml` Topics, Website, Datenschutz (Personendaten,
   vertraulich, IDG ZH, öffentliches Organ) und Umgebungen (test, produktion) ergänzt
+
+### Hinzugefügt
+- Deepsign-API 0.1.0 (`apis/deepsign`, Port 8083): PDFs über Deepsign fortgeschritten unterschreiben lassen
+  (AES, ZertES) – anlegen mit Unterzeichnenden und Feldern, starten, Status (höchstens alle 15 Min.), erinnern,
+  zurückziehen, signiertes PDF, löschen (`DEEPSIGN_LOESCHEN`), Webhook mit HMAC; Protokolle ohne Personendaten;
+  nach öffentlicher Doku, Tests gegen nachgebautes Deepsign, nicht live. Workflow WF-28
 
 ## [0.1.0] – 2026-12-06
 

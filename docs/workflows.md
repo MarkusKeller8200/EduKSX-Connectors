@@ -36,7 +36,8 @@ neue Fälle unten anfügen, Nummer fortlaufend (`WF-xx`), auch wenn sie mehrere 
 | WF-25 | Klasseneinteilung und Klassenwechsel in CMI nachführen | Escola, CMI | ⚠️ | 🧪 | [CMI](../apis/cmi/WORKFLOWS.md#wf-25-klasseneinteilung-und-klassenwechsel-in-cmi-nachführen) |
 | WF-26 | Dokumente (z. B. Zeugnisse) ins CMI-Dossier ablegen | Escola/IDA, CMI | ✅ | 🧪 | [CMI](../apis/cmi/WORKFLOWS.md#wf-26-dokumente-ins-dossier-ablegen) |
 | WF-27 | Zeugnisse aus Escola in die CMI-Lernendendossiers ablegen | Escola, CMI | ✅ | 🧪 | [CMI](../apis/cmi/WORKFLOWS.md#wf-27-zeugnisse-aus-escola-in-die-lernendendossiers-ablegen) |
-| WF-28 | *(nächster Fall)* | | 💡 | | |
+| WF-28 | Formular digital unterschreiben lassen (Deepsign, AES) und signiertes PDF ablegen (Übertritt Primar → Sek) | Deepsign, registry, später Escola | ⚠️ | 🧪 | [Deepsign](../apis/deepsign/WORKFLOWS.md#wf-28-formular-digital-unterschreiben-lassen-und-ablegen) |
+| WF-29 | *(nächster Fall)* | | 💡 | | |
 
 ## Neuen Workflow aufnehmen
 

@@ -23,7 +23,7 @@
       "id": "python-multipart",
       "group": "laufzeit",
       "name": "python-multipart",
-      "use": "Datei-Upload der CMI-API (FastAPI-Formulare)",
+      "use": "Datei-Upload der CMI- und der Deepsign-API (FastAPI-Formulare)",
       "license": "Apache-2.0",
       "url": "https://github.com/Kludex/python-multipart",
       "check": {
@@ -35,6 +35,22 @@
         "license": "Apache-2.0",
         "date": "2026-12-06"
       }
+    },
+    {
+      "id": "deepsign",
+      "group": "dienst",
+      "name": "Deepsign / DeepCloud (DeepCloud AG)",
+      "use": "Fremdsystem der Deepsign-API (digitale Unterschrift AES/ZertES)",
+      "license": "proprietär (Vertrag der Schule)",
+      "url": "https://www.deepcloud.swiss"
+    },
+    {
+      "id": "deepsign-api-docs",
+      "group": "vorlage",
+      "name": "Deepsign API-Dokumentation",
+      "use": "Beschreibung der Deepsign-API (nur gelesen, nicht kopiert)",
+      "license": "proprietär (öffentlich lesbar)",
+      "url": "https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html"
     },
     {
       "id": "cmi-cloud",

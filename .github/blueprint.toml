@@ -224,7 +224,7 @@ actions_verlauf_tage = 0
 uebergabe = true
 projekt_kopie = true              # Kopien als claude/uebergabe.md und claude/projektstand.md im Claude-Projekt führen
 konzepte = true                   # docs/KONZEPT-VORLAGE.md (Verbindlichkeitsstufen BESCHLOSSEN/EMPFOHLEN/OFFEN/ZU PRÜFEN)
-regeln = ["Schutzbedarf «vertraulich»: nur erfundene Testdaten; keine echten Daten in Issues, Commits oder Bildschirmfotos", "Barrierefreiheit: Oberfläche nach WCAG 2.1 AA (eCH-0059) gestalten und prüfen"] # eigene Leitplanken für AGENTS.md, z. B. ["Keine neue Pflicht-Abhängigkeit im Kern"]
+regeln = ["Schutzbedarf «vertraulich»: nur erfundene Testdaten; keine echten Daten in Issues, Commits oder Bildschirmfotos", "Barrierefreiheit: Oberfläche nach WCAG 2.1 AA (eCH-0059) gestalten und prüfen", "Meilensteine pro API versioniert: «<API>-API X.Y.Z» (z. B. «Escola-API 1.20.0»), Version wie in apis/<api>/api.json; nach dem Release der API Meilenstein schliessen und den nächsten anlegen. Release-Meilensteine des ganzen Repositorys heissen «X.Y.Z – Thema»"] # eigene Leitplanken für AGENTS.md, z. B. ["Keine neue Pflicht-Abhängigkeit im Kern"]
 # Entwicklungsteam als Claude-Code-Subagents in .claude/agents/: product-owner, architect, database-designer,
 # ui-designer, developer, tester, reviewer, privacy-reviewer (Datenschutz nach IDG Kanton Zürich), doc-writer
 # (aus den Projektwerten erzeugt; bestehende Dateien bleiben unverändert)
