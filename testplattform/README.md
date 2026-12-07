@@ -105,6 +105,7 @@ API-weite Angaben in `api.json` → `plugin`. `python3 pruefen.py` prüft jede A
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.3.1 | 2026-12-07 | Statische Dateien nur aus der beim Start gelesenen Liste (CodeQL-Funde #125–#127) |
 | 0.3.0 | 2026-11-28 | Seite «Dokumentation» je API (`#/doku/<api>`): Endpunkte nach Themen, Parameter, Body-Felder; auf GitHub Pages ohne laufende API lesbar (`manifeste/<api>.json` beim Bau) |
 | 0.2.0 | 2026-11-27 | Ein Doppelklick startet alle APIs und die Plattform (#50); Oberfläche auch auf GitHub Pages mit direktem Aufruf der lokal laufenden APIs (#51) |
 | 0.1.0 | 2026-11-27 | Erste Fassung: Plugins aus `apis/*/api.json`, Beschreibung aus `/plugin.json` bzw. `/openapi.json`, Tester mit Probelauf, Bestätigung, Datei-Upload, Escola-Anmeldung mit 2FA, Protokoll (#41, #43, #44–#46) |

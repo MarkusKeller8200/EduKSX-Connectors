@@ -1405,7 +1405,7 @@ class ZeugnisZuordnung(BaseModel):
 
 
 def _schuljahr_norm(sj: str) -> str:
-    m = re.fullmatch(r"\s*(\d{4})\s*[/-]\s*(\d{2}|\d{4})\s*", sj or "")
+    m = re.fullmatch(r"(\d{4}) *[/-] *(\d{2}|\d{4})", (sj or "").strip()[:20])
     if not m:
         raise ValueError(f"Schuljahr {sj!r} nicht im Format «2026/27»")
     return f"{m.group(1)}/{m.group(2)[-2:]}"

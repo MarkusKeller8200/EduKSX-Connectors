@@ -6,6 +6,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Behoben
+- CodeQL-Funde: Escola-API 1.19.11 (Weiterleitung nach der Anmeldung nur auf bekannte Seiten, API-Key beim Start
+  nicht mehr teilweise ausgegeben; #88–#92), CMI-API 0.9.1 (Schuljahr-Ausdruck; #93), Testplattform 0.3.1 (statische
+  Dateien nur aus fester Liste; #125–#127)
+
 ### Geändert
 - Repository öffentlich mit proprietärer Lizenz (`LICENSE`: alle Rechte vorbehalten); `blueprint.toml` entsprechend,
   Einstellungen von Hand als erledigt vermerkt; neu Workflow «CodeQL erweitert»

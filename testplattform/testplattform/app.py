@@ -155,10 +155,12 @@ def create_app(plugins: list[Plugin] | None = None, transport: httpx.BaseTranspo
     def startseite():
         return FileResponse(HIER / "static" / "index.html", media_type="text/html; charset=utf-8")
 
+    statische = {p.name: p for p in (HIER / "static").iterdir() if p.is_file()}
+
     @app.get("/static/{datei}", include_in_schema=False)
     def statisch(datei: str):
-        pfad = (HIER / "static" / datei).resolve()
-        if pfad.parent != (HIER / "static").resolve() or not pfad.is_file():
+        pfad = statische.get(datei)            # nur Dateien, die beim Start im Ordner lagen
+        if pfad is None:
             raise HTTPException(404)
         return FileResponse(pfad)
 
