@@ -1,8 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
-> Stand 2026-12-05: Deepsign-API 0.1.0 (`apis/deepsign`, Branch `funktion/deepsign`, nicht gemergt) nach
+> Stand 2026-12-07: Deepsign-API 0.1.0 (`apis/deepsign`, PR #80, Meilenstein «Deepsign-API 0.1.0») nach
 > öffentlicher Doku gebaut – Tests nur gegen nachgebautes Deepsign, keine echten Aufrufe. Offene Punkte Z1–Z10 in
-> `apis/deepsign/README.md` › ZU PRÜFEN. Issue legt der Projektverantwortliche an (gh hier ohne Token).
+> `apis/deepsign/README.md` › ZU PRÜFEN. Issue #79.
 >
 > Stand 2026-11-28 (01:00): Escola-API 1.19.0 (Branch `funktion/escola-erkundung-28-11`, PR): Erkundung der offenen
 > Issues im Browser, nur lesend – Dokumente (#3), App-Status (#4), Absenzen (#9), Stundenplan Arbeitsgruppen (#13)
@@ -38,7 +38,7 @@
 | CMI: Kontakte synchronisieren, Schüler-/Personaldossier, Klassen ein-/umteilen, Dokumente hochladen | nach Swagger des CMI-Connectors gebaut, nicht live; Annahmen ZU PRÜFEN | CMI 0.1.0 | `apis/cmi/README.md`, #23 |
 | Testplattform: Webseite für alle APIs, je API eine Testseite aus `GET /plugin.json` | gebaut, Tests ohne Netzwerk, lokal im Browser geprüft (ohne Fremdsysteme) | Testplattform 0.1.0 | `testplattform/README.md`, #41, #43 |
 | Plugin-Beschreibung je API (OpenAPI + `x-eduksx` + `api.json`), Export fürs Intranet | gebaut, in `pruefen.py` | Escola 1.18.0, CMI 0.9.0, SL-Planer 0.2.0 | `docs/konventionen.md`, #42, #48 |
-| GitHub-Blueprint | angewendet (Rest von Hand) | Repo 0.1.0 | `docs/GITHUB-ABLAUF.md` |
+| GitHub-Blueprint | Stand 0.7.3 (Dateien); GitHub-Teil über Workflow «Einstellungen anwenden» bzw. `apply.py --nur-github` | Blueprint 0.7.3 | `docs/GITHUB-ABLAUF.md`, `.github/blueprint/VERSION` |
 
 ## Offen bzw. geplant
 

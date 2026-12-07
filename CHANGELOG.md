@@ -6,11 +6,27 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Geändert
+- Repository öffentlich mit proprietärer Lizenz (`LICENSE`: alle Rechte vorbehalten); `blueprint.toml` entsprechend,
+  Einstellungen von Hand als erledigt vermerkt; neu Workflow «CodeQL erweitert»
+- Unterordner je API berücksichtigt: Dependabot prüft die `requirements.txt` von Escola, CMI, SL-Planer, Vorlage
+  und Testplattform; `docs/third-party.json` und `docs/LIZENZEN.md` um fastapi, uvicorn, httpx, beautifulsoup4,
+  lxml und pytest ergänzt (`third_party.py --erfassen` liest nur die `requirements.txt` im Hauptordner)
+- GitHub-Blueprint von 0.1.0 auf 0.7.3 aktualisiert (`apply.py --aktualisieren --nur-dateien`): Skripte und Workflows
+  nachgeführt; neu die Workflows «Blueprint aktualisieren», «Branch aufräumen», «Einstellungen anwenden» und
+  «Konformität prüfen», dazu `CODE_OF_CONDUCT.md`, `docs/DATENSCHUTZ.md`, `docs/LIZENZEN.md` und
+  `docs/PROJEKTSTAND-ARCHIV.md`. In `.github/blueprint.toml` Topics, Website, Datenschutz (Personendaten,
+  vertraulich, IDG ZH, öffentliches Organ) und Umgebungen (test, produktion) ergänzt
+
 ### Hinzugefügt
 - Deepsign-API 0.1.0 (`apis/deepsign`, Port 8083): PDFs über Deepsign fortgeschritten unterschreiben lassen
   (AES, ZertES) – anlegen mit Unterzeichnenden und Feldern, starten, Status (höchstens alle 15 Min.), erinnern,
   zurückziehen, signiertes PDF, löschen (`DEEPSIGN_LOESCHEN`), Webhook mit HMAC; Protokolle ohne Personendaten;
   nach öffentlicher Doku, Tests gegen nachgebautes Deepsign, nicht live. Workflow WF-28
+
+## [0.1.0] – 2026-12-06
+
+### Hinzugefügt
 - Escola: `ESCOLA-SUPPORT.md` – Anfrage zum Personenimport mit Escolas Antworten und unserem Stand
 - Escola: `felder/EXPORT.md` und `export.json` je Exportfeld mit API-Aufruf zum Lesen und Schreiben (204 lesbar, 173 schreibbar)
 - Escola: Feldlisten `apis/escola/felder/` – Export 227 Felder (`EXPORT.md`), Import 150 Zielfelder und Escolas

@@ -42,8 +42,8 @@ sprache = "de-CH"
 sprachen_auslieferung = []
 # Lizenz als SPDX-Kennung, z. B. "MIT", "Apache-2.0", "GPL-3.0-or-later"; legt LICENSE aus der GitHub-Vorlage an,
 # wenn sie fehlt. Leer = keine (öffentliche Repositorys ohne Lizenz erhalten einen Hinweis).
-lizenz = ""
-lizenz_inhaber = ""               # Name in der LICENSE (leer = projekt.name)
+lizenz = "proprietär"
+lizenz_inhaber = ""                          # Name in der LICENSE (leer = projekt.name)
 verhaltenskodex = "auto"          # CODE_OF_CONDUCT.md (Contributor Covenant 2.1, Deutsch); auto: öffentlich an
 verhaltenskodex_kontakt = ""      # wohin Verstösse melden (E-Mail); leer = sicherheit_kontakt
 sicherheit_antwortzeit = "5 Arbeitstagen"
@@ -53,15 +53,16 @@ sicherheit_versionstabelle = "auto"
 # Abschnitt «Geltungsbereich» in SECURITY.md: was nicht dazugehört, z. B. ["Plugins von Dritten",
 # "Warnungen von SmartScreen/Gatekeeper wegen fehlender Signatur"]; leer = kein Abschnitt
 sicherheit_nicht_im_bereich = []
+nur_doku = false                  # reines Dokumentations-Repository: tests/test_dokumente.py (Links, Geheimnisse), nur Linux
 
 [repository]
 # «oeffentlich» oder «privat». Geändert wird die Sichtbarkeit NUR mit «apply.py --sichtbarkeit» (Schutz vor
 # versehentlichem Veröffentlichen); «auto»-Werte unten richten sich nach der Sichtbarkeit.
-sichtbarkeit = "privat"
+sichtbarkeit = "oeffentlich"
 standard_branch = "main"          # Workflows des Blueprints erwarten «main»
 beschreibung = "Schnittstellen (APIs) zu den Fremdsystemen der Sek Bülach, zuerst Escola, damit IDA und CONNECT Verwaltungsabläufe automatisieren können." # Text bei «About»
-webseite = ""
-themen = []                       # Topics, z. B. ["schule", "laravel"]
+webseite = "auto"                 # "auto" = Pages- bzw. App-Adresse, sonst README
+themen = ["schule", "schnittstellen", "escola", "cmi", "python"] # Topics (Pflicht, mindestens 3)
 vorlage = false                   # als Template-Repository markieren
 issues = true
 projekte = true
@@ -75,6 +76,7 @@ secret_scanning = "auto"          # Secret Scanning + Push-Schutz; auto: öffent
 branch_schutz = true              # Rulesets: Standard-Branch nicht löschen/force-pushen, Versions-Tags v* unveränderlich
 pflicht_pruefungen = []           # Status-Checks vor dem Merge (Job-Namen, z. B. ["pruefungen"]); start.py: team/öffentlich → ["pruefungen"]
 lineare_historie = "auto"         # keine Merge-Commits auf dem Standard-Branch; auto: öffentlich an
+branch_schutz_ohne = ""            # Pflicht-Begründung, wenn branch_schutz = false (sonst Konformität «nicht bestanden»)
 
 [sponsoring]
 # Nur bei öffentlichen Repositorys: erzeugt .github/FUNDING.yml und docs/UNTERSTUETZEN.md. Leer = nicht anzeigen.
@@ -90,6 +92,9 @@ titel = ""                        # leer = projekt.name
 untertitel = ""                   # leer = repository.beschreibung
 farbe = "#0b3d63"                 # Hintergrund
 akzent = "#f2b705"
+# Farben: «marke» setzt eine Voreinstellung, z. B. "eduksx" (CI MarKusSXCH: Fläche #151b24, Akzent Orange #ff8a00);
+# leer = neutral (Navy/Gelb). farbe/akzent überschreiben die Voreinstellung, ausser sie stehen auf der neutralen Vorgabe.
+marke = ""
 
 [issues]
 # Auswahl «Bereich» in den Vorlagen
@@ -117,7 +122,7 @@ zusatzlabels = [{ name = "barrierefreiheit", farbe = "5319e7", beschreibung = "Z
 # Sammlungen Fehler / Verbesserungen / Funktionen anlegen und neue Issues danach zuordnen
 sammlungen = true
 # erster Release-Meilenstein, leer = keiner
-erster_release = "0.1.0 – Escola live getestet"
+erster_release = "0.1.0 – Testplattform"
 
 [versionierung]
 # Datei mit der Versionsnummer: VERSION, version.py, package.json, composer.json, pyproject.toml
@@ -141,6 +146,10 @@ nachtragen_datei = ""
 # Nach einer finalen Version die Release-Einträge ihrer Vorabversionen (X.Y.Z-beta.N) samt Dateien entfernen;
 # Tags bleiben. Empfohlen für Desktop-Anwendungen mit Beta-Installern (wie TagStudio).
 vorabversionen_aufraeumen = true
+# Workflows (Name oder Datei), die nach einem neuen Release starten sollen, z. B. ["paket"] für ein npm-Paket am
+# Release. Sie brauchen «workflow_dispatch» mit der Eingabe «tag» (z. B. v0.2.0). Nötig, weil ein Release, das
+# «release» mit dem GITHUB_TOKEN anlegt, «on: release: published» nicht auslöst (#46).
+nach_release = []
 
 [release_dateien]
 # Dateien am Release, vor allem Installer von Desktop-Anwendungen. Ein Workflow aus versionierung.release_nach lädt
@@ -149,6 +158,8 @@ vorabversionen_aufraeumen = true
 artefakte = ["installer-*"]       # Namensmuster der Artefakte, z. B. ["installer-*", "app-*.zip"]
 pruefsummen = true                # SHA256SUMS.txt beilegen
 virustotal = false                # Dateien bei VirusTotal prüfen (Secret VIRUSTOTAL_API_KEY); Funde halten das Release an
+sbom = true                       # SBOM (SPDX) aus dem Abhängigkeitsgraphen von GitHub als sbom.spdx.json anhängen
+herkunftsnachweis = "auto"        # Herkunftsnachweis der Installer (gh attestation verify); auto = öffentlich (privat: Enterprise)
 
 [installer]
 # Workflow «installer» (Desktop): baut die Installer, lädt sie als Artefakte «installer-<System>» hoch; release.yml hängt
@@ -179,6 +190,7 @@ testausgabe = ""                  # JUnit-XML für die Anmerkungen, z. B. "junit
 timeout_minuten = 30
 nur_doku_ueberspringen = true     # reine Doku-Änderungen ohne Tests (Job «pruefungen» bleibt grün)
 doku_muster = []                  # leer = *.md, docs/**, LICENSE, .github/ISSUE_TEMPLATE/**
+umgebung = {}                     # Umgebungsvariablen für Vorbereiten und Prüfen, z. B. { TAGSTUDIO_SECRETS = "file" } (#92)
 
 [codeql]
 # Workflow «CodeQL erweitert»: Funde zusätzlich als Issues. auto: an, wenn Code Scanning verfügbar ist
@@ -190,6 +202,8 @@ sprachen = "auto"                 # auto: aus den Dateien erkannt; sonst z. B. [
 build_modus = {}                  # z. B. { "java-kotlin" = "autobuild", "c-cpp" = "manual" }
 bau_befehl = ""                   # nur für build_modus «manual»
 runner = {}                       # z. B. { "csharp" = "windows-latest" } (Swift läuft immer auf macOS)
+nur_doku_ueberspringen = true     # PRs/Pushes nur mit Doku: keine Analyse (Job «plan» bleibt grün); Zeitplan prüft weiter alles
+doku_muster = []                  # leer = ci.doku_muster bzw. *.md, docs/**, LICENSE, .github/ISSUE_TEMPLATE/**
 
 [fremdkomponenten]
 # Monatliche Prüfung der verwendeten Bibliotheken, Werkzeuge und Dienste (neue Version, Lizenzwechsel, archiviert).
@@ -198,6 +212,7 @@ runner = {}                       # z. B. { "csharp" = "windows-latest" } (Swift
 aktiv = true
 datei = "docs/third-party.json"
 label = "abhaengigkeiten"
+lizenzuebersicht = "docs/LIZENZEN.md"   # aus der Liste erzeugt (third_party.py --lizenzen); Feld «vermarkten»: ja/nein/prüfen
 
 [aufraeumen]
 # Workflow «Aufräumen»: abgeschlossene Workflow-Durchläufe löschen, die älter sind als … Tage (neuester je Workflow
@@ -210,6 +225,15 @@ uebergabe = true
 projekt_kopie = true              # Kopien als claude/uebergabe.md und claude/projektstand.md im Claude-Projekt führen
 konzepte = true                   # docs/KONZEPT-VORLAGE.md (Verbindlichkeitsstufen BESCHLOSSEN/EMPFOHLEN/OFFEN/ZU PRÜFEN)
 regeln = ["Schutzbedarf «vertraulich»: nur erfundene Testdaten; keine echten Daten in Issues, Commits oder Bildschirmfotos", "Barrierefreiheit: Oberfläche nach WCAG 2.1 AA (eCH-0059) gestalten und prüfen"] # eigene Leitplanken für AGENTS.md, z. B. ["Keine neue Pflicht-Abhängigkeit im Kern"]
+# Entwicklungsteam als Claude-Code-Subagents in .claude/agents/: product-owner, architect, database-designer,
+# ui-designer, developer, tester, reviewer, privacy-reviewer (Datenschutz nach IDG Kanton Zürich), doc-writer
+# (aus den Projektwerten erzeugt; bestehende Dateien bleiben unverändert)
+team = false
+ohne_rollen = []                  # Rollen weglassen, z. B. ["ui-designer"] für reine API-Repositorys; nur_doku: ohne Datenbank/Oberfläche
+# Agent Team (experimentell, nur mit team = true): .claude/settings.json schaltet CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS
+# ein; die Rollen oben arbeiten dann als Teammates parallel und schreiben sich gegenseitig. Kostet deutlich mehr Tokens;
+# benannte Subagents starten dann als Teammates. CLAUDE.md erhält den Abschnitt «Entwicklungsteam» mit den Regeln.
+agent_team = false
 
 [workflows]
 # Meilensteine per Kommentar /milestone … auf einem Admin-Issue verwalten
@@ -344,3 +368,46 @@ oeffentlicher_schluessel = ""     # z. B. "~/.ssh/projekt-server.pub"
 # url = "https://example.org/github-hook"
 # ereignisse = ["issues", "pull_request", "release"]
 # secret_env = "WEBHOOK_SECRET"
+
+[datenschutz]
+# Aus der Start-Checkliste (Fragen «Daten», «Schutzbedarf», «Nutzer»/«Organ»). Ab «Personendaten» entsteht
+# docs/DATENSCHUTZ.md mit offenen Punkten (Datenfluss, Aufbewahrung, Zugriffe, Drittanbieter/KI, Backups); bei
+# «besonders schützenswert» oder öffentlichen Organen zusätzlich ein Issue «DSFA bzw. Vorabkontrolle klären».
+# Der Blueprint sagt nichts über Datenschutzkonformität aus – das ist Aufgabe des Projekts.
+daten = "Personendaten"                        # "keine Personendaten", "Personendaten" oder "besonders schützenswert"; leer = nicht erhoben
+schutzbedarf = "vertraulich"                 # "öffentlich", "intern", "vertraulich", "geheim"
+recht = ["IDG (Kanton Zürich)"]                        # anwendbares Recht, z. B. ["IDG (Kanton Zürich)"] oder ["DSG"]
+oeffentliches_organ = true        # Anwendung für ein öffentliches Organ (Schule, Gemeinde, Kanton, Bund)
+
+[betrieb]
+# Trennung von Entwicklung, Test und Produktion: wie die Umgebungen im Block «Deployment» unten.
+umgebungen = ["test", "produktion"]
+# Desktop: Kanäle statt Umgebungen – «entwicklung» (Developer Release: Artefakte aus main), «beta» (Vorabversion
+# X.Y.Z-beta.N, Pre-Release) und «stabil» (finale Version X.Y.Z)
+kanaele = ["entwicklung", "beta", "stabil"]
+
+[konformitaet]
+# Workflow «Konformität prüfen»: monatlich die Pflichtregeln prüfen (About, Dokumente, Issues/Meilensteine,
+# Versionierung, Umgebungen, KI-Übergabe) und Abweichungen in einem Issue sammeln. Vom Blueprint aus:
+# «apply.py --ziel ../projekt --pruefen» bzw. «konformitaet.py --alle OWNER» für alle Repositorys.
+workflow = true
+label = "blueprint"
+# «Include in the home page» (Releases, Packages, Deployments) hat keine API: von Hand prüfen, dann true setzen
+startseite_geprueft = true
+# Erledigte Einstellungen «von Hand» (Kennungen aus .github/blueprint/von_hand.py, z. B. ["release_immutability",
+# "push_limit"]). Auch durch einen KI-Agenten im eingebauten Browser – nur mit Zustimmung der verantwortlichen Person.
+von_hand_erledigt = ["release_immutability", "push_limit", "auto_close_issues", "code_review_limits", "startseite"]
+
+[einstellungen]
+# Workflow «Einstellungen anwenden»: setzt die Repository-Einstellungen dieser Datei auf GitHub, sobald sie auf main
+# geändert wird (oder von Hand). Keine Durchsetzung nach Zeitplan. Braucht das Secret BLUEPRINT_ADMIN_TOKEN
+# (Fine-grained PAT nur für dieses Repository: «Administration» und «Issues» je Read and write) – ohne Secret nur ein
+# Hinweis. Lokal geht weiterhin «apply.py --ziel ../projekt».
+workflow = true
+blueprint = ""                    # Quelle des Blueprints (owner/name), leer = MarkusKeller8200/my-github-blueprint
+
+[aktualisieren]
+# Workflow «Blueprint aktualisieren»: montags prüfen, ob es einen neueren Blueprint-Stand gibt, und ihn als Pull Request
+# vorschlagen (Release-Notes, Konflikte bei im Projekt angepassten Dateien). Token: BLUEPRINT_ADMIN_TOKEN zusätzlich mit
+# «Contents», «Pull requests» und «Workflows» (Read and write), sonst ohne Workflow-Dateien.
+workflow = true
