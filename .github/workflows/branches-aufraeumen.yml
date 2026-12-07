@@ -1,0 +1,72 @@
+name: branches-aufraeumen
+
+# Löscht erledigte Branches: Branches, deren letzter Commit bereits auf main liegt oder genau der Stand eines
+# gemergten PRs ist. Nicht angetastet werden main, Branches mit offenem PR und alles andere.
+# Neue Branches löscht GitHub nach dem Merge selbst (Einstellung «Automatically delete head branches»); dieser
+# Workflow räumt Reste auf. Wöchentlich (Montag) und von Hand; von Hand standardmässig als Probelauf.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      loeschen:
+        description: 'Wirklich löschen (sonst nur Probelauf)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branches-aufraeumen
+
+jobs:
+  aufraeumen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Erledigte Branches suchen und löschen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          LOESCHEN: ${{ github.event_name == 'schedule' || inputs.loeschen }}
+        run: |
+          set -euo pipefail
+          standard=$(gh api "repos/$REPO" --jq .default_branch)
+          gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[].head.ref' > offen.txt
+          gh api "repos/$REPO/pulls?state=closed&per_page=100&sort=updated&direction=desc" \
+            --jq '.[] | select(.merged_at != null) | .head.ref + " " + .head.sha' > gemergt.txt
+          seite=1
+          : > branches.txt
+          while :; do
+            n=$(gh api "repos/$REPO/branches?per_page=100&page=$seite" --jq '.[] | .name + " " + .commit.sha + " " + (.protected|tostring)' | tee -a branches.txt | wc -l)
+            [ "$n" -lt 100 ] && break
+            seite=$((seite + 1))
+          done
+          geloescht=0
+          while read -r name sha geschuetzt; do
+            [ "$name" = "$standard" ] && continue
+            [ "$geschuetzt" = "true" ] && { echo "geschützt, bleibt: $name"; continue; }
+            grep -qxF "$name" offen.txt && { echo "offener PR, bleibt: $name"; continue; }
+            grund=""
+            if grep -qxF "$name $sha" gemergt.txt; then
+              grund="Stand eines gemergten PRs"
+            else
+              ahead=$(gh api "repos/$REPO/compare/$standard...$sha" --jq .ahead_by)
+              [ "$ahead" = "0" ] && grund="vollständig in $standard"
+            fi
+            if [ -z "$grund" ]; then
+              echo "nicht erledigt, bleibt: $name"
+              continue
+            fi
+            if [ "$LOESCHEN" = "true" ]; then
+              gh api -X DELETE "repos/$REPO/git/refs/heads/$name" > /dev/null
+              echo "gelöscht ($grund): $name"
+            else
+              echo "würde löschen ($grund): $name"
+            fi
+            geloescht=$((geloescht + 1))
+          done < branches.txt
+          echo "### Branches aufräumen" >> "$GITHUB_STEP_SUMMARY"
+          echo "$geloescht erledigte Branches $([ "$LOESCHEN" = "true" ] && echo gelöscht || echo gefunden, Probelauf)." >> "$GITHUB_STEP_SUMMARY"
