@@ -5,6 +5,15 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Übergabe 2026-12-05 – Deepsign-API 0.1.0
+
+- Neue API `apis/deepsign` (Port 8083) für die digitale Unterschrift des Übertrittsformulars (registry, Entscheide
+  U18–U25): anlegen mit Unterzeichnenden/Feldern (Rückbau bei Fehler), starten, Status mit 15-Min.-Zwischenspeicher,
+  signiertes PDF, erinnern, zurückziehen, löschen (`DEEPSIGN_LOESCHEN`), Webhook (HMAC), WF-28.
+- Branch `funktion/deepsign`; Issue noch anlegen (Text im Chat), dann Commits mit `Refs #n`.
+- **Nicht live:** keine Zugangsdaten, keine Aufrufe, keine Mails. Vor dem Live-Test Z1–Z10 (README) klären,
+  eigener Service-User/Testkonto, nur Test-Postfächer, Freigabe für Einladungen mit genanntem Testempfänger.
+
 ## Übergabe 2026-11-27 – Testplattform (Meilenstein 0.1.0)
 
 - **Entscheid #42:** Beschreibung jeder API im Code (`summary`/Docstring, `tags`, Beispiele, `x-eduksx`), API-weit in

@@ -13,7 +13,7 @@ updates:
       github_actions:
         patterns: ["*"]
   - package-ecosystem: "pip"
-    directories: ["/apis/escola", "/apis/cmi", "/apis/slplaner", "/apis/_vorlage", "/testplattform"]   # jede API und die Testplattform haben ihre eigene requirements.txt
+    directories: ["/apis/escola", "/apis/cmi", "/apis/slplaner", "/apis/deepsign", "/apis/_vorlage", "/testplattform"]   # jede API und die Testplattform haben ihre eigene requirements.txt
     schedule:
       interval: "weekly"
     labels:

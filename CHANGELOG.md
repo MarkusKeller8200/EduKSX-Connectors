@@ -18,6 +18,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   `docs/PROJEKTSTAND-ARCHIV.md`. In `.github/blueprint.toml` Topics, Website, Datenschutz (Personendaten,
   vertraulich, IDG ZH, öffentliches Organ) und Umgebungen (test, produktion) ergänzt
 
+### Hinzugefügt
+- Deepsign-API 0.1.0 (`apis/deepsign`, Port 8083): PDFs über Deepsign fortgeschritten unterschreiben lassen
+  (AES, ZertES) – anlegen mit Unterzeichnenden und Feldern, starten, Status (höchstens alle 15 Min.), erinnern,
+  zurückziehen, signiertes PDF, löschen (`DEEPSIGN_LOESCHEN`), Webhook mit HMAC; Protokolle ohne Personendaten;
+  nach öffentlicher Doku, Tests gegen nachgebautes Deepsign, nicht live. Workflow WF-28
+
 ## [0.1.0] – 2026-12-06
 
 ### Hinzugefügt
