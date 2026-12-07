@@ -6,6 +6,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Behoben
+- CodeQL-Funde: Escola-API 1.19.11 (Weiterleitung nach der Anmeldung nur auf bekannte Seiten, API-Key beim Start
+  nicht mehr teilweise ausgegeben; #88–#92), CMI-API 0.9.1 (Schuljahr-Ausdruck; #93), Testplattform 0.3.1 (statische
+  Dateien nur aus fester Liste; #125–#127)
+
 ### Geändert
 - Meilensteine pro API versioniert («Escola-API 1.20.0», «CMI-API 0.10.0», «SL-Planer-API 0.3.0»); Regel in
   AGENTS.md und `docs/GITHUB-ABLAUF.md`

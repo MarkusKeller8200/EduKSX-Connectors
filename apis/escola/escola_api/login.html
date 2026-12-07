@@ -82,8 +82,9 @@ const store = { get: k => { try { return sessionStorage.getItem(k); } catch { re
 let session = store.get('escolaSession');
 let apiKey = store.get('escolaApiKey') || '';
 
-const weiter = (() => { const w = new URLSearchParams(location.search).get('weiter') || '';
-  return /^\/[a-z]/i.test(w) && !w.startsWith('//') ? w : ''; })();
+// Nur bekannte Seiten dieser API als Ziel zulassen (keine Weiterleitung auf fremde Adressen)
+const ZIELE = { '/testseite': '/testseite', '/docs': '/docs' };
+const weiter = ZIELE[new URLSearchParams(location.search).get('weiter') || ''] || '';
 function show(step) {
   $('f-login').hidden = step !== 'login';
   $('f-2fa').hidden = step !== '2fa';

@@ -1,7 +1,7 @@
 {
   "name": "escola",
   "titel": "Escola-API",
-  "version": "1.19.10",
+  "version": "1.19.11",
   "plugin": {
     "port": 8080,
     "status": "full",
