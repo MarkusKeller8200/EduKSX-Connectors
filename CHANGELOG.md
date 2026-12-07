@@ -12,6 +12,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Dateien nur aus fester Liste; #125–#127)
 
 ### Geändert
+- Workflow `branches-aufraeumen` löscht wöchentlich erledigte Branches (Stand eines gemergten PRs oder vollständig
+  in main); von Hand zuerst als Probelauf.
 - Meilensteine pro API versioniert («Escola-API 1.20.0», «CMI-API 0.10.0», «SL-Planer-API 0.3.0»); Regel in
   AGENTS.md und `docs/GITHUB-ABLAUF.md`
 - Repository öffentlich mit proprietärer Lizenz (`LICENSE`: alle Rechte vorbehalten); `blueprint.toml` entsprechend,
