@@ -7,6 +7,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- GitHub-Blueprint von 0.7.3 auf 0.8.1 aktualisiert (`apply.py --aktualisieren --nur-dateien`): «Konformität
+  prüfen» läuft auch nach einem Blueprint-Update und meldet das Ergebnis an den Blueprint (`[konformitaet] melden`).
+  CodeQL-Issues unverändert: `codeql_issues.py` ist bereits auf dem Stand von Blueprint 0.7.4
 - CodeQL-Funde wieder als Issues; als «Nicht geplant» geschlossene Issues werden nicht neu angelegt (Fix in
   `.github/blueprint/codeql_issues.py`, vorab vor der Übernahme in den Blueprint)
 
