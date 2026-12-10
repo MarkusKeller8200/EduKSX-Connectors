@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- GitHub-Blueprint von 0.8.1 auf 0.10.0 aktualisiert (#205): neuer Workflow `issue-status.yml` entfernt beim
+  Schliessen die Status-Labels (offene Testliste öffnet das Issue wieder); Release-Regel in `release.yml` – finale
+  Repo-Version erst mit leerem Meilenstein «X.Y.Z – …» (`versionierung.meilenstein_pflicht = true`); `release.py`
+  kennt DEV- und Beta-Stufen (`dev-version`, `build-info`). `docs/GITHUB-ABLAUF.md` angeglichen
 - GitHub-Blueprint von 0.7.3 auf 0.8.1 aktualisiert (`apply.py --aktualisieren --nur-dateien`): «Konformität
   prüfen» läuft auch nach einem Blueprint-Update und meldet das Ergebnis an den Blueprint (`[konformitaet] melden`).
   CodeQL-Issues unverändert: `codeql_issues.py` ist bereits auf dem Stand von Blueprint 0.7.4
