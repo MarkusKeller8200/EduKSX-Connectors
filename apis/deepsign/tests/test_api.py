@@ -505,3 +505,67 @@ def test_plugin_beschreibung(fake, api):
     assert e["DELETE /dokumente/{dokument_id}"]["permission"] == "DEEPSIGN_LOESCHEN=1"
     assert not e["POST /webhook"].get("danger")
     assert m["version"] == A.VERSION
+
+
+# ================================================================ Direkte Endpunkte (#228)
+from shared.fremd_testhilfe import (FakeFremd, alle_endpunkte, einrichten as _einrichten,  # noqa: E402
+                                    lesen_schreibt_nicht, schreiben_gesperrt)
+
+
+class _Direkt:
+    """Modul-Ersatz für die Testhilfe: Präfix, FremdApi und App der Deepsign-API."""
+    PRAEFIX = A.PRAEFIX
+    fa = A.direkt
+    app = A.app
+
+
+DIREKT_ENV = {"CLIENT_ID": "partner", "CLIENT_SECRET": "geheim-5", "BENUTZER": "service@sekbuelach.example",
+              "PASSWORT": "pw-5", "API_KEY": "k", "BASE_URL": "https://ds.test/api/v1",
+              "TOKEN_URL": "https://kc.test/auth/realms/sso/protocol/openid-connect/token",
+              "KONTO_URL": "https://konto.test/api/v1"}
+
+
+@pytest.fixture
+def direkt(monkeypatch):
+    fake = FakeFremd(token_pfad="/protocol/openid-connect/token")
+    for k in ("SCHREIBEN", "LOESCHEN"):
+        monkeypatch.delenv(A.PRAEFIX + k, raising=False)
+    monkeypatch.setattr(A, "API_KEY", "k")
+    return _einrichten(monkeypatch, _Direkt, DIREKT_ENV, fake), fake
+
+
+def test_direkt_lesen_schreibt_nicht(direkt):
+    c, fake = direkt
+    assert lesen_schreibt_nicht(c, A.ENDPUNKTE_DIREKT, fake) == 16
+
+
+def test_direkt_schreiben_gesperrt(direkt):
+    c, fake = direkt
+    schreiben_gesperrt(c, A.ENDPUNKTE_DIREKT, fake)
+
+
+def test_direkt_alle_endpunkte(monkeypatch, direkt):
+    c, fake = direkt
+    monkeypatch.setenv(A.PRAEFIX + "SCHREIBEN", "1")
+    monkeypatch.setenv(A.PRAEFIX + "LOESCHEN", "1")
+    alle_endpunkte(c, A.ENDPUNKTE_DIREKT, fake, "/api/v1", hosts={"account": "/api/v1"})
+
+
+def test_direkt_konto_host_mit_token(direkt):
+    c, fake = direkt
+    assert c.get("/konto", headers={"X-API-Key": "k"}).status_code == 200
+    tok, req = fake.aufrufe[0], fake.fachaufrufe()[-1]
+    assert tok.url.host == "kc.test" and b"grant_type=password" in tok.content and b"client_id=partner" in tok.content
+    assert req.url.host == "konto.test" and req.url.path == "/api/v1/users/me"
+    assert req.headers["Authorization"] == "Bearer tok-1"
+
+
+def test_direkt_umschlag_datei_multipart(monkeypatch, direkt):
+    c, fake = direkt
+    monkeypatch.setenv(A.PRAEFIX + "SCHREIBEN", "1")
+    r = c.post("/dokumente/3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c/dateien", headers={"X-API-Key": "k"},
+               files={"datei": ("b.pdf", b"%PDF-1.7 x", "application/pdf")}, data={"daten": '{"scanPredefined": true}'})
+    assert r.status_code == 200
+    req = fake.fachaufrufe()[-1]
+    assert b'name="file"; filename="b.pdf"' in req.content and b'name="data"' in req.content
+    assert b'{"scanPredefined": true}' in req.content

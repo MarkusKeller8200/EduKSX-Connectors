@@ -1,0 +1,161 @@
+[
+ {
+  "id": "organization",
+  "methode": "GET",
+  "pfad": "/organisation",
+  "fremd": "/organization",
+  "label": "Organisation (Tenant)",
+  "gruppe": "Organisation",
+  "params": [
+   {
+    "name": "$select",
+    "default": "id,displayName,verifiedDomains"
+   }
+  ],
+  "status": "partial",
+  "use": "Testen, Kachel",
+  "permission": "Organization.Read.All"
+ },
+ {
+  "id": "users",
+  "methode": "GET",
+  "pfad": "/benutzer",
+  "fremd": "/users",
+  "label": "Benutzer",
+  "gruppe": "Benutzer",
+  "params": [
+   {
+    "name": "$select",
+    "default": "id,displayName,mail,userPrincipalName,jobTitle,department,businessPhones,mobilePhone,accountEnabled"
+   },
+   {
+    "name": "$top",
+    "default": "100"
+   },
+   {
+    "name": "$filter",
+    "example": "accountEnabled eq true"
+   }
+  ],
+  "status": "partial",
+  "use": "Personen übernehmen",
+  "note": "Höchstens 999 je Seite, weitere Seiten über @odata.nextLink.",
+  "permission": "User.Read.All"
+ },
+ {
+  "id": "user",
+  "methode": "GET",
+  "pfad": "/benutzer/{id}",
+  "fremd": "/users/{id}",
+  "label": "Ein Benutzer",
+  "gruppe": "Benutzer",
+  "params": [
+   {
+    "name": "id",
+    "required": true,
+    "example": "vorname.name@schule.ch",
+    "help": "Objekt-ID oder UPN"
+   },
+   {
+    "name": "$select",
+    "default": "id,displayName,mail,userPrincipalName,jobTitle,department,businessPhones,mobilePhone,accountEnabled"
+   }
+  ],
+  "status": "partial",
+  "use": "Person nachschlagen, Ereignisse",
+  "permission": "User.Read.All"
+ },
+ {
+  "id": "user-groups",
+  "methode": "GET",
+  "pfad": "/benutzer/{id}/gruppen",
+  "fremd": "/users/{id}/memberOf",
+  "label": "Gruppen eines Benutzers",
+  "gruppe": "Benutzer",
+  "params": [
+   {
+    "name": "id",
+    "required": true
+   },
+   {
+    "name": "$select",
+    "default": "id,displayName"
+   }
+  ],
+  "status": "partial",
+  "use": "Person nachschlagen",
+  "permission": "GroupMember.Read.All"
+ },
+ {
+  "id": "groups",
+  "methode": "GET",
+  "pfad": "/gruppen",
+  "fremd": "/groups",
+  "label": "Gruppen",
+  "gruppe": "Gruppen",
+  "params": [
+   {
+    "name": "$select",
+    "default": "id,displayName,mail"
+   },
+   {
+    "name": "$top",
+    "default": "100"
+   },
+   {
+    "name": "$filter",
+    "example": "startswith(displayName,'LP')"
+   }
+  ],
+  "status": "partial",
+  "use": "Gruppen-ID finden",
+  "permission": "GroupMember.Read.All"
+ },
+ {
+  "id": "group-members",
+  "methode": "GET",
+  "pfad": "/gruppen/{id}/mitglieder",
+  "fremd": "/groups/{id}/members",
+  "label": "Mitglieder einer Gruppe",
+  "gruppe": "Gruppen",
+  "params": [
+   {
+    "name": "id",
+    "required": true
+   },
+   {
+    "name": "$select",
+    "default": "id,displayName,mail,userPrincipalName,jobTitle,businessPhones,mobilePhone,accountEnabled"
+   },
+   {
+    "name": "$top",
+    "default": "999"
+   }
+  ],
+  "status": "partial",
+  "use": "Personen einer Gruppe übernehmen",
+  "permission": "GroupMember.Read.All + User.Read.All"
+ },
+ {
+  "id": "group-add-member",
+  "methode": "POST",
+  "pfad": "/gruppen/{id}/mitglieder",
+  "fremd": "/groups/{id}/members/$ref",
+  "label": "Mitglied hinzufügen",
+  "gruppe": "Gruppen",
+  "params": [
+   {
+    "name": "id",
+    "required": true,
+    "help": "Gruppen-ID"
+   }
+  ],
+  "body": {
+   "@odata.id": "https://graph.microsoft.com/v1.0/directoryObjects/11111111-2222-4333-8444-555555555555"
+  },
+  "danger": true,
+  "status": "partial",
+  "use": "Aktion «Zu Gruppe hinzufügen»",
+  "permission": "GroupMember.ReadWrite.All"
+ }
+]

@@ -1,0 +1,55 @@
+# Jamf-API
+
+iPads und Macs aus **Jamf Pro** für das Intranet und weitere EduKSX-Module. Übernommen aus dem
+Intranet-Plugin «Jamf Pro» 1.0 (sek-intranet, `plugins/Jamf`).
+
+Zielbild «schärfere Trennung» (11.12.2026): Zugriffe auf Fremdsysteme laufen über den Connector-Server, die
+Laravel-Apps sprechen nur die Connector-API. Das Intranet-Plugin bleibt unverändert in Betrieb; eine Umstellung des
+Intranets auf diese API braucht ein separates Ja. Issue #226, Meilenstein «Jamf-API 0.1.0».
+
+Version und Stand: siehe `api.json` und [Versionen](#versionen).
+
+## Stand
+
+- 7 Endpunkte aus dem Intranet-Plugin, mit deutschen Pfaden, als Durchreiche (`shared/fremd_api.py`).
+- Tests nur gegen ein nachgebautes Fremdsystem (`tests/test_api.py`, ohne Netzwerk). **Über den Connector nicht
+  live geprüft.**
+- MDM-Befehle nur aus `JAMF_MDM_ERLAUBT` (Vorgabe `DEVICE_INFORMATION` = Inventar aktualisieren); Löschen, Sperren,
+  Neustart, Code löschen und Ähnliches sind immer gesperrt.
+
+## Einrichten
+
+1. Jamf Pro › Einstellungen › API-Rollen und -Clients: Client mit «Read Mobile Devices», «Read Computers»; zum
+   Schreiben «Update Mobile Devices» und die MDM-Berechtigung.
+2. `.env.example` nach `.env` kopieren, `JAMF_BASE_URL`, `JAMF_CLIENT_ID`, `JAMF_CLIENT_SECRET`, `JAMF_API_KEY` setzen.
+3. `uvicorn jamf_api.app:app --port 8086`, dann `GET /status`.
+
+## Endpunkte
+
+Zugriff: 🔓 lesen · ✏️ schreibend (`JAMF_SCHREIBEN=1`, API-Key, `?probelauf=true`) · 🗑️ zusätzlich
+`JAMF_LOESCHEN=1` · ⏳ geplant · 👤 liefert Personendaten. Jeder Aufruf braucht `X-API-Key`, sobald `JAMF_API_KEY`
+gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert zurück.
+
+| Methode | Pfad | Zugriff | Zweck | Aufruf im Fremdsystem |
+|---|---|---|---|---|
+| GET | `/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
+| GET | `/version` | 🔓 | Jamf-Pro-Version | `GET /api/v1/jamf-pro-version` |
+| GET | `/mobilgeraete` | 🔓 | Mobilgeräte (iPads) | `GET /api/v2/mobile-devices/detail` |
+| GET | `/mobilgeraete/{id}` | 🔓 | Ein Mobilgerät | `GET /api/v2/mobile-devices/{id}/detail` |
+| GET | `/computer` | 🔓 | Computer (Macs, v1) | `GET /api/v1/computers-inventory` |
+| GET | `/computer/v4` | ⏳ | Computer (v4) | `GET /api/v4/computers-inventory` |
+| PATCH | `/mobilgeraete/{id}` | ✏️ | Mobilgerät ändern (Zuweisung) | `PATCH /api/v2/mobile-devices/{id}` |
+| POST | `/mdm-befehle` | ✏️ | MDM-Befehl senden | `POST /api/v2/mdm/commands` |
+
+## Besonderheiten
+
+- Token per Client Credentials an `{base}/api/v1/oauth/token` (`JAMF_TOKEN_PFAD`), nur im Speicher.
+- Filter in RSQL, z. B. `?filter=emailAddress=="vorname.name@schule.ch"`.
+- Fehler des Fremdsystems: 400/422 mit Meldung, 401/403 → 401/403, 404 → 404, 429 → 429, 5xx → 502; fehlende
+  Zugangsdaten → 501. Protokoll nur mit Methode, Pfad-Muster und Statuscode.
+
+## Versionen
+
+| Version | Datum | Änderung |
+|---|---|---|
+| 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#226) |

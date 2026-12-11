@@ -1,0 +1,13 @@
+{
+  "name": "inventory360",
+  "titel": "Inventory360-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8087,
+    "status": "partial",
+    "kategorie": "inventory",
+    "beschreibung": "Hardware-Inventar aus Inventory360 (enteksystems, API 2.0): Inventar durchsuchen, Gerät nach Inventarnummer, Kategorien, Software, Lizenzen, Verträge, Standorte und Personen – alle Endpunkte des Intranet-Plugins 1.1. Über den Connector-Server nicht live geprüft.",
+    "data_notice": "Inventory360 enthält Zuordnungen von Geräten zu Personen (Besitzer, Benutzer, Mitarbeitende). Nur auf dem Connector-Server in der Schweiz mit echten Zugangsdaten betreiben.",
+    "auth_note": "API-Key der Connector-API (INVENTORY360_API_KEY), Kopfzeile X-API-Key. Das Inventory360-Token liegt nur in der .env des Connector-Servers."
+  }
+}

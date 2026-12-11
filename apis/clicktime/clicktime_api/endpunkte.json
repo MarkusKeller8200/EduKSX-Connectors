@@ -1,0 +1,1357 @@
+[
+ {
+  "id": "departments",
+  "methode": "GET",
+  "pfad": "/abteilungen",
+  "fremd": "/departments",
+  "label": "Abteilungen",
+  "gruppe": "Organisation",
+  "status": "partial",
+  "use": "Verbindung testen, Abgleich",
+  "permission": "DEPARTMENTS_READ"
+ },
+ {
+  "id": "department-managers",
+  "methode": "GET",
+  "pfad": "/abteilungen/{department}/vorgesetzte",
+  "fremd": "/departments/{department}/managers",
+  "label": "Vorgesetzte einer Abteilung",
+  "gruppe": "Organisation",
+  "params": [
+   {
+    "name": "department",
+    "required": true,
+    "example": "10",
+    "help": "Abteilungsnummer (number)."
+   }
+  ],
+  "status": "partial",
+  "use": "Vorgesetzte",
+  "permission": "DEPARTMENTS_READ",
+  "personendaten": true
+ },
+ {
+  "id": "public-holidays",
+  "methode": "GET",
+  "pfad": "/feiertagskalender",
+  "fremd": "/public-holiday-calendars",
+  "label": "Feiertagskalender",
+  "gruppe": "Organisation",
+  "params": [
+   {
+    "name": "filters",
+    "example": "year::EQ::2026|active::EQ::true",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "use": "Vollständigkeit (Feiertage)",
+  "permission": "PUBLIC_HOLIDAY_CALENDARS_READ"
+ },
+ {
+  "id": "employees",
+  "methode": "GET",
+  "pfad": "/mitarbeitende",
+  "fremd": "/employees",
+  "label": "Mitarbeitende",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "filters",
+    "example": "employee_no::IN::1,2",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "use": "Abgleich",
+  "note": "Weitere Filter: last_name::LIKE::Muster, first_name::LIKE::Anna, birthdate::EQ::2000-01-01.",
+  "permission": "EMPLOYEES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "employee",
+  "methode": "GET",
+  "pfad": "/mitarbeitende/{employee_no}",
+  "fremd": "/employees/{employee_no}",
+  "label": "Mitarbeitende Person",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "employee_no",
+    "required": true,
+    "example": "1",
+    "help": "Personalnummer in ClickTime (employee_no)."
+   }
+  ],
+  "status": "partial",
+  "use": "Nachschlagen",
+  "permission": "EMPLOYEES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "employee-employments",
+  "methode": "GET",
+  "pfad": "/mitarbeitende/{employee_no}/anstellungen",
+  "fremd": "/employees/{employee_no}/employments",
+  "label": "Anstellungen einer Person",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "employee_no",
+    "required": true,
+    "example": "1",
+    "help": "Personalnummer in ClickTime (employee_no)."
+   }
+  ],
+  "status": "partial",
+  "note": "Felder (Arbeitsplan, Pensum) noch nicht dokumentiert (#28).",
+  "permission": "EMPLOYEES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "employee-permission-groups",
+  "methode": "GET",
+  "pfad": "/mitarbeitende/{employee_no}/berechtigungsgruppen",
+  "fremd": "/employees/{employee_no}/permission-groups",
+  "label": "Berechtigungsgruppen einer Person",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "employee_no",
+    "required": true,
+    "example": "1",
+    "help": "Personalnummer in ClickTime (employee_no)."
+   }
+  ],
+  "status": "partial",
+  "permission": "EMPLOYEES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "employee-roles",
+  "methode": "GET",
+  "pfad": "/mitarbeitende/{employee_no}/rollen",
+  "fremd": "/employees/{employee_no}/roles",
+  "label": "Rollen einer Person",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "employee_no",
+    "required": true,
+    "example": "1",
+    "help": "Personalnummer in ClickTime (employee_no)."
+   }
+  ],
+  "status": "partial",
+  "permission": "EMPLOYEES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "entries",
+  "methode": "GET",
+  "pfad": "/buchungen",
+  "fremd": "/entries",
+  "label": "Buchungen (Zeiteinträge)",
+  "gruppe": "Zeiten",
+  "params": [
+   {
+    "name": "filters",
+    "example": "day::GE::2026-10-01|day::LE::2026-10-31|employee_no::IN::1",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "use": "Monatsdaten",
+  "note": "Höchstens ein Monat pro Abfrage. Weitere Filter: entry_type::IN::1000,2000, last_update::GE::2026-10-01_00:00:00, deleted::EQ::true, activity_number::IN::2000, source::IN::PC,A (PC = Web, A = Mobile, T = Terminal).",
+  "permission": "ENTRIES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "approvals",
+  "methode": "GET",
+  "pfad": "/genehmigungen",
+  "fremd": "/approvals",
+  "label": "Genehmigungen der Buchungen",
+  "gruppe": "Zeiten",
+  "params": [
+   {
+    "name": "filters",
+    "example": "day::GE::2026-10-01|day::LE::2026-10-31",
+    "help": "Filter feld::OP::wert: day::GE/LE (JJJJ-MM-TT, beide nötig, höchstens 1 Monat), entry_type::IN::1000,2000, last_update::GE/LE::JJJJ-MM-TT_HH:MM:SS; mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "use": "Monatsdaten (Genehmigung durch Vorgesetzte)",
+  "note": "ClickTime API V3 (dev.clicktime.ch, Ordner «Approvals»). Je Buchung: number (wie in /entries), day, entry_type_number, approved_1_by/approved_1_at bis approved_3_by/approved_3_at (Personalnummer und Zeitpunkt je Genehmigungsstufe), final_approver_level (Stufe 1–3, auf der die Buchung laut Abteilung ganz genehmigt ist), deleted (Genehmigung zurückgenommen), last_update (JJJJ-MM-TT HH:MM:SS). Abgleich mit /entries über number.",
+  "permission": "APPROVALS_READ",
+  "personendaten": true
+ },
+ {
+  "id": "cumulatives",
+  "methode": "GET",
+  "pfad": "/kumulative",
+  "fremd": "/cumulatives",
+  "label": "Kumulative (Summen je Buchungsart)",
+  "gruppe": "Zeiten",
+  "params": [
+   {
+    "name": "filters",
+    "example": "valid_from::EQ::2026-10-01|valid_to::EQ::2026-10-31|employee_no::IN::1",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "use": "Monatsdaten",
+  "note": "valid_from und valid_to sind Pflicht. entry_type 0 = Sollzeit. Weitere Filter: entry_type::IN::8000,0, department_number::IN::A10, activity_number::IN::2000.",
+  "permission": "CUMULATIVES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "balances",
+  "methode": "GET",
+  "pfad": "/salden",
+  "fremd": "/balances",
+  "label": "Salden an einem Stichtag",
+  "gruppe": "Zeiten",
+  "params": [
+   {
+    "name": "filters",
+    "example": "balance_at::EQ::2026-10-31|employee_no::IN::1",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "use": "Monatsdaten",
+  "note": "balance_at ist Pflicht. Weitere Filter: balance_number::IN::10,20, department_number::IN::A10.",
+  "permission": "BALANCES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "expenses",
+  "methode": "GET",
+  "pfad": "/spesen",
+  "fremd": "/expenses",
+  "label": "Spesen",
+  "gruppe": "Zeiten",
+  "params": [
+   {
+    "name": "filters",
+    "example": "day::GE::2026-10-01|day::LE::2026-10-31|employee_no::IN::1",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "note": "Weitere Filter: entry_type::IN::2300, last_update::GE::2026-10-01_00:00:00.",
+  "permission": "EXPENSES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "entities",
+  "methode": "GET",
+  "pfad": "/projekte",
+  "fremd": "/entities",
+  "label": "Projekte/Objekte (entities)",
+  "gruppe": "Projekte und Aufträge",
+  "status": "partial",
+  "permission": "ENTITIES_READ"
+ },
+ {
+  "id": "entity",
+  "methode": "GET",
+  "pfad": "/projekte/{entity}",
+  "fremd": "/entities/{entity}",
+  "label": "Projekt/Objekt",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "entity",
+    "required": true,
+    "example": "1001",
+    "help": "Projekt-/Objektnummer (number)."
+   }
+  ],
+  "status": "partial",
+  "permission": "ENTITIES_READ"
+ },
+ {
+  "id": "entity-activities",
+  "methode": "GET",
+  "pfad": "/projekte/{entity}/taetigkeiten",
+  "fremd": "/entities/{entity}/activities",
+  "label": "Tätigkeiten eines Projekts",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "entity",
+    "required": true,
+    "example": "1001",
+    "help": "Projekt-/Objektnummer (number)."
+   }
+  ],
+  "status": "partial",
+  "permission": "ENTITIES_READ"
+ },
+ {
+  "id": "entity-categories",
+  "methode": "GET",
+  "pfad": "/projekte/{entity}/kategorien",
+  "fremd": "/entities/{entity}/categories",
+  "label": "Kategorien eines Projekts",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "entity",
+    "required": true,
+    "example": "1001",
+    "help": "Projekt-/Objektnummer (number)."
+   }
+  ],
+  "status": "partial",
+  "permission": "ENTITIES_READ"
+ },
+ {
+  "id": "clients",
+  "methode": "GET",
+  "pfad": "/kunden",
+  "fremd": "/clients",
+  "label": "Kunden (clients)",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "filters",
+    "example": "active::EQ::true",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "note": "Weitere Filter: name::LIKE::Muster, full_name::LIKE::Muster Anna, number::IN::1, entities::IN::1234, last_update::GE::2026-04-01_00:00:00.",
+  "permission": "CLIENTS_READ"
+ },
+ {
+  "id": "addresses",
+  "methode": "GET",
+  "pfad": "/adressen",
+  "fremd": "/addresses",
+  "label": "Adressen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "filters",
+    "example": "name1::LIKE::Muster",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "note": "Weitere Filter: number::IN::1000,1001, first_name::LIKE::Anna, full_name::LIKE::Muster Anna, last_update::GE::2026-03-25_00:00:00.",
+  "permission": "ADDRESSES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "address",
+  "methode": "GET",
+  "pfad": "/adressen/{address}",
+  "fremd": "/addresses/{address}",
+  "label": "Adresse",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "address",
+    "required": true,
+    "example": "1000",
+    "help": "Adressnummer (number)."
+   }
+  ],
+  "status": "partial",
+  "permission": "ADDRESSES_READ",
+  "personendaten": true
+ },
+ {
+  "id": "orders",
+  "methode": "GET",
+  "pfad": "/auftraege",
+  "fremd": "/orders",
+  "label": "Aufträge",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "filters",
+    "example": "valid_from::GE::2026-01-01",
+    "help": "Filter feld::OP::wert (OP: EQ, IN, LIKE, GE, LE); mehrere mit «|» trennen.",
+    "repeat": true
+   }
+  ],
+  "status": "partial",
+  "note": "Weitere Filter: number::IN::1000,1001, valid_to::LE::2026-12-31, last_update::GE::2026-03-25_00:00:00, custom_string_01::LIKE::'Test'.",
+  "permission": "ORDERS_READ",
+  "personendaten": true
+ },
+ {
+  "id": "order",
+  "methode": "GET",
+  "pfad": "/auftraege/{order}",
+  "fremd": "/orders/{order}",
+  "label": "Auftrag",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   }
+  ],
+  "status": "partial",
+  "permission": "ORDERS_READ",
+  "personendaten": true
+ },
+ {
+  "id": "order-date-groups",
+  "methode": "GET",
+  "pfad": "/auftraege/{order}/terminserien",
+  "fremd": "/orders/{order}/order-date-groups",
+  "label": "Terminserien eines Auftrags",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   }
+  ],
+  "status": "partial",
+  "permission": "ORDERS_READ",
+  "personendaten": true
+ },
+ {
+  "id": "order-date-group",
+  "methode": "GET",
+  "pfad": "/auftraege/{order}/terminserien/{group}",
+  "fremd": "/orders/{order}/order-date-groups/{group}",
+  "label": "Terminserie",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   },
+   {
+    "name": "group",
+    "required": true,
+    "example": "1",
+    "help": "ID der Terminserie."
+   }
+  ],
+  "status": "partial",
+  "permission": "ORDERS_READ",
+  "personendaten": true
+ },
+ {
+  "id": "order-dates",
+  "methode": "GET",
+  "pfad": "/auftraege/{order}/termine",
+  "fremd": "/orders/{order}/order-dates",
+  "label": "Termine eines Auftrags",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   }
+  ],
+  "status": "partial",
+  "permission": "ORDERS_READ",
+  "personendaten": true
+ },
+ {
+  "id": "order-date",
+  "methode": "GET",
+  "pfad": "/auftraege/{order}/termine/{date}",
+  "fremd": "/orders/{order}/order-dates/{date}",
+  "label": "Termin",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   },
+   {
+    "name": "date",
+    "required": true,
+    "example": "1",
+    "help": "ID des Termins."
+   }
+  ],
+  "status": "partial",
+  "permission": "ORDERS_READ",
+  "personendaten": true
+ },
+ {
+  "id": "employees-create",
+  "methode": "POST",
+  "pfad": "/mitarbeitende",
+  "fremd": "/employees",
+  "label": "Mitarbeitende anlegen",
+  "gruppe": "Mitarbeitende",
+  "body": [
+   {
+    "employee_no": 6,
+    "first_name": "Fiona",
+    "last_name": "Fiktiv",
+    "email": "fiona.fiktiv@sekbuelach.example",
+    "username": "fiona.fiktiv@sekbuelach.example",
+    "department_number": "20"
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Antwort ClickTime (09.11.2026, #28): nur nach Freischaltung der Schreibrechte. Abgelehnt, wenn employee_no, username oder batch_number (Badge) schon vergeben sind. Die Antwort enthält die angelegte Person mit employee_no. Übrige Felder noch nicht dokumentiert.",
+  "permission": "EMPLOYEES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "employees-update",
+  "methode": "PUT",
+  "pfad": "/mitarbeitende",
+  "fremd": "/employees",
+  "label": "Mitarbeitende ändern (Liste)",
+  "gruppe": "Mitarbeitende",
+  "body": [
+   {
+    "employee_no": 3,
+    "first_name": "Beat",
+    "last_name": "Beispiel",
+    "email": "beat.beispiel@sekbuelach.example",
+    "department_number": "SEK"
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Body noch nicht dokumentiert (#28) – Beispiel geraten. Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "EMPLOYEES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "employee-update",
+  "methode": "PUT",
+  "pfad": "/mitarbeitende/{employee_no}",
+  "fremd": "/employees/{employee_no}",
+  "label": "Mitarbeitende Person ändern",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "employee_no",
+    "required": true,
+    "example": "1",
+    "help": "Personalnummer in ClickTime (employee_no)."
+   }
+  ],
+  "body": {
+   "first_name": "Beat",
+   "last_name": "Beispiel",
+   "email": "beat.beispiel@sekbuelach.example"
+  },
+  "danger": true,
+  "status": "partial",
+  "note": "Body noch nicht dokumentiert (#28) – Beispiel geraten. Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "EMPLOYEES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "employee-employments-update",
+  "methode": "PUT",
+  "pfad": "/mitarbeitende/{employee_no}/anstellungen",
+  "fremd": "/employees/{employee_no}/employments",
+  "label": "Anstellungen zuweisen (Arbeitsplan)",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "employee_no",
+    "required": true,
+    "example": "1",
+    "help": "Personalnummer in ClickTime (employee_no)."
+   }
+  ],
+  "body": [
+   {
+    "valid_from": "2026-08-01",
+    "valid_to": null,
+    "workload_percent": 80
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Felder noch nicht dokumentiert (#28) – Beispiel geraten. Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "EMPLOYEES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "employee-permission-groups-update",
+  "methode": "PUT",
+  "pfad": "/mitarbeitende/{employee_no}/berechtigungsgruppen",
+  "fremd": "/employees/{employee_no}/permission-groups",
+  "label": "Berechtigungsgruppen zuweisen",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "employee_no",
+    "required": true,
+    "example": "1",
+    "help": "Personalnummer in ClickTime (employee_no)."
+   }
+  ],
+  "body": [
+   {
+    "number": 10
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Laut ClickTime nur nach Freischaltung durch den Support. Body-Format nicht dokumentiert – Beispiel geraten.",
+  "permission": "EMPLOYEES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "employee-roles-update",
+  "methode": "PUT",
+  "pfad": "/mitarbeitende/{employee_no}/rollen",
+  "fremd": "/employees/{employee_no}/roles",
+  "label": "Rollen zuweisen",
+  "gruppe": "Mitarbeitende",
+  "params": [
+   {
+    "name": "employee_no",
+    "required": true,
+    "example": "1",
+    "help": "Personalnummer in ClickTime (employee_no)."
+   }
+  ],
+  "body": [
+   {
+    "number": 1
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Laut ClickTime nur nach Freischaltung durch den Support. Body-Format nicht dokumentiert – Beispiel geraten.",
+  "permission": "EMPLOYEES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "entries-create",
+  "methode": "POST",
+  "pfad": "/buchungen",
+  "fremd": "/entries",
+  "label": "Buchungen erfassen",
+  "gruppe": "Zeiten",
+  "body": [
+   {
+    "day": "2026-08-07",
+    "time_from": "08:00:00",
+    "time_to": "10:00:00",
+    "time_zone": "Europe/Zurich",
+    "hours": 2,
+    "internal_rate": null,
+    "external_rate": null,
+    "entry_type_number": 1000,
+    "entity_number": null,
+    "division_number": null,
+    "activity_number": null,
+    "cost_centre_number": null,
+    "employee_no": 1,
+    "notes": "Erfasst aus dem Intranet (Test)",
+    "custom_int_01": null,
+    "custom_int_01_number": null,
+    "custom_int_02": null,
+    "custom_int_02_number": null,
+    "custom_int_03": null,
+    "custom_int_03_number": null,
+    "custom_int_04": null,
+    "custom_int_04_number": null,
+    "custom_int_05": null,
+    "custom_int_05_number": null,
+    "custom_int_06": null,
+    "custom_int_06_number": null,
+    "custom_int_07": null,
+    "custom_int_07_number": null,
+    "custom_int_08": null,
+    "custom_int_08_number": null,
+    "custom_int_09": null,
+    "custom_int_09_number": null,
+    "custom_int_10": null,
+    "custom_int_10_number": null,
+    "custom_string_01": null,
+    "custom_string_02": null,
+    "custom_string_03": null,
+    "custom_string_04": null,
+    "custom_string_05": null,
+    "custom_string_06": null,
+    "custom_string_07": null,
+    "custom_string_08": null,
+    "custom_string_09": null,
+    "custom_string_10": null
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "In der Feldtabelle heisst das Feld entry_number, im Beispiel entry_type_number – zu prüfen. Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "ENTRIES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "entries-update",
+  "methode": "PUT",
+  "pfad": "/buchungen",
+  "fremd": "/entries",
+  "label": "Buchungen ändern",
+  "gruppe": "Zeiten",
+  "body": [
+   {
+    "number": 12345,
+    "day": "2026-08-07",
+    "time_from": "08:00:00",
+    "time_to": "10:00:00",
+    "time_zone": "Europe/Zurich",
+    "hours": 2,
+    "internal_rate": null,
+    "external_rate": null,
+    "entry_type_number": 1000,
+    "entity_number": null,
+    "division_number": null,
+    "activity_number": null,
+    "cost_centre_number": null,
+    "employee_no": 1,
+    "notes": "Erfasst aus dem Intranet (Test)",
+    "custom_int_01": null,
+    "custom_int_01_number": null,
+    "custom_int_02": null,
+    "custom_int_02_number": null,
+    "custom_int_03": null,
+    "custom_int_03_number": null,
+    "custom_int_04": null,
+    "custom_int_04_number": null,
+    "custom_int_05": null,
+    "custom_int_05_number": null,
+    "custom_int_06": null,
+    "custom_int_06_number": null,
+    "custom_int_07": null,
+    "custom_int_07_number": null,
+    "custom_int_08": null,
+    "custom_int_08_number": null,
+    "custom_int_09": null,
+    "custom_int_09_number": null,
+    "custom_int_10": null,
+    "custom_int_10_number": null,
+    "custom_string_01": null,
+    "custom_string_02": null,
+    "custom_string_03": null,
+    "custom_string_04": null,
+    "custom_string_05": null,
+    "custom_string_06": null,
+    "custom_string_07": null,
+    "custom_string_08": null,
+    "custom_string_09": null,
+    "custom_string_10": null
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "number = Buchung, die geändert wird. Feldname entry_number/entry_type_number zu prüfen. Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "ENTRIES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "entry-delete",
+  "methode": "DELETE",
+  "pfad": "/buchungen/{entry}",
+  "fremd": "/entries/{entry}",
+  "label": "Buchung löschen",
+  "gruppe": "Zeiten",
+  "params": [
+   {
+    "name": "entry",
+    "required": true,
+    "example": "12345",
+    "help": "Nummer der Buchung (number)."
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "ENTRIES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "entities-update",
+  "methode": "PUT",
+  "pfad": "/projekte",
+  "fremd": "/entities",
+  "label": "Projekte anlegen/ändern",
+  "gruppe": "Projekte und Aufträge",
+  "body": [
+   {
+    "number": "1002",
+    "external_reference": "",
+    "name": {
+     "de": "Projekt 1002",
+     "en": "Project 1002"
+    },
+    "status": "ACTIVE",
+    "chargeable": true,
+    "currency": "CHF",
+    "print_language": "DE",
+    "notes": "",
+    "custom_string_01": "123",
+    "custom_string_02": null,
+    "custom_string_03": null,
+    "custom_string_04": null,
+    "custom_string_05": null,
+    "custom_string_06": null,
+    "custom_string_07": null,
+    "custom_string_08": null,
+    "custom_string_09": null,
+    "custom_string_10": null
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ENTITIES_WRITE"
+ },
+ {
+  "id": "entity-activities-update",
+  "methode": "PUT",
+  "pfad": "/projekte/{entity}/taetigkeiten",
+  "fremd": "/entities/{entity}/activities",
+  "label": "Tätigkeiten eines Projekts setzen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "entity",
+    "required": true,
+    "example": "1001",
+    "help": "Projekt-/Objektnummer (number)."
+   }
+  ],
+  "body": [
+   {
+    "number": 1002,
+    "internal_rate": null,
+    "external_rate": null
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ENTITIES_WRITE"
+ },
+ {
+  "id": "entity-categories-update",
+  "methode": "PUT",
+  "pfad": "/projekte/{entity}/kategorien",
+  "fremd": "/entities/{entity}/categories",
+  "label": "Kategorien eines Projekts setzen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "entity",
+    "required": true,
+    "example": "1001",
+    "help": "Projekt-/Objektnummer (number)."
+   }
+  ],
+  "body": [
+   {
+    "number": 1002,
+    "internal_rate": null,
+    "external_rate": null
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "In der Doku zeigt die Adresse auf …/activities – Pfad zu prüfen.",
+  "permission": "ENTITIES_WRITE"
+ },
+ {
+  "id": "clients-create",
+  "methode": "POST",
+  "pfad": "/kunden",
+  "fremd": "/clients",
+  "label": "Kunden anlegen",
+  "gruppe": "Projekte und Aufträge",
+  "body": [
+   {
+    "name": "Musterberg AG",
+    "name2": null,
+    "notes": null,
+    "active": true,
+    "number": 4,
+    "street": "Musterstrasse 1",
+    "street2": null,
+    "city": "Zürich",
+    "zip": "8000",
+    "vat_taxation": null,
+    "entities": [
+     "1012"
+    ]
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "CLIENTS_WRITE"
+ },
+ {
+  "id": "clients-update",
+  "methode": "PUT",
+  "pfad": "/kunden",
+  "fremd": "/clients",
+  "label": "Kunden ändern",
+  "gruppe": "Projekte und Aufträge",
+  "body": [
+   {
+    "name": "Musterberg AG",
+    "name2": null,
+    "notes": null,
+    "active": true,
+    "number": 4,
+    "street": "Musterstrasse 1",
+    "street2": null,
+    "city": "Zürich",
+    "zip": "8000",
+    "vat_taxation": null,
+    "entities": [
+     "1012"
+    ]
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "CLIENTS_WRITE"
+ },
+ {
+  "id": "client-delete",
+  "methode": "DELETE",
+  "pfad": "/kunden/{client}",
+  "fremd": "/clients/{client}",
+  "label": "Kunde löschen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "client",
+    "required": true,
+    "example": "12345",
+    "help": "Kundennummer (number)."
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Laut ClickTime nur nach Freischaltung durch den Support.",
+  "permission": "CLIENTS_WRITE"
+ },
+ {
+  "id": "addresses-update",
+  "methode": "PUT",
+  "pfad": "/adressen",
+  "fremd": "/addresses",
+  "label": "Adressen anlegen/ändern",
+  "gruppe": "Projekte und Aufträge",
+  "body": [
+   {
+    "number": "1000",
+    "name1": "Muster",
+    "first_name": "Anna",
+    "gender": "MR",
+    "address_line_1": "Musterstrasse 1",
+    "zip": "8000",
+    "city": "Zürich",
+    "country_code": "CH",
+    "language_code": "DE",
+    "phone1": "+41 00 000 00 00",
+    "email1": "anna.muster@sekbuelach.example",
+    "website1": "https://www.sekbuelach.example",
+    "geo_latitude": 47.378344,
+    "geo_longitude": 8.539186,
+    "notes": "Some notes",
+    "active": true,
+    "address_type_codes": [
+     "CUSTOMER"
+    ]
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ADDRESSES_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "orders-create",
+  "methode": "POST",
+  "pfad": "/auftraege",
+  "fremd": "/orders",
+  "label": "Aufträge anlegen",
+  "gruppe": "Projekte und Aufträge",
+  "body": [
+   {
+    "number": "1000",
+    "name": "Order",
+    "order_template_number": "1",
+    "is_template": false,
+    "color": "#EE0214",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31",
+    "address_numbers": [
+     {
+      "address_number": "1",
+      "type": "CUSTOMER",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31"
+     }
+    ],
+    "employee_numbers": [
+     {
+      "employee_number": 1,
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "notes": "This is a note"
+     }
+    ],
+    "resource_numbers": [
+     {
+      "resource_number": "1",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "notes": "This is a note"
+     }
+    ],
+    "generic_task_numbers": [
+     {
+      "generic_task_number": "1"
+     }
+    ]
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "orders-update",
+  "methode": "PUT",
+  "pfad": "/auftraege",
+  "fremd": "/orders",
+  "label": "Aufträge ändern",
+  "gruppe": "Projekte und Aufträge",
+  "body": [
+   {
+    "number": "1000",
+    "name": "Order",
+    "order_template_number": "1",
+    "is_template": false,
+    "color": "#EE0214",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31",
+    "address_numbers": [
+     {
+      "address_number": "1",
+      "type": "CUSTOMER",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31"
+     }
+    ],
+    "employee_numbers": [
+     {
+      "employee_number": 1,
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "notes": "This is a note"
+     }
+    ],
+    "resource_numbers": [
+     {
+      "resource_number": "1",
+      "valid_from": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "notes": "This is a note"
+     }
+    ],
+    "generic_task_numbers": [
+     {
+      "generic_task_number": "1"
+     }
+    ]
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Listen (Adressen, Mitarbeitende, Ressourcen, Aufgaben) werden ganz ersetzt; fehlende Liste = alle entfernt.",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "order-delete",
+  "methode": "DELETE",
+  "pfad": "/auftraege/{order}",
+  "fremd": "/orders/{order}",
+  "label": "Auftrag löschen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "order-date-groups-create",
+  "methode": "POST",
+  "pfad": "/auftraege/{order}/terminserien",
+  "fremd": "/orders/{order}/order-date-groups",
+  "label": "Terminserien anlegen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   }
+  ],
+  "body": [
+   {
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-31",
+    "time_from": "08:00:00",
+    "time_to": "17:00:00",
+    "repeat_interval": "WEEKLY",
+    "repeat_weekly_interval": 1,
+    "repeat_weekly_weekdays": [
+     1,
+     3,
+     5
+    ],
+    "repeat_type": "UNTIL",
+    "notes": "Some notes",
+    "employee_numbers": [
+     1
+    ],
+    "resource_numbers": [
+     "1"
+    ]
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "order-date-group-delete",
+  "methode": "DELETE",
+  "pfad": "/auftraege/{order}/terminserien/{group}",
+  "fremd": "/orders/{order}/order-date-groups/{group}",
+  "label": "Terminserie löschen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   },
+   {
+    "name": "group",
+    "required": true,
+    "example": "1",
+    "help": "ID der Terminserie."
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "order-dates-create",
+  "methode": "POST",
+  "pfad": "/auftraege/{order}/termine",
+  "fremd": "/orders/{order}/order-dates",
+  "label": "Termine anlegen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   }
+  ],
+  "body": [
+   {
+    "date": "2026-01-01",
+    "time_from": "08:00:00",
+    "time_to": "17:00:00",
+    "generic_level_code": "Open",
+    "notes": "Some notes",
+    "employee_numbers": [
+     1
+    ],
+    "resource_numbers": [
+     "1"
+    ]
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "order-date-update",
+  "methode": "PATCH",
+  "pfad": "/auftraege/{order}/termine/{date}",
+  "fremd": "/orders/{order}/order-dates/{date}",
+  "label": "Termin ändern",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   },
+   {
+    "name": "date",
+    "required": true,
+    "example": "1",
+    "help": "ID des Termins."
+   }
+  ],
+  "body": {
+   "date": "2026-01-01",
+   "time_from": "08:00:00",
+   "time_to": "17:00:00",
+   "generic_level_code": "Open",
+   "notes": "Some notes"
+  },
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "order-date-employees",
+  "methode": "PATCH",
+  "pfad": "/auftraege/{order}/termine/{date}/mitarbeitende",
+  "fremd": "/orders/{order}/order-dates/{date}/employees",
+  "label": "Mitarbeitende eines Termins",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   },
+   {
+    "name": "date",
+    "required": true,
+    "example": "1",
+    "help": "ID des Termins."
+   }
+  ],
+  "body": {
+   "employee_numbers_to_add": [
+    2
+   ],
+   "employee_numbers_to_remove": [
+    1
+   ]
+  },
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "order-date-resources",
+  "methode": "PATCH",
+  "pfad": "/auftraege/{order}/termine/{date}/ressourcen",
+  "fremd": "/orders/{order}/order-dates/{date}/resources",
+  "label": "Ressourcen eines Termins",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   },
+   {
+    "name": "date",
+    "required": true,
+    "example": "1",
+    "help": "ID des Termins."
+   }
+  ],
+  "body": {
+   "resource_numbers_to_add": [
+    "2"
+   ],
+   "resource_numbers_to_remove": [
+    "1"
+   ]
+  },
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ },
+ {
+  "id": "order-date-delete",
+  "methode": "DELETE",
+  "pfad": "/auftraege/{order}/termine/{date}",
+  "fremd": "/orders/{order}/order-dates/{date}",
+  "label": "Termin löschen",
+  "gruppe": "Projekte und Aufträge",
+  "params": [
+   {
+    "name": "order",
+    "required": true,
+    "example": "1000",
+    "help": "Auftragsnummer (number)."
+   },
+   {
+    "name": "date",
+    "required": true,
+    "example": "1",
+    "help": "ID des Termins."
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "permission": "ORDERS_WRITE",
+  "personendaten": true
+ }
+]

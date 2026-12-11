@@ -1,0 +1,13 @@
+{
+  "name": "lmvz",
+  "titel": "LMVZ-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8089,
+    "status": "partial",
+    "kategorie": "school",
+    "beschreibung": "LMVZ (inoffiziell): Webshop (öffentliche Artikelseiten) und LMVZ Digital (Lizenzübersicht der Schule, Benutzer, Gruppen, Beitrittscodes) – Endpunkte aus einer Aufzeichnung, keine offizielle API. Übernommen aus dem Intranet-Plugin 0.2; nicht live geprüft.",
+    "data_notice": "Keine offizielle Schnittstelle, kann sich ohne Vorwarnung ändern. LMVZ Digital enthält Personendaten von Schüler:innen und Lehrpersonen – nur auf dem Connector-Server in der Schweiz und nach Klärung mit dem LMVZ (Nutzungsbedingungen) mit echten Daten verwenden.",
+    "auth_note": "API-Key der Connector-API (LMVZ_API_KEY), Kopfzeile X-API-Key. Das Zugriffstoken für LMVZ Digital liegt nur in der .env des Connector-Servers und geht nur an digital.lmvz.ch."
+  }
+}

@@ -549,6 +549,41 @@ def ereignisse(seit: str | None = Query(None, description="nur Ereignisse ab die
             if (not seit or e["eingang"] >= seit) and (not dokument_id or e["dokument_id"] == dokument_id)]
 
 
+# ================================================================ Direkte Endpunkte (#228)
+# Die übrigen Endpunkte des Intranet-Plugins «DeepSign» 0.8.2 (Konto, Umschläge, Gruppen und Reihenfolge, Beobachtende,
+# Anhänge, Hash- und Datei-Signatur, Siegel) als Durchreiche über shared/fremd_api.py – gleiche Anmeldung und Schalter
+# (DEEPSIGN_SCHREIBEN, DEEPSIGN_LOESCHEN, API-Key, ?probelauf=true). Die fachlichen Endpunkte oben bleiben der Weg für
+# den Ablauf «PDF zur Unterschrift»; die direkten sind für Sonderfälle und die Testplattform.
+import sys as _sys  # noqa: E402
+
+if str(Path(__file__).resolve().parents[3]) not in _sys.path:
+    _sys.path.append(str(Path(__file__).resolve().parents[3]))
+from shared.fremd_api import Anmeldung, FremdApi, Verbindung, endpunkte_laden  # noqa: E402
+
+KONTO_URL = "https://deepcloud.swiss/api/v1"
+
+
+def _direkt_verbindung() -> Verbindung:
+    cfg = config_aus_env()
+    return Verbindung(base_url=cfg.base_url, hosts={"account": _env("KONTO_URL", KONTO_URL)}, timeout=cfg.timeout,
+                      user_agent="eduksx-deepsign-api",
+                      anmeldung=Anmeldung(art="passwort", token_url=cfg.token_url, client_id=cfg.client_id,
+                                          client_secret=cfg.client_secret, benutzer=cfg.benutzer,
+                                          passwort=cfg.passwort, hosts=("", "account")))
+
+
+ENDPUNKTE_DIREKT = endpunkte_laden(Path(__file__).resolve().parent / "endpunkte.json")
+THEMEN += [
+    {"name": "Konto",
+     "description": "Service-Benutzer, Profil, Signaturstufen, Identifikation, Siegel, eigene Unterschrift."},
+    {"name": "Dokumente (direkt)",
+     "description": "Unterzeichnende, Gruppen, Reihenfolge, Beobachtende, Dateien und Anhänge."},
+    {"name": "Service-Signatur", "description": "Hash und Datei selbst signieren oder versiegeln."},
+]
+direkt = FremdApi(praefix=PRAEFIX, system="Deepsign", verbindung=_direkt_verbindung, log=log)
+direkt.routen(app, ENDPUNKTE_DIREKT)
+
+
 # Plugin-Beschreibung für Testplattform und Intranet (GET /plugin.json, #42). Fehlt shared/ (z. B. im Docker-Image),
 # entfällt /plugin.json; die Testplattform erzeugt die Beschreibung dann selbst aus /openapi.json.
 def _plugin_json_einbinden(app) -> None:

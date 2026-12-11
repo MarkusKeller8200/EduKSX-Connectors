@@ -1,0 +1,13 @@
+{
+  "name": "entra",
+  "titel": "Entra-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8085,
+    "status": "partial",
+    "kategorie": "identity",
+    "beschreibung": "Microsoft Entra ID über Microsoft Graph v1.0: Organisation, Benutzer nachschlagen, Gruppen und Mitglieder, Person zu Gruppe hinzufügen. Übernommen aus dem Intranet-Plugin 1.0; über den Connector-Server nicht live geprüft.",
+    "data_notice": "Entra liefert echte Namen, E-Mail-Adressen und Funktionen. Nur auf dem Connector-Server in der Schweiz mit echten Zugangsdaten betreiben; Tests nur gegen ein nachgebautes Graph.",
+    "auth_note": "API-Key der Connector-API (ENTRA_API_KEY), Kopfzeile X-API-Key. App-Registrierung (Tenant, Client-ID, Client-Secret) nur in der .env des Connector-Servers."
+  }
+}

@@ -102,6 +102,68 @@ Deepsign sendet `POST` mit JSON `{"eventType", "documentId", "signeeId"?, "times
 (zeitkonstant), merkt sich nur Ereignis, Dokument-ID, Signee-ID und Zeit und macht den Status-Zwischenspeicher des
 Dokuments ungültig. Ohne `DEEPSIGN_WEBHOOK_SECRET` → 501, falsche Signatur → 401.
 
+## Direkte Endpunkte (0.2.0, #228)
+
+Die übrigen Endpunkte des Intranet-Plugins «DeepSign» 0.8.2 (sek-intranet, `plugins/Deepsign`), übernommen im
+Rahmen «Fremd-APIs aus anderen Projekten» (11.12.2026), als Durchreiche über `shared/fremd_api.py`: gleiche Anmeldung
+(Service-User, Partner-Client), gleiche Schalter (`DEEPSIGN_SCHREIBEN`, `DEEPSIGN_LOESCHEN`, API-Key,
+`?probelauf=true`). Für den Ablauf «PDF zur Unterschrift» bleiben die fachlichen Endpunkte oben der Weg; die direkten
+sind für Sonderfälle, Umschläge und die Testplattform. Nicht doppelt übernommen: Übersicht, Details, Hochladen,
+Starten, Zurückziehen, Löschen und Erinnern (oben fachlich vorhanden). Der Service-Benutzer liegt auf
+`DEEPSIGN_KONTO_URL` (Vorgabe `https://deepcloud.swiss/api/v1`).
+
+Zugriff wie oben; 🗑️ zusätzlich `DEEPSIGN_LOESCHEN=1`, 👤 Personendaten.
+
+| Methode | Pfad | Zugriff | Zweck | Aufruf im Fremdsystem |
+|---|---|---|---|---|
+| GET | `/konto` | 🔓 | Service-Benutzer (wer bin ich, Firmen) | `GET /users/me` (account) |
+| GET | `/benutzer/ich` | 🔓 | DeepSign-Benutzer (Profil, Speicher) | `GET /users/me` |
+| PUT | `/benutzer/ich` | ✏️ | DeepSign-Benutzer ändern (Ort, Zusatztext) | `PUT /users/me` |
+| GET | `/signaturstufen` | 🔓 | Signaturstufen und Rechtsräume | `GET /available-modes` |
+| GET | `/benutzer/ich/identifikation` | 🔓 | Identifikation (MobileID, DeepID) je Stufe | `GET /users/me/available-authority-services` |
+| GET | `/benutzer/ich/siegel` | 🔓 | Siegel der Firma | `GET /users/me/seals` |
+| PUT | `/dokumente/{dokument_id}` | ✏️ | Dokument ändern (nur Entwurf) | `PUT /documents/{dokument_id}` |
+| GET | `/dokumente/{dokument_id}/unterzeichnende/{signeeId}` | 🔓 | Eine unterzeichnende Person | `GET /documents/{dokument_id}/signees/{signeeId}` |
+| PUT | `/dokumente/{dokument_id}/unterzeichnende/{signeeId}` | ✏️ | Unterzeichnende ändern | `PUT /documents/{dokument_id}/signees/{signeeId}` |
+| DELETE | `/dokumente/{dokument_id}/unterzeichnende/{signeeId}` | ✏️🗑️ | Unterzeichnende entfernen | `DELETE /documents/{dokument_id}/signees/{signeeId}` |
+| PUT | `/dokumente/{dokument_id}/gruppen/{signeeGroupId}` | ✏️ | Gruppe: nötige Unterschriften | `PUT /documents/{dokument_id}/signee-groups/{signeeGroupId}` |
+| PUT | `/dokumente/{dokument_id}/gruppen/{signeeGroupId}/dateien/{fileId}/unterschriftsfelder/{signatureSlot}` | ✏️ | Gruppe: Unterschriftsfeld in einer Datei | `PUT /documents/{dokument_id}/signee-groups/{signeeGroupId}/files/{fileId}/signature-slots/{signatureSlot}` |
+| PUT | `/dokumente/{dokument_id}/gruppen/reihenfolge` | ✏️ | Gruppen: Reihenfolge | `PUT /documents/{dokument_id}/signee-groups/order` |
+| GET | `/dokumente/{dokument_id}/unterschrift-reihenfolge` | 🔓 | Reihenfolge (Info) | `GET /documents/{dokument_id}/sign-order` |
+| PUT | `/dokumente/{dokument_id}/unterschrift-reihenfolge` | ✏️ | Reihenfolge festlegen | `PUT /documents/{dokument_id}/sign-order` |
+| DELETE | `/dokumente/{dokument_id}/unterschrift-reihenfolge` | ✏️🗑️ | Reihenfolge aufheben (alle gleichzeitig) | `DELETE /documents/{dokument_id}/sign-order` |
+| PUT | `/dokumente/{dokument_id}/unterschrift-reihenfolge/{signOrderType}` | ✏️ | Absender:in zuerst oder zuletzt | `PUT /documents/{dokument_id}/sign-order/{signOrderType}` |
+| PUT | `/dokumente/{dokument_id}/beobachtende/{observerId}` | ✏️ | Beobachtende ändern | `PUT /documents/{dokument_id}/observers/{observerId}` |
+| DELETE | `/dokumente/{dokument_id}/beobachtende/{observerId}` | ✏️🗑️ | Beobachtende entfernen | `DELETE /documents/{dokument_id}/observers/{observerId}` |
+| GET | `/dokumente/{dokument_id}/dateien/{fileId}` | 🔓 | Eine Datei des Dokuments (Download-Link) | `GET /documents/{dokument_id}/files/{fileId}` |
+| PUT | `/dokumente/{dokument_id}/dateien/{fileId}` | ✏️ | Datei umbenennen | `PUT /documents/{dokument_id}/files/{fileId}` |
+| DELETE | `/dokumente/{dokument_id}/dateien/{fileId}` | ✏️🗑️ | Datei entfernen (Umschlag) | `DELETE /documents/{dokument_id}/files/{fileId}` |
+| PUT | `/dokumente/{dokument_id}/dateien/reihenfolge` | ✏️ | Dateien: Reihenfolge | `PUT /documents/{dokument_id}/files/order` |
+| PUT | `/dokumente/{dokument_id}/anhaenge/{attachmentId}` | ✏️ | Anhang umbenennen | `PUT /documents/{dokument_id}/attachments/{attachmentId}` |
+| DELETE | `/dokumente/{dokument_id}/anhaenge/{attachmentId}` | ✏️🗑️ | Anhang entfernen | `DELETE /documents/{dokument_id}/attachments/{attachmentId}` |
+| PUT | `/dokumente/{dokument_id}/anhaenge/reihenfolge` | ✏️ | Anhänge: Reihenfolge | `PUT /documents/{dokument_id}/attachments/order` |
+| POST | `/benutzer/ich/unterschrift/vorschau` | 🔓 | Vorschau der eigenen Unterschrift | `POST /users/me/signature/preview` |
+| POST | `/benutzer/ich/unterschriftsbild` | ✏️ | Eigene Unterschrift (Bild) hochladen | `POST /users/me/autograph` |
+| DELETE | `/benutzer/ich/unterschriftsbild` | ✏️🗑️ | Eigene Unterschrift (Bild) löschen | `DELETE /users/me/autograph` |
+| POST | `/service/hash/signieren` | ✏️ | Hash unterschreiben (ohne Dokument) | `POST /service/hash/sign` |
+| POST | `/service/hash/versiegeln` | ✏️ | Hash versiegeln | `POST /service/hash/seal` |
+| POST | `/service/datei/signieren` | ✏️ | Datei selbst unterschreiben (Service) | `POST /service/file/sign` |
+| POST | `/service/datei/versiegeln` | ✏️ | Datei versiegeln (Firmensiegel) | `POST /service/file/seal` |
+| POST | `/service/datei/versiegeln/xml` | ✏️ | XML versiegeln (XAdES) | `POST /service/file/seal/xml` |
+| GET | `/dokumente/{dokument_id}/unterzeichnende` | 🔓 | Unterzeichnende eines Dokuments | `GET /documents/{dokument_id}/signees` |
+| POST | `/dokumente/{dokument_id}/unterzeichnende` | ✏️ | Unterzeichnende hinzufügen | `POST /documents/{dokument_id}/signees` |
+| POST | `/dokumente/{dokument_id}/beobachtende` | ✏️ | Beobachtende hinzufügen | `POST /documents/{dokument_id}/observers` |
+| POST | `/dokumente/{dokument_id}/dateien` | ✏️ | Datei hinzufügen (Umschlag) | `POST /documents/{dokument_id}/files` |
+| POST | `/dokumente/{dokument_id}/bearbeiten-link` | ✏️ | Link zum Bearbeiten in DeepSign (5 Minuten) | `POST /documents/{dokument_id}/document-access-url` |
+| GET | `/dokumente/{dokument_id}/anhaenge` | 🔓 | Anhänge eines Dokuments | `GET /documents/{dokument_id}/attachments` |
+| POST | `/dokumente/{dokument_id}/anhaenge` | ✏️ | Anhang hinzufügen | `POST /documents/{dokument_id}/attachments` |
+| POST | `/dokumente/datei/felder-pruefen` | 🔓 | PDF auf Unterschriftsfelder prüfen | `POST /documents/file/scan-predefined` |
+| POST | `/dokumente/aus-deepbox` | ✏️ | Dokument aus DeepBox übernehmen | `POST /documents/deepbox` |
+| GET | `/service/hash/{hashKey}/status` | 🔓 | Hash: Status | `GET /service/hash/{hashKey}/status` |
+| GET | `/service/datei/{fileKey}/status` | 🔓 | Datei-Unterschrift: Status | `GET /service/file/{fileKey}/status` |
+| GET | `/service/datei/{fileKey}/herunterladen` | 🔓 | Unterschriebene Datei herunterladen (Service) | `GET /service/file/{fileKey}/download` |
+| GET | `/dokumente/{dokument_id}/anhaenge/{attachmentId}/download-link` | 🔓 | Anhang: Download-Link | `GET /documents/{dokument_id}/attachments/{attachmentId}/download-url` |
+
 ## Konfiguration
 
 Vorlage `.env.example` → `.env` (nie einchecken). Die Zugangsdaten trägt der Projektverantwortliche selbst ein.
@@ -179,4 +241,5 @@ Quelle: <https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html> (abgerufe
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.2.0 | 2026-12-11 | Alle übrigen Endpunkte des Intranet-Plugins 0.8.2 als direkte Endpunkte (47, #228); Tests gegen nachgebautes Deepsign, nicht live |
 | 0.1.0 | 2026-12-05 | Neue API nach öffentlicher Doku: Dokument anlegen (Unterzeichnende, Felder, Rückbau), starten, Status mit 15-Minuten-Zwischenspeicher, signiertes PDF, erinnern, zurückziehen, löschen (`DEEPSIGN_LOESCHEN`), Webhook mit HMAC; Plugin-Beschreibung (#42); Tests gegen nachgebautes Deepsign, nicht live |

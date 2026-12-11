@@ -5,7 +5,7 @@ die Testplattform DEV, getrennt vom Intranet (`sekbuelach-dev` bleibt bei «nur 
 
 | Dienst | Was | Erreichbar |
 |---|---|---|
-| `connectors` | alle APIs aus `apis/` in einem Python-Prozess: `/escola`, `/cmi`, `/slplaner`, `/deepsign`, `/health` | nur intern (keine Ports nach aussen) |
+| `connectors` | alle APIs aus `apis/` in einem Python-Prozess: `/escola`, `/cmi`, `/slplaner`, `/deepsign`, `/clicktime`, `/entra`, `/jamf`, `/inventory360`, `/epost`, `/lmvz`, `/health` | nur intern (keine Ports nach aussen) |
 | `testplattform` | Testplattform DEV (`testplattform-dev/`), Anmeldung mit 2FA | `https://connectors-dev.sekbuelach.ch` |
 | `traefik` | HTTPS mit Let's Encrypt, leitet HTTP auf HTTPS um | Ports 80 und 443 |
 
@@ -30,7 +30,7 @@ Ein Worker, weil die Escola-Sitzung im Speicher liegt. Die Testplattform ruft di
    `connectors.env` und trägt sie in `testplattform.env` ein.
 3. DNS bei Cloudflare: A-Eintrag `connectors-dev.sekbuelach.ch` → IP des VPS, **«Nur DNS»** (sonst scheitert die
    Let's-Encrypt-Prüfung).
-4. Zugangsdaten eintragen: `server/.env` (ACME_EMAIL), `server/connectors.env` (Escola, CMI, SL-Planer, Deepsign),
+4. Zugangsdaten eintragen: `server/.env` (ACME_EMAIL), `server/connectors.env` (Escola, CMI, SL-Planer, Deepsign, ClickTime, Entra, Jamf, Inventory360, ePost, LMVZ),
    `server/testplattform.env` (Mail). Schreiben bleibt in den APIs aus (`<API>_SCHREIBEN=0`), bis die Schlusstests es
    brauchen.
 5. Deploy-Schlüssel: `ssh-keygen -t ed25519 -f deploy -C deploy-dev`; `deploy.pub` in

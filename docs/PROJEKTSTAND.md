@@ -1,5 +1,10 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-11 (Nacht): Fremd-APIs aus dem Intranet übernommen (Entscheid Markus: alle 7) – ClickTime, Entra,
+> Jamf, Inventory360, ePost, LMVZ als neue Durchreiche-APIs (je 0.1.0, eigener Meilenstein, #224–#227, #229, #230),
+> Deepsign-API 0.2.0 mit allen übrigen Plugin-Endpunkten (#228). Baukasten `shared/fremd_api.py`. Nur gegen
+> nachgebaute Fremdsysteme getestet; Intranet-Plugins unverändert, Umstellung des Intranets nur mit separatem Ja.
+>
 > Stand 2026-12-11 (Abend): Testplattform DEV 0.1.0 auf main (PR #218). Entscheide E2–E5 gefallen: eigener
 > Infomaniak-VPS mit Connector-Server (`server/`, #52), Vier-Augen aus (#220), Escola-Import auch per API (#221), CI mit
 > PHP 8.5 (#222). Wartet auf VPS-Bestellung und Zugangsdaten auf dem Server.

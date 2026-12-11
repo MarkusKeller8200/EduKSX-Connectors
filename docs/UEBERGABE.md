@@ -5,6 +5,19 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Übergabe 2026-12-11 (Nacht) – Fremd-APIs aus dem Intranet
+
+- Inventar über alle Repos von Markus: Fremdsystem-Schnittstellen ausserhalb von Connectors liegen nur als Plugins
+  im sek-intranet. Entscheid Markus (11.12.2026): alle 7 übernehmen – ClickTime, Entra, Jamf, Inventory360, Deepsign
+  (Ausbau), ePost, LMVZ. Nicht übernommen: Escola-Plugin (Datei-Import), IDA und Glossary (eigene Systeme),
+  CORE-Mail und Microsoft-Login in CAFM/InspectionManager.
+- Je API Meilenstein «<API>-API X.Y.Z» und Issue (#224–#230), ein PR auf dem Branch der Sitzung.
+- Baukasten `shared/fremd_api.py`: Endpunkt-Tabelle `<system>_api/endpunkte.json` (aus `plugin.json` des Plugins
+  übernommen, danach von Hand gepflegt) → Routen mit deutschen Pfaden, Plugin-Beschreibung, Schalter, Probelauf.
+- Offen: Live-Test je API auf dem Connector-Server (Zugangsdaten in `connectors.env`), danach Umstellung der
+  Intranet-Plugins auf die Connector-API – nur mit separatem Ja; Intranet-Releases nur auf ausdrückliches Ja.
+- Intranet-Logik (ClickTime-Aktionen Abgleich, Monatsblatt, Import …; Demo-Modus) bleibt im Intranet.
+
 ## Übergabe 2026-12-11 (Abend) – Entscheide E2–E5, Connector-Server
 
 - Entscheide Markus 11.12.2026: **eigener Infomaniak-VPS** (#52), Vier-Augen **nie Pflicht** (E3, #220), Escola-Import

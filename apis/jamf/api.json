@@ -1,0 +1,13 @@
+{
+  "name": "jamf",
+  "titel": "Jamf-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8086,
+    "status": "partial",
+    "kategorie": "devices",
+    "beschreibung": "Jamf Pro: Version, iPads und Macs, Geräte einer Person (Filter), Gerät einer Person zuweisen, Inventar aktualisieren (MDM DEVICE_INFORMATION). Übernommen aus dem Intranet-Plugin 1.0; über den Connector-Server nicht live geprüft.",
+    "data_notice": "Jamf liefert Seriennummern und zugewiesene Personen. Nur auf dem Connector-Server in der Schweiz mit echten Zugangsdaten betreiben.",
+    "auth_note": "API-Key der Connector-API (JAMF_API_KEY), Kopfzeile X-API-Key. API-Client von Jamf Pro (Client-ID, Secret) nur in der .env des Connector-Servers."
+  }
+}

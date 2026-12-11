@@ -1,0 +1,1054 @@
+[
+ {
+  "id": "me",
+  "methode": "GET",
+  "pfad": "/konto",
+  "fremd": "/users/me",
+  "label": "Service-Benutzer (wer bin ich, Firmen)",
+  "gruppe": "Konto",
+  "host": "account",
+  "status": "partial",
+  "use": "Verbindung testen",
+  "note": "Nur Produktion dokumentiert (deepcloud.swiss/api/v1/users/me); liefert die Firmen (companies, group_id)."
+ },
+ {
+  "id": "user",
+  "methode": "GET",
+  "pfad": "/benutzer/ich",
+  "fremd": "/users/me",
+  "label": "DeepSign-Benutzer (Profil, Speicher)",
+  "gruppe": "Konto",
+  "params": [
+   {
+    "name": "includeCompanyDisabledStorage",
+    "example": "false",
+    "help": "true: auch Firmen ohne DeepSign-Speicher anzeigen."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "user-update",
+  "methode": "PUT",
+  "pfad": "/benutzer/ich",
+  "fremd": "/users/me",
+  "label": "DeepSign-Benutzer ändern (Ort, Zusatztext)",
+  "gruppe": "Konto",
+  "body": {
+   "location": "Bülach",
+   "optionalText": "Schulverwaltung"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "available-modes",
+  "methode": "GET",
+  "pfad": "/signaturstufen",
+  "fremd": "/available-modes",
+  "label": "Signaturstufen und Rechtsräume",
+  "gruppe": "Konto",
+  "status": "partial",
+  "use": "Aktion «Signaturstufen anzeigen»"
+ },
+ {
+  "id": "authority-services",
+  "methode": "GET",
+  "pfad": "/benutzer/ich/identifikation",
+  "fremd": "/users/me/available-authority-services",
+  "label": "Identifikation (MobileID, DeepID) je Stufe",
+  "gruppe": "Konto",
+  "params": [
+   {
+    "name": "signatureMode",
+    "example": "advanced",
+    "help": "timestamp, advanced oder qualified"
+   },
+   {
+    "name": "jurisdiction",
+    "example": "zertes",
+    "help": "zertes (Schweiz) oder eidas (EU)"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "seals",
+  "methode": "GET",
+  "pfad": "/benutzer/ich/siegel",
+  "fremd": "/users/me/seals",
+  "label": "Siegel der Firma",
+  "gruppe": "Konto",
+  "params": [
+   {
+    "name": "filterCompanyId",
+    "example": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+    "help": "Nur Siegel dieser Firma."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "document-update",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}",
+  "fremd": "/documents/{dokument_id}",
+  "label": "Dokument ändern (nur Entwurf)",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": {
+   "documentName": "Monatsrapport Oktober 2026 – Muster Anna",
+   "comment": "Bitte bis Ende Monat unterschreiben."
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signee",
+  "methode": "GET",
+  "pfad": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
+  "fremd": "/documents/{dokument_id}/signees/{signeeId}",
+  "label": "Eine unterzeichnende Person",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "signeeId",
+    "required": true,
+    "example": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+    "help": "ID aus «Unterzeichnende eines Dokuments»."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "signee-update",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
+  "fremd": "/documents/{dokument_id}/signees/{signeeId}",
+  "label": "Unterzeichnende ändern",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "signeeId",
+    "required": true,
+    "example": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+    "help": "ID aus «Unterzeichnende eines Dokuments»."
+   }
+  ],
+  "body": {
+   "fileAutographPositions": {
+    "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b": [
+     {
+      "pageNumber": 1,
+      "x": 42,
+      "y": 95,
+      "width": 240,
+      "height": 60
+     }
+    ]
+   },
+   "email": "anna.muster@sekbuelach.example",
+   "signOrder": 0
+  },
+  "danger": true,
+  "status": "partial",
+  "note": "fileAutographPositions: Schlüssel = fileId, Wert = Liste von Positionen (Punkte ab links unten); leere Liste entfernt die Positionen."
+ },
+ {
+  "id": "signee-delete",
+  "methode": "DELETE",
+  "pfad": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
+  "fremd": "/documents/{dokument_id}/signees/{signeeId}",
+  "label": "Unterzeichnende entfernen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "signeeId",
+    "required": true,
+    "example": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+    "help": "ID aus «Unterzeichnende eines Dokuments»."
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signee-group-update",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/gruppen/{signeeGroupId}",
+  "fremd": "/documents/{dokument_id}/signee-groups/{signeeGroupId}",
+  "label": "Gruppe: nötige Unterschriften",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "signeeGroupId",
+    "required": true,
+    "example": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+    "help": "ID aus den Dokumentdetails (signeeGroups)."
+   }
+  ],
+  "body": {
+   "requiredSignatures": 1
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signee-group-signature-field",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/gruppen/{signeeGroupId}/dateien/{fileId}/unterschriftsfelder/{signatureSlot}",
+  "fremd": "/documents/{dokument_id}/signee-groups/{signeeGroupId}/files/{fileId}/signature-slots/{signatureSlot}",
+  "label": "Gruppe: Unterschriftsfeld in einer Datei",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "signeeGroupId",
+    "required": true,
+    "example": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+    "help": "ID aus den Dokumentdetails (signeeGroups)."
+   },
+   {
+    "name": "fileId",
+    "required": true,
+    "example": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+    "help": "ID aus den Dokumentdetails (files)."
+   },
+   {
+    "name": "signatureSlot",
+    "required": true,
+    "example": "0",
+    "help": "Nummer des Unterschriftsfelds der Gruppe, ab 0."
+   }
+  ],
+  "body": {
+   "autographPositions": [
+    {
+     "pageNumber": 1,
+     "x": 42,
+     "y": 95,
+     "width": 240,
+     "height": 60
+    }
+   ]
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signee-group-order",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/gruppen/reihenfolge",
+  "fremd": "/documents/{dokument_id}/signee-groups/order",
+  "label": "Gruppen: Reihenfolge",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": [
+   "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+   "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a"
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Body: Liste der IDs in der gewünschten Reihenfolge."
+ },
+ {
+  "id": "sign-order",
+  "methode": "GET",
+  "pfad": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
+  "fremd": "/documents/{dokument_id}/sign-order",
+  "label": "Reihenfolge (Info)",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "sign-order-update",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
+  "fremd": "/documents/{dokument_id}/sign-order",
+  "label": "Reihenfolge festlegen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": [
+   [
+    "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d"
+   ],
+   [
+    "8b9c0d1e-2f3a-4b4c-9d5e-6f7a8b9c0d1e"
+   ]
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Body: Liste von Gruppen; jede Gruppe ist eine Liste von signeeIds, die gleichzeitig unterschreiben."
+ },
+ {
+  "id": "sign-order-delete",
+  "methode": "DELETE",
+  "pfad": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
+  "fremd": "/documents/{dokument_id}/sign-order",
+  "label": "Reihenfolge aufheben (alle gleichzeitig)",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "sign-order-initiator",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/unterschrift-reihenfolge/{signOrderType}",
+  "fremd": "/documents/{dokument_id}/sign-order/{signOrderType}",
+  "label": "Absender:in zuerst oder zuletzt",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "signOrderType",
+    "required": true,
+    "example": "first",
+    "help": "first oder last: Gruppe der Absenderin bzw. des Absenders an den Anfang oder ans Ende."
+   }
+  ],
+  "body": {},
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "observer-update",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/beobachtende/{observerId}",
+  "fremd": "/documents/{dokument_id}/observers/{observerId}",
+  "label": "Beobachtende ändern",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "observerId",
+    "required": true,
+    "example": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e7f",
+    "help": "ID aus den Dokumentdetails (observers)."
+   }
+  ],
+  "body": {
+   "email": "anna.muster@sekbuelach.example",
+   "comment": "Bitte bis Ende Monat unterschreiben.",
+   "isAdmin": false
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "observer-delete",
+  "methode": "DELETE",
+  "pfad": "/dokumente/{dokument_id}/beobachtende/{observerId}",
+  "fremd": "/documents/{dokument_id}/observers/{observerId}",
+  "label": "Beobachtende entfernen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "observerId",
+    "required": true,
+    "example": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e7f",
+    "help": "ID aus den Dokumentdetails (observers)."
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "file",
+  "methode": "GET",
+  "pfad": "/dokumente/{dokument_id}/dateien/{fileId}",
+  "fremd": "/documents/{dokument_id}/files/{fileId}",
+  "label": "Eine Datei des Dokuments (Download-Link)",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "fileId",
+    "required": true,
+    "example": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+    "help": "ID aus den Dokumentdetails (files)."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "file-update",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/dateien/{fileId}",
+  "fremd": "/documents/{dokument_id}/files/{fileId}",
+  "label": "Datei umbenennen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "fileId",
+    "required": true,
+    "example": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+    "help": "ID aus den Dokumentdetails (files)."
+   }
+  ],
+  "body": {
+   "fileName": "Monatsrapport-2026-10.pdf"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "file-delete",
+  "methode": "DELETE",
+  "pfad": "/dokumente/{dokument_id}/dateien/{fileId}",
+  "fremd": "/documents/{dokument_id}/files/{fileId}",
+  "label": "Datei entfernen (Umschlag)",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "fileId",
+    "required": true,
+    "example": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+    "help": "ID aus den Dokumentdetails (files)."
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "file-order",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/dateien/reihenfolge",
+  "fremd": "/documents/{dokument_id}/files/order",
+  "label": "Dateien: Reihenfolge",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": [
+   "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+   "6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c"
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Body: Liste der IDs in der gewünschten Reihenfolge."
+ },
+ {
+  "id": "attachment-update",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/anhaenge/{attachmentId}",
+  "fremd": "/documents/{dokument_id}/attachments/{attachmentId}",
+  "label": "Anhang umbenennen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "attachmentId",
+    "required": true,
+    "example": "9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d",
+    "help": "ID aus «Anhänge eines Dokuments»."
+   }
+  ],
+  "body": {
+   "name": "Beilage Spesen.pdf"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "attachment-delete",
+  "methode": "DELETE",
+  "pfad": "/dokumente/{dokument_id}/anhaenge/{attachmentId}",
+  "fremd": "/documents/{dokument_id}/attachments/{attachmentId}",
+  "label": "Anhang entfernen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "attachmentId",
+    "required": true,
+    "example": "9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d",
+    "help": "ID aus «Anhänge eines Dokuments»."
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "attachment-order",
+  "methode": "PUT",
+  "pfad": "/dokumente/{dokument_id}/anhaenge/reihenfolge",
+  "fremd": "/documents/{dokument_id}/attachments/order",
+  "label": "Anhänge: Reihenfolge",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": [
+   "9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d",
+   "0b1c2d3e-4f5a-4b6c-8d7e-8f9a0b1c2d3e"
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Body: Liste der IDs in der gewünschten Reihenfolge."
+ },
+ {
+  "id": "signature-preview",
+  "methode": "POST",
+  "pfad": "/benutzer/ich/unterschrift/vorschau",
+  "fremd": "/users/me/signature/preview",
+  "label": "Vorschau der eigenen Unterschrift",
+  "gruppe": "Konto",
+  "body": {
+   "sizeFactor": 1,
+   "location": "Bülach",
+   "optionalText": "Schulverwaltung"
+  },
+  "datei": {
+   "feld": "autograph",
+   "daten": "data",
+   "accept": ".png,.jpg,.jpeg"
+  },
+  "effect": "read",
+  "status": "partial",
+  "note": "multipart/form-data: Teil «data» (JSON) und optional «autograph» (Bild); liefert die Vorschau als Bild."
+ },
+ {
+  "id": "autograph-update",
+  "methode": "POST",
+  "pfad": "/benutzer/ich/unterschriftsbild",
+  "fremd": "/users/me/autograph",
+  "label": "Eigene Unterschrift (Bild) hochladen",
+  "gruppe": "Konto",
+  "datei": {
+   "feld": "autograph",
+   "accept": ".png,.jpg,.jpeg"
+  },
+  "danger": true,
+  "status": "partial",
+  "note": "multipart/form-data mit dem Teil «autograph» (Bild)."
+ },
+ {
+  "id": "autograph-delete",
+  "methode": "DELETE",
+  "pfad": "/benutzer/ich/unterschriftsbild",
+  "fremd": "/users/me/autograph",
+  "label": "Eigene Unterschrift (Bild) löschen",
+  "gruppe": "Konto",
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "hash-sign",
+  "methode": "POST",
+  "pfad": "/service/hash/signieren",
+  "fremd": "/service/hash/sign",
+  "label": "Hash unterschreiben (ohne Dokument)",
+  "gruppe": "Service-Signatur",
+  "body": {
+   "authorityService": "ras",
+   "hashes": [
+    {
+     "hashId": "rapport-2026-10",
+     "digestValue": "q83vEjRWEjRWEjRWEjRWEjRWEjRWEjRWEjRWEjRWEjQ=",
+     "digestAlgorithm": "SHA-256"
+    }
+   ],
+   "jurisdiction": "zertes",
+   "signatureMode": "timestamp",
+   "phoneNumber": "+41790000000",
+   "documentName": "Monatsrapport Oktober 2026 – Muster Anna"
+  },
+  "danger": true,
+  "status": "partial",
+  "note": "Unterschreibt Hashwerte im Namen des Service-Benutzers (MobileID bzw. DeepID); Antwort 202 mit hashKey."
+ },
+ {
+  "id": "hash-seal",
+  "methode": "POST",
+  "pfad": "/service/hash/versiegeln",
+  "fremd": "/service/hash/seal",
+  "label": "Hash versiegeln",
+  "gruppe": "Service-Signatur",
+  "body": {
+   "hashes": [
+    {
+     "hashId": "rapport-2026-10",
+     "digestValue": "q83vEjRWEjRWEjRWEjRWEjRWEjRWEjRWEjRWEjRWEjQ=",
+     "digestAlgorithm": "SHA-256"
+    }
+   ],
+   "sealId": "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "file-sign",
+  "methode": "POST",
+  "pfad": "/service/datei/signieren",
+  "fremd": "/service/file/sign",
+  "label": "Datei selbst unterschreiben (Service)",
+  "gruppe": "Service-Signatur",
+  "body": {
+   "authorityService": "ras",
+   "jurisdiction": "zertes",
+   "signatureMode": "timestamp",
+   "phoneNumber": "+41790000000",
+   "displayText": "Muster Anna",
+   "autographPosition": {
+    "pageNumber": 1,
+    "x": 42,
+    "y": 95,
+    "width": 240,
+    "height": 60
+   }
+  },
+  "datei": {
+   "feld": "file",
+   "daten": "data",
+   "accept": ".pdf"
+  },
+  "danger": true,
+  "status": "partial",
+  "note": "Unterschreibt sofort im Namen des Service-Benutzers; Antwort 201 = unterschriebene Datei, 202 = Freigabe nötig (fileKey, otpCallbackUrl)."
+ },
+ {
+  "id": "file-seal",
+  "methode": "POST",
+  "pfad": "/service/datei/versiegeln",
+  "fremd": "/service/file/seal",
+  "label": "Datei versiegeln (Firmensiegel)",
+  "gruppe": "Service-Signatur",
+  "body": {
+   "acceptSealIds": [
+    "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f"
+   ],
+   "sealId": "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f",
+   "autographPosition": {
+    "pageNumber": 1,
+    "x": 42,
+    "y": 95,
+    "width": 240,
+    "height": 60
+   }
+  },
+  "datei": {
+   "feld": "file",
+   "daten": "data",
+   "accept": ".pdf"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "file-seal-xml",
+  "methode": "POST",
+  "pfad": "/service/datei/versiegeln/xml",
+  "fremd": "/service/file/seal/xml",
+  "label": "XML versiegeln (XAdES)",
+  "gruppe": "Service-Signatur",
+  "body": {
+   "acceptSealIds": [
+    "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f"
+   ],
+   "signatureLocationPlacement": "last",
+   "xmlSignatureMode": "baseline-b",
+   "sealId": "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f"
+  },
+  "datei": {
+   "feld": "file",
+   "daten": "data",
+   "accept": ".xml"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signees",
+  "methode": "GET",
+  "pfad": "/dokumente/{dokument_id}/unterzeichnende",
+  "fremd": "/documents/{dokument_id}/signees",
+  "label": "Unterzeichnende eines Dokuments",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "signee-add",
+  "methode": "POST",
+  "pfad": "/dokumente/{dokument_id}/unterzeichnende",
+  "fremd": "/documents/{dokument_id}/signees",
+  "label": "Unterzeichnende hinzufügen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": {
+   "fileSignatureFields": {
+    "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b": {
+     "autographPositions": [
+      {
+       "pageNumber": 1,
+       "x": 42,
+       "y": 95,
+       "width": 240,
+       "height": 60
+      }
+     ]
+    }
+   },
+   "signeeType": "sign",
+   "email": "anna.muster@sekbuelach.example",
+   "signOrder": 0,
+   "language": "de",
+   "comment": "Bitte bis Ende Monat unterschreiben."
+  },
+  "danger": true,
+  "status": "partial",
+  "note": "Pflicht: signeeType und fileSignatureFields – Schlüssel ist die fileId aus files[] der Dokumentdetails, Position in Punkten ab der linken unteren Ecke der Seite."
+ },
+ {
+  "id": "observer-add",
+  "methode": "POST",
+  "pfad": "/dokumente/{dokument_id}/beobachtende",
+  "fremd": "/documents/{dokument_id}/observers",
+  "label": "Beobachtende hinzufügen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": {
+   "email": "anna.muster@sekbuelach.example",
+   "comment": "Bitte bis Ende Monat unterschreiben.",
+   "isAdmin": false,
+   "language": "de"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "file-add",
+  "methode": "POST",
+  "pfad": "/dokumente/{dokument_id}/dateien",
+  "fremd": "/documents/{dokument_id}/files",
+  "label": "Datei hinzufügen (Umschlag)",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": {
+   "scanPredefined": true
+  },
+  "datei": {
+   "feld": "file",
+   "daten": "data",
+   "accept": ".pdf,.docx,.xlsx"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "document-access-url",
+  "methode": "POST",
+  "pfad": "/dokumente/{dokument_id}/bearbeiten-link",
+  "fremd": "/documents/{dokument_id}/document-access-url",
+  "label": "Link zum Bearbeiten in DeepSign (5 Minuten)",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "body": {},
+  "danger": true,
+  "status": "partial",
+  "note": "Antwort ist die Adresse als Text: Link ohne Anmeldung mit voller Kontrolle über das Dokument – nur Administration."
+ },
+ {
+  "id": "attachments",
+  "methode": "GET",
+  "pfad": "/dokumente/{dokument_id}/anhaenge",
+  "fremd": "/documents/{dokument_id}/attachments",
+  "label": "Anhänge eines Dokuments",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "attachment-add",
+  "methode": "POST",
+  "pfad": "/dokumente/{dokument_id}/anhaenge",
+  "fremd": "/documents/{dokument_id}/attachments",
+  "label": "Anhang hinzufügen",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   }
+  ],
+  "datei": {
+   "feld": "file"
+  },
+  "danger": true,
+  "status": "partial",
+  "note": "multipart/form-data mit dem Teil «file»."
+ },
+ {
+  "id": "scan-predefined",
+  "methode": "POST",
+  "pfad": "/dokumente/datei/felder-pruefen",
+  "fremd": "/documents/file/scan-predefined",
+  "label": "PDF auf Unterschriftsfelder prüfen",
+  "gruppe": "Dokumente (direkt)",
+  "datei": {
+   "feld": "file",
+   "accept": ".pdf"
+  },
+  "effect": "read",
+  "status": "partial",
+  "note": "multipart/form-data mit dem Teil «file» (PDF); speichert nichts."
+ },
+ {
+  "id": "document-deepbox",
+  "methode": "POST",
+  "pfad": "/dokumente/aus-deepbox",
+  "fremd": "/documents/deepbox",
+  "label": "Dokument aus DeepBox übernehmen",
+  "gruppe": "Dokumente (direkt)",
+  "body": {
+   "deepboxDocumentId": "7f8e9d0c-demo-deepbox",
+   "sendMail": "others",
+   "visualSignatureRequirement": "optional",
+   "documentName": "Monatsrapport Oktober 2026 – Muster Anna",
+   "initiatorAliasName": "Sekundarschule Bülach",
+   "signatureMode": "timestamp",
+   "jurisdiction": "zertes"
+  },
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "hash-status",
+  "methode": "GET",
+  "pfad": "/service/hash/{hashKey}/status",
+  "fremd": "/service/hash/{hashKey}/status",
+  "label": "Hash: Status",
+  "gruppe": "Service-Signatur",
+  "params": [
+   {
+    "name": "hashKey",
+    "required": true,
+    "example": "6d7e8f9a-0b1c-4d2e-8f3a-4b5c6d7e8f9a",
+    "help": "hashKey aus der Antwort von «Hash unterschreiben»."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "file-status",
+  "methode": "GET",
+  "pfad": "/service/datei/{fileKey}/status",
+  "fremd": "/service/file/{fileKey}/status",
+  "label": "Datei-Unterschrift: Status",
+  "gruppe": "Service-Signatur",
+  "params": [
+   {
+    "name": "fileKey",
+    "required": true,
+    "example": "6d7e8f9a-0b1c-4d2e-8f3a-4b5c6d7e8f9a",
+    "help": "fileKey aus der Antwort von «Datei unterschreiben»."
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "file-download",
+  "methode": "GET",
+  "pfad": "/service/datei/{fileKey}/herunterladen",
+  "fremd": "/service/file/{fileKey}/download",
+  "label": "Unterschriebene Datei herunterladen (Service)",
+  "gruppe": "Service-Signatur",
+  "params": [
+   {
+    "name": "fileKey",
+    "required": true,
+    "example": "6d7e8f9a-0b1c-4d2e-8f3a-4b5c6d7e8f9a",
+    "help": "fileKey aus der Antwort von «Datei unterschreiben»."
+   }
+  ],
+  "status": "partial",
+  "note": "Liefert die unterschriebene Datei (Binärdaten)."
+ },
+ {
+  "id": "attachment-download-url",
+  "methode": "GET",
+  "pfad": "/dokumente/{dokument_id}/anhaenge/{attachmentId}/download-link",
+  "fremd": "/documents/{dokument_id}/attachments/{attachmentId}/download-url",
+  "label": "Anhang: Download-Link",
+  "gruppe": "Dokumente (direkt)",
+  "params": [
+   {
+    "name": "dokument_id",
+    "required": true,
+    "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
+    "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
+   },
+   {
+    "name": "attachmentId",
+    "required": true,
+    "example": "9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d",
+    "help": "ID aus «Anhänge eines Dokuments»."
+   }
+  ],
+  "status": "partial"
+ }
+]
