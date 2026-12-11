@@ -5,6 +5,18 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Übergabe 2026-12-11 (Abend) – Entscheide E2–E5, Connector-Server
+
+- Entscheide Markus 11.12.2026: **eigener Infomaniak-VPS** (#52), Vier-Augen **nie Pflicht** (E3, #220), Escola-Import
+  **beide Wege** Text und per API (E4, #221), alte `testplattform/` bleibt bis DEV läuft (E5), CORE/GUI =
+  EduKSX-Core/EduKSX-UI bestätigt, **eigener CI-Workflow** mit PHP 8.5 (#222).
+- Neu `server/`: Connector-Server (alle APIs in einem Prozess), `compose.yaml` (Traefik + Connector-Server +
+  Testplattform DEV), `einrichten.sh`, Deploy `deploy-dev.yml`. Docker-Build hier nicht ausprobiert (kein Docker-Dienst
+  in der Cloud-Sitzung).
+- **Wartet auf Markus:** VPS bestellen, DNS `connectors-dev.sekbuelach.ch`, Zugangsdaten auf dem Server, Umgebung
+  `dev` mit Deploy-Secrets in GitHub (Schritte in `server/README.md`). Danach DEV-URL auf der Linkseite nachtragen.
+- Escola-Import per API live noch nicht geprüft (TEST_A1a, erfundene Personen).
+
 ## Übergabe 2026-12-11 – Testplattform DEV 0.1.0
 
 - Neue Testplattform in `testplattform-dev/` (Laravel 13 + Inertia/React, `eduksx/core` 0.8, `@eduksx/ui` 0.10),

@@ -29,7 +29,7 @@ class PagesTest extends TestCase
             ->where('platform.apis.0.name', 'cmi')
             ->where('platform.apis.0.mode', 'simulation')
             ->where('platform.apis.2.name', 'escola')
-            ->has('platform.apis.2.groups', 5)
+            ->has('platform.apis.2.groups', 6)
             ->where('platform.apis.2.needsSession', true));
     }
 

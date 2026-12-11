@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
-/** Import-Assistent Escola und CMI in der Simulation (#214, #215), Freigabe mit Vier-Augen (E3). */
+/** Import-Assistent Escola und CMI in der Simulation (#214, #215), Freigabe ohne bzw. mit Vier-Augen (E3), Escola-Weg «per API» (E4). */
 class ImportTest extends TestCase
 {
     use RefreshDatabase;
@@ -67,8 +67,9 @@ class ImportTest extends TestCase
         $this->assertArrayNotHasKey('einfuegen', $run->report);
     }
 
-    public function test_vier_augen_verhindert_selbstfreigabe(): void
+    public function test_vier_augen_verhindert_selbstfreigabe_wenn_eingeschaltet(): void
     {
+        config(['testplattform.import_four_eyes' => true]);
         $secret = Totp::secret();
         $admin = User::factory()->role('admin')->withTwoFactor($secret)->create();
         $this->actingAs($admin)->withSession([TwoFactor::SESSION_CONFIRMED => now()->getTimestamp()]);
@@ -76,6 +77,61 @@ class ImportTest extends TestCase
         $run->forceFill(['approval_requested_by' => $admin->id])->save();
         $this->post("/importe/{$run->id}/freigeben", ['code' => Totp::code($secret)])->assertSessionHasErrors('import');
         $this->assertFalse($run->refresh()->isApproved());
+    }
+
+    public function test_ohne_vier_augen_gibt_projektleitung_selbst_frei(): void
+    {
+        $this->assertFalse((bool) config('testplattform.import_four_eyes'));
+        $secret = Totp::secret();
+        $admin = User::factory()->role('admin')->withTwoFactor($secret)->create();
+        $this->actingAs($admin)->withSession([TwoFactor::SESSION_CONFIRMED => now()->getTimestamp()]);
+        $run = ImportRun::query()->create(['api' => 'cmi', 'title' => 'Kontakte', 'columns' => ['Fremdkey', 'Name'], 'rows' => [['escola-650', 'SuS']], 'mapping' => ['fremdkey' => 'Fremdkey', 'name' => 'Name'], 'step' => 4, 'status' => 'freigabe_angefragt', 'created_by' => $admin->id]);
+        $run->forceFill(['approval_requested_by' => $admin->id])->save();
+        $this->post("/importe/{$run->id}/freigeben", ['code' => Totp::code($secret)])->assertSessionHasNoErrors();
+        $this->assertTrue($run->refresh()->isApproved());
+    }
+
+    public function test_escola_import_per_api_legt_schueler_und_eltern_an(): void
+    {
+        $secret = Totp::secret();
+        $admin = User::factory()->role('admin')->withTwoFactor($secret)->create();
+        $this->actingAs($admin)->withSession([TwoFactor::SESSION_CONFIRMED => now()->getTimestamp()]);
+        $this->post('/importe', [
+            'api' => 'escola',
+            'title' => 'Klasse Test per API',
+            'target_ref' => '120',
+            'method' => 'api',
+            'datei' => $this->csv("Nachname;Vorname;Geschlecht;Art;Schulhaus;Funktion\nMuster;Lea;w;schueler;Hinterbirch;\nMuster;Eva;w;eltern;;Mutter\nMuster;Tom;m;eltern;;Vater\nBeispiel;Noah;m;schueler;Hinterbirch;\nOhne;;w;schueler;Hinterbirch;\n"),
+        ])->assertRedirect();
+        $run = ImportRun::query()->firstOrFail();
+        $this->assertSame('api', $run->method);
+        $this->post("/importe/{$run->id}/zuordnung", ['mapping' => ['nachname' => 'Nachname', 'vorname' => 'Vorname', 'geschlecht' => 'Geschlecht', 'art' => 'Art', 'schulhaus' => 'Schulhaus', 'funktion' => 'Funktion']])->assertSessionHasNoErrors();
+        $this->post("/importe/{$run->id}/pruefen")->assertSessionHasNoErrors();
+        $this->post("/importe/{$run->id}/probelauf")->assertSessionHasNoErrors();
+        $run->refresh();
+        $this->assertSame(['schueler' => 2, 'bezugspersonen' => 2, 'uebersprungen' => 1], $run->report['plan']);
+        $this->assertArrayNotHasKey('einfuegen', $run->report);
+
+        $this->post("/importe/{$run->id}/freigabe-anfragen")->assertSessionHasNoErrors();
+        $this->post("/importe/{$run->id}/freigeben", ['code' => Totp::code($secret)])->assertSessionHasNoErrors();
+        $this->post("/importe/{$run->id}/ausfuehren")->assertSessionHasNoErrors();
+        $run->refresh();
+        $this->assertSame(2, $run->report['angelegt']['schueler']);
+        $this->assertSame(2, $run->report['angelegt']['bezugspersonen']);
+        $this->assertSame([], $run->report['angelegt']['fehler']);
+    }
+
+    public function test_escola_import_per_api_braucht_schulhaus(): void
+    {
+        $this->signIn('editor');
+        $this->post('/importe', [
+            'api' => 'escola', 'title' => 'Ohne Schulhaus', 'method' => 'api',
+            'datei' => $this->csv("Nachname;Vorname;Geschlecht\nMuster;Lea;w\n"),
+        ]);
+        $run = ImportRun::query()->firstOrFail();
+        $this->post("/importe/{$run->id}/zuordnung", ['mapping' => $run->mapping]);
+        $this->post("/importe/{$run->id}/pruefen");
+        $this->post("/importe/{$run->id}/probelauf")->assertSessionHasErrors('import');
     }
 
     public function test_cmi_pruefung_findet_doppelte_fremdschluessel(): void

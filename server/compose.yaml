@@ -1,0 +1,87 @@
+# EduKSX-Connectors auf dem eigenen Infomaniak-VPS (#52, Entscheid Markus 11.12.2026).
+# Drei Dienste: Traefik (HTTPS, Let's Encrypt), Connector-Server (alle APIs, ohne öffentlichen Zugang) und Testplattform DEV
+# (öffentlich nur mit Anmeldung + 2FA). Die APIs sind von aussen nicht erreichbar; die Testplattform ruft sie über das
+# interne Netz auf (http://connectors:8080/<api>).
+#
+# Auf dem Server (Ordner /opt/eduksx-connectors, Repository-Klon):
+#   server/.env              Adresse und Mail für Let's Encrypt (aus server/.env.example)
+#   server/connectors.env    Zugangsdaten der APIs (aus server/connectors.env.example)
+#   server/testplattform.env Einstellungen der Testplattform (aus server/testplattform.env.example; *_LIVE_URL setzt
+#                            diese Datei, *_LIVE_API_KEY = API-Keys aus connectors.env)
+#   docker compose -f server/compose.yaml up -d --build
+name: eduksx-connectors
+
+services:
+    traefik:
+        image: traefik:v3.6
+        command:
+            - --providers.docker=true
+            - --providers.docker.exposedbydefault=false
+            - --entrypoints.web.address=:80
+            - --entrypoints.web.http.redirections.entrypoint.to=websecure
+            - --entrypoints.web.http.redirections.entrypoint.scheme=https
+            - --entrypoints.websecure.address=:443
+            - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?ACME_EMAIL in server/.env setzen}
+            - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+            - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+            - --log.level=WARN
+            - --accesslog=false
+        ports:
+            - '80:80'
+            - '443:443'
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - letsencrypt:/letsencrypt
+        networks: [aussen]
+        restart: unless-stopped
+
+    connectors:
+        build:
+            context: ..
+            dockerfile: server/Dockerfile
+        env_file: connectors.env
+        networks: [innen]
+        restart: unless-stopped
+
+    testplattform:
+        build:
+            context: ..
+            dockerfile: testplattform-dev/Dockerfile
+            args:
+                TESTPLATTFORM_BUILD: ${TESTPLATTFORM_BUILD:-}
+        env_file: testplattform.env
+        environment:
+            APP_ENV: staging
+            APP_URL: https://${CONNECTORS_DEV_HOST:?CONNECTORS_DEV_HOST in server/.env setzen}
+            ESCOLA_LIVE_URL: http://connectors:8080/escola
+            CMI_LIVE_URL: http://connectors:8080/cmi
+            SLPLANER_LIVE_URL: http://connectors:8080/slplaner
+            DEEPSIGN_LIVE_URL: http://connectors:8080/deepsign
+        volumes:
+            - testplattform-storage:/var/www/html/storage
+        depends_on:
+            connectors:
+                condition: service_healthy
+        networks: [aussen, innen]
+        labels:
+            - traefik.enable=true
+            - traefik.docker.network=eduksx-connectors_aussen
+            - traefik.http.routers.testplattform.rule=Host(`${CONNECTORS_DEV_HOST}`)
+            - traefik.http.routers.testplattform.entrypoints=websecure
+            - traefik.http.routers.testplattform.tls.certresolver=le
+            - traefik.http.routers.testplattform.middlewares=sicherheit
+            - traefik.http.middlewares.sicherheit.headers.stsSeconds=31536000
+            - traefik.http.middlewares.sicherheit.headers.contentTypeNosniff=true
+            - traefik.http.middlewares.sicherheit.headers.frameDeny=true
+            - traefik.http.middlewares.sicherheit.headers.referrerPolicy=same-origin
+            - traefik.http.middlewares.sicherheit.headers.customResponseHeaders.X-Robots-Tag=noindex, nofollow
+            - traefik.http.services.testplattform.loadbalancer.server.port=80
+        restart: unless-stopped
+
+networks:
+    aussen:
+    innen: # ohne veröffentlichte Ports: von aussen nicht erreichbar, Verbindungen nach Escola/CMI gehen hinaus
+
+volumes:
+    letsencrypt:
+    testplattform-storage:

@@ -42,6 +42,14 @@ class MockResponder
             }, array_values($personen))]);
         }
 
+        // Escola: Schüler:in bzw. Bezugsperson anlegen – mit erfundener ID, damit der Import «per API» weiterläuft
+        if (strtoupper($method) === 'POST' && $pfad === '/schueler') {
+            return CallResult::json(201, ['simulation' => true, 'angelegt' => true, 'id' => random_int(90000, 99999), 'eingabe' => $eingabe]);
+        }
+        if (strtoupper($method) === 'POST' && str_ends_with($pfad, '/bezugspersonen')) {
+            return CallResult::json(201, ['simulation' => true, 'person_id' => random_int(90000, 99999), 'beziehung_id' => random_int(1000, 9999), 'eingabe' => $eingabe]);
+        }
+
         $daten = [
             'simulation' => true,
             'hinweis' => 'Attrappe der Testplattform – keine Daten aus dem Fremdsystem.',

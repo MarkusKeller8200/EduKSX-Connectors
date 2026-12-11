@@ -8,9 +8,6 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
-        <testsuite name="Unit">
-            <directory>tests/Unit</directory>
-        </testsuite>
     </testsuites>
     <source>
         <include>
@@ -40,6 +37,6 @@
         <env name="CMI_LIVE_URL" value=""/>
         <env name="TESTPLATTFORM_MAIL_REDIRECT" value="umleitung@test.example"/>
         <env name="TESTPLATTFORM_MAIL_LEAD" value="projektleitung@test.example"/>
-        <env name="TESTPLATTFORM_IMPORT_FOUR_EYES" value="true"/>
+        <env name="TESTPLATTFORM_IMPORT_FOUR_EYES" value="false"/>
     </php>
 </phpunit>

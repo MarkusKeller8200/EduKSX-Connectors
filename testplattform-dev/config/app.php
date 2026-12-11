@@ -26,7 +26,9 @@ return [
     |
     */
 
-    'env' => env('APP_ENV', 'production'),
+    // Vorgabe «local» statt «production»: ohne .env (Composer-Installation, CI, Docker-Build) startet die DEV-Plattform
+    // sonst nicht, weil sie APP_ENV=production verweigert (AppServiceProvider).
+    'env' => env('APP_ENV', 'local'),
 
     /*
     |--------------------------------------------------------------------------

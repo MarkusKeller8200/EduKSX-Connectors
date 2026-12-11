@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $api
  * @property string $title
  * @property string|null $target_ref
+ * @property string $method
  * @property string|null $file_name
  * @property int $step
  * @property string $status
@@ -32,10 +33,13 @@ class ImportRun extends Model
 {
     use HasUuids;
 
+    /** Wege für Escola (E4): Text fürs Importfeld oder einzeln per API */
+    public const METHODS = ['text' => 'Text für das Escola-Importfeld', 'api' => 'Einzeln per Escola-API'];
+
     public const STEPS = [1 => 'Datei', 2 => 'Zuordnung', 3 => 'Prüfen', 4 => 'Probelauf', 5 => 'Ausführen & Kontrolle'];
 
     /** @var list<string> */
-    protected $fillable = ['api', 'title', 'target_ref', 'file_name', 'step', 'status', 'columns', 'rows', 'mapping', 'check_result', 'report', 'created_by'];
+    protected $fillable = ['api', 'title', 'target_ref', 'method', 'file_name', 'step', 'status', 'columns', 'rows', 'mapping', 'check_result', 'report', 'created_by'];
 
     /** @return array<string, string> */
     protected function casts(): array

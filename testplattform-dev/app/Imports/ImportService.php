@@ -16,9 +16,11 @@ use Illuminate\Validation\ValidationException;
  * Import-Assistent (#214 Escola, #215 CMI): Zuordnen, Prüfen, Probelauf, Freigabe, Ausführen, Kontrolle. Alle Aufrufe
  * laufen über CallService (Schreibschutz, Protokoll). Live geschrieben wird nur mit Freigabe und im Import-Modus.
  *
- * Escola: Den Massenimport macht Escola selbst (Text einfügen, WF-11); der Assistent prüft vorher mit
- * POST /import/pruefen und setzt danach den Klassenbeginn (POST /klassen/{id}/klassenbeginn), Kontrolle mit
- * GET /schueler?klasse_id=. CMI: POST /kontakte/sync, Kontrolle mit GET /kontakte?fremdkey=.
+ * Escola, zwei Wege (E4, Entscheid 11.12.2026): «text» – den Massenimport macht Escola selbst (Text einfügen, WF-11);
+ * «api» – der Assistent legt jede Schüler:in mit POST /schueler an und verknüpft die Eltern-Zeilen darunter mit
+ * POST /schueler/{id}/bezugspersonen. Beide prüfen vorher mit POST /import/pruefen und setzen danach den Klassenbeginn
+ * (POST /klassen/{id}/klassenbeginn), Kontrolle mit GET /schueler?klasse_id=.
+ * CMI: POST /kontakte/sync, Kontrolle mit GET /kontakte?fremdkey=.
  */
 class ImportService
 {
@@ -29,7 +31,8 @@ class ImportService
             'vorname' => ['Vorname', true],
             'geschlecht' => ['Geschlecht (w, m, d)', true],
             'art' => ['Art (schueler oder eltern)', false],
-            'schulhaus' => ['Schulhaus', false],
+            'schulhaus' => ['Schulhaus (Pflicht beim Weg «per API»)', false],
+            'funktion' => ['Funktion der Bezugsperson (Mutter, Vater …)', false],
         ],
         'cmi' => [
             'fremdkey' => ['Fremdschlüssel (z. B. escola-650)', true],
@@ -165,9 +168,19 @@ class ImportService
         }
         $bericht = (array) ($run->report ?? []);
         if ($run->api === 'escola') {
-            $gueltig = $this->validRows($run);
-            $bericht['einfuegen'] = ImportFile::pasteText($run->columns ?? [], $gueltig);
-            $bericht['einfuegen_zeilen'] = count($gueltig);
+            if ($run->method === 'api') {
+                $plan = $this->apiPlan($run);
+                if ($plan['fehler'] !== []) {
+                    throw ValidationException::withMessages(['import' => implode(' ', array_slice($plan['fehler'], 0, 5))]);
+                }
+                $bericht['plan'] = ['schueler' => count($plan['schueler']), 'bezugspersonen' => array_sum(array_map(fn ($s) => count($s['eltern']), $plan['schueler'])), 'uebersprungen' => $plan['uebersprungen']];
+                unset($bericht['einfuegen'], $bericht['einfuegen_zeilen']);
+            } else {
+                $gueltig = $this->validRows($run);
+                $bericht['einfuegen'] = ImportFile::pasteText($run->columns ?? [], $gueltig);
+                $bericht['einfuegen_zeilen'] = count($gueltig);
+                unset($bericht['plan']);
+            }
             if ($run->target_ref !== null && $run->target_ref !== '') {
                 $bericht['probelauf'] = $this->expectOk($this->calls->call($user, 'escola', 'POST', '/klassen/'.rawurlencode($run->target_ref).'/klassenbeginn', ['probelauf' => 'true'], '{"ab":"eintritt"}')['result'], 'Probelauf Klassenbeginn');
             }
@@ -193,7 +206,7 @@ class ImportService
         if ($run->status !== 'freigabe_angefragt') {
             throw ValidationException::withMessages(['import' => 'Es ist keine Freigabe angefragt.']);
         }
-        if (config('testplattform.import_four_eyes', true) && in_array($approver->id, [$run->approval_requested_by, $run->created_by], true)) {
+        if (config('testplattform.import_four_eyes', false) && in_array($approver->id, [$run->approval_requested_by, $run->created_by], true)) {
             throw ValidationException::withMessages(['import' => 'Vier-Augen: Freigeben muss eine andere Person.']);
         }
         $run->forceFill(['approved_by' => $approver->id, 'approved_at' => now(), 'status' => 'freigegeben', 'step' => 5])->save();
@@ -213,6 +226,9 @@ class ImportService
         }
         $bericht = (array) ($run->report ?? []);
         if ($run->api === 'escola') {
+            if ($run->method === 'api') {
+                $bericht['angelegt'] = $this->executeViaApi($run, $user);
+            }
             if ($run->target_ref !== null && $run->target_ref !== '') {
                 $pfad = '/klassen/'.rawurlencode($run->target_ref).'/klassenbeginn';
                 $this->expectOk($this->calls->call($user, 'escola', 'POST', $pfad, ['probelauf' => 'true'], '{"ab":"eintritt"}')['result'], 'Probelauf Klassenbeginn');
@@ -269,6 +285,108 @@ class ImportService
         if ($this->connections->get($run->api)->import_run_id === $run->id) {
             $this->connections->endWrite($run->api, $user);
         }
+    }
+
+    /**
+     * Plan für den Weg «per API»: Schüler:innen mit ihren Eltern-Zeilen (Eltern stehen direkt unter dem Kind).
+     * Zeilen mit Fehler, vorhandene und mögliche Duplikate werden übersprungen.
+     *
+     * @return array{schueler: list<array{zeile: int, daten: array<string, string>, eltern: list<array{zeile: int, daten: array<string, string>}>}>, uebersprungen: int, fehler: list<string>}
+     */
+    private function apiPlan(ImportRun $run): array
+    {
+        $status = [];
+        foreach ((array) ($run->check_result['rows'] ?? []) as $r) {
+            $status[(int) $r['zeile'] - 2] = (string) ($r['status'] ?? 'neu');
+        }
+        $plan = ['schueler' => [], 'uebersprungen' => 0, 'fehler' => []];
+        $aktuell = null;
+        foreach ($this->records($run) as $i => $r) {
+            $eltern = in_array(strtolower($r['art'] ?? ''), ['eltern', 'elternteil', 'bezugsperson'], true);
+            $ok = ($status[$i] ?? 'neu') === 'neu';
+            if (! $eltern) {
+                $aktuell = null;
+                if (! $ok) {
+                    $plan['uebersprungen']++;
+
+                    continue;
+                }
+                if (trim($r['schulhaus'] ?? '') === '') {
+                    $plan['fehler'][] = 'Zeile '.($i + 2).': Schulhaus fehlt (Pflicht beim Weg «per API»).';
+
+                    continue;
+                }
+                $plan['schueler'][] = ['zeile' => $i + 2, 'daten' => $r, 'eltern' => []];
+                $aktuell = array_key_last($plan['schueler']);
+            } elseif ($aktuell === null || ! $ok) {
+                $plan['uebersprungen']++;
+                if ($aktuell === null && $ok) {
+                    $plan['fehler'][] = 'Zeile '.($i + 2).': Eltern-Zeile ohne Schüler:in darüber.';
+                }
+            } else {
+                $plan['schueler'][$aktuell]['eltern'][] = ['zeile' => $i + 2, 'daten' => $r];
+            }
+        }
+
+        return $plan;
+    }
+
+    /**
+     * Weg «per API»: jede Schüler:in anlegen (in die Klasse, sonst ohne Klasse), dann ihre Eltern als Bezugspersonen.
+     * Ein Fehler bricht nicht ab; der Bericht zählt angelegt, Duplikate und Fehler.
+     *
+     * @return array<string, mixed>
+     */
+    private function executeViaApi(ImportRun $run, User $user): array
+    {
+        $plan = $this->apiPlan($run);
+        if ($plan['fehler'] !== []) {
+            throw ValidationException::withMessages(['import' => implode(' ', array_slice($plan['fehler'], 0, 5))]);
+        }
+        @set_time_limit(0);
+        $aus = ['schueler' => 0, 'bezugspersonen' => 0, 'duplikate' => 0, 'fehler' => []];
+        $klasse = $run->target_ref !== null && $run->target_ref !== '' ? (int) $run->target_ref : null;
+        foreach ($plan['schueler'] as $s) {
+            $d = $s['daten'];
+            $body = array_filter([
+                'nachname' => trim($d['nachname'] ?? ''), 'vorname' => trim($d['vorname'] ?? ''),
+                'geschlecht' => strtolower(substr(trim($d['geschlecht'] ?? ''), 0, 1)),
+                'schulhaus' => trim($d['schulhaus'] ?? ''), 'klasse_id' => $klasse,
+            ], fn ($v) => $v !== null);
+            $res = $this->calls->call($user, 'escola', 'POST', '/schueler', [], (string) json_encode($body, JSON_UNESCAPED_UNICODE), true)['result'];
+            $antwort = $res->decoded();
+            $id = is_array($antwort) ? ($antwort['id'] ?? null) : null;
+            if ($res->status === 409) {
+                $aus['duplikate']++;
+
+                continue;
+            }
+            if (! $res->ok() || ! is_scalar($id)) {
+                $aus['fehler'][] = 'Zeile '.$s['zeile'].': Status '.$res->status;
+
+                continue;
+            }
+            $aus['schueler']++;
+            foreach ($s['eltern'] as $e) {
+                $ed = $e['daten'];
+                $eb = array_filter([
+                    'nachname' => trim($ed['nachname'] ?? ''), 'vorname' => trim($ed['vorname'] ?? ''),
+                    'geschlecht' => strtolower(substr(trim($ed['geschlecht'] ?? ''), 0, 1)),
+                    'funktion' => trim($ed['funktion'] ?? '') !== '' ? trim($ed['funktion']) : null,
+                ], fn ($v) => $v !== null);
+                $r = $this->calls->call($user, 'escola', 'POST', '/schueler/'.rawurlencode((string) $id).'/bezugspersonen', [], (string) json_encode($eb, JSON_UNESCAPED_UNICODE), true)['result'];
+                if ($r->ok()) {
+                    $aus['bezugspersonen']++;
+                } elseif ($r->status === 409) {
+                    $aus['duplikate']++;
+                } else {
+                    $aus['fehler'][] = 'Zeile '.$e['zeile'].': Status '.$r->status;
+                }
+            }
+        }
+        $aus['fehler'] = array_slice($aus['fehler'], 0, 50);
+
+        return $aus;
     }
 
     /** @return list<list<string>> Zeilen ohne Fehler (für den Escola-Import) */

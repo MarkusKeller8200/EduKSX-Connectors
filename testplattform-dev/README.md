@@ -6,7 +6,16 @@ und **Live schreiben** um und führt später die Initialimporte nach Escola und 
 [`docs/KONZEPT-TESTPLATTFORM-DEV.md`](../docs/KONZEPT-TESTPLATTFORM-DEV.md).
 
 Die bisherige Testplattform in [`testplattform/`](../testplattform/) (0.3, Doppelklick, GitHub Pages) bleibt
-unverändert, bis diese auf DEV läuft.
+unverändert, bis diese auf DEV läuft; danach wird sie entfernt (E5).
+
+## Escola-Import: zwei Wege (E4)
+
+- **Text:** Der Assistent prüft die Datei und erzeugt den Text für das Escola-Importfeld (Personen › Import);
+  Escola importiert selbst. Danach Klassenbeginn und Kontrolle.
+- **per API:** Der Assistent legt jede Schüler:in mit `POST /schueler` an (mit Klassen-ID direkt in die Klasse) und
+  verknüpft die Eltern-Zeilen direkt darunter mit `POST /schueler/{id}/bezugspersonen`. Spalten «Art» (schueler /
+  eltern) und «Schulhaus» sind nötig, «Funktion» (Mutter, Vater …) optional. Fehler, vorhandene und mögliche
+  Duplikate werden übersprungen.
 
 ## Aufbau
 
@@ -24,7 +33,7 @@ unverändert, bis diese auf DEV läuft.
 | Simulation | eingebaute Simulation oder `<API>_SIM_URL`; alles erlaubt |
 | Live lesen | nur lesende Endpunkte; Schreiben antwortet 423 |
 | Live schreiben | befristet (Standard 15, höchstens 30 Min.), mit Grund, 2FA-Code und Bestätigungswort; schreibt nur auf Testobjekte (`<API>_TEST_OBJECTS`, Escola 649, 650, 120, 3) und nur nach einem Probelauf desselben Aufrufs in den letzten 10 Minuten |
-| Import-Modus | nur für einen freigegebenen Import (Vier-Augen, `TESTPLATTFORM_IMPORT_FOUR_EYES`) |
+| Import-Modus | nur für einen freigegebenen Import; Freigabe durch die Projektleitung (Vier-Augen nur mit `TESTPLATTFORM_IMPORT_FOUR_EYES=true`) |
 
 Jeder Aufruf steht im Protokoll (wer, wann, Zustand, Ergebnis; Zugangsdaten maskiert). Das Escola-Sitzungstoken
 bleibt auf dem Server. Mails gehen auf DEV nur an `.example`-Adressen; alles andere wird an
@@ -56,14 +65,17 @@ npm run check && npx tsc --noEmit && npm run build
 `python3 pruefen.py testplattform-dev` im Hauptordner führt die PHP-Tests aus, wenn `vendor/` und PHP ≥ 8.5
 vorhanden sind, sonst meldet es «übersprungen».
 
+Die CI prüft das alles im Workflow `testplattform-dev.yml` mit PHP 8.5, sobald sich `testplattform-dev/` ändert.
+
 ## Docker (DEV)
 
 Das Image baut aus dem Hauptordner (die Manifeste kommen aus `apis/`):
 
 ```bash
 docker build -f testplattform-dev/Dockerfile -t eduksx-testplattform-dev .
-docker compose -f testplattform-dev/docker/compose.yaml up -d
+docker compose -f testplattform-dev/docker/compose.yaml up -d   # einzeln, z. B. lokal
 ```
 
-`APP_KEY` und Datenbank liegen im Volume; der Container verweigert `APP_ENV=production`. Wohin auf DEV
-(Server und Adresse) ist noch offen (E2, hängt an #52).
+`APP_KEY` und Datenbank liegen im Volume; der Container verweigert `APP_ENV=production`. Auf DEV läuft sie mit dem
+Connector-Server auf dem eigenen Infomaniak-VPS unter `https://connectors-dev.sekbuelach.ch` (E2):
+[`server/README.md`](../server/README.md).

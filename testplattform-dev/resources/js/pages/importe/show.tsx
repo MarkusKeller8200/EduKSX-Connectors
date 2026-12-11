@@ -41,6 +41,7 @@ type Props = {
     run: {
         id: string;
         api: 'escola' | 'cmi';
+        method: 'text' | 'api';
         title: string;
         targetRef: string | null;
         fileName: string | null;
@@ -58,6 +59,17 @@ type Props = {
         report: {
             einfuegen?: string;
             einfuegen_zeilen?: number;
+            plan?: {
+                schueler: number;
+                bezugspersonen: number;
+                uebersprungen: number;
+            };
+            angelegt?: {
+                schueler: number;
+                bezugspersonen: number;
+                duplikate: number;
+                fehler: string[];
+            };
             probelauf?: unknown;
             ausgefuehrt?: unknown;
             kontrolle?: {
@@ -289,7 +301,9 @@ export default function ImportShow({
                         title="4 · Probelauf"
                         description={
                             run.api === 'escola'
-                                ? 'Erzeugt den Text für den Escola-Import (Zeilen mit Fehler entfallen) und prüft den Klassenbeginn als Probelauf.'
+                                ? run.method === 'api'
+                                    ? 'Plant das Anlegen per API (Zeilen mit Fehler, vorhandene und mögliche Duplikate entfallen) und prüft den Klassenbeginn als Probelauf.'
+                                    : 'Erzeugt den Text für den Escola-Import (Zeilen mit Fehler entfallen) und prüft den Klassenbeginn als Probelauf.'
                                 : 'POST /kontakte/sync als Probelauf: zeigt, was CMI anlegen bzw. ändern würde.'
                         }
                         action={
@@ -316,6 +330,15 @@ export default function ImportShow({
                                     title="Text für den Escola-Import"
                                 />
                             </>
+                        ) : null}
+                        {run.report?.plan ? (
+                            <Alert variant="info" title="Anlegen per API">
+                                {run.report.plan.schueler} Schüler:innen und{' '}
+                                {run.report.plan.bezugspersonen} Eltern werden
+                                einzeln angelegt;{' '}
+                                {run.report.plan.uebersprungen} Zeilen werden
+                                übersprungen. Ausführen erst nach der Freigabe.
+                            </Alert>
                         ) : null}
                         {run.report?.probelauf !== undefined ? (
                             <CodeBlock
@@ -413,7 +436,9 @@ export default function ImportShow({
                                 onClick={() => post('ausfuehren')}
                             >
                                 {run.api === 'escola'
-                                    ? 'Klassenbeginn setzen'
+                                    ? run.method === 'api'
+                                        ? 'Per API anlegen und Klassenbeginn setzen'
+                                        : 'Klassenbeginn setzen'
                                     : 'Kontakte synchronisieren'}
                             </Button>
                             <Button
@@ -427,6 +452,25 @@ export default function ImportShow({
                                 Kontrolle
                             </Button>
                         </div>
+                        {run.report?.angelegt ? (
+                            <Alert
+                                variant={
+                                    run.report.angelegt.fehler.length > 0
+                                        ? 'warning'
+                                        : 'success'
+                                }
+                                title="Per API angelegt"
+                            >
+                                {run.report.angelegt.schueler} Schüler:innen,{' '}
+                                {run.report.angelegt.bezugspersonen} Eltern,{' '}
+                                {run.report.angelegt.duplikate} als Duplikat
+                                abgelehnt
+                                {run.report.angelegt.fehler.length > 0
+                                    ? `; Fehler: ${run.report.angelegt.fehler.join(', ')}`
+                                    : ''}
+                                .
+                            </Alert>
+                        ) : null}
                         {run.report?.kontrolle ? (
                             <div className="flex flex-col gap-2">
                                 <h3 className="font-semibold">Bericht</h3>

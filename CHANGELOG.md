@@ -16,6 +16,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Klassenbeginn, Kontrolle; #214) und CMI (Kontakte; #215) mit Vier-Augen-Freigabe; Mail aus CORE mit
   DEV-Umleitung und Benachrichtigungen (#216); Dockerfile und Compose für DEV (#217). `pruefen.py` führt die
   PHP-Tests aus, wenn PHP 8.5 vorhanden ist
+- Testplattform DEV: Escola-Import auch vollständig per API (E4, #221) – Schüler:innen mit `POST /schueler`, Eltern
+  mit `POST /schueler/{id}/bezugspersonen`, je Import wählbar neben dem Weg «Text»
+- Workflow `testplattform-dev.yml`: Pint, TypeScript, Build und PHP-Tests der Testplattform DEV mit PHP 8.5 (#222)
+- Connector-Server (#52) in `server/`: alle APIs in einem Prozess unter `/escola`, `/cmi`, `/slplaner`, `/deepsign`;
+  Dockerfile, `compose.yaml` mit Traefik (HTTPS) und Testplattform DEV für den eigenen Infomaniak-VPS,
+  Einrichtungsskript `einrichten.sh`, Deploy-Workflow `deploy-dev.yml` (nur von Hand); Tests in `pruefen.py`
+
+### Geändert
+- Testplattform DEV: Vier-Augen bei Importen standardmässig aus, die Projektleitung gibt selbst frei
+  (E3, #220; `TESTPLATTFORM_IMPORT_FOUR_EYES=true` schaltet es ein)
 
 ### Geändert
 - GitHub-Blueprint von 0.10.0 auf 0.11.0 aktualisiert (#207): Prüfsummen der Blueprint-Dateien in

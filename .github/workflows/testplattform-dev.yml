@@ -1,0 +1,66 @@
+name: testplattform-dev
+
+# Prüfungen der Testplattform DEV (Laravel, PHP 8.5) – eigener Workflow neben «pruefungen» (Blueprint), Entscheid
+# Markus 11.12.2026. Läuft nur, wenn sich testplattform-dev/ oder dieser Workflow ändert.
+on:
+  push:
+    branches: [main]
+    paths: ["testplattform-dev/**", ".github/workflows/testplattform-dev.yml"]
+  pull_request:
+    paths: ["testplattform-dev/**", ".github/workflows/testplattform-dev.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testplattform-dev-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  testplattform-dev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Offizielles PHP-8.5-Image statt einer Fremd-Action (erlaubt sind nur GitHub-eigene und verifizierte Actions)
+    container:
+      image: php:8.5-cli
+    defaults:
+      run:
+        working-directory: testplattform-dev
+    steps:
+      - name: Systempakete und PHP-Erweiterung zip
+        working-directory: /
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends git unzip libzip-dev ca-certificates curl
+          docker-php-ext-install zip >/dev/null
+          git config --global --add safe.directory "*"
+          php -v
+      - name: Composer (Installer mit Prüfsumme)
+        working-directory: /tmp
+        run: |
+          curl -fsSL https://composer.github.io/installer.sig -o installer.sig
+          curl -fsSL https://getcomposer.org/installer -o composer-setup.php
+          echo "$(cat installer.sig)  composer-setup.php" | sha384sum -c -
+          php composer-setup.php --quiet --install-dir=/usr/local/bin --filename=composer
+          composer --version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Composer-Pakete
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: npm-Pakete
+        run: npm ci --no-audit --no-fund
+      - name: Code-Stil PHP (Pint)
+        run: vendor/bin/pint --test
+      - name: Typen und Lint (TypeScript)
+        run: |
+          npx tsc --noEmit
+          npm run check
+      - name: Oberfläche bauen
+        run: npm run build
+      - name: PHP-Tests
+        run: php artisan test
