@@ -1,0 +1,160 @@
+[
+ {
+  "id": "version",
+  "methode": "GET",
+  "pfad": "/version",
+  "fremd": "/api/v1/jamf-pro-version",
+  "label": "Jamf-Pro-Version",
+  "gruppe": "Status",
+  "status": "partial",
+  "use": "Testen",
+  "permission": "keine"
+ },
+ {
+  "id": "mobile-devices",
+  "methode": "GET",
+  "pfad": "/mobilgeraete",
+  "fremd": "/api/v2/mobile-devices/detail",
+  "label": "Mobilgeräte (iPads)",
+  "gruppe": "Mobilgeräte",
+  "params": [
+   {
+    "name": "section",
+    "default": "GENERAL",
+    "help": "GENERAL, HARDWARE, USER_AND_LOCATION …"
+   },
+   {
+    "name": "page",
+    "default": "0"
+   },
+   {
+    "name": "page-size",
+    "default": "100"
+   },
+   {
+    "name": "sort",
+    "default": "displayName:asc"
+   },
+   {
+    "name": "filter",
+    "example": "emailAddress==\"vorname.name@schule.ch\""
+   }
+  ],
+  "status": "partial",
+  "use": "Übersicht, Geräte einer Person, Kachel",
+  "note": "Filter in RSQL, z. B. username==\"vorname.name\" oder emailAddress==\"…\".",
+  "permission": "Read Mobile Devices"
+ },
+ {
+  "id": "mobile-device",
+  "methode": "GET",
+  "pfad": "/mobilgeraete/{id}",
+  "fremd": "/api/v2/mobile-devices/{id}/detail",
+  "label": "Ein Mobilgerät",
+  "gruppe": "Mobilgeräte",
+  "params": [
+   {
+    "name": "id",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Lage von managementId in der Antwort nicht verifiziert.",
+  "permission": "Read Mobile Devices"
+ },
+ {
+  "id": "computers",
+  "methode": "GET",
+  "pfad": "/computer",
+  "fremd": "/api/v1/computers-inventory",
+  "label": "Computer (Macs, v1)",
+  "gruppe": "Computer",
+  "params": [
+   {
+    "name": "section",
+    "default": "GENERAL"
+   },
+   {
+    "name": "page",
+    "default": "0"
+   },
+   {
+    "name": "page-size",
+    "default": "100"
+   },
+   {
+    "name": "sort",
+    "default": "general.name:asc"
+   },
+   {
+    "name": "filter",
+    "example": "userAndLocation.email==\"vorname.name@schule.ch\""
+   }
+  ],
+  "status": "partial",
+  "use": "Geräte einer Person, Kachel",
+  "note": "v1 ist bei Jamf als veraltet markiert; Nachfolger v4 noch nicht umgesetzt.",
+  "permission": "Read Computers"
+ },
+ {
+  "id": "computers-v4",
+  "methode": "GET",
+  "pfad": "/computer/v4",
+  "fremd": "/api/v4/computers-inventory",
+  "label": "Computer (v4)",
+  "gruppe": "Computer",
+  "status": "planned",
+  "use": "später: Ersatz für v1",
+  "permission": "Read Computers"
+ },
+ {
+  "id": "mobile-device-update",
+  "methode": "PATCH",
+  "pfad": "/mobilgeraete/{id}",
+  "fremd": "/api/v2/mobile-devices/{id}",
+  "label": "Mobilgerät ändern (Zuweisung)",
+  "gruppe": "Mobilgeräte",
+  "params": [
+   {
+    "name": "id",
+    "required": true
+   }
+  ],
+  "body": {
+   "location": {
+    "username": "vorname.name",
+    "realName": "Vorname Name",
+    "emailAddress": "vorname.name@schule.ch"
+   }
+  },
+  "danger": true,
+  "status": "partial",
+  "use": "Aktion «Gerät zuweisen»",
+  "note": "Aufbau von «location» aus Fremdquelle (ruby-jss), bei Jamf zu bestätigen.",
+  "permission": "Update Mobile Devices"
+ },
+ {
+  "id": "mdm-command",
+  "methode": "POST",
+  "pfad": "/mdm-befehle",
+  "fremd": "/api/v2/mdm/commands",
+  "label": "MDM-Befehl senden",
+  "gruppe": "MDM",
+  "body": {
+   "clientData": [
+    {
+     "managementId": "…"
+    }
+   ],
+   "commandData": {
+    "commandType": "DEVICE_INFORMATION"
+   }
+  },
+  "danger": true,
+  "status": "partial",
+  "use": "Aktion «Inventar aktualisieren»",
+  "note": "DEVICE_INFORMATION entspricht «Inventar aktualisieren».",
+  "permission": "MDM-Befehle (je Befehlstyp)"
+ }
+]
