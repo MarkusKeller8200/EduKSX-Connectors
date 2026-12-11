@@ -1,12 +1,12 @@
 {
   "name": "deepsign",
   "titel": "Deepsign-API",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "plugin": {
     "port": 8083,
     "status": "partial",
     "kategorie": "school",
-    "beschreibung": "Deepsign (DeepCloud AG): PDFs fortgeschritten signieren lassen (AES, ZertES) – hochladen mit Unterzeichnenden und Unterschriftsfeldern, starten, Status, erinnern, zurückziehen, signiertes PDF holen, löschen; Webhook mit HMAC-Prüfung. Nach öffentlicher Doku gebaut, nicht live geprüft.",
+    "beschreibung": "Deepsign (DeepCloud AG): PDFs fortgeschritten signieren lassen (AES, ZertES) – hochladen mit Unterzeichnenden und Unterschriftsfeldern, starten, Status, erinnern, zurückziehen, signiertes PDF holen, löschen; Webhook mit HMAC-Prüfung. Dazu alle übrigen Endpunkte des Intranet-Plugins 0.8.2 direkt (Konto, Umschläge, Gruppen, Reihenfolge, Beobachtende, Anhänge, Hash- und Datei-Signatur, Siegel). Nach öffentlicher Doku gebaut, nicht live geprüft.",
     "data_notice": "Sendet PDFs und E-Mail-Adressen der Unterzeichnenden an Deepsign (Hosting Schweiz) und liefert signierte PDFs. Echtbetrieb erst nach DSFA bzw. Vorabkontrolle und Vertrag mit DeepCloud; in Tests nur erfundene Daten und Test-Postfächer.",
     "auth_note": "API-Key der Connector-API (DEEPSIGN_API_KEY), Kopfzeile X-API-Key. Die Anmeldung bei Deepsign (Service-User, Client) liegt nur in der .env des Connector-Servers. POST /webhook prüft statt des API-Keys die HMAC-Signatur von Deepsign."
   }
