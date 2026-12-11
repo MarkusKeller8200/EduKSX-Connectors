@@ -16,20 +16,30 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 
 ### Im Programm bzw. auf dem Server enthalten
 
-| Komponente                                                       | Verwendung                                                     | Lizenz       | Vermarkten |
-| ---------------------------------------------------------------- | -------------------------------------------------------------- | ------------ | ---------- |
-| [python-multipart](https://github.com/Kludex/python-multipart)   | Datei-Upload der CMI- und der Deepsign-API (FastAPI-Formulare) | Apache-2.0   | ❔ offen   |
-| [fastapi](https://github.com/fastapi/fastapi)                    | Web-Framework aller APIs und der Testplattform                 | MIT          | ❔ offen   |
-| [uvicorn](https://github.com/encode/uvicorn)                     | ASGI-Server für APIs und Testplattform                         | BSD-3-Clause | ❔ offen   |
-| [httpx](https://github.com/encode/httpx)                         | HTTP-Client zu Escola, CMI, SL-Planer; Testclient              | BSD-3-Clause | ❔ offen   |
-| [beautifulsoup4](https://www.crummy.com/software/BeautifulSoup/) | HTML auswerten (Escola-API)                                    | MIT          | ❔ offen   |
-| [lxml](https://github.com/lxml/lxml)                             | HTML-Parser für beautifulsoup4 (Escola-API)                    | BSD-3-Clause | ❔ offen   |
+| Komponente                                                           | Verwendung                                                       | Lizenz       | Vermarkten |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------ | ---------- |
+| [python-multipart](https://github.com/Kludex/python-multipart)       | Datei-Upload der CMI- und der Deepsign-API (FastAPI-Formulare)   | Apache-2.0   | ❔ offen   |
+| [fastapi](https://github.com/fastapi/fastapi)                        | Web-Framework aller APIs und der Testplattform                   | MIT          | ❔ offen   |
+| [uvicorn](https://github.com/encode/uvicorn)                         | ASGI-Server für APIs und Testplattform                           | BSD-3-Clause | ❔ offen   |
+| [httpx](https://github.com/encode/httpx)                             | HTTP-Client zu Escola, CMI, SL-Planer; Testclient                | BSD-3-Clause | ❔ offen   |
+| [beautifulsoup4](https://www.crummy.com/software/BeautifulSoup/)     | HTML auswerten (Escola-API)                                      | MIT          | ❔ offen   |
+| [lxml](https://github.com/lxml/lxml)                                 | HTML-Parser für beautifulsoup4 (Escola-API)                      | BSD-3-Clause | ❔ offen   |
+| [Laravel](https://github.com/laravel/framework)                      | Grundgerüst der Testplattform DEV                                | MIT          | ❔ offen   |
+| [Inertia.js (Laravel)](https://github.com/inertiajs/inertia-laravel) | Seiten der Testplattform DEV (Server-Seite)                      | MIT          | ❔ offen   |
+| [EduKSX Core](https://github.com/MarkusKeller8200/EduKSX-Core)       | Anmeldung mit 2FA, Rollen, Mail-Verbindungen (Testplattform DEV) | MIT          | ❔ offen   |
+| [OpenSpout](https://github.com/openspout/openspout)                  | CSV/XLSX lesen im Import-Assistenten (Testplattform DEV)         | MIT          | ❔ offen   |
+| [EduKSX UI](https://github.com/MarkusKeller8200/EduKSX-UI)           | Seitenleiste und Bausteine der Oberfläche (Testplattform DEV)    | MIT          | ❔ offen   |
+| [Inertia.js (React)](https://github.com/inertiajs/inertia)           | Seiten der Testplattform DEV (Browser-Seite)                     | MIT          | ❔ offen   |
+| [React](https://github.com/facebook/react)                           | Oberfläche der Testplattform DEV                                 | MIT          | ❔ offen   |
+| [Lucide](https://github.com/lucide-icons/lucide)                     | Symbole der Testplattform DEV                                    | ISC          | ❔ offen   |
 
 ### Bau, Tests und Entwicklung (nicht ausgeliefert)
 
-| Komponente                                     | Verwendung                             | Lizenz | Vermarkten |
-| ---------------------------------------------- | -------------------------------------- | ------ | ---------- |
-| [pytest](https://github.com/pytest-dev/pytest) | Tests aller APIs und der Testplattform | MIT    | ❔ offen   |
+| Komponente                                                          | Verwendung                                  | Lizenz | Vermarkten |
+| ------------------------------------------------------------------- | ------------------------------------------- | ------ | ---------- |
+| [pytest](https://github.com/pytest-dev/pytest)                      | Tests aller APIs und der Testplattform      | MIT    | ❔ offen   |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss)         | Gestaltung der Testplattform DEV (beim Bau) | MIT    | ❔ offen   |
+| [Vite+ (vite-plus-core)](https://github.com/voidzero-dev/vite-plus) | Bau der Oberfläche der Testplattform DEV    | MIT    | ❔ offen   |
 
 ### Online-Dienste
 
@@ -45,6 +55,6 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 | [Deepsign API-Dokumentation](https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html)                                                                          | Beschreibung der Deepsign-API (nur gelesen, nicht kopiert) | proprietär (öffentlich lesbar)                     | ❔ offen   |
 | [CMI Power-Platform-Connector, apiDefinition.swagger.json](https://github.com/microsoft/PowerPlatformConnectors/tree/dev/certified-connectors/CM%20Informatik%20AG) | Beschreibung der CMI-API (nur gelesen, nicht kopiert)      | MIT (Repository microsoft/PowerPlatformConnectors) | ❔ offen   |
 
-**Noch zu klären (Vermarkten):** python-multipart, Deepsign / DeepCloud (DeepCloud AG), Deepsign API-Dokumentation, CMI Cloud / CMI-Proxy (CM Informatik AG), CMI Power-Platform-Connector, apiDefinition.swagger.json, fastapi, uvicorn, httpx, beautifulsoup4, lxml, pytest
+**Noch zu klären (Vermarkten):** python-multipart, Deepsign / DeepCloud (DeepCloud AG), Deepsign API-Dokumentation, CMI Cloud / CMI-Proxy (CM Informatik AG), CMI Power-Platform-Connector, apiDefinition.swagger.json, fastapi, uvicorn, httpx, beautifulsoup4, lxml, pytest, Laravel, Inertia.js (Laravel), EduKSX Core, OpenSpout, EduKSX UI, Inertia.js (React), React, Lucide, Tailwind CSS, Vite+ (vite-plus-core)
 
 <!-- /third-party:liste -->

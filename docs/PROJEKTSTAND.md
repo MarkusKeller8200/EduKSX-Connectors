@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-11: Testplattform DEV 0.1.0 (`testplattform-dev/`, #209–#217) auf Branch, PR offen – Tests mit
+> Ersatz-PHP 8.3 grün, PHP 8.5 und Server auf DEV (E2, #52) offen.
+>
 > Stand 2026-12-07: Deepsign-API 0.1.0 (`apis/deepsign`, PR #80, Meilenstein «Deepsign-API 0.1.0») nach
 > öffentlicher Doku gebaut – Tests nur gegen nachgebautes Deepsign, keine echten Aufrufe. Offene Punkte Z1–Z10 in
 > `apis/deepsign/README.md` › ZU PRÜFEN. Issue #79.
@@ -38,6 +41,7 @@
 | CMI: Kontakte synchronisieren, Schüler-/Personaldossier, Klassen ein-/umteilen, Dokumente hochladen | nach Swagger des CMI-Connectors gebaut, nicht live; Annahmen ZU PRÜFEN | CMI 0.1.0 | `apis/cmi/README.md`, #23 |
 | Testplattform: Webseite für alle APIs, je API eine Testseite aus `GET /plugin.json` | gebaut, Tests ohne Netzwerk, lokal im Browser geprüft (ohne Fremdsysteme) | Testplattform 0.1.0 | `testplattform/README.md`, #41, #43 |
 | Plugin-Beschreibung je API (OpenAPI + `x-eduksx` + `api.json`), Export fürs Intranet | gebaut, in `pruefen.py` | Escola 1.18.0, CMI 0.9.0, SL-Planer 0.2.0 | `docs/konventionen.md`, #42, #48 |
+| Testplattform DEV: Laravel + Core + UI, 2FA, Rollen, Simulation / Live lesen / Live schreiben mit Schreibschutz, Endpunkt-Tester, Testfälle, Import-Assistent Escola/CMI, Mail-Umleitung, Docker | gebaut, Tests (PHP 8.3-Ersatz) und Oberfläche lokal geprüft; nicht auf DEV, nicht live | Testplattform-DEV 0.1.0 | `testplattform-dev/README.md`, `docs/KONZEPT-TESTPLATTFORM-DEV.md`, #209–#217 |
 | GitHub-Blueprint | Stand 0.7.3 (Dateien); GitHub-Teil über Workflow «Einstellungen anwenden» bzw. `apply.py --nur-github` | Blueprint 0.7.3 | `docs/GITHUB-ABLAUF.md`, `.github/blueprint/VERSION` |
 
 ## Offen bzw. geplant

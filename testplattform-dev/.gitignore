@@ -1,0 +1,50 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Von Wayfinder erzeugt (npm run build)
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+/bootstrap/ssr
+
+# Lokale Datenbanken und Sicherungen nie einchecken (besonders schützenswerte Daten)
+*.sqlite
+*.sqlite-journal
+/storage/app/backups
+__pycache__/
+
+# EduKSX-Icons kommen aus @eduksx/ui (scripts/eduksx-icons.mjs, #73)
+/public/favicon.ico
+/public/favicon.svg
+/public/apple-touch-icon.png
+/public/icon-192.png
+/public/icon-512.png
+/public/icon-maskable-512.png
+
+# Inertia-Devtools (lokal)
+/storage/inertia-devtools

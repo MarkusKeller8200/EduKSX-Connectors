@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -48,17 +49,36 @@ def weitere(auswahl: list[str]) -> list[Path]:
             if (p / "tests").is_dir() and (not auswahl or p.name in auswahl)]
 
 
+def testplattform_dev(auswahl: list[str]) -> list[str]:
+    """Testplattform DEV (Laravel, #209): PHP-Tests nur, wenn vendor/ installiert ist und PHP 8.5 vorhanden ist;
+    sonst Hinweis (die Python-CI hat kein PHP 8.5)."""
+    ordner = HIER / "testplattform-dev"
+    if auswahl and "testplattform-dev" not in auswahl or not (ordner / "composer.json").is_file():
+        return []
+    print("\n=== testplattform-dev ===", flush=True)
+    php = shutil.which("php")
+    if not (ordner / "vendor").is_dir() or php is None:
+        print("übersprungen (composer install bzw. PHP fehlt)")
+        return []
+    v = subprocess.run([php, "-r", "echo PHP_VERSION_ID;"], capture_output=True, text=True).stdout.strip()
+    if not v.isdigit() or int(v) < 80500:
+        print("übersprungen (braucht PHP 8.5)")
+        return []
+    return [] if subprocess.run([php, "artisan", "test"], cwd=ordner).returncode == 0 else ["testplattform-dev: Tests fehlgeschlagen"]
+
+
 def main() -> int:
     fehler = []
     auswahl = sys.argv[1:]
     liste = apis(auswahl)
-    if not liste and not weitere(auswahl):
+    if not liste and not weitere(auswahl) and auswahl != ["testplattform-dev"]:
         print("Keine API gefunden (apis/<name>/api.json).")
         return 1
     for ordner in weitere(auswahl):
         print(f"\n=== {ordner.name} ===", flush=True)
         if subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ordner).returncode != 0:
             fehler.append(f"{ordner.name}: Tests fehlgeschlagen")
+    fehler += testplattform_dev(auswahl)
     for api in liste:
         print(f"\n=== {api.name} ===", flush=True)
         try:

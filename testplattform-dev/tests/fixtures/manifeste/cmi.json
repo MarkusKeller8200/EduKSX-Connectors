@@ -1,0 +1,43 @@
+{
+    "id": "cmi",
+    "name": "cmi",
+    "version": "0.0.0-test",
+    "api": 1,
+    "service": {
+        "name": "cmi",
+        "endpoints": [
+            {
+                "id": "status",
+                "method": "GET",
+                "path": "/status",
+                "label": "Status",
+                "status": "partial",
+                "group": "Status"
+            },
+            {
+                "id": "kontakte",
+                "method": "GET",
+                "path": "/kontakte",
+                "label": "Kontakte",
+                "status": "partial",
+                "group": "Kontakte",
+                "params": [
+                    {
+                        "name": "fremdkey"
+                    }
+                ]
+            },
+            {
+                "id": "post-kontakte-sync",
+                "method": "POST",
+                "path": "/kontakte/sync",
+                "label": "Sync",
+                "status": "partial",
+                "group": "Kontakte",
+                "danger": true,
+                "probelauf": true
+            }
+        ]
+    },
+    "x-eduksx": {}
+}

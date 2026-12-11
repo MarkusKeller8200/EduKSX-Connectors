@@ -169,6 +169,176 @@
         "license": "MIT",
         "date": "2026-12-06"
       }
+    },
+    {
+      "id": "laravel-framework",
+      "group": "laufzeit",
+      "name": "Laravel",
+      "use": "Grundgerüst der Testplattform DEV",
+      "license": "MIT",
+      "url": "https://github.com/laravel/framework",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/framework"
+      },
+      "checked": {
+        "version": "13.46.0",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "inertia-laravel",
+      "group": "laufzeit",
+      "name": "Inertia.js (Laravel)",
+      "use": "Seiten der Testplattform DEV (Server-Seite)",
+      "license": "MIT",
+      "url": "https://github.com/inertiajs/inertia-laravel",
+      "check": {
+        "type": "packagist",
+        "package": "inertiajs/inertia-laravel"
+      },
+      "checked": {
+        "version": "3.8.0",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "eduksx-core",
+      "group": "laufzeit",
+      "name": "EduKSX Core",
+      "use": "Anmeldung mit 2FA, Rollen, Mail-Verbindungen (Testplattform DEV)",
+      "license": "MIT",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-Core",
+      "check": {
+        "type": "github",
+        "repo": "MarkusKeller8200/EduKSX-Core"
+      },
+      "checked": {
+        "version": "v0.8.0",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "openspout",
+      "group": "laufzeit",
+      "name": "OpenSpout",
+      "use": "CSV/XLSX lesen im Import-Assistenten (Testplattform DEV)",
+      "license": "MIT",
+      "url": "https://github.com/openspout/openspout",
+      "check": {
+        "type": "packagist",
+        "package": "openspout/openspout"
+      },
+      "checked": {
+        "version": "5.16.0",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "eduksx-ui",
+      "group": "laufzeit",
+      "name": "EduKSX UI",
+      "use": "Seitenleiste und Bausteine der Oberfläche (Testplattform DEV)",
+      "license": "MIT",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
+      "check": {
+        "type": "github",
+        "repo": "MarkusKeller8200/EduKSX-UI"
+      },
+      "checked": {
+        "version": "v0.10.0",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "inertia-react",
+      "group": "laufzeit",
+      "name": "Inertia.js (React)",
+      "use": "Seiten der Testplattform DEV (Browser-Seite)",
+      "license": "MIT",
+      "url": "https://github.com/inertiajs/inertia",
+      "check": {
+        "type": "npm",
+        "package": "@inertiajs/react"
+      },
+      "checked": {
+        "version": "3.11.0",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "react",
+      "group": "laufzeit",
+      "name": "React",
+      "use": "Oberfläche der Testplattform DEV",
+      "license": "MIT",
+      "url": "https://github.com/facebook/react",
+      "check": {
+        "type": "npm",
+        "package": "react"
+      },
+      "checked": {
+        "version": "19.3.1",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "lucide-react",
+      "group": "laufzeit",
+      "name": "Lucide",
+      "use": "Symbole der Testplattform DEV",
+      "license": "ISC",
+      "url": "https://github.com/lucide-icons/lucide",
+      "check": {
+        "type": "npm",
+        "package": "lucide-react"
+      },
+      "checked": {
+        "version": "1.90.0",
+        "license": "ISC",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "tailwindcss",
+      "group": "entwicklung",
+      "name": "Tailwind CSS",
+      "use": "Gestaltung der Testplattform DEV (beim Bau)",
+      "license": "MIT",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "check": {
+        "type": "npm",
+        "package": "tailwindcss"
+      },
+      "checked": {
+        "version": "4.3.5",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "vite-plus",
+      "group": "entwicklung",
+      "name": "Vite+ (vite-plus-core)",
+      "use": "Bau der Oberfläche der Testplattform DEV",
+      "license": "MIT",
+      "url": "https://github.com/voidzero-dev/vite-plus",
+      "check": {
+        "type": "npm",
+        "package": "@voidzero-dev/vite-plus-core"
+      },
+      "checked": {
+        "version": "8.4.0",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
     }
   ]
 }

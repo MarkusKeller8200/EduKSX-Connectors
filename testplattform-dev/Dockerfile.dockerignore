@@ -1,0 +1,21 @@
+# Build-Kontext = Repository (BuildKit liest diese Datei neben dem Dockerfile)
+.git
+.github
+_old
+docs
+testplattform
+**/__pycache__
+**/.venv
+**/.env
+testplattform-dev/node_modules
+testplattform-dev/vendor
+testplattform-dev/public/build
+testplattform-dev/public/hot
+testplattform-dev/storage/logs
+testplattform-dev/storage/app/database
+testplattform-dev/storage/app/manifeste
+testplattform-dev/storage/inertia-devtools
+testplattform-dev/storage/framework/sessions
+testplattform-dev/storage/framework/views
+testplattform-dev/storage/framework/cache
+testplattform-dev/tests

@@ -5,6 +5,17 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Übergabe 2026-12-11 – Testplattform DEV 0.1.0
+
+- Neue Testplattform in `testplattform-dev/` (Laravel 13 + Inertia/React, `eduksx/core` 0.8, `@eduksx/ui` 0.10),
+  Issues #209–#217, Meilenstein «Testplattform-DEV 0.1.0», Konzept `docs/KONZEPT-TESTPLATTFORM-DEV.md`.
+- **PHP 8.5 nötig.** In der Cloud-Sitzung gab es nur PHP 8.3: Tests liefen mit einer Ersatz-Kopie (phpunit 12,
+  openspout 4, Core-Kopie mit php ^8.3) – 30 Tests grün; Oberfläche mit Playwright durchgeklickt. Die CI führt die
+  PHP-Tests noch nicht aus (kein PHP 8.5); `pruefen.py testplattform-dev` meldet ohne PHP 8.5 «übersprungen».
+- Offen: E2 Server/Adresse auf DEV (hängt an #52), E3–E5 bestätigen, CORE/GUI-Annahme bestätigen, Live-Zugänge in
+  `.env` auf DEV eintragen, CI-Job mit PHP 8.5.
+- Alte Testplattform `testplattform/` bleibt unverändert (E5).
+
 ## Übergabe 2026-12-05 – Deepsign-API 0.1.0
 
 - Neue API `apis/deepsign` (Port 8083) für die digitale Unterschrift des Übertrittsformulars (registry, Entscheide
