@@ -18,7 +18,7 @@ use Inertia\Response;
 
 /**
  * Import-Assistent (#214 Escola, #215 CMI) in fünf Schritten: Datei, Zuordnung, Prüfen, Probelauf, Ausführen &
- * Kontrolle. Live nur mit Freigabe (Vier-Augen) und im Import-Modus der Verbindung.
+ * Kontrolle. Live nur mit Freigabe (Vier-Augen abschaltbar, E3) und im Import-Modus der Verbindung.
  */
 class ImportController extends Controller
 {
@@ -36,6 +36,7 @@ class ImportController extends Controller
                     'status' => $r->status, 'at' => $r->created_at?->toIso8601String(), 'executedAt' => $r->executed_at?->toIso8601String(),
                 ]),
             'apis' => array_keys(ImportService::FIELDS),
+            'methods' => ImportRun::METHODS,
             'maxKb' => (int) config('testplattform.import_max_kb', 5120),
         ]);
     }
@@ -46,6 +47,7 @@ class ImportController extends Controller
             'api' => ['required', 'in:'.implode(',', array_keys(ImportService::FIELDS))],
             'title' => ['required', 'string', 'max:160'],
             'target_ref' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]*$/'],
+            'method' => ['nullable', 'in:'.implode(',', array_keys(ImportRun::METHODS))],
             'datei' => ['required', 'file', 'max:'.(int) config('testplattform.import_max_kb', 5120), 'mimes:csv,txt,xlsx'],
         ]);
         $inhalt = ImportFile::read($request->file('datei'));
@@ -58,6 +60,7 @@ class ImportController extends Controller
             'api' => $data['api'],
             'title' => $data['title'],
             'target_ref' => ($data['target_ref'] ?? '') !== '' ? $data['target_ref'] : null,
+            'method' => $data['api'] === 'escola' ? ($data['method'] ?? 'text') : 'api',
             'file_name' => mb_substr((string) $request->file('datei')->getClientOriginalName(), 0, 200),
             'columns' => $inhalt['columns'],
             'rows' => $inhalt['rows'],
@@ -82,6 +85,7 @@ class ImportController extends Controller
                 'api' => $run->api,
                 'title' => $run->title,
                 'targetRef' => $run->target_ref,
+                'method' => $run->method,
                 'fileName' => $run->file_name,
                 'step' => $run->step,
                 'status' => $run->status,
@@ -105,7 +109,7 @@ class ImportController extends Controller
                 'writeUntil' => $c->write_until?->toIso8601String(),
                 'confirmWord' => strtoupper($run->api).config('testplattform.confirm_suffix', ' LIVE'),
             ],
-            'fourEyes' => (bool) config('testplattform.import_four_eyes', true),
+            'fourEyes' => (bool) config('testplattform.import_four_eyes', false),
         ]);
     }
 

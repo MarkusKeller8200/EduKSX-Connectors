@@ -1,0 +1,12 @@
+# Build-Kontext = Repository; nur apis/, shared/ und server/ werden gebraucht
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/*.pyc
+**/cookies*.txt
+.git
+_old
+testplattform
+testplattform-dev
+docs

@@ -21,7 +21,7 @@ ihre Funktionen testet, für die Schlusstests auf die Live-Systeme umgeschaltet 
 Initialimporte nach Escola und CMI dient. Mail kommt aus CORE, das erweiterte Seitenmenü aus GUI. «alle umsetzen»
 am 11.12.2026.
 
-Annahme (**ZU PRÜFEN**): «CORE» = Paket `eduksx/core` (Repo EduKSX-Core), «GUI» = `@eduksx/ui` (Repo EduKSX-UI).
+**BESCHLOSSEN** 11.12.2026: «CORE» = Paket `eduksx/core` (Repo EduKSX-Core), «GUI» = `@eduksx/ui` (Repo EduKSX-UI).
 
 **Nichtziele:** kein Betrieb auf PROD, kein Zugang für Lehrpersonen oder Eltern, keine Änderungen an den
 Python-APIs, kein Löschen in Escola oder CMI über die Plattform.
@@ -34,18 +34,19 @@ Python-APIs, kein Löschen in Escola oder CMI über die Plattform.
 3. Pro API Zustand wählen: **Simulation** (Standard), **Live lesen**, **Live schreiben**. Ein farbiges Band oben
    zeigt immer den Zustand.
 4. Endpunkt-Tester: Parameter ausfüllen, Probelauf, Ergebnis; Aufruf als Testfall speichern; Testläufe pro API.
-5. Import-Assistent: Datei pro Klasse hochladen → Spalten zuordnen → prüfen → Probelauf → Freigabe (Vier-Augen) →
-   Import-Modus → ausführen bzw. Text für Escola kopieren → Kontrolle.
+5. Import-Assistent: Datei pro Klasse hochladen (Escola: Weg «Text» oder «per API» wählen) → Spalten zuordnen →
+   prüfen → Probelauf → Freigabe (Projektleitung; Vier-Augen nur, wenn eingeschaltet) → Import-Modus → ausführen
+   bzw. Text für Escola kopieren → Kontrolle.
 
 ## 3. Entscheide
 
 | Nr. | Frage | Optionen | Entscheid | Status |
 |---|---|---|---|---|
 | E1 | Technik | Laravel + Inertia/React mit `eduksx/core` + `@eduksx/ui` / Python-Testplattform ausbauen | Laravel + Core + UI, Python-APIs bleiben dahinter | **BESCHLOSSEN** 11.12.2026 |
-| E2 | Wohin auf DEV | gleicher Server wie Connector-Container (#52), eigene Adresse, nur mit Anmeldung + 2FA | – | **OFFEN** (hängt an VPS-Entscheid #52) |
-| E3 | Live schreiben: Vier-Augen | für Testobjekte freiwillig, für Importe Pflicht | umgesetzt, abschaltbar (`TESTPLATTFORM_IMPORT_FOUR_EYES`) | **EMPFOHLEN** |
-| E4 | Escola-Import | Escola importiert per Textfeld in der Weboberfläche; Assistent bereitet Text vor und erledigt Vor- und Nacharbeit per API | so umgesetzt (Prüfen, Text, Klassenbeginn, Kontrolle) | **EMPFOHLEN** |
-| E5 | Heutige Testplattform 0.3 | bleibt lokal (Doppelklick) und als GitHub-Pages-Doku, bis die neue auf DEV läuft | – | **EMPFOHLEN** |
+| E2 | Wohin auf DEV | neuer Infomaniak-VPS / bestehender `sekbuelach-dev` | eigener Infomaniak-VPS mit Connector-Server, `connectors-dev.sekbuelach.ch`, nur mit Anmeldung + 2FA (`server/`) | **BESCHLOSSEN** 11.12.2026 |
+| E3 | Live schreiben: Vier-Augen | nur Importe / immer / nie Pflicht | nie Pflicht: Projektleitung gibt selbst frei; einschaltbar mit `TESTPLATTFORM_IMPORT_FOUR_EYES=true` | **BESCHLOSSEN** 11.12.2026 |
+| E4 | Escola-Import | Text für das Escola-Importfeld / vollständig per API | beide Wege: «Text» (Escola importiert) und «per API» (`POST /schueler`, Eltern mit `POST /schueler/{id}/bezugspersonen`), je Import wählbar | **BESCHLOSSEN** 11.12.2026 |
+| E5 | Heutige Testplattform 0.3 | bleibt bis DEV läuft / jetzt entfernen / dauerhaft | bleibt lokal (Doppelklick) und auf GitHub Pages, bis die neue auf DEV läuft; danach entfernen | **BESCHLOSSEN** 11.12.2026 |
 
 ## 4. Umsetzung
 
@@ -59,9 +60,13 @@ Python-APIs, kein Löschen in Escola oder CMI über die Plattform.
   Zugangsdaten nur in `.env`.
 - **Abhängigkeiten:** in `docs/third-party.json` (laravel, inertia, eduksx/core, @eduksx/ui, openspout, react,
   tailwindcss, vite-plus, lucide-react).
-- **Tests:** PHP-Feature-Tests (Anmeldung, Schreibschutz, Mail, Import, Seiten). **ZU PRÜFEN:** Die CI hat kein
-  PHP 8.5; die Tests liefen lokal mit PHP 8.3 und einem Ersatz-Lock. Ein eigener CI-Job mit PHP 8.5 fehlt noch.
-- **Betrieb:** `testplattform-dev/Dockerfile` (php:8.5-apache), `docker/compose.yaml`; Start verweigert
+- **Escola «per API» (E4):** Eltern-Zeilen stehen direkt unter dem Kind; Schulhaus ist Pflicht. Zeilen mit Fehler,
+  vorhandene und mögliche Duplikate werden übersprungen; ein Fehler bricht nicht ab, der Bericht zählt angelegt,
+  Duplikate und Fehler. Danach wie beim Weg «Text» Klassenbeginn und Kontrolle. **ZU PRÜFEN:** live mit TEST_A1a.
+- **Tests:** PHP-Feature-Tests (Anmeldung, Schreibschutz, Mail, Import, Seiten) im eigenen Workflow
+  `testplattform-dev.yml` mit PHP 8.5 (Entscheid 11.12.2026).
+- **Betrieb:** `server/compose.yaml` auf dem eigenen VPS: Traefik (HTTPS), Connector-Server (alle APIs, nur intern),
+  Testplattform DEV; Einrichtung `server/einrichten.sh`, Deploy `deploy-dev.yml` (von Hand). Start verweigert
   `APP_ENV=production`.
 
 ## 5. Issues
@@ -78,8 +83,10 @@ Meilenstein «Testplattform-DEV 0.1.0».
 | #214 | Import-Assistent Escola (Klassenimport, WF-11) | umgesetzt |
 | #215 | Import-Assistent CMI (Kontakte) | umgesetzt |
 | #216 | Mail aus CORE mit DEV-Umleitung | umgesetzt |
-| #217 | Betrieb auf DEV vorbereiten (Docker, Doku) | umgesetzt, Server offen (E2) |
+| #217 | Betrieb auf DEV vorbereiten (Docker, Doku) | umgesetzt; VPS-Bestellung bei Markus (#52) |
 
 ## 6. Verlauf
 
-- 2026-12-11: Vorschlag mit Bildschirmen, E1 beschlossen; «alle umsetzen»; Version 0.1.0 auf Branch, PR offen.
+- 2026-12-11: Vorschlag mit Bildschirmen, E1 beschlossen; «alle umsetzen»; Version 0.1.0 gemergt (PR #218).
+- 2026-12-11: E2–E5 und CORE/GUI beschlossen; Vier-Augen aus, Escola-Import per API, CI mit PHP 8.5,
+  Connector-Server und Deploy für den eigenen VPS (noch 0.1.0, unveröffentlicht).

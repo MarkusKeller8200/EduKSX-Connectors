@@ -92,6 +92,22 @@
                 "probelauf": true
             },
             {
+                "id": "post-schueler-pid-bezugspersonen",
+                "method": "POST",
+                "path": "/schueler/{pid}/bezugspersonen",
+                "label": "Bezugsperson anlegen und verknüpfen",
+                "status": "full",
+                "group": "Bezugspersonen",
+                "danger": true,
+                "params": [
+                    {
+                        "name": "pid",
+                        "in": "path",
+                        "required": true
+                    }
+                ]
+            },
+            {
                 "id": "post-import-pruefen",
                 "method": "POST",
                 "path": "/import/pruefen",

@@ -339,6 +339,23 @@
         "license": "MIT",
         "date": "2026-12-11"
       }
+    },
+    {
+      "id": "traefik",
+      "group": "laufzeit",
+      "name": "Traefik",
+      "use": "HTTPS und Weiterleitung auf dem DEV-Server (server/compose.yaml)",
+      "license": "MIT",
+      "url": "https://github.com/traefik/traefik",
+      "check": {
+        "type": "github",
+        "repo": "traefik/traefik"
+      },
+      "checked": {
+        "version": "v3.6",
+        "license": "MIT",
+        "date": "2026-12-11"
+      }
     }
   ]
 }

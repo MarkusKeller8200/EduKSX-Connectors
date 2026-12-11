@@ -39,10 +39,12 @@ type Run = {
 export default function ImporteIndex({
     imports,
     apis,
+    methods,
     maxKb,
 }: {
     imports: Run[];
     apis: string[];
+    methods: Record<string, string>;
     maxKb: number;
 }) {
     const page = usePage<SharedProps>();
@@ -51,11 +53,13 @@ export default function ImporteIndex({
         api: string;
         title: string;
         target_ref: string;
+        method: string;
         datei: File | null;
     }>({
         api: neu && apis.includes(neu) ? neu : (apis[0] ?? 'escola'),
         title: '',
         target_ref: '',
+        method: 'text',
         datei: null,
     });
     const submit = (event: FormEvent) => {
@@ -124,6 +128,29 @@ export default function ImporteIndex({
                                         )
                                     }
                                 />
+                            </Field>
+                        ) : null}
+                        {form.data.api === 'escola' ? (
+                            <Field
+                                label="Weg"
+                                hint="Text: Escola importiert selbst (Text einfügen). Per API: der Assistent legt Schüler:innen und Eltern einzeln an (Schulhaus nötig, Eltern-Zeilen direkt unter dem Kind)."
+                                error={form.errors.method}
+                                required
+                            >
+                                <NativeSelect
+                                    value={form.data.method}
+                                    onChange={(e) =>
+                                        form.setData('method', e.target.value)
+                                    }
+                                >
+                                    {Object.entries(methods).map(
+                                        ([key, label]) => (
+                                            <option key={key} value={key}>
+                                                {label}
+                                            </option>
+                                        ),
+                                    )}
+                                </NativeSelect>
                             </Field>
                         ) : null}
                         <div className="sm:col-span-2">

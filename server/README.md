@@ -1,0 +1,49 @@
+# Connector-Server und DEV-Betrieb (#52)
+
+Entscheid Markus 11.12.2026: **eigener Infomaniak-VPS** (CHF 7.20/Monat, 2 vCPU, 4 GB) für den Connector-Server und
+die Testplattform DEV, getrennt vom Intranet (`sekbuelach-dev` bleibt bei «nur Testdaten»).
+
+| Dienst | Was | Erreichbar |
+|---|---|---|
+| `connectors` | alle APIs aus `apis/` in einem Python-Prozess: `/escola`, `/cmi`, `/slplaner`, `/deepsign`, `/health` | nur intern (keine Ports nach aussen) |
+| `testplattform` | Testplattform DEV (`testplattform-dev/`), Anmeldung mit 2FA | `https://connectors-dev.sekbuelach.ch` |
+| `traefik` | HTTPS mit Let's Encrypt, leitet HTTP auf HTTPS um | Ports 80 und 443 |
+
+Ein Worker, weil die Escola-Sitzung im Speicher liegt. Die Testplattform ruft die APIs über das interne Netz auf
+(`http://connectors:8080/<api>`); die API-Keys kennen nur die beiden Container.
+
+## Dateien
+
+| Datei | Zweck |
+|---|---|
+| `connectors_server.py` | hängt jede API unter ihren Pfad (`uvicorn connectors_server:app`) |
+| `Dockerfile` | Image des Connector-Servers (Build-Kontext = Repository) |
+| `compose.yaml` | Traefik, Connector-Server, Testplattform DEV |
+| `einrichten.sh` | einmalige Einrichtung des VPS (Firewall, Docker, Benutzer `deploy`, Klon, Konfiguration mit API-Keys) |
+| `.env.example`, `connectors.env.example`, `testplattform.env.example` | Vorlagen; die echten Dateien liegen nur auf dem Server (chmod 600) |
+| `../.github/workflows/deploy-dev.yml` | Deploy per SSH, nur von Hand |
+
+## Einrichten (einmal)
+
+1. VPS im Infomaniak-Manager bestellen (Ubuntu 24.04, Schweiz) und mit SSH als root anmelden.
+2. `einrichten.sh` herunterladen, durchlesen und ausführen (siehe Kopf der Datei). Es erzeugt zufällige API-Keys in
+   `connectors.env` und trägt sie in `testplattform.env` ein.
+3. DNS bei Cloudflare: A-Eintrag `connectors-dev.sekbuelach.ch` → IP des VPS, **«Nur DNS»** (sonst scheitert die
+   Let's-Encrypt-Prüfung).
+4. Zugangsdaten eintragen: `server/.env` (ACME_EMAIL), `server/connectors.env` (Escola, CMI, SL-Planer, Deepsign),
+   `server/testplattform.env` (Mail). Schreiben bleibt in den APIs aus (`<API>_SCHREIBEN=0`), bis die Schlusstests es
+   brauchen.
+5. Deploy-Schlüssel: `ssh-keygen -t ed25519 -f deploy -C deploy-dev`; `deploy.pub` in
+   `/home/deploy/.ssh/authorized_keys`; in GitHub unter Settings › Environments › `dev` die Secrets
+   `DEPLOY_SSH_KEY` (Inhalt von `deploy`) und `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`) sowie die Variable
+   `DEPLOY_HOST` anlegen.
+6. Actions › «deploy-dev» › Run workflow. Danach erstes Konto anlegen:
+   `docker compose -f /opt/eduksx-connectors/server/compose.yaml exec testplattform php artisan testplattform:konto-anlegen <mail> "<Name>" --rolle=admin`
+
+## Hinweise
+
+- Datenschutz (#52): Betrieb in der Schweiz, HTTPS, Zugangsdaten nur auf dem Server, keine gespeicherten Personendaten
+  in den APIs; die Testplattform speichert Importdateien verschlüsselt und löscht sie nach der Kontrolle.
+- Die eigenen Testseiten der APIs (`/escola/testseite` usw.) sind von aussen nicht erreichbar; getestet wird über die
+  Testplattform DEV.
+- Lokal prüfen: `python3 pruefen.py server` (startet alle APIs im Testclient und fragt `/health` und `plugin.json` ab).

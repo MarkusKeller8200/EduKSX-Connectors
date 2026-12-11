@@ -1,0 +1,67 @@
+name: deploy-dev
+
+# Deploy auf den eigenen Infomaniak-VPS (#52): Connector-Server und Testplattform DEV (server/compose.yaml).
+# Nur von Hand («Run workflow»), weil echte Zugangsdaten auf dem Server liegen. Braucht in der Umgebung «dev»:
+#   Secrets   DEPLOY_SSH_KEY (privater Schlüssel, öffentlicher Teil beim Benutzer deploy auf dem Server)
+#             DEPLOY_KNOWN_HOSTS (ssh-keyscan -t ed25519 <host>)
+#   Variablen DEPLOY_HOST (z. B. connectors-dev.sekbuelach.ch), DEPLOY_USER (Standard deploy)
+# Der Server holt den Stand selbst aus dem öffentlichen Repository und baut die Images dort.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Stand (Branch, Tag oder Commit; Standard: main)"
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: dev
+    steps:
+      - name: SSH vorbereiten
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY" || { echo "::error::Secret DEPLOY_SSH_KEY fehlt (Umgebung dev)"; exit 1; }
+          test -n "$DEPLOY_KNOWN_HOSTS" || { echo "::error::Secret DEPLOY_KNOWN_HOSTS fehlt (Umgebung dev)"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_deploy ~/.ssh/known_hosts
+      - name: Deploy
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          BENUTZER: ${{ vars.DEPLOY_USER || 'deploy' }}
+          REF: ${{ inputs.ref }}
+        run: |
+          test -n "$HOST" || { echo "::error::Variable DEPLOY_HOST fehlt (Umgebung dev)"; exit 1; }
+          case "$REF" in *[!A-Za-z0-9._/-]*|"") echo "::error::Ungültiger Stand: $REF"; exit 1;; esac
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$BENUTZER@$HOST" bash -s -- "$REF" <<'SKRIPT'
+          set -euo pipefail
+          REF=$1
+          cd /opt/eduksx-connectors
+          git fetch --quiet --tags origin "$REF"
+          git checkout --quiet --detach FETCH_HEAD
+          SHA=$(git rev-parse --short HEAD)
+          echo "Stand: $SHA"
+          TESTPLATTFORM_BUILD="$SHA" docker compose -f server/compose.yaml up -d --build --remove-orphans
+          docker image prune -f >/dev/null
+          for i in $(seq 1 30); do
+            if docker compose -f server/compose.yaml ps --format '{{.Service}} {{.Health}}' | grep -E '^(connectors|testplattform) ' | grep -vq healthy; then sleep 5; else break; fi
+          done
+          docker compose -f server/compose.yaml ps
+          docker compose -f server/compose.yaml ps --format '{{.Service}} {{.Health}}' | grep -E '^(connectors|testplattform) ' | grep -vq healthy && { echo "Nicht alle Dienste gesund" >&2; exit 1; } || true
+          SKRIPT
+      - name: Aufräumen
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

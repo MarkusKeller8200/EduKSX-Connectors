@@ -1,0 +1,53 @@
+name: testplattform-dev
+
+# Prüfungen der Testplattform DEV (Laravel, PHP 8.5) – eigener Workflow neben «pruefungen» (Blueprint), Entscheid
+# Markus 11.12.2026. Läuft nur, wenn sich testplattform-dev/ oder dieser Workflow ändert.
+on:
+  push:
+    branches: [main]
+    paths: ["testplattform-dev/**", ".github/workflows/testplattform-dev.yml"]
+  pull_request:
+    paths: ["testplattform-dev/**", ".github/workflows/testplattform-dev.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testplattform-dev-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  testplattform-dev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: testplattform-dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5"
+          extensions: pdo_sqlite, zip, mbstring, intl
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Composer-Pakete
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: npm-Pakete
+        run: npm ci --no-audit --no-fund
+      - name: Code-Stil PHP (Pint)
+        run: vendor/bin/pint --test
+      - name: Typen und Lint (TypeScript)
+        run: |
+          npx tsc --noEmit
+          npm run check
+      - name: Oberfläche bauen
+        run: npm run build
+      - name: PHP-Tests
+        run: php artisan test

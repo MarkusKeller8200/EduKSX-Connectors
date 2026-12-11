@@ -94,8 +94,8 @@ return [
     // Build-Angabe (Commit) aus dem Docker-Image
     'build' => env('TESTPLATTFORM_BUILD'),
 
-    // Import-Modus: Freigabe durch eine zweite Person (Vier-Augen, E3); false nur für eine Einzelperson auf DEV
-    'import_four_eyes' => (bool) env('TESTPLATTFORM_IMPORT_FOUR_EYES', true),
+    // Import-Freigabe durch eine zweite Person (Vier-Augen, E3): Entscheid 11.12.2026 «nie Pflicht», Projektleitung gibt selbst frei
+    'import_four_eyes' => (bool) env('TESTPLATTFORM_IMPORT_FOUR_EYES', false),
 
     // Höchstgrösse einer Importdatei (KB)
     'import_max_kb' => 5120,

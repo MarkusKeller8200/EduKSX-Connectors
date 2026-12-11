@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Alle Prüfungen des Repos: Tests jeder API in apis/<name>/, gültige Version in deren api.json, gültige
 Plugin-Beschreibung (#42: jeder Endpunkt beschrieben, schreibende mit «danger», Version = api.json) sowie Tests von
-shared/ und der Testplattform.
+shared/, der Testplattform und des Connector-Servers (server/).
 
     python3 pruefen.py              alles
-    python3 pruefen.py escola       nur eine API (bzw. «testplattform», «shared»)
+    python3 pruefen.py escola       nur eine API (bzw. «testplattform», «shared», «server»)
 
 Jede API läuft in ihrem eigenen Ordner (eigene Abhängigkeiten, eigenes Paket). Fehlen die Pakete einer API,
 zuerst `pip install -r apis/<name>/requirements.txt`.
@@ -45,7 +45,7 @@ def plugin_pruefen(api: Path, info: dict) -> list[str]:
 
 
 def weitere(auswahl: list[str]) -> list[Path]:
-    return [p for p in (HIER / "shared", HIER / "testplattform")
+    return [p for p in (HIER / "shared", HIER / "testplattform", HIER / "server")
             if (p / "tests").is_dir() and (not auswahl or p.name in auswahl)]
 
 

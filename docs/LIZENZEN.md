@@ -32,6 +32,7 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 | [Inertia.js (React)](https://github.com/inertiajs/inertia)           | Seiten der Testplattform DEV (Browser-Seite)                     | MIT          | ❔ offen   |
 | [React](https://github.com/facebook/react)                           | Oberfläche der Testplattform DEV                                 | MIT          | ❔ offen   |
 | [Lucide](https://github.com/lucide-icons/lucide)                     | Symbole der Testplattform DEV                                    | ISC          | ❔ offen   |
+| [Traefik](https://github.com/traefik/traefik)                        | HTTPS und Weiterleitung auf dem DEV-Server (server/compose.yaml) | MIT          | ❔ offen   |
 
 ### Bau, Tests und Entwicklung (nicht ausgeliefert)
 
@@ -55,6 +56,6 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 | [Deepsign API-Dokumentation](https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html)                                                                          | Beschreibung der Deepsign-API (nur gelesen, nicht kopiert) | proprietär (öffentlich lesbar)                     | ❔ offen   |
 | [CMI Power-Platform-Connector, apiDefinition.swagger.json](https://github.com/microsoft/PowerPlatformConnectors/tree/dev/certified-connectors/CM%20Informatik%20AG) | Beschreibung der CMI-API (nur gelesen, nicht kopiert)      | MIT (Repository microsoft/PowerPlatformConnectors) | ❔ offen   |
 
-**Noch zu klären (Vermarkten):** python-multipart, Deepsign / DeepCloud (DeepCloud AG), Deepsign API-Dokumentation, CMI Cloud / CMI-Proxy (CM Informatik AG), CMI Power-Platform-Connector, apiDefinition.swagger.json, fastapi, uvicorn, httpx, beautifulsoup4, lxml, pytest, Laravel, Inertia.js (Laravel), EduKSX Core, OpenSpout, EduKSX UI, Inertia.js (React), React, Lucide, Tailwind CSS, Vite+ (vite-plus-core)
+**Noch zu klären (Vermarkten):** python-multipart, Deepsign / DeepCloud (DeepCloud AG), Deepsign API-Dokumentation, CMI Cloud / CMI-Proxy (CM Informatik AG), CMI Power-Platform-Connector, apiDefinition.swagger.json, fastapi, uvicorn, httpx, beautifulsoup4, lxml, pytest, Laravel, Inertia.js (Laravel), EduKSX Core, OpenSpout, EduKSX UI, Inertia.js (React), React, Lucide, Tailwind CSS, Vite+ (vite-plus-core), Traefik
 
 <!-- /third-party:liste -->
