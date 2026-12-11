@@ -1,0 +1,491 @@
+[
+ {
+  "id": "home",
+  "methode": "GET",
+  "pfad": "/shop",
+  "fremd": "/de/",
+  "label": "Shop erreichbar",
+  "gruppe": "Shop",
+  "status": "partial",
+  "use": "Testen",
+  "note": "HTML-Seite, keine API."
+ },
+ {
+  "id": "product",
+  "methode": "GET",
+  "pfad": "/shop/artikel/{reihe}/{artikel}",
+  "fremd": "/de/Katalog/{reihe}/{artikel}.html",
+  "label": "Artikelseite",
+  "gruppe": "Shop",
+  "params": [
+   {
+    "name": "reihe",
+    "required": true,
+    "example": "New-Inspiration"
+   },
+   {
+    "name": "artikel",
+    "required": true,
+    "example": "New-Inspiration-3-Workbook-7334"
+   }
+  ],
+  "status": "partial",
+  "use": "Artikel nachschlagen",
+  "note": "HTML-Seite; Angaben aus Meta-Daten und Seitentext gelesen (Aufbau nicht zugesichert). Beispiel: Reihe «New-Inspiration», Artikel «New-Inspiration-3-Workbook-7334»."
+ },
+ {
+  "id": "basket",
+  "methode": "GET",
+  "pfad": "/shop/warenkorb",
+  "fremd": "/de/basket.htm",
+  "label": "Warenkorb (Schulkonto)",
+  "gruppe": "Shop",
+  "status": "planned",
+  "use": "später: Bestellung vorbereiten",
+  "note": "Braucht eine Anmeldung im Shop; Ablauf zuerst mit dem API-Recorder aufzeichnen."
+ },
+ {
+  "id": "d-org",
+  "methode": "GET",
+  "pfad": "/digital/schule/{orgId}",
+  "fremd": "/rest/clientpreferences/{orgId}",
+  "label": "Schule (Organisation)",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   }
+  ],
+  "status": "partial",
+  "use": "Testen, Schulname",
+  "note": "Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-licenses",
+  "methode": "POST",
+  "pfad": "/digital/schule/{orgId}/lizenzen/{view}",
+  "fremd": "/rest/lizenzpakete/{view}/orgId/{orgId}",
+  "label": "Lizenzübersicht der Schule",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "view",
+    "required": true,
+    "help": "Erster Wert im aufgezeichneten Pfad (Bedeutung noch unklar, Einstellung «license_view»)"
+   },
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   }
+  ],
+  "body": {
+   "sorting": [],
+   "offset": 0,
+   "limit": 0
+  },
+  "effect": "read",
+  "status": "partial",
+  "use": "Aktion «Lizenzübersicht», Kachel",
+  "note": "Liste per POST (lesend). Antwort: licenseOverviewOneYearEP mit gekauften, zugewiesenen und freien Lizenzen je Lehrmittel. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-person-licenses",
+  "methode": "POST",
+  "pfad": "/digital/schule/{orgId}/personen/{personId}/lizenzen",
+  "fremd": "/rest/lizenzpakete/list/orgId/{orgId}/personId/{personId}",
+  "label": "Lizenzen einer Person",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   },
+   {
+    "name": "personId",
+    "required": true,
+    "help": "ID der Person in LMVZ Digital"
+   }
+  ],
+  "body": {
+   "sorting": [],
+   "offset": 0,
+   "limit": 500
+  },
+  "effect": "read",
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Liste per POST (lesend). Personendaten (Schüler:innen, Lehrpersonen) – nur auf Schweizer Server mit echten Daten. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-users",
+  "methode": "GET",
+  "pfad": "/digital/schule/{orgId}/benutzer",
+  "fremd": "/rest/organizations/{orgId}/benutzer",
+  "label": "Benutzer der Schule",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   },
+   {
+    "name": "page",
+    "default": "0"
+   },
+   {
+    "name": "size",
+    "default": "500"
+   },
+   {
+    "name": "sort"
+   }
+  ],
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Personendaten (Schüler:innen, Lehrpersonen) – nur auf Schweizer Server mit echten Daten. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-users-export",
+  "methode": "POST",
+  "pfad": "/digital/benutzer/export",
+  "fremd": "/rest/benutzer/list/export",
+  "label": "Benutzerliste exportieren",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "body": {
+   "filter": {
+    "organizationId": 0
+   },
+   "orderAndPage": {
+    "sorting": [],
+    "offset": 0,
+    "limit": 0
+   },
+   "showGesperrtMode": true
+  },
+  "effect": "read",
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Liste per POST (lesend); organizationId im Inhalt setzen. Personendaten (Schüler:innen, Lehrpersonen) – nur auf Schweizer Server mit echten Daten. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-user",
+  "methode": "GET",
+  "pfad": "/digital/schule/{orgId}/personen/{personId}",
+  "fremd": "/rest/benutzer/orgId/{orgId}/personId/{personId}",
+  "label": "Benutzer (Details)",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   },
+   {
+    "name": "personId",
+    "required": true,
+    "help": "ID der Person in LMVZ Digital"
+   }
+  ],
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Personendaten (Schüler:innen, Lehrpersonen) – nur auf Schweizer Server mit echten Daten. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-user-info",
+  "methode": "GET",
+  "pfad": "/digital/schule/{orgId}/personen/{personId}/infos",
+  "fremd": "/rest/benutzer/personinfos/orgId/{orgId}/personId/{personId}",
+  "label": "Benutzer (Personeninfos)",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   },
+   {
+    "name": "personId",
+    "required": true,
+    "help": "ID der Person in LMVZ Digital"
+   }
+  ],
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Personendaten (Schüler:innen, Lehrpersonen) – nur auf Schweizer Server mit echten Daten. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-user-groups",
+  "methode": "GET",
+  "pfad": "/digital/personen/{personId}/gruppen",
+  "fremd": "/rest/benutzer/{personId}",
+  "label": "Gruppen einer Person",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "personId",
+    "required": true,
+    "help": "ID der Person in LMVZ Digital"
+   }
+  ],
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Antwort: Liste von Gruppen (Tags). Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-groups",
+  "methode": "POST",
+  "pfad": "/digital/gruppen",
+  "fremd": "/rest/tags",
+  "label": "Gruppen und Klassen der Schule",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "body": {
+   "tagFilterData": {
+    "organizationId": 0
+   },
+   "orderAndPage": {
+    "sorting": [],
+    "offset": 0,
+    "limit": 500
+   }
+  },
+  "effect": "read",
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Liste per POST (lesend); organizationId im Inhalt setzen. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-join-codes",
+  "methode": "POST",
+  "pfad": "/digital/schule/{orgId}/beitrittscodes",
+  "fremd": "/rest/beitrittscodes/list/orgId/{orgId}",
+  "label": "Beitrittscodes",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   }
+  ],
+  "body": {
+   "filter": {
+    "activ": true
+   },
+   "orderAndPage": {
+    "sorting": [],
+    "offset": 0,
+    "limit": 500
+   }
+  },
+  "effect": "read",
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Liste per POST (lesend). Beitrittscodes sind Zugangsdaten – nicht weitergeben oder speichern. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-roles-edit",
+  "methode": "GET",
+  "pfad": "/digital/schule/{orgId}/rollen/bearbeiten",
+  "fremd": "/rest/role/edit/{orgId}",
+  "label": "Zuweisbare Rollen (Bearbeiten)",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   },
+   {
+    "name": "ulmUserId"
+   },
+   {
+    "name": "userName",
+    "example": "anna.muster"
+   }
+  ],
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-roles-new",
+  "methode": "GET",
+  "pfad": "/digital/schule/{orgId}/rollen/neu",
+  "fremd": "/rest/role/new/{orgId}",
+  "label": "Zuweisbare Rollen (Neu)",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   }
+  ],
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-qr-codes",
+  "methode": "GET",
+  "pfad": "/digital/schule/{orgId}/qr-codes/{studentIds}/datei",
+  "fremd": "/rest/blob/qrCodes/orgId/{orgId}/studentIds/{studentIds}",
+  "label": "QR-Anmeldecodes (Datei)",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   },
+   {
+    "name": "studentIds",
+    "required": true,
+    "help": "ID(s) der Schüler:innen"
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Enthält Anmeldecodes von Schüler:innen – nur bewusst aufrufen, nie speichern. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku.",
+  "effect": "write"
+ },
+ {
+  "id": "d-qr-codes-show",
+  "methode": "GET",
+  "pfad": "/digital/schule/{orgId}/qr-codes/{studentIds}",
+  "fremd": "/rest/blob/show/qrCodes/orgId/{orgId}/studentIds/{studentIds}",
+  "label": "QR-Anmeldecodes (Anzeige)",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   },
+   {
+    "name": "studentIds",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "use": "API-Tester",
+  "note": "Enthält Anmeldecodes von Schüler:innen – nur bewusst aufrufen, nie speichern. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku.",
+  "effect": "write"
+ },
+ {
+  "id": "d-user-create",
+  "methode": "POST",
+  "pfad": "/digital/schule/{orgId}/benutzer",
+  "fremd": "/rest/member/orgId/{orgId}",
+  "label": "Benutzer anlegen",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   }
+  ],
+  "body": {
+   "orgRole": "",
+   "firstName": "",
+   "lastName": "",
+   "userName": "",
+   "email": "",
+   "student": true,
+   "passwordSelfManaged": false,
+   "mailConfirmed": false,
+   "idpAlias": "",
+   "validateUniqueMail": true,
+   "simplifiedLogin": true
+  },
+  "effect": "write",
+  "danger": true,
+  "status": "partial",
+  "use": "später: Schüler:innen/Lehrpersonen anlegen",
+  "note": "Schreibend. Personendaten (Schüler:innen, Lehrpersonen) – nur auf Schweizer Server mit echten Daten. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-group-save",
+  "methode": "PUT",
+  "pfad": "/digital/schule/{orgId}/gruppen",
+  "fremd": "/rest/tags/updateTag/orgid/{orgId}",
+  "label": "Gruppe/Klasse anlegen oder ändern",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "orgId",
+    "required": true,
+    "help": "Organisations-ID der Schule (Einstellung «org_id»)"
+   }
+  ],
+  "body": {
+   "organizationId": 0,
+   "name": "",
+   "schoolClass": true
+  },
+  "effect": "write",
+  "danger": true,
+  "status": "partial",
+  "use": "später: Klassen abgleichen",
+  "note": "Schreibend. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-org-default",
+  "methode": "PATCH",
+  "pfad": "/digital/standard-organisation",
+  "fremd": "/rest/organization/default",
+  "label": "Standard-Organisation setzen",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "effect": "write",
+  "danger": true,
+  "status": "partial",
+  "use": "nicht verwenden (Konto-Einstellung)",
+  "note": "Schreibend; ändert die Standard-Schule des angemeldeten Kontos. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-avatar-reset",
+  "methode": "GET",
+  "pfad": "/digital/personen/{personId}/avatar-zuruecksetzen",
+  "fremd": "/rest/benutzer/resetAvatar/personId/{personId}",
+  "label": "Avatar zurücksetzen",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "params": [
+   {
+    "name": "personId",
+    "required": true,
+    "help": "ID der Person in LMVZ Digital"
+   }
+  ],
+  "effect": "write",
+  "danger": true,
+  "status": "partial",
+  "use": "nicht automatisch",
+  "note": "GET mit Wirkung – als schreibend behandelt. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ }
+]
