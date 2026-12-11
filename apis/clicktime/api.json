@@ -1,0 +1,13 @@
+{
+  "name": "clicktime",
+  "titel": "ClickTime-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8084,
+    "status": "partial",
+    "kategorie": "other",
+    "beschreibung": "Zeiterfassung ClickTime (Schweiz, API V3): Mitarbeitende, Abteilungen und Vorgesetzte, Buchungen, Kumulative, Salden, Feiertage, Spesen, Projekte, Kunden, Adressen, Aufträge und Genehmigungen – alle 52 Endpunkte des Intranet-Plugins 0.16. Über den Connector-Server nicht live geprüft.",
+    "data_notice": "Arbeitszeiten, Salden und Angaben zu Mitarbeitenden sind Personendaten. Nur auf dem Connector-Server in der Schweiz mit echten Zugangsdaten betreiben; Tests nur gegen das nachgebaute ClickTime.",
+    "auth_note": "API-Key der Connector-API (CLICKTIME_API_KEY), Kopfzeile X-API-Key. Die Anmeldung bei ClickTime (OpenAPI-Client mit client_id/client_secret, Kundennummer) liegt nur in der .env des Connector-Servers."
+  }
+}
