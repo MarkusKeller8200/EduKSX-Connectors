@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- GitHub-Blueprint von 0.10.0 auf 0.11.0 aktualisiert (#207): Prüfsummen der Blueprint-Dateien in
+  `.github/blueprint/DATEIEN`, Schema-Prüfung von `blueprint.toml`, Updates nur aus veröffentlichten Releases,
+  Release fortsetzbar und nur mit SBOM; neue Einstellungen `versionierung.release_workflow = "release.yml"`,
+  `aktualisieren.eigene_dateien = []`, `[renovate]` (leer). `docs/GITHUB-ABLAUF.md` angeglichen
 - GitHub-Blueprint von 0.8.1 auf 0.10.0 aktualisiert (#205): neuer Workflow `issue-status.yml` entfernt beim
   Schliessen die Status-Labels (offene Testliste öffnet das Issue wieder); Release-Regel in `release.yml` – finale
   Repo-Version erst mit leerem Meilenstein «X.Y.Z – …» (`versionierung.meilenstein_pflicht = true`); `release.py`
