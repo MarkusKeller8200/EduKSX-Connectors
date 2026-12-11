@@ -1,8 +1,9 @@
 """Connector-Server (#52): alle APIs aus apis/ in einem Prozess, je API unter eigenem Pfad.
 
-    /escola/…   Escola-API        /cmi/…        CMI-API
-    /slplaner/… SL-Planer-API     /deepsign/…   Deepsign-API
-    /health     Zustand (ohne Zugangsdaten)
+    /escola/…   Escola-API        /cmi/…        CMI-API          /slplaner/…     SL-Planer-API
+    /deepsign/… Deepsign-API      /clicktime/…  ClickTime-API    /entra/…        Entra-API
+    /jamf/…     Jamf-API          /epost/…      ePost-API        /inventory360/… Inventory360-API
+    /lmvz/…     LMVZ-API          /health       Zustand (ohne Zugangsdaten)
 
 Ein Worker, weil die Escola-Sitzung im Speicher liegt. Zugangsdaten und Schalter jeder API kommen wie lokal aus den
 Umgebungsvariablen (<PRÄFIX>API_KEY, <PRÄFIX>SCHREIBEN …), nie aus dem Repository.

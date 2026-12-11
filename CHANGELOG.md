@@ -7,6 +7,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Fremd-APIs aus dem Intranet übernommen (Zielbild «schärfere Trennung», 11.12.2026): neue Durchreiche-APIs
+  ClickTime 0.1.0 (#224, 52 Endpunkte), Entra 0.1.0 (#225), Jamf 0.1.0 (#226), Inventory360 0.1.0 (#227),
+  ePost 0.1.0 (#229, Testumgebung, Versand gesperrt) und LMVZ 0.1.0 (#230, inoffiziell); Deepsign-API 0.2.0 mit allen
+  übrigen Endpunkten des Intranet-Plugins (#228). Gemeinsamer Baukasten `shared/fremd_api.py` mit Tests
+  (`shared/fremd_testhilfe.py`); Connector-Server lädt die neuen APIs automatisch. Die Intranet-Plugins bleiben
+  unverändert in Betrieb
 - Testplattform DEV 0.1.0 in `testplattform-dev/` (#209–#217, Konzept `docs/KONZEPT-TESTPLATTFORM-DEV.md`):
   Laravel 13 + Inertia/React mit `eduksx/core` und `@eduksx/ui`, erweiterte Seitenleiste pro API und
   Endpunkt-Gruppe (#209); Anmeldung mit 2FA, Rollen Lesen/Bearbeiten/Projektleitung, Audit-Protokoll (#210);

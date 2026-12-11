@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import connectors_server  # noqa: E402
 
-APIS = ["cmi", "deepsign", "escola", "slplaner"]
+APIS = ["clicktime", "cmi", "deepsign", "entra", "epost", "escola", "inventory360", "jamf", "lmvz", "slplaner"]
 
 
 @pytest.fixture(scope="module")
