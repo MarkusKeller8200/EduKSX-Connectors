@@ -43,6 +43,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   `.github/blueprint/codeql_issues.py`, vorab vor der Übernahme in den Blueprint)
 
 ### Behoben
+- Testplattform DEV: Für «Live schreiben» zählt nur ein Probelauf gegen das Live-System, nicht einer aus der
+  Simulation (#211, gefunden beim Beta-Test); Texte im Escola-Import per API vereinfacht (#221)
 - CodeQL-Funde: Escola-API 1.19.11 (Weiterleitung nach der Anmeldung nur auf bekannte Seiten, API-Key beim Start
   nicht mehr teilweise ausgegeben; #88–#92), CMI-API 0.9.1 (Schuljahr-Ausdruck; #93), Testplattform 0.3.1 (statische
   Dateien nur aus fester Liste; #125–#127)

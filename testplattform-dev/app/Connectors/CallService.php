@@ -68,7 +68,8 @@ class CallService
         $result = $this->captureSession($api, $target, $sitzung, $endpoint, $result);
         $probelauf = WriteGuard::isDryRun($query);
         $fp = DryRuns::fingerprint($api, $method, $path, $query, $body);
-        if ($result->ok() && $probelauf && PluginRegistry::writes($endpoint)) {
+        // Nur ein Probelauf gegen das Live-System zählt für «Live schreiben» (nicht einer aus der Simulation)
+        if ($result->ok() && $probelauf && $target->isLive() && PluginRegistry::writes($endpoint)) {
             $this->dryRuns->remember($user->id, $fp);
         }
         if ($result->ok() && ! $probelauf && $target->isLive() && PluginRegistry::writes($endpoint)) {
