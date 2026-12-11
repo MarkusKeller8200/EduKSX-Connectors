@@ -1,0 +1,13 @@
+{
+  "name": "epost",
+  "titel": "ePost-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8088,
+    "status": "partial",
+    "kategorie": "other",
+    "beschreibung": "ePost Communication Platform der Post (KLARA): Versandstatus und Monitoring, Identitätsabgleich, eigener Briefkasten, ePost Sign; Versand vorbereitet (EPOST_VERSAND). Übernommen aus dem Intranet-Prototyp 0.3; nicht live geprüft, Vorgabe Testumgebung.",
+    "data_notice": "Für Versand und Identitätsabgleich gehen Namen, Adressen, E-Mail und Mobilnummern der Empfänger:innen (z. B. Eltern) an die Post. Mit echten Daten erst nach Vertrag mit der Post und Klärung nach IDG; bis dahin nur Testumgebung und erfundene Daten.",
+    "auth_note": "API-Key der Connector-API (EPOST_API_KEY), Kopfzeile X-API-Key. KLARA-Konto (Benutzer, Passwort, Mandant, Firma) oder API-Schlüssel der Post nur in der .env des Connector-Servers."
+  }
+}

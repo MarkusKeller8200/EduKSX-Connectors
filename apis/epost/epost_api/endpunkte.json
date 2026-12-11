@@ -1,0 +1,627 @@
+[
+ {
+  "id": "deliveries",
+  "methode": "POST",
+  "pfad": "/versand",
+  "fremd": "/epost/v2/deliveries",
+  "label": "Versand erstellen (eLetter, E-Mail, SMS, Brief)",
+  "gruppe": "Versand",
+  "danger": true,
+  "status": "planned",
+  "use": "später: Elternbriefe versenden",
+  "note": "multipart/form-data: metadata (JSON) und files (PDF/A); Identitätsabgleich beim Versand. Enthält Personendaten von Empfänger:innen.",
+  "datei": {
+   "feld": "files",
+   "daten": "metadata"
+  }
+ },
+ {
+  "id": "synchronous-deliveries",
+  "methode": "POST",
+  "pfad": "/versand-synchron",
+  "fremd": "/epost/v2/synchronous-deliveries",
+  "label": "Versand erstellen (synchron, mit Status)",
+  "gruppe": "Versand",
+  "danger": true,
+  "status": "planned",
+  "note": "multipart/form-data. Enthält Personendaten von Empfänger:innen.",
+  "datei": {
+   "feld": "files",
+   "daten": "metadata"
+  }
+ },
+ {
+  "id": "single-file-deliveries",
+  "methode": "POST",
+  "pfad": "/versand-einzeldokument",
+  "fremd": "/epost/v2/single-file-deliveries",
+  "label": "Einzelnes Dokument versenden",
+  "gruppe": "Versand",
+  "danger": true,
+  "status": "planned",
+  "note": "Laut Hersteller zum Ausprobieren gedacht. Enthält Personendaten von Empfänger:innen.",
+  "datei": {
+   "feld": "file"
+  }
+ },
+ {
+  "id": "delivery-status",
+  "methode": "GET",
+  "pfad": "/versand/{delivery_id}/status",
+  "fremd": "/epost/v2/deliveries/{delivery_id}/status",
+  "label": "Status eines Versands",
+  "gruppe": "Versand",
+  "params": [
+   {
+    "name": "delivery_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "iletter-response",
+  "methode": "GET",
+  "pfad": "/iletters/{iletter_id}/antwortdateien/{response_file_id}/inhalt",
+  "fremd": "/epost/v2/iletters/{iletter_id}/response-files/{response_file_id}/content",
+  "label": "Antwortdatei zu einem iLetter",
+  "gruppe": "Versand",
+  "params": [
+   {
+    "name": "iletter_id",
+    "required": true
+   },
+   {
+    "name": "response_file_id",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "note": "Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "monitoring",
+  "methode": "GET",
+  "pfad": "/versand/monitoring",
+  "fremd": "/epost/deliveries/monitoring",
+  "label": "Versandübersicht (Monitoring)",
+  "gruppe": "Versand",
+  "params": [
+   {
+    "name": "limit",
+    "default": "20"
+   },
+   {
+    "name": "offset",
+    "default": "0"
+   },
+   {
+    "name": "sort",
+    "default": "DESC",
+    "help": "DESC = neueste zuerst"
+   },
+   {
+    "name": "delivery-id",
+    "help": "nur dieser Versand"
+   }
+  ],
+  "status": "partial",
+  "use": "Verbindungstest, Versandübersicht",
+  "note": "Antwort enthält die Empfängerdaten (unhashedCredentials). Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "preview-channels",
+  "methode": "POST",
+  "pfad": "/vorschau/versandkanaele",
+  "fremd": "/epost/preview/delivery-channels",
+  "label": "Vorschau Versandkanäle (ohne Versand)",
+  "gruppe": "Versand",
+  "params": [
+   {
+    "name": "preview-option",
+    "help": "1. oder alle Kanäle"
+   }
+  ],
+  "danger": true,
+  "status": "partial",
+  "note": "Übermittelt Dokumente und Empfängerdaten an ePost, versendet aber nichts. Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "preview-channels-status",
+  "methode": "GET",
+  "pfad": "/vorschau/versandkanaele/{preview_id}/status",
+  "fremd": "/epost/preview/delivery-channels/{preview_id}/status",
+  "label": "Ergebnis Vorschau Versandkanäle",
+  "gruppe": "Versand",
+  "params": [
+   {
+    "name": "preview_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "preview-prices",
+  "methode": "POST",
+  "pfad": "/vorschau/preise",
+  "fremd": "/epost/preview/delivery-prices",
+  "label": "Vorschau Preise (ohne Versand)",
+  "gruppe": "Versand",
+  "danger": true,
+  "status": "partial",
+  "note": "Übermittelt Dokumente und Empfängerdaten an ePost. Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "preview-prices-status",
+  "methode": "GET",
+  "pfad": "/vorschau/preise/{preview_id}/status",
+  "fremd": "/epost/preview/delivery-prices/{preview_id}/status",
+  "label": "Ergebnis Vorschau Preise",
+  "gruppe": "Versand",
+  "params": [
+   {
+    "name": "preview_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "standard-matchings",
+  "methode": "POST",
+  "pfad": "/abgleich-standard",
+  "fremd": "/epost/v2/standard-matchings",
+  "label": "Identitätsabgleich (Standard)",
+  "gruppe": "Identitätsabgleich",
+  "danger": true,
+  "status": "partial",
+  "note": "Übermittelt Empfängerdaten (E-Mail, Mobilnummer, Adresse) an ePost. Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "standard-matching-runs",
+  "methode": "POST",
+  "pfad": "/abgleich-laeufe-standard",
+  "fremd": "/epost/v2/standard-matching-runs",
+  "label": "Abgleich-Lauf starten (Standard)",
+  "gruppe": "Identitätsabgleich",
+  "danger": true,
+  "status": "partial",
+  "note": "Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "standard-matching-run-processing",
+  "methode": "GET",
+  "pfad": "/abgleich-laeufe-standard/fortschritt/{matching_run_id}",
+  "fremd": "/epost/v2/standard-matching-runs/processing/{matching_run_id}",
+  "label": "Abgleich-Lauf: Fortschritt (Standard)",
+  "gruppe": "Identitätsabgleich",
+  "params": [
+   {
+    "name": "matching_run_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "standard-matching-run",
+  "methode": "GET",
+  "pfad": "/abgleich-laeufe-standard/{matching_run_id}",
+  "fremd": "/epost/v2/standard-matching-runs/{matching_run_id}",
+  "label": "Abgleich-Lauf: Ergebnis (Standard)",
+  "gruppe": "Identitätsabgleich",
+  "params": [
+   {
+    "name": "matching_run_id",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "note": "Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "matchings",
+  "methode": "POST",
+  "pfad": "/abgleich",
+  "fremd": "/epost/v2/matchings",
+  "label": "Identitätsabgleich (mit Rückmeldung je Empfänger)",
+  "gruppe": "Identitätsabgleich",
+  "danger": true,
+  "status": "partial",
+  "note": "Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "matching-runs",
+  "methode": "POST",
+  "pfad": "/abgleich-laeufe",
+  "fremd": "/epost/v2/matching-runs",
+  "label": "Abgleich-Lauf starten (mit Rückmeldung)",
+  "gruppe": "Identitätsabgleich",
+  "danger": true,
+  "status": "partial",
+  "note": "Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "matching-run-processing",
+  "methode": "GET",
+  "pfad": "/abgleich-laeufe/fortschritt/{matching_run_id}",
+  "fremd": "/epost/v2/matching-runs/processing/{matching_run_id}",
+  "label": "Abgleich-Lauf: Fortschritt",
+  "gruppe": "Identitätsabgleich",
+  "params": [
+   {
+    "name": "matching_run_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "matching-run",
+  "methode": "GET",
+  "pfad": "/abgleich-laeufe/{matching_run_id}",
+  "fremd": "/epost/v2/matching-runs/{matching_run_id}",
+  "label": "Abgleich-Lauf: Ergebnis",
+  "gruppe": "Identitätsabgleich",
+  "params": [
+   {
+    "name": "matching_run_id",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "note": "Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "recipients",
+  "methode": "GET",
+  "pfad": "/empfaenger",
+  "fremd": "/epost/v2/recipients",
+  "label": "Gehashte Empfängerdaten (Matching-Lookup)",
+  "gruppe": "Identitätsabgleich",
+  "status": "partial",
+  "note": "Nur für ausgewählte Partner freigeschaltet."
+ },
+ {
+  "id": "onboarding",
+  "methode": "POST",
+  "pfad": "/onboarding",
+  "fremd": "/epost/onboarding",
+  "label": "Onboarding von Nutzer:innen (Zugangsdaten ergänzen)",
+  "gruppe": "Identitätsabgleich",
+  "danger": true,
+  "status": "partial",
+  "note": "Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "letters",
+  "methode": "GET",
+  "pfad": "/briefe",
+  "fremd": "/epost/v2/letters",
+  "label": "Briefe im eigenen Briefkasten",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "limit",
+    "default": "20"
+   },
+   {
+    "name": "offset",
+    "default": "0"
+   },
+   {
+    "name": "read-status",
+    "example": "UNREAD",
+    "help": "READ oder UNREAD"
+   },
+   {
+    "name": "from-date",
+    "example": "2026-10-01"
+   },
+   {
+    "name": "to-date",
+    "example": "2026-10-31"
+   },
+   {
+    "name": "letter-folder"
+   }
+  ],
+  "status": "partial",
+  "use": "Aktion «Posteingang»"
+ },
+ {
+  "id": "letters-count",
+  "methode": "GET",
+  "pfad": "/briefe/posteingang/anzahl",
+  "fremd": "/epost/v2/letters/inbox/count",
+  "label": "Ungelesene Briefe (Anzahl)",
+  "gruppe": "Briefkasten",
+  "status": "partial",
+  "use": "Aktion «Posteingang»",
+  "note": "Antwort: Zahl."
+ },
+ {
+  "id": "letters-search",
+  "methode": "GET",
+  "pfad": "/briefe/suche",
+  "fremd": "/epost/v2/letters/search",
+  "label": "Briefe suchen",
+  "gruppe": "Briefkasten",
+  "status": "partial"
+ },
+ {
+  "id": "letters-deleted",
+  "methode": "GET",
+  "pfad": "/briefe/geloescht",
+  "fremd": "/epost/v2/letters/deleted",
+  "label": "Gelöschte Briefe",
+  "gruppe": "Briefkasten",
+  "status": "partial"
+ },
+ {
+  "id": "letter",
+  "methode": "GET",
+  "pfad": "/briefe/{letter_id}",
+  "fremd": "/epost/v2/letters/{letter_id}",
+  "label": "Brief (einzeln)",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "letter_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "letter-content",
+  "methode": "GET",
+  "pfad": "/briefe/{letter_id}/inhalt",
+  "fremd": "/epost/v2/letters/{letter_id}/content",
+  "label": "Inhalt eines Briefs (Datei)",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "letter_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "letter-thumbnail",
+  "methode": "GET",
+  "pfad": "/briefe/{letter_id}/vorschaubild",
+  "fremd": "/epost/v2/letters/{letter_id}/thumbnail",
+  "label": "Vorschaubild eines Briefs",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "letter_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "letters-read",
+  "methode": "POST",
+  "pfad": "/briefe/gelesen",
+  "fremd": "/epost/v2/letters/read",
+  "label": "Briefe als gelesen/ungelesen markieren",
+  "gruppe": "Briefkasten",
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "letter-accept",
+  "methode": "POST",
+  "pfad": "/briefe/{letter_id}/annehmen",
+  "fremd": "/epost/v2/letters/{letter_id}/accept",
+  "label": "Brief annehmen",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "letter_id",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "letter-reject",
+  "methode": "POST",
+  "pfad": "/briefe/{letter_id}/ablehnen",
+  "fremd": "/epost/v2/letters/{letter_id}/reject",
+  "label": "Brief ablehnen",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "letter_id",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "letter-archive",
+  "methode": "PATCH",
+  "pfad": "/briefe/{letter_id}/archivieren",
+  "fremd": "/epost/v2/letters/{letter_id}/archive",
+  "label": "Brief archivieren",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "letter_id",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "letter-restore",
+  "methode": "POST",
+  "pfad": "/briefe/{letter_id}/wiederherstellen",
+  "fremd": "/epost/v2/letters/{letter_id}/restore",
+  "label": "Gelöschten Brief wiederherstellen",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "letter_id",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "letter-delete",
+  "methode": "DELETE",
+  "pfad": "/briefe/{letter_id}",
+  "fremd": "/epost/v2/letters/{letter_id}",
+  "label": "Brief löschen",
+  "gruppe": "Briefkasten",
+  "params": [
+   {
+    "name": "letter_id",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signing-processes",
+  "methode": "GET",
+  "pfad": "/signatur/prozesse",
+  "fremd": "/epost/signing/processes",
+  "label": "Signaturprozesse",
+  "gruppe": "Signatur",
+  "status": "partial"
+ },
+ {
+  "id": "signing-process",
+  "methode": "GET",
+  "pfad": "/signatur/prozesse/{process_id}",
+  "fremd": "/epost/signing/processes/{process_id}",
+  "label": "Signaturprozess (einzeln)",
+  "gruppe": "Signatur",
+  "params": [
+   {
+    "name": "process_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "signing-document",
+  "methode": "GET",
+  "pfad": "/signatur/prozesse/{process_id}/dokument",
+  "fremd": "/epost/signing/processes/{process_id}/document",
+  "label": "Signiertes Dokument",
+  "gruppe": "Signatur",
+  "params": [
+   {
+    "name": "process_id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "signing-create",
+  "methode": "POST",
+  "pfad": "/signatur/prozesse",
+  "fremd": "/epost/signing/processes",
+  "label": "Dokument zum Signieren einreichen",
+  "gruppe": "Signatur",
+  "danger": true,
+  "status": "partial",
+  "note": "Enthält Personendaten von Empfänger:innen."
+ },
+ {
+  "id": "signing-update",
+  "methode": "PATCH",
+  "pfad": "/signatur/prozesse/{process_id}",
+  "fremd": "/epost/signing/processes/{process_id}",
+  "label": "Signaturprozess ändern",
+  "gruppe": "Signatur",
+  "params": [
+   {
+    "name": "process_id",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signing-participant",
+  "methode": "PATCH",
+  "pfad": "/signatur/prozesse/{process_id}/teilnehmende/{participant_id}",
+  "fremd": "/epost/signing/processes/{process_id}/participants/{participant_id}",
+  "label": "Teilnehmende:n ändern",
+  "gruppe": "Signatur",
+  "params": [
+   {
+    "name": "process_id",
+    "required": true
+   },
+   {
+    "name": "participant_id",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signing-billing-companies",
+  "methode": "GET",
+  "pfad": "/signatur/verrechnung-firmen",
+  "fremd": "/epost/signing/billing-companies",
+  "label": "Firmen für die Verrechnung",
+  "gruppe": "Signatur",
+  "status": "partial"
+ },
+ {
+  "id": "signing-allowlist",
+  "methode": "GET",
+  "pfad": "/signatur/verrechnung-freigaben",
+  "fremd": "/epost/signing/billing-allowlist",
+  "label": "Verrechnungs-Freigaben",
+  "gruppe": "Signatur",
+  "status": "partial"
+ },
+ {
+  "id": "signing-allowlist-add",
+  "methode": "POST",
+  "pfad": "/signatur/verrechnung-freigaben",
+  "fremd": "/epost/signing/billing-allowlist",
+  "label": "Verrechnungs-Freigabe hinzufügen",
+  "gruppe": "Signatur",
+  "danger": true,
+  "status": "partial"
+ },
+ {
+  "id": "signing-allowlist-remove",
+  "methode": "DELETE",
+  "pfad": "/signatur/verrechnung-freigaben/{entry_id}",
+  "fremd": "/epost/signing/billing-allowlist/{entry_id}",
+  "label": "Verrechnungs-Freigabe entfernen",
+  "gruppe": "Signatur",
+  "params": [
+   {
+    "name": "entry_id",
+    "required": true
+   }
+  ],
+  "danger": true,
+  "status": "partial"
+ }
+]
