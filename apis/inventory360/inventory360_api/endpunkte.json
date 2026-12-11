@@ -1,0 +1,541 @@
+[
+ {
+  "id": "hardware",
+  "methode": "GET",
+  "pfad": "/hardware",
+  "fremd": "/api/2.0/assets/hardware",
+  "label": "Hardware-Inventar",
+  "gruppe": "Hardware",
+  "params": [
+   {
+    "name": "search",
+    "example": "Inventarnummer oder Name"
+   },
+   {
+    "name": "per_page",
+    "default": "50"
+   },
+   {
+    "name": "page",
+    "default": "1"
+   },
+   {
+    "name": "hwcat_id",
+    "help": "Kategorie-ID, mehrere mit Komma"
+   },
+   {
+    "name": "hwtype_id",
+    "help": "Typ-ID, mehrere mit Komma"
+   },
+   {
+    "name": "discovery",
+    "example": "0",
+    "help": "0 oder 1: mit Discovery-Daten"
+   },
+   {
+    "name": "scancodes",
+    "example": "0",
+    "help": "0 oder 1: mit Scancodes"
+   }
+  ],
+  "status": "partial",
+  "use": "Verbindungstest, Inventar durchsuchen",
+  "note": "Mit per_page Antwort {_query:{total,pages,page,next,prev}, results:[…]}, sonst Liste. Felder ausser id, inventorynumber, name in der Referenz nicht beschrieben."
+ },
+ {
+  "id": "hardware-get",
+  "methode": "GET",
+  "pfad": "/hardware/{inventorynumber}",
+  "fremd": "/api/2.0/assets/hardware/{inventorynumber}",
+  "label": "Gerät nach Inventarnummer",
+  "gruppe": "Hardware",
+  "params": [
+   {
+    "name": "inventorynumber",
+    "required": true
+   },
+   {
+    "name": "discovery",
+    "example": "0",
+    "help": "0 oder 1"
+   }
+  ],
+  "status": "partial",
+  "use": "Aktion «Gerät anzeigen»"
+ },
+ {
+  "id": "hardware-discovery",
+  "methode": "GET",
+  "pfad": "/hardware/{inventorynumber}/discovery",
+  "fremd": "/api/2.0/assets/hardware/{inventorynumber}/discovery",
+  "label": "Discovery-Daten eines Geräts",
+  "gruppe": "Hardware",
+  "params": [
+   {
+    "name": "inventorynumber",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "hardware-files",
+  "methode": "GET",
+  "pfad": "/hardware/{inventorynumber}/dateien",
+  "fremd": "/api/2.0/assets/hardware/{inventorynumber}/files",
+  "label": "Dateien eines Geräts",
+  "gruppe": "Hardware",
+  "params": [
+   {
+    "name": "inventorynumber",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "hardwarecategories",
+  "methode": "GET",
+  "pfad": "/hardware-kategorien",
+  "fremd": "/api/2.0/base/hardwarecategories",
+  "label": "Hardware-Kategorien",
+  "gruppe": "Stammdaten",
+  "status": "partial",
+  "use": "Aktion «Hardware-Kategorien»"
+ },
+ {
+  "id": "hardwaretypes",
+  "methode": "GET",
+  "pfad": "/hardware-typen",
+  "fremd": "/api/2.0/base/hardwaretypes",
+  "label": "Hardware-Typen",
+  "gruppe": "Stammdaten",
+  "status": "partial"
+ },
+ {
+  "id": "assettypes",
+  "methode": "GET",
+  "pfad": "/asset-typen",
+  "fremd": "/api/2.0/base/assetTypes",
+  "label": "Asset-Typen",
+  "gruppe": "Stammdaten",
+  "status": "partial"
+ },
+ {
+  "id": "basemodels",
+  "methode": "GET",
+  "pfad": "/basismodelle",
+  "fremd": "/api/2.0/base/basemodels",
+  "label": "Basismodelle",
+  "gruppe": "Stammdaten",
+  "status": "partial"
+ },
+ {
+  "id": "software",
+  "methode": "GET",
+  "pfad": "/software",
+  "fremd": "/api/2.0/assets/software",
+  "label": "Software",
+  "gruppe": "Software und Lizenzen",
+  "params": [
+   {
+    "name": "search",
+    "example": "Office",
+    "help": "Suchfilter"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "software-get",
+  "methode": "GET",
+  "pfad": "/software/{id}",
+  "fremd": "/api/2.0/assets/software/{id}",
+  "label": "Software (einzeln)",
+  "gruppe": "Software und Lizenzen",
+  "params": [
+   {
+    "name": "id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "licenses",
+  "methode": "GET",
+  "pfad": "/lizenzen",
+  "fremd": "/api/2.0/assets/licenses",
+  "label": "Lizenzen",
+  "gruppe": "Software und Lizenzen",
+  "params": [
+   {
+    "name": "search",
+    "example": "Office",
+    "help": "Suchfilter"
+   }
+  ],
+  "status": "partial",
+  "use": "später: Lizenzen"
+ },
+ {
+  "id": "license-get",
+  "methode": "GET",
+  "pfad": "/lizenzen/{id}",
+  "fremd": "/api/2.0/assets/licenses/{id}",
+  "label": "Lizenz (einzeln)",
+  "gruppe": "Software und Lizenzen",
+  "params": [
+   {
+    "name": "id",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "contracts",
+  "methode": "GET",
+  "pfad": "/vertraege",
+  "fremd": "/api/2.0/assets/contracts",
+  "label": "Verträge",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "leasing",
+  "methode": "GET",
+  "pfad": "/leasing",
+  "fremd": "/api/2.0/assets/leasing",
+  "label": "Leasing",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "orders",
+  "methode": "GET",
+  "pfad": "/bestellungen",
+  "fremd": "/api/2.0/assets/orders",
+  "label": "Bestellungen",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "supplies",
+  "methode": "GET",
+  "pfad": "/verbrauchsmaterial",
+  "fremd": "/api/2.0/assets/supplies",
+  "label": "Verbrauchsmaterial",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "printersupplies",
+  "methode": "GET",
+  "pfad": "/druckerzubehoer",
+  "fremd": "/api/2.0/assets/printersupplies",
+  "label": "Druckerzubehör",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "phonecontracts",
+  "methode": "GET",
+  "pfad": "/telefonvertraege",
+  "fremd": "/api/2.0/assets/phonecontracts",
+  "label": "Telefonverträge",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "simcards",
+  "methode": "GET",
+  "pfad": "/sim-karten",
+  "fremd": "/api/2.0/assets/simcards",
+  "label": "SIM-Karten",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "maintenances",
+  "methode": "GET",
+  "pfad": "/wartungen",
+  "fremd": "/api/2.0/maintenances",
+  "label": "Wartungen",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "inventories",
+  "methode": "GET",
+  "pfad": "/inventuren",
+  "fremd": "/api/2.0/inventories",
+  "label": "Inventuren",
+  "gruppe": "Verträge und Material",
+  "status": "partial"
+ },
+ {
+  "id": "locations",
+  "methode": "GET",
+  "pfad": "/standorte",
+  "fremd": "/api/2.0/base/locations",
+  "label": "Standorte",
+  "gruppe": "Standorte und Organisation",
+  "status": "partial"
+ },
+ {
+  "id": "buildings",
+  "methode": "GET",
+  "pfad": "/gebaeude",
+  "fremd": "/api/2.0/base/buildings",
+  "label": "Gebäude",
+  "gruppe": "Standorte und Organisation",
+  "status": "partial"
+ },
+ {
+  "id": "floors",
+  "methode": "GET",
+  "pfad": "/stockwerke",
+  "fremd": "/api/2.0/base/floors",
+  "label": "Stockwerke",
+  "gruppe": "Standorte und Organisation",
+  "status": "partial"
+ },
+ {
+  "id": "rooms",
+  "methode": "GET",
+  "pfad": "/raeume",
+  "fremd": "/api/2.0/base/rooms",
+  "label": "Räume",
+  "gruppe": "Standorte und Organisation",
+  "params": [
+   {
+    "name": "search",
+    "example": "Zimmer",
+    "help": "Suchfilter"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "branches",
+  "methode": "GET",
+  "pfad": "/niederlassungen",
+  "fremd": "/api/2.0/base/branches",
+  "label": "Niederlassungen",
+  "gruppe": "Standorte und Organisation",
+  "status": "partial"
+ },
+ {
+  "id": "organizations",
+  "methode": "GET",
+  "pfad": "/organisationen",
+  "fremd": "/api/2.0/base/organizations",
+  "label": "Organisationen",
+  "gruppe": "Standorte und Organisation",
+  "status": "partial"
+ },
+ {
+  "id": "departments",
+  "methode": "GET",
+  "pfad": "/abteilungen",
+  "fremd": "/api/2.0/base/departments",
+  "label": "Abteilungen",
+  "gruppe": "Standorte und Organisation",
+  "status": "partial"
+ },
+ {
+  "id": "costcenters",
+  "methode": "GET",
+  "pfad": "/kostenstellen",
+  "fremd": "/api/2.0/base/costcenters",
+  "label": "Kostenstellen",
+  "gruppe": "Standorte und Organisation",
+  "status": "partial"
+ },
+ {
+  "id": "users",
+  "methode": "GET",
+  "pfad": "/benutzer",
+  "fremd": "/api/2.0/users",
+  "label": "Benutzer (Personen)",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "search",
+    "example": "Muster",
+    "help": "Suchfilter"
+   }
+  ],
+  "status": "partial",
+  "use": "später: Personen abgleichen",
+  "note": "Personendaten."
+ },
+ {
+  "id": "user-get",
+  "methode": "GET",
+  "pfad": "/benutzer/{id}",
+  "fremd": "/api/2.0/users/{id}",
+  "label": "Benutzer (einzeln)",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "id",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "note": "Personendaten."
+ },
+ {
+  "id": "user-by-email",
+  "methode": "GET",
+  "pfad": "/benutzer/nach-email/{email}",
+  "fremd": "/api/2.0/users/byEmail/{email}",
+  "label": "Benutzer nach E-Mail",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "email",
+    "required": true,
+    "example": "anna.muster@sekbuelach.example"
+   }
+  ],
+  "status": "partial",
+  "use": "später: Abgleich über die Schul-E-Mail",
+  "note": "Personendaten."
+ },
+ {
+  "id": "user-by-username",
+  "methode": "GET",
+  "pfad": "/benutzer/nach-benutzername/{username}",
+  "fremd": "/api/2.0/users/byUsername/{username}",
+  "label": "Benutzer nach Benutzername",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "username",
+    "required": true,
+    "example": "anna.muster"
+   }
+  ],
+  "status": "partial",
+  "note": "Personendaten."
+ },
+ {
+  "id": "employees",
+  "methode": "GET",
+  "pfad": "/mitarbeitende",
+  "fremd": "/api/2.0/employees",
+  "label": "Mitarbeitende",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "search",
+    "example": "Muster",
+    "help": "Suchfilter"
+   }
+  ],
+  "status": "partial",
+  "note": "Personendaten."
+ },
+ {
+  "id": "customizing-fields",
+  "methode": "GET",
+  "pfad": "/eigene-felder",
+  "fremd": "/api/2.0/customizing/fields",
+  "label": "Eigene Felder",
+  "gruppe": "Instanz",
+  "status": "partial"
+ },
+ {
+  "id": "zustand",
+  "methode": "GET",
+  "pfad": "/zustand",
+  "fremd": "/api/2.0/status",
+  "label": "Zustand und Kennzahlen",
+  "gruppe": "Instanz",
+  "status": "partial"
+ },
+ {
+  "id": "settings",
+  "methode": "GET",
+  "pfad": "/einstellungen",
+  "fremd": "/api/2.0/settings",
+  "label": "Einstellungen der Instanz",
+  "gruppe": "Instanz",
+  "status": "partial"
+ },
+ {
+  "id": "me",
+  "methode": "POST",
+  "pfad": "/zugang",
+  "fremd": "/api/2.0/me",
+  "label": "Eigener API-Zugang und Rechte",
+  "gruppe": "Instanz",
+  "effect": "read",
+  "status": "partial",
+  "note": "Zeigt die Rechte des Tokens (z. B. HARDWARE_SHOW, HARDWARE_MODIFY)."
+ },
+ {
+  "id": "version",
+  "methode": "POST",
+  "pfad": "/version",
+  "fremd": "/api/2.0/version",
+  "label": "Version der Instanz",
+  "gruppe": "Instanz",
+  "effect": "read",
+  "status": "partial"
+ },
+ {
+  "id": "hardware-update",
+  "methode": "PUT",
+  "pfad": "/hardware/{inventorynumber}",
+  "fremd": "/api/2.0/assets/hardware/{inventorynumber}",
+  "label": "Hardware ändern",
+  "gruppe": "Hardware",
+  "params": [
+   {
+    "name": "inventorynumber",
+    "required": true
+   }
+  ],
+  "body": {
+   "costcenters": [
+    {
+     "name": "Schulhaus Hinterbirch",
+     "percentage": 100
+    }
+   ]
+  },
+  "danger": true,
+  "status": "partial",
+  "use": "API-Tester (z. B. Kostenstellen, Standort, Besitzer)"
+ },
+ {
+  "id": "software-update",
+  "methode": "PUT",
+  "pfad": "/software/{id}",
+  "fremd": "/api/2.0/assets/software/{id}",
+  "label": "Software ändern (z. B. Zuweisung)",
+  "gruppe": "Software und Lizenzen",
+  "params": [
+   {
+    "name": "id",
+    "required": true
+   }
+  ],
+  "body": {
+   "users": [
+    {
+     "user_id": 1,
+     "comment": "Intranet"
+    }
+   ]
+  },
+  "danger": true,
+  "status": "partial",
+  "use": "später: Lizenzzuweisung",
+  "note": "Aufbau der Zuweisung in der Referenz nicht beschrieben."
+ }
+]
