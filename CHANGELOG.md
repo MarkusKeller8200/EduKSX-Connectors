@@ -6,6 +6,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Testplattform DEV 0.1.0 in `testplattform-dev/` (#209–#217, Konzept `docs/KONZEPT-TESTPLATTFORM-DEV.md`):
+  Laravel 13 + Inertia/React mit `eduksx/core` und `@eduksx/ui`, erweiterte Seitenleiste pro API und
+  Endpunkt-Gruppe (#209); Anmeldung mit 2FA, Rollen Lesen/Bearbeiten/Projektleitung, Audit-Protokoll (#210);
+  Zustände Simulation / Live lesen / Live schreiben mit Schreibschutz (befristet, 2FA, Bestätigungswort, nur
+  Testobjekte, Probelauf vorher; #211); Endpunkt-Tester aus `plugin.json` und Escola-Anmeldung mit Sitzung auf dem
+  Server (#212); Testfälle und Testläufe (#213); Import-Assistent Escola (Klassenimport WF-11, Text für Escola,
+  Klassenbeginn, Kontrolle; #214) und CMI (Kontakte; #215) mit Vier-Augen-Freigabe; Mail aus CORE mit
+  DEV-Umleitung und Benachrichtigungen (#216); Dockerfile und Compose für DEV (#217). `pruefen.py` führt die
+  PHP-Tests aus, wenn PHP 8.5 vorhanden ist
+
 ### Geändert
 - GitHub-Blueprint von 0.10.0 auf 0.11.0 aktualisiert (#207): Prüfsummen der Blueprint-Dateien in
   `.github/blueprint/DATEIEN`, Schema-Prüfung von `blueprint.toml`, Updates nur aus veröffentlichten Releases,

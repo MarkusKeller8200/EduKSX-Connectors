@@ -1,0 +1,69 @@
+# Testplattform DEV (0.1.0)
+
+Testplattform nur für Entwickler:innen, gedacht für den Betrieb auf DEV (#209). Sie testet alle Connector-APIs
+(Escola, CMI, SL-Planer, Deepsign) mit allen Endpunkten, schaltet pro API zwischen **Simulation**, **Live lesen**
+und **Live schreiben** um und führt später die Initialimporte nach Escola und CMI aus. Konzept und Entscheide:
+[`docs/KONZEPT-TESTPLATTFORM-DEV.md`](../docs/KONZEPT-TESTPLATTFORM-DEV.md).
+
+Die bisherige Testplattform in [`testplattform/`](../testplattform/) (0.3, Doppelklick, GitHub Pages) bleibt
+unverändert, bis diese auf DEV läuft.
+
+## Aufbau
+
+- Laravel 13 + Inertia/React, `eduksx/core` (Anmeldung mit 2FA, Rollen, Mail-Verbindungen) und `@eduksx/ui`
+  (Sidebar-Menü `SidebarLayout`/`SideNav`, Formulare, Zuordnung, Schritte).
+- Die Python-APIs unter `apis/` bleiben unverändert dahinter. Die Testseiten entstehen aus `GET /plugin.json`
+  der jeweiligen API (60 s zwischengespeichert, Ersatz aus `storage/app/manifeste`).
+- Rollen: **Lesen** (anschauen, Protokoll), **Bearbeiten** (Simulation und Live lesen aufrufen, Testfälle,
+  Importe vorbereiten), **Projektleitung** (Live schreiben einschalten, Importe freigeben, Benutzer:innen).
+
+## Schutz der Live-Systeme
+
+| Zustand | Was geht |
+|---|---|
+| Simulation | eingebaute Simulation oder `<API>_SIM_URL`; alles erlaubt |
+| Live lesen | nur lesende Endpunkte; Schreiben antwortet 423 |
+| Live schreiben | befristet (Standard 15, höchstens 30 Min.), mit Grund, 2FA-Code und Bestätigungswort; schreibt nur auf Testobjekte (`<API>_TEST_OBJECTS`, Escola 649, 650, 120, 3) und nur nach einem Probelauf desselben Aufrufs in den letzten 10 Minuten |
+| Import-Modus | nur für einen freigegebenen Import (Vier-Augen, `TESTPLATTFORM_IMPORT_FOUR_EYES`) |
+
+Jeder Aufruf steht im Protokoll (wer, wann, Zustand, Ergebnis; Zugangsdaten maskiert). Das Escola-Sitzungstoken
+bleibt auf dem Server. Mails gehen auf DEV nur an `.example`-Adressen; alles andere wird an
+`TESTPLATTFORM_MAIL_REDIRECT` umgeleitet oder verworfen. `APP_ENV=production` verweigert den Start.
+
+## Lokal starten
+
+Braucht **PHP 8.5**, Composer, Node 22 und für die Manifeste Python 3.12 mit den `requirements.txt` der APIs.
+
+```bash
+cd testplattform-dev
+composer setup                       # .env, Schlüssel, SQLite, Migration, npm install, Build
+php artisan testplattform:manifeste  # Ersatz-Manifeste aus apis/*/ (optional, --python=…)
+php artisan testplattform:konto-anlegen pl@test.example "Projektleitung" --rolle=admin
+composer dev                         # Server, Queue, Vite
+```
+
+Beim ersten Anmelden wird der zweite Faktor (TOTP) eingerichtet. Ohne `<API>_LIVE_URL` in `.env` bleibt die API in
+der Simulation; Zugangsdaten stehen nur in `.env`, nie im Repository.
+
+## Prüfen
+
+```bash
+php artisan test        # Feature-Tests (Anmeldung, Schreibschutz, Mail, Import, Seiten)
+vendor/bin/pint --test
+npm run check && npx tsc --noEmit && npm run build
+```
+
+`python3 pruefen.py testplattform-dev` im Hauptordner führt die PHP-Tests aus, wenn `vendor/` und PHP ≥ 8.5
+vorhanden sind, sonst meldet es «übersprungen».
+
+## Docker (DEV)
+
+Das Image baut aus dem Hauptordner (die Manifeste kommen aus `apis/`):
+
+```bash
+docker build -f testplattform-dev/Dockerfile -t eduksx-testplattform-dev .
+docker compose -f testplattform-dev/docker/compose.yaml up -d
+```
+
+`APP_KEY` und Datenbank liegen im Volume; der Container verweigert `APP_ENV=production`. Wohin auf DEV
+(Server und Adresse) ist noch offen (E2, hängt an #52).

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <!-- fester Schlüssel nur für Tests -->
+        <env name="APP_KEY" value="base64:9vhouwgYYNeuGvWhvy7J2fM8zlVIGEpszMesBgO8ghY="/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="APP_FAKER_LOCALE" value="de_CH"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_URL" value=""/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="EDUKSX_MAIL_ENVIRONMENT" value="false"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <!-- Testplattform (#209): nur Attrappe, keine Live-Adressen; erfundene Adressen (.example) -->
+        <env name="ESCOLA_SIM_URL" value=""/>
+        <env name="ESCOLA_LIVE_URL" value=""/>
+        <env name="CMI_SIM_URL" value=""/>
+        <env name="CMI_LIVE_URL" value=""/>
+        <env name="TESTPLATTFORM_MAIL_REDIRECT" value="umleitung@test.example"/>
+        <env name="TESTPLATTFORM_MAIL_LEAD" value="projektleitung@test.example"/>
+        <env name="TESTPLATTFORM_IMPORT_FOUR_EYES" value="true"/>
+    </php>
+</phpunit>

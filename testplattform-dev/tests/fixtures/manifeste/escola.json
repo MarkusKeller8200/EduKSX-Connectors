@@ -1,0 +1,138 @@
+{
+    "id": "escola",
+    "name": "escola",
+    "version": "0.0.0-test",
+    "api": 1,
+    "service": {
+        "name": "escola",
+        "endpoints": [
+            {
+                "id": "status",
+                "method": "GET",
+                "path": "/status",
+                "label": "Status",
+                "status": "full",
+                "group": "Anmeldung und System"
+            },
+            {
+                "id": "post-auth-login",
+                "method": "POST",
+                "path": "/auth/login",
+                "label": "Login",
+                "status": "full",
+                "group": "Anmeldung und System",
+                "effect": "read",
+                "body": {
+                    "benutzername": "Beispiel",
+                    "passwort": "Beispiel"
+                }
+            },
+            {
+                "id": "post-auth-logout",
+                "method": "POST",
+                "path": "/auth/logout",
+                "label": "Logout",
+                "status": "full",
+                "group": "Anmeldung und System",
+                "effect": "read"
+            },
+            {
+                "id": "schueler",
+                "method": "GET",
+                "path": "/schueler",
+                "label": "Schüler:innen",
+                "status": "full",
+                "group": "Schüler:innen",
+                "params": [
+                    {
+                        "name": "klasse_id"
+                    }
+                ]
+            },
+            {
+                "id": "schueler-pid",
+                "method": "GET",
+                "path": "/schueler/{pid}",
+                "label": "Schüler:in",
+                "status": "full",
+                "group": "Schüler:innen",
+                "params": [
+                    {
+                        "name": "pid",
+                        "in": "path",
+                        "required": true
+                    }
+                ]
+            },
+            {
+                "id": "put-schueler-pid",
+                "method": "PUT",
+                "path": "/schueler/{pid}",
+                "label": "Ändern",
+                "status": "full",
+                "group": "Schüler:innen",
+                "danger": true,
+                "probelauf": true,
+                "params": [
+                    {
+                        "name": "pid",
+                        "in": "path",
+                        "required": true
+                    }
+                ]
+            },
+            {
+                "id": "post-schueler",
+                "method": "POST",
+                "path": "/schueler",
+                "label": "Anlegen",
+                "status": "full",
+                "group": "Schüler:innen",
+                "danger": true,
+                "probelauf": true
+            },
+            {
+                "id": "post-import-pruefen",
+                "method": "POST",
+                "path": "/import/pruefen",
+                "label": "Importliste prüfen",
+                "status": "full",
+                "group": "Schuljahr vorbereiten",
+                "effect": "read",
+                "danger": false
+            },
+            {
+                "id": "post-klassenbeginn",
+                "method": "POST",
+                "path": "/klassen/{klasse_id}/klassenbeginn",
+                "label": "Klassenbeginn",
+                "status": "full",
+                "group": "Klassen und Schullaufbahn",
+                "danger": true,
+                "probelauf": true,
+                "params": [
+                    {
+                        "name": "klasse_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ]
+            },
+            {
+                "id": "geplant",
+                "method": "POST",
+                "path": "/zukunft",
+                "label": "Geplant",
+                "status": "planned",
+                "group": "Allgemein",
+                "danger": true
+            }
+        ]
+    },
+    "x-eduksx": {
+        "sitzung": {
+            "header": "X-Escola-Session",
+            "feld": "session"
+        }
+    }
+}
