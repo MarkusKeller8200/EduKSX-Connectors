@@ -65,6 +65,22 @@ Entscheid #42 (27.11.2026): Jede API beschreibt sich **im Code**; daraus entsteh
   `https://markuskeller8200.github.io`, die Testplattform auf GitHub Pages), inkl. Freigabe fürs lokale Netz. Auf einem
   Server die Liste bewusst setzen (leer = keine).
 
+## Durchreiche-APIs (Fremdsysteme mit vielen gleichartigen Endpunkten)
+
+Für Fremdsysteme, deren Endpunkte nur weitergereicht werden (z. B. die aus dem Intranet übernommenen Plugins
+ClickTime, Entra, Jamf, Inventory360, ePost, LMVZ), gibt es den Baukasten `shared/fremd_api.py`:
+
+- Endpunkte als Tabelle `<system>_api/endpunkte.json` (`id`, `methode`, `pfad` deutsch, `fremd`, `label`, `gruppe`,
+  `params`, `body`, `datei`, `host`, `danger`/`effect`, `status`, `personendaten`). Pfadparameter heissen wie im
+  Fremdsystem.
+- Es gelten alle Regeln oben: `X-API-Key`, `<SYSTEM>_SCHREIBEN=1`, Löschen zusätzlich `<SYSTEM>_LOESCHEN=1`,
+  `?probelauf=true`, Protokoll nur mit Pfad-Muster. Fachliche Zusatzprüfungen je Endpunkt über `pruefungen`
+  (z. B. erlaubte MDM-Befehle bei Jamf, Versand-Schalter bei ePost).
+- Abläufe mit mehreren Schritten, Neulesen und Vergleich gehören weiterhin in eigene, fachliche Endpunkte (wie bei
+  Escola, CMI, Deepsign).
+- Tests mit `shared/fremd_testhilfe.py`: jeder Endpunkt erreicht den richtigen Fremdpfad, Lesen schreibt nicht,
+  Schreiben ohne Schalter → 403, Probelauf sendet nichts.
+
 ## Tests
 - Ohne Netzwerk: echte, gekürzte Antworten in `tests/fixtures/` und nachgebaute Fremdsysteme (httpx MockTransport).
 - Beobachtetes Verhalten des Fremdsystems wird im Fake nachgebildet und im Test-Docstring mit Datum festgehalten.
