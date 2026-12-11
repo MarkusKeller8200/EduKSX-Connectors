@@ -333,11 +333,11 @@ export default function ImportShow({
                         ) : null}
                         {run.report?.plan ? (
                             <Alert variant="info" title="Anlegen per API">
-                                {run.report.plan.schueler} Schüler:innen und{' '}
-                                {run.report.plan.bezugspersonen} Eltern werden
-                                einzeln angelegt;{' '}
-                                {run.report.plan.uebersprungen} Zeilen werden
-                                übersprungen. Ausführen erst nach der Freigabe.
+                                Schüler:innen: {run.report.plan.schueler} ·
+                                Eltern: {run.report.plan.bezugspersonen} ·
+                                übersprungene Zeilen:{' '}
+                                {run.report.plan.uebersprungen}. Ausführen erst
+                                nach der Freigabe.
                             </Alert>
                         ) : null}
                         {run.report?.probelauf !== undefined ? (
@@ -461,14 +461,13 @@ export default function ImportShow({
                                 }
                                 title="Per API angelegt"
                             >
-                                {run.report.angelegt.schueler} Schüler:innen,{' '}
-                                {run.report.angelegt.bezugspersonen} Eltern,{' '}
-                                {run.report.angelegt.duplikate} als Duplikat
-                                abgelehnt
+                                Schüler:innen: {run.report.angelegt.schueler} ·
+                                Eltern: {run.report.angelegt.bezugspersonen} ·
+                                als Duplikat abgelehnt:{' '}
+                                {run.report.angelegt.duplikate}
                                 {run.report.angelegt.fehler.length > 0
-                                    ? `; Fehler: ${run.report.angelegt.fehler.join(', ')}`
+                                    ? ` · Fehler: ${run.report.angelegt.fehler.join(', ')}`
                                     : ''}
-                                .
                             </Alert>
                         ) : null}
                         {run.report?.kontrolle ? (

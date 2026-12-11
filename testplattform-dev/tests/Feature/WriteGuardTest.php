@@ -101,6 +101,18 @@ class WriteGuardTest extends TestCase
         Http::assertSent(fn ($r) => $r->method() === 'PUT' && $r->url() === self::LIVE_URL.'/schueler/650');
     }
 
+    public function test_probelauf_aus_der_simulation_zaehlt_nicht_fuer_live_schreiben(): void
+    {
+        $user = $this->signIn('editor');
+        // Probelauf in der Simulation (Attrappe)
+        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"SuS"}', 'query' => ['probelauf' => 'true']])->assertJsonPath('status', 200);
+        $this->enableLiveTarget();
+        Http::fake(['escola-live.test.example/*' => Http::response(['ok' => true])]);
+        app(ConnectionManager::class)->enableWrite('escola', $user, 15, 'Test');
+        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"SuS"}', 'confirmed' => true])->assertJsonPath('code', 'probelauf_noetig');
+        Http::assertNotSent(fn ($r) => $r->method() === 'PUT');
+    }
+
     public function test_live_schreiben_laeuft_ab(): void
     {
         $user = $this->signIn('editor');
