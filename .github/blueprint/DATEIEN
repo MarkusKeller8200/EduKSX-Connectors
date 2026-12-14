@@ -11,7 +11,7 @@ f6abcbbda357d29d625580b4be22f7a449b159a0441b547c808565da198f8650  ok  .github/bl
 d2ae79a7178509f21979c08f2afa4850c87975e5d5a82d6b0cdefd7d93611c8f  ok  .github/blueprint/formatieren.py
 326be55e3f3216b80446d2259fbf62257d5a2c11424e086dacbc955824cf7cee  ok  .github/blueprint/issue_milestone.py
 7446883aad9f021d737a4d2f7b497d251b35d869c2661ccb918bef8050c88277  ok  .github/blueprint/issue_status.py
-6674100a459ce932a9f3f98b8311cce1eb28950830130e9f9d9d57bafdccda6c  ok  .github/blueprint/konformitaet.py
+9dccb61a299cb328ac38a39546a277878e6951aaa7241af18bf2adaa21d74e05  ok  .github/blueprint/konformitaet.py
 95f7bdad7a507cda94380986a1bd813899d7e7f7bc1986cee80ae1095d959ae8  ok  .github/blueprint/milestone_admin.py
 074b439597e1ffbd7df72aeb09fce41ff837d3badeb5dfb87af0d302b0df03f2  ok  .github/blueprint/release.py
 b7fac768a6a9b3e9dfc659603308279ee0f140b99f05224d48b27e006e30f4a9  ok  .github/blueprint/release_checks.py
@@ -28,5 +28,5 @@ cd6eef2e57a1e2c7670f90ab88f98c5b5fec84cbc1bae51f0e5a52da5ade5ec7  ok  .github/wo
 99a55cdc8749f3fae159a92e2ae7a9602dd57563be9de4f776c1396bc56e2b2b  ok  .github/workflows/issue-status.yml
 39e45f9090376c167a80608e94318c22b8e0df61813043584d61fe543bc21242  ok  .github/workflows/konformitaet.yml
 eb5738ee318ad59e4712e78b00abfe903dcc1d211d88985cc886d807c8cbfa32  ok  .github/workflows/milestone-admin.yml
-c71d1d88bf3df16954627d57d4743e19dc99f2ebe89794b5bf2ffc6742eebbee  ok  .github/workflows/pruefungen.yml
+523a8cea1ed0dc618912a8c55bc1544a65b74326844c3f8976397364a19351b2  ok  .github/workflows/pruefungen.yml
 781f28c12dd830e2cfca09a382e45a10bd2d721b35ffd8ebe3cf4d623f35ceea  ok  .github/workflows/release.yml
