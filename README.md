@@ -5,8 +5,8 @@ Dienst in `apis/<system>/` mit eigenen Abhängigkeiten, Tests, Version und Doku.
 IDA, CONNECT und weiteren EduKSX-Modulen über HTTP.
 
 **Umgang mit Daten:** Es ist nicht vorgesehen, dass die Connectors Personendaten speichern; sie führen einzelne Aufrufe
-an den Fremdsystemen aus und geben das Ergebnis zurück. Testvorlagen enthalten nur erfundene oder pseudonymisierte
-Angaben. Zugangsdaten gehören nie ins Repo (nur `.env.example`).
+an den Fremdsystemen aus und geben das Ergebnis zurück. Testvorlagen und das Archiv `_old/` enthalten nur Testdaten (erfunden oder
+pseudonymisiert); getestet wird nie mit echten Daten. Zugangsdaten gehören nie ins Repo (nur `.env.example`).
 
 ## APIs
 
