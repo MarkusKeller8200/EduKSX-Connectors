@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- **Übernahme nötig – gemeinsame Prüfung des API-Keys (#239):** Alle APIs und der Baukasten prüfen `X-API-Key` über
+  `shared/zugang.py`. Der Connector-Server bindet eine API nur noch ein, wenn ihr `<NAME>_API_KEY` gesetzt ist
+  (`/health` nennt die übrigen unter `ohne_schluessel`). Vor dem nächsten Update des Servers in `connectors.env` alle
+  zehn Schlüssel setzen; `einrichten.sh` erzeugt sie neu für alle APIs. Lokal bleibt alles wie bisher.
 - README und AGENTS.md: Umgang mit Daten und Testvorlagen nachgeführt (#238) – es ist nicht vorgesehen, dass die
   Connectors Personendaten speichern; Testvorlagen sind erfunden oder pseudonymisiert.
 

@@ -11,7 +11,8 @@ CONNECT und weitere Module alle Schnittstellen gleich ansprechen können.
 
 ## Anmeldung und Schutz
 - Zugangsdaten des Fremdsystems werden nie gespeichert oder geloggt; Sitzungen nur im Arbeitsspeicher.
-- Eigener Schutz der API über Header `X-API-Key` (`<SYSTEM>_API_KEY`).
+- Eigener Schutz der API über Header `X-API-Key` (`<SYSTEM>_API_KEY`). Geprüft wird überall mit `shared/zugang.py`
+  (`schluessel_stimmt`), nie mit einem eigenen Vergleich. Auf dem Connector-Server ist der Schlüssel Pflicht (#239).
 - Schreiben ist standardmässig **aus** (`<SYSTEM>_SCHREIBEN=1`) und verlangt einen gesetzten API-Key.
 - Besonders schützenswerte Daten (Gesundheit, AHV, Bank) nur mit eigenem Schalter bzw. maskiert (`***`).
 - Gefährliche Aktionen des Fremdsystems (definitiv löschen, ganze Pläne löschen …) werden nicht angeboten.

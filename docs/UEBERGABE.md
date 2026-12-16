@@ -5,6 +5,14 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 – gemeinsame Schlüsselprüfung (#239)
+
+- Aus der Architekturbewertung (EduKSX-Architektur, Phase 1), Auftrag Markus «mergen und umsetzen».
+- `shared/zugang.py` ersetzt die fünf einzelnen Vergleiche; `python3 pruefen.py` grün.
+- Achtung beim Deploy: Der Connector-Server lässt APIs ohne `<NAME>_API_KEY` weg. `einrichten.sh` setzte bisher nur
+  Schlüssel für Escola, CMI, SL-Planer und Deepsign. Vor dem Update `connectors.env` und `testplattform.env` ergänzen,
+  sonst fehlen ClickTime, Entra, Jamf, Inventory360, ePost und LMVZ auf dem Server.
+
 ## Übergabe 2026-12-11 (Nacht) – Fremd-APIs aus dem Intranet
 
 - Inventar über alle Repos von Markus: Fremdsystem-Schnittstellen ausserhalb von Connectors liegen nur als Plugins

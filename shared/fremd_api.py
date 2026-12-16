@@ -37,6 +37,8 @@ from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, P
     UploadFile
 from fastapi.responses import JSONResponse, Response
 
+from shared.zugang import FEHLERTEXT, schluessel_stimmt
+
 METHODEN = ("GET", "POST", "PUT", "PATCH", "DELETE")
 PARAM = re.compile(r"\{([^}]+)\}")
 
@@ -270,8 +272,8 @@ class FremdApi:
     # ---- Schutz
     def api_key_pruefen(self, x_api_key: str | None = Header(None)) -> None:
         key = self.env("API_KEY")
-        if key and x_api_key != key:
-            raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
+        if not schluessel_stimmt(key, x_api_key):
+            raise HTTPException(401, FEHLERTEXT)
 
     def schreib_check(self, loeschen: bool = False) -> None:
         if not self.env.an("SCHREIBEN"):

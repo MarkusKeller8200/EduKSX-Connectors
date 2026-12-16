@@ -20,6 +20,13 @@ from .client import BEREICHE, NichtGefunden, SessionAbgelaufen, SLPlanerClient, 
 
 PRAEFIX = "SLPLANER_"
 API_KEY = os.environ.get(PRAEFIX + "API_KEY", "")
+
+# Gemeinsame Prüfung des API-Keys (shared/zugang.py, #239)
+import sys as _sys_zugang  # noqa: E402
+
+if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
+    _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
+from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 # Mitarbeiterbeurteilungen und Personaldossier sind besonders schützenswert: nur mit eigenem Schalter.
 PERSONALDOSSIER = os.environ.get(PRAEFIX + "PERSONALDOSSIER", "0") == "1"
 VERSION = json.loads((Path(__file__).resolve().parent.parent / "api.json").read_text(encoding="utf-8"))["version"]
@@ -50,8 +57,8 @@ def client() -> SLPlanerClient:
 
 
 def api_key_pruefen(x_api_key: str | None = Header(None)):
-    if API_KEY and x_api_key != API_KEY:
-        raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
+    if not schluessel_stimmt(API_KEY, x_api_key):
+        raise HTTPException(401, FEHLERTEXT)
 
 
 def dossier_check():
