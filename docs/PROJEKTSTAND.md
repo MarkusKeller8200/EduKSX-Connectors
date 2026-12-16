@@ -54,7 +54,7 @@
 ## Offen bzw. geplant
 
 - Meilenstein «0.1.0 – Escola live getestet»: #2–#15 (`_1 bereit`), davon #6 und #8 eingebaut
-- #17 Pseudonymisierung umgesetzt, auch im Claude-Projekt (`_3 Beta-Test`); offen: Git-Verlauf (nur auf Auftrag)
+- #17 Pseudonymisierung umgesetzt, auch im Claude-Projekt (`_3 Beta-Test`); Git-Verlauf bleibt unverändert (Entscheid 17.12.2026)
 - #20 SL-Planer-API (`_3 Beta-Test`): Seiten 1–8 der Seabird-Doku einarbeiten (Basis-URL, Anmeldung, Paginierung, Personen), dann Live-Test
 - #23 CMI-API (`_3 Beta-Test`): Zugang bei CM Informatik, ZU PRÜFEN-Punkte klären (Anmeldung, TentaQl, Vorlagen, Klassenzuteilung, Upload-Format), dann Live-Test
 - Meilenstein «0.1.0» (Testplattform): #41–#48 umgesetzt (`_3 Beta-Test`), Testlisten abhaken; Intranet sek-intranet#229 (PR #230)

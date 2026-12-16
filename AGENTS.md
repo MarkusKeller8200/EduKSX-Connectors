@@ -26,8 +26,8 @@ CONNECT. Steckbrief: `docs/PROJEKTSTART.md`. Antworten und Doku auf Deutsch (de-
   Dokuments «Escola-Workflows: Aufwand heute und Automatisierung» (Original in claude.ai).
 - **Echte Daten:** `apis/escola/tests/` und `_old/` sind pseudonymisiert (#17, 16.11.2026): erfundene Namen und
   Kürzel, Escola-IDs unverändert. Die Zuordnung liegt nicht im Repo. Neue Fixtures aus Escola vor dem Einchecken
-  genauso pseudonymisieren; Testobjekte (TEST TEST, SuS SuS) bleiben. Der Git-Verlauf wird mit #17 behandelt
-  (nur auf ausdrücklichen Auftrag).
+  genauso pseudonymisieren; Testobjekte (TEST TEST, SuS SuS) bleiben. Der Git-Verlauf bleibt unverändert
+  (Entscheid 17.12.2026, #17).
 - **`_old/` und Tests (Angabe Projektverantwortliche:r, 17.12.2026):** In `_old/` liegen ausschliesslich Testdaten; es
   wurde nie mit echten Daten getestet. Ältere Einträge zu #17 (CHANGELOG, `apis/escola/README.md`) sprechen von
   «echten Namen von Lehrpersonen» – massgebend ist diese Angabe; die älteren Einträge bleiben als Verlauf stehen.
