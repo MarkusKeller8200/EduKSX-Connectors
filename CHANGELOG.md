@@ -6,6 +6,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Geändert
+- README und AGENTS.md: Umgang mit Daten und Testvorlagen nachgeführt (#238) – es ist nicht vorgesehen, dass die
+  Connectors Personendaten speichern; Testvorlagen sind erfunden oder pseudonymisiert.
+
 ### Hinzugefügt
 - Fremd-APIs aus dem Intranet übernommen (Zielbild «schärfere Trennung», 11.12.2026): neue Durchreiche-APIs
   ClickTime 0.1.0 (#224, 52 Endpunkte), Entra 0.1.0 (#225), Jamf 0.1.0 (#226), Inventory360 0.1.0 (#227),
