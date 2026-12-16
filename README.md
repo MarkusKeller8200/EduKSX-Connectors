@@ -4,8 +4,9 @@ Schnittstellen (APIs) der Sekundarschule Bülach zu Fremdsystemen. Jede API ist 
 Dienst in `apis/<system>/` mit eigenen Abhängigkeiten, Tests, Version und Doku. Genutzt werden sie von
 IDA, CONNECT und weiteren EduKSX-Modulen über HTTP.
 
-**Dieses Repository ist privat.** Testvorlagen enthalten echte Namen von Lehrpersonen; Zugangsdaten
-gehören nie ins Repo (nur `.env.example`).
+**Umgang mit Daten:** Es ist nicht vorgesehen, dass die Connectors Personendaten speichern; sie führen einzelne Aufrufe
+an den Fremdsystemen aus und geben das Ergebnis zurück. Testvorlagen enthalten nur erfundene oder pseudonymisierte
+Angaben. Zugangsdaten gehören nie ins Repo (nur `.env.example`).
 
 ## APIs
 
@@ -55,7 +56,7 @@ Siehe [docs/konventionen.md](docs/konventionen.md) – kurz:
 - Fehler: `400` ungültige Eingabe · `403` Schreiben aus/kein Key · `404` nicht gefunden · `409` Konflikt
   (z. B. schon vergeben, Fremdsystem hat nicht übernommen) mit Liste der Betroffenen.
 - Feld- und Endpunktnamen deutsch, IDs immer die des Fremdsystems.
-- Tests laufen ohne Netzwerk gegen echte, gekürzte Antworten des Fremdsystems.
+- Tests laufen ohne Netzwerk gegen gekürzte, pseudonymisierte Antworten des Fremdsystems.
 
 ## Lokal starten (Beispiel Escola)
 
