@@ -422,7 +422,7 @@ async function schritt(i) {
   return r.ok;
 }
 
-// Zähler: fragt während des Aufrufs /fortschritt ab und zeigt, wie viele Einzelabfragen
+// Zähler: fragt während des Aufrufs /api/v1/progress ab und zeigt, wie viele Einzelabfragen
 // die API schon an Escola geschickt hat. Liefert am Ende die Gesamtzahl.
 async function zaehler(i) {
   let start = null, n = 0, aktiv = true;
@@ -439,7 +439,7 @@ async function zaehler(i) {
   const timer = setInterval(() => holen().then(zeigen), 500);
   return async () => {
     aktiv = false; clearInterval(timer); await erst;
-    // eigene /fortschritt-Abfragen zählen nicht (laufen nicht über Escola)
+    // eigene Abfragen von /api/v1/progress zählen nicht (laufen nicht über Escola)
     const f = await holen(); if (f && start !== null) n = f.aufrufe - start;
     return n;
   };

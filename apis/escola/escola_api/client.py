@@ -2247,7 +2247,7 @@ class EscolaClient:
         dups = [{"id": d.get("id"), "name": d.get("displayName"), "rollen": d.get("listOfAllRoles"), "aktiv": d.get("active")}
                 for d in ((dup or {}).get("duplicatePersonStructs") or [])] if isinstance(dup, dict) else []
         if dups and not trotz_duplikat:
-            raise KonfliktFehler("Mögliche Duplikate – bestehende Person verknüpfen (POST …/bezugspersonen mit person_id) "
+            raise KonfliktFehler("Mögliche Duplikate – bestehende Person verknüpfen (POST …/guardians mit person_id) "
                                  "oder trotz_duplikat=true", dups)
         vorher = {b["person_id"] for b in self.bezugspersonen(schueler_id)}
         rel = {"id": -1, "childId": int(schueler_id), "guardianId": None,
