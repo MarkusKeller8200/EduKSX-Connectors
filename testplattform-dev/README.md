@@ -35,7 +35,9 @@ unverändert, bis diese auf DEV läuft; danach wird sie entfernt (E5).
 | Live schreiben | befristet (Standard 15, höchstens 30 Min.), mit Grund, 2FA-Code und Bestätigungswort; schreibt nur auf Testobjekte (`<API>_TEST_OBJECTS`, Escola 649, 650, 120, 3) und nur nach einem Probelauf desselben Aufrufs in den letzten 10 Minuten |
 | Import-Modus | nur für einen freigegebenen Import; Freigabe durch die Projektleitung (Vier-Augen nur mit `TESTPLATTFORM_IMPORT_FOUR_EYES=true`) |
 
-Jeder Aufruf steht im Protokoll (wer, wann, Zustand, Ergebnis; Zugangsdaten maskiert). Das Escola-Sitzungstoken
+Jeder Aufruf steht im Protokoll (wer, wann, Zustand, Ergebnis; Zugangsdaten maskiert). Das Server-Protokoll des
+Containers (stderr) trägt dagegen keine Personen: Ausnahmen stehen nur mit Art und Stelle im Code da, der Webserver
+schreibt kein Zugriffsprotokoll (#288; Text von Ausnahmen nur mit `CONNECTORS_FEHLERTEXT_PROTOKOLL=1`). Das Escola-Sitzungstoken
 bleibt auf dem Server. Mails gehen auf DEV nur an `.example`-Adressen; alles andere wird an
 `TESTPLATTFORM_MAIL_REDIRECT` umgeleitet oder verworfen. `APP_ENV=production` verweigert den Start.
 

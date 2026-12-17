@@ -1,5 +1,6 @@
 <?php
 
+use App\Logging\LogRule;
 use EduKSX\Core\Logging\UseEduksxFormat;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
@@ -51,6 +52,12 @@ return [
     |
     */
 
+    /*
+    | Fehlersuche (Connectors #259/#288): true lässt den Text von Ausnahmen im Protokoll stehen (maskiert durch
+    | eduksx/core). Vorgabe aus; nur vorübergehend einschalten. Gleicher Schalter wie bei den Python-APIs.
+    */
+    'fehlertext' => (bool) env('CONNECTORS_FEHLERTEXT_PROTOKOLL', false),
+
     'channels' => [
 
         'stack' => [
@@ -58,7 +65,7 @@ return [
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),
             'ignore_exceptions' => false,
             // Personendaten maskieren (KONZEPT-PROTOKOLLIERUNG §6)
-            'tap' => [UseEduksxFormat::class],
+            'tap' => [LogRule::class, UseEduksxFormat::class],
         ],
 
         'single' => [
@@ -66,15 +73,17 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
-            'tap' => [UseEduksxFormat::class],
+            'tap' => [LogRule::class, UseEduksxFormat::class],
         ],
 
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'max_files' => env('LOG_DAILY_DAYS', 14),
+            // Aufbewahrung der Server-Protokolle: 30 Tage (docs/DATENSCHUTZ.md, Connectors #259)
+            'max_files' => env('LOG_DAILY_DAYS', 30),
             'replace_placeholders' => true,
+            'tap' => [LogRule::class, UseEduksxFormat::class],
         ],
 
         'monthly' => [
@@ -115,6 +124,8 @@ return [
             ],
             'formatter' => env('LOG_STDERR_FORMATTER'),
             'processors' => [PsrLogMessageProcessor::class],
+            // Kanal des Containers (Dockerfile): gleiche Regel und Maskierung wie die Dateikanäle (#288)
+            'tap' => [LogRule::class, UseEduksxFormat::class],
         ],
 
         'syslog' => [
