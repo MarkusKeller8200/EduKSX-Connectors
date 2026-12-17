@@ -38,5 +38,7 @@
         <env name="TESTPLATTFORM_MAIL_REDIRECT" value="umleitung@test.example"/>
         <env name="TESTPLATTFORM_MAIL_LEAD" value="projektleitung@test.example"/>
         <env name="TESTPLATTFORM_IMPORT_FOUR_EYES" value="false"/>
+        <env name="CONNECTORS_FEHLERTEXT_PROTOKOLL" value="false"/>
+        <env name="LOG_DAILY_DAYS" value="30"/>
     </php>
 </phpunit>

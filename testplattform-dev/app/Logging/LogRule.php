@@ -12,8 +12,11 @@ use Throwable;
  * trägt nur Art und Stelle im Code – nicht den Text der Ausnahme (er kann Adressen, Kennungen oder Antworten der
  * Fremdsysteme enthalten) und nicht die Benutzer-ID, die Laravel von sich aus anhängt.
  *
- * Mit `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` (config logging.fehlertext) bleibt der Text für die Fehlersuche
- * stehen; die Maskierung aus eduksx/core (UseEduksxFormat) gilt dann weiter. Die Benutzer-ID fällt immer weg.
+ * Mit `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` (config logging.fehlertext) kommt der Text für die Fehlersuche dazu:
+ * maskiert (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen) und auf 200 Zeichen gekürzt, wie
+ * bei den Python-APIs (shared/vertrag.py). Namen erkennt die Maske nicht. Stacktrace, Vorgänger-Ausnahme und
+ * Benutzer-ID fallen immer weg. Eine eigene Meldung (`Log::error('Import fehlgeschlagen', ['exception' => $e])`)
+ * bleibt stehen; ersetzt wird nur die Meldung, die Laravel aus dem Text der Ausnahme bildet.
  */
 final class LogRule
 {
@@ -36,7 +39,7 @@ final class LogRule
         $context = $record->context;
         unset($context['userId']);
         $exception = $context['exception'] ?? null;
-        if (! $exception instanceof Throwable || $withText) {
+        if (! $exception instanceof Throwable) {
             return $record->with(context: $context);
         }
         $class = $exception::class;
@@ -44,7 +47,31 @@ final class LogRule
             'class' => $class,
             'at' => basename($exception->getFile()).':'.$exception->getLine(),
         ];
+        if ($withText) {
+            $context['exception']['message'] = self::masked($exception->getMessage());
+        }
+        // Laravel meldet eine Ausnahme mit ihrem Text als Meldung; eine eigene Meldung bleibt
+        $message = $record->message === $exception->getMessage() ? $class : $record->message;
 
-        return $record->with(message: $class, context: $context);
+        return $record->with(message: $message, context: $context);
+    }
+
+    /** Wie `maskiert` in shared/vertrag.py: Kennungen ersetzt, Leerraum zusammengezogen, 200 Zeichen. */
+    public static function masked(string $text): string
+    {
+        $out = trim((string) preg_replace('/\s+/u', ' ', $text));
+        $out = (string) preg_replace(
+            [
+                '/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/u',
+                '/\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/',
+                '/\b756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}\b/',
+                '/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b/',
+                '/\d{4,}/',
+            ],
+            ['‹email›', '‹guid›', '‹ahv›', '‹datum›', '‹zahl›'],
+            $out,
+        );
+
+        return mb_substr($out, 0, 200);
     }
 }

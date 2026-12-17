@@ -53,8 +53,8 @@ return [
     */
 
     /*
-    | Fehlersuche (Connectors #259/#288): true lässt den Text von Ausnahmen im Protokoll stehen (maskiert durch
-    | eduksx/core). Vorgabe aus; nur vorübergehend einschalten. Gleicher Schalter wie bei den Python-APIs.
+    | Fehlersuche (Connectors #259/#288): true schreibt den Text von Ausnahmen maskiert und gekürzt ins Protokoll
+    | (App\Logging\LogRule). Vorgabe aus; nur vorübergehend einschalten. Gleicher Schalter wie bei den Python-APIs.
     */
     'fehlertext' => (bool) env('CONNECTORS_FEHLERTEXT_PROTOKOLL', false),
 
@@ -148,6 +148,7 @@ return [
 
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
+            'tap' => [LogRule::class],
         ],
 
     ],

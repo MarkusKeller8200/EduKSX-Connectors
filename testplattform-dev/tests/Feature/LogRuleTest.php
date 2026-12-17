@@ -33,9 +33,31 @@ class LogRuleTest extends TestCase
         $e = new RuntimeException('Muster Beispiel');
         $out = LogRule::apply($this->record(['exception' => $e, 'userId' => 7], $e->getMessage()), true);
 
-        $this->assertSame('Muster Beispiel', $out->message);
-        $this->assertSame($e, $out->context['exception']);
+        $this->assertSame(RuntimeException::class, $out->message);
+        $this->assertSame('Muster Beispiel', $out->context['exception']['message']);
         $this->assertArrayNotHasKey('userId', $out->context);
+    }
+
+    public function test_text_is_masked_and_cut(): void
+    {
+        $text = "Person 4711123 max.muster@schule.example  geb. 01.02.2010,\n AHV 756.1234.5678.97 ".str_repeat('x', 400);
+        $out = LogRule::masked($text);
+
+        foreach (['4711123', 'max.muster', '01.02.2010', '756.1234'] as $value) {
+            $this->assertStringNotContainsString($value, $out);
+        }
+        $this->assertStringContainsString('‹email›', $out);
+        $this->assertStringContainsString('‹ahv›', $out);
+        $this->assertSame(200, mb_strlen($out));
+    }
+
+    public function test_own_message_stays(): void
+    {
+        $e = new RuntimeException('Muster Beispiel');
+        $out = LogRule::apply($this->record(['exception' => $e], 'Import fehlgeschlagen'));
+
+        $this->assertSame('Import fehlgeschlagen', $out->message);
+        $this->assertArrayNotHasKey('message', $out->context['exception']);
     }
 
     public function test_lines_without_exception_stay_as_they_are(): void
