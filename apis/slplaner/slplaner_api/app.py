@@ -26,6 +26,7 @@ import sys as _sys_zugang  # noqa: E402
 
 if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
     _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
+from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
 from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 # Mitarbeiterbeurteilungen und Personaldossier sind besonders schützenswert: nur mit eigenem Schalter.
 PERSONALDOSSIER = os.environ.get(PRAEFIX + "PERSONALDOSSIER", "0") == "1"
@@ -71,6 +72,8 @@ def dossier_check():
 app = FastAPI(title="SL-Planer-API", version=VERSION, dependencies=[Depends(api_key_pruefen)],
               description="Lesender Zugriff auf den SL-Planer (Seabird AG): Ressourcen, Einheiten, "
                           "Pensenplanung, Pensen, Personaldossier/MAB. Listen auch mit `?format=csv`.")
+# Gemeinsamer Vertrag (#247): X-Request-Id, Fehler als problem+json, /up und /health ohne Schlüssel
+vertrag_einrichten(app, "slplaner", VERSION)
 
 
 @app.exception_handler(SessionAbgelaufen)

@@ -16,6 +16,7 @@ import sys as _sys_zugang  # noqa: E402
 
 if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
     _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
+from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
 from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 SCHREIBEN = os.environ.get(PRAEFIX + "SCHREIBEN", "0") == "1"
 
@@ -35,6 +36,8 @@ def schreib_check(probelauf: bool = False):
 
 
 app = FastAPI(title="Vorlage-API", version=json.loads((Path(__file__).resolve().parent.parent / "api.json").read_text(encoding="utf-8"))["version"], dependencies=[Depends(api_key_pruefen)])
+# Gemeinsamer Vertrag (#247): X-Request-Id, Fehler als problem+json, /up und /health ohne Schlüssel
+vertrag_einrichten(app, "vorlage", app.version)
 
 
 @app.get("/status", tags=["Status"], summary="Version und Schalter")
