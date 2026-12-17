@@ -7,6 +7,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Doku
+- `CLAUDE.md` mit Abschnitt «Arbeitsweise»: Grundsätze (Konzepte, Datenschutz, Bedienbarkeit, Geschwindigkeit,
+  Wartbarkeit), Tokenkosten, Fragen und Entscheide als Kachel mit Empfehlung und «Eigener Text»
+  (my-github-blueprint #176).
 - Plan «Vertrag der Connectors nach Plattform-Standard» (#242): `docs/PLAN-VERTRAG-2026-12.md` mit Abgleich gegen den
   API-Standard, Vorschlag je Regel (angleichen oder Ausnahme), Reihenfolge und den fünf Entscheiden von Markus vom 17.12.2026 (unter anderem: eigener Vertrag, Pfade künftig
   englisch, PHP-Client als eigenes Paket). Kein Code.
