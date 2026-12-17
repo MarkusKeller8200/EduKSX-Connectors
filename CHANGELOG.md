@@ -16,6 +16,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   bleiben) sowie `GET /up` und `GET /health` ohne Schlüssel. Abwärtskompatibel; beschrieben in `docs/konventionen.md`.
 
 ### Doku
+- **`docs/DATENSCHUTZ.md` ausgefüllt (#244):** Datenflüsse je API, Speicherung (nur Arbeitsspeicher), Protokolle,
+  Zugriff, Drittanbieter und Sicherung, je Punkt mit Status; offene Punkte sind benannt.
 - `CLAUDE.md` mit Abschnitt «Arbeitsweise»: Grundsätze (Konzepte, Datenschutz, Bedienbarkeit, Geschwindigkeit,
   Wartbarkeit), Tokenkosten, Fragen und Entscheide als Kachel mit Empfehlung und «Eigener Text»
   (my-github-blueprint #176).
