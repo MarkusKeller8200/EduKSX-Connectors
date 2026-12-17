@@ -20,6 +20,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   bleiben) sowie `GET /up` und `GET /health` ohne Schlüssel. Abwärtskompatibel; beschrieben in `docs/konventionen.md`.
 
 ### Doku
+- **Reihenfolge der Prüfung am echten System (#245):** zuerst Escola (#279), dann Deepsign (#280), dann CMI (#281);
+  je Folge-Issue eine Testliste, Beginn nur lesend.
 - **`docs/DATENSCHUTZ.md` ausgefüllt (#244):** Datenflüsse je API, Speicherung (nur Arbeitsspeicher), Protokolle,
   Zugriff, Drittanbieter und Sicherung, je Punkt mit Status; offene Punkte sind benannt.
 - `CLAUDE.md` mit Abschnitt «Arbeitsweise»: Grundsätze (Konzepte, Datenschutz, Bedienbarkeit, Geschwindigkeit,
