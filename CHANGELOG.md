@@ -11,7 +11,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   (`JJJJ-MM-TT`, höchstens 7 Tage voraus) und wirkt bis und mit diesem Tag; danach steht von selbst kein Fehlertext
   mehr im Protokoll. Gilt für die Python-APIs (`shared/vertrag.py`, `fehlertext_bis`) und die Testplattform DEV
   (`LogRule::enabled`). Die Warnung beim Start nennt das Datum oder meldet, dass der Schalter nicht wirkt.
-  **Übernahme nötig:** `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` schaltet nichts mehr ein.
+  Ein Datum weiter voraus wirkt, sobald es innerhalb von 7 Tagen liegt. **Übernahme nötig:**
+  `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` schaltet nichts mehr ein.
 - **Testplattform DEV protokolliert nach derselben Regel (#288):** Zeilen zu Ausnahmen tragen nur Art und Stelle im
   Code, nicht mehr den Text der Ausnahme und nicht die Benutzer-ID (`App\Logging\LogRule`); der Text bleibt nur mit
   `CONNECTORS_FEHLERTEXT_PROTOKOLL` (siehe oben) stehen. Der Kanal `stderr` des Containers nutzt neu Format und Maskierung aus

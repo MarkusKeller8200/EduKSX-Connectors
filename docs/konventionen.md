@@ -52,7 +52,9 @@ und `request_id`. Die bisherigen Felder bleiben, insbesondere `detail` (Text, be
   Wert, nie den Abfrageteil) und Status; bei Fehlern zusätzlich Ort und Art der Ausnahme. Keine Kennungen von Personen,
   keine Benutzernamen, Adressen oder Texte der Fremdsysteme. Der maskierte Fehlertext (200 Zeichen) kommt nur mit
   `CONNECTORS_FEHLERTEXT_PROTOKOLL=JJJJ-MM-TT` dazu: ein Ablaufdatum, höchstens 7 Tage voraus (#291); danach wirkt der
-  Schalter von selbst nicht mehr, `1` schaltet nichts ein. Aufrufe an Fremdsysteme mit
+  Schalter von selbst nicht mehr, `1` schaltet nichts ein. Ein Datum weiter voraus wirkt nicht sofort, aber sobald es
+  innerhalb von 7 Tagen liegt: das Datum deshalb erst beim Einschalten setzen und danach die Zeile wieder entfernen.
+  Die geschriebenen Zeilen bleiben bis zum Ende der Aufbewahrung (30 Tage) im Protokoll. Aufrufe an Fremdsysteme mit
   `vertrag.ohne_werte(pfad)` oder dem Muster der Endpunkt-Tabelle protokollieren. uvicorn läuft mit `--no-access-log`.
   Unerwartete Fehler protokolliert die Schicht selbst (Art und Stelle im Code, kein Text), sie erreichen uvicorn nicht.
   Ist der Schalter gesetzt, meldet jede API beim Start als Warnung, bis wann er gilt oder dass er nicht wirkt.
