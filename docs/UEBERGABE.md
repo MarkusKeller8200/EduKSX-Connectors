@@ -5,6 +5,19 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 (6) – Pfade englisch, Vertrag 2.0 (#250)
+
+- Status: **Im Test** (Branch `claude/project-thread-jsfdtn`, noch kein PR). Entscheid Markus: alle fachlichen Pfade
+  englisch unter `/api/v1/`, Feldnamen unverändert, Vertrag 1.0 → 2.0, alles in einem Schritt, alte Pfade 404.
+- 372 Endpunkte in zehn APIs umgestellt; Zuordnung in `docs/PFADE-ZUORDNUNG-2026-12.md` (maschinenlesbar
+  `docs/pfade-2026-12.json`, Grundlage des Tests `shared/tests/test_pfade_2026_12.py`). `pruefen.py` verlangt `/api/v1`.
+- Auch umgestellt: `testplattform/`, `testplattform-dev/` (nur Textersetzung und `php -l`, PHP-Tests nicht gelaufen),
+  `apis/escola/api.json` (Sitzungspfade), Testseite und Login-Seite von Escola, Doku je API.
+- Abnehmer (Intranet, Registry, Testplattform DEV) müssen auf die neuen Pfade und die Deepsign-Webhook-Adresse
+  `/api/v1/webhook` umstellen. In Testplattform DEV gelten die neuen Pfadparameter in `config/testplattform.php`
+  (`id_params`) – bei einem Merge prüfen, dass die Testobjekt-Prüfung greift.
+- Offen: Testliste abhaken (Projektverantwortliche:r), PHP-Tests von Testplattform DEV mit PHP 8.5 laufen lassen.
+
 ## Nachtrag 2026-12-17 (5) – Blueprint 0.13.0 (#256)
 
 - Blueprint 0.11.0 → 0.13.0 übernommen (PR #256, Squash). «Einstellungen anwenden» grün, 0 Änderungen;

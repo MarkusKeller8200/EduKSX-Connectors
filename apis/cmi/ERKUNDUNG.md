@@ -223,7 +223,7 @@ Schulklassendossier (verwendet werden Schul- und Externes Schulklassendossier). 
 | Klassenstufe (`teilklasse`) | `titel` («1. SST»), `klassenlehrplan`, `klassenzuteilungenLernende`, gehört zum Schulklassendossier |
 
 Im Lernendendossier zeigt die Übersicht danach «Aktuelle Schullaufbahn: 1. Sekundarschule», «Aktuelles
-Schulklassendossier: TEST_A1a 2026/27», «Anzahl Schuljahre: 1». Die CMI-API bildet das so nach (`/klassen/einteilen`).
+Schulklassendossier: TEST_A1a 2026/27», «Anzahl Schuljahre: 1». Die CMI-API bildet das so nach (`/api/v1/classes/assign`).
 
 ## Klassenwechsel ausgeführt (_TEST_Schueler: TEST_A1a → TEST_A1b, 25.11.2026)
 

@@ -65,7 +65,7 @@ Vorlage: `.env.example` (als `.env` kopieren, nie einchecken).
 
 ## Funktionen
 
-- **Startseite:** alle APIs mit Version, Adresse, API-Key hinterlegt ja/nein und Ergebnis von `GET /status`
+- **Startseite:** alle APIs mit Version, Adresse, API-Key hinterlegt ja/nein und Ergebnis von `GET /api/v1/status`
   (erreichbar · nicht eingerichtet · nicht angemeldet · nicht erreichbar).
 - **Testseite je API:** Endpunkte nach Gruppe (`tags`), Filter, Status (bestätigt / teilweise / geplant),
   ✏️ für schreibende Endpunkte; Datenschutz-Hinweis der API.

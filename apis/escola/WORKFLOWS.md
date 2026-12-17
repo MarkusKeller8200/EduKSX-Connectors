@@ -23,10 +23,10 @@ Test-Arbeitsgruppe TEST 3).
 | WF-08 | Schüler:in wechselt die Klasse ab Datum | ✅ | ✔️ 28.11.2026 | – |
 | WF-09 | Schüler:in verlässt die Schule zum Zeitpunkt X | ✅ | ✔️ 28.11.2026 | Zurücknehmen: Wegzug ausdrücklich leeren |
 | WF-10 | Schüler:in zieht um | ✅ | ✔️ 28.11.2026 | Ausführung ab Datum: IDA/CONNECT (L5); gemeinsame Adresse mit Eltern |
-| WF-11 | Massenimport Schüler:innen und Eltern (Einschulung) | ⚠️ | ◐ | Entscheid 30.11.2026: Importdatei pro Klasse, Import durch Claude, danach Klassenbeginn per API; Import in Escola per Zwischenablage, live getestet 24.11.2026, Escola-Korrekturen nachgeprüft 27.11.2026 ✔️; Klassenbeginn ✅ `POST /klassen/{id}/klassenbeginn` (L19); Upload über die API offen ([#2](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/2)) |
+| WF-11 | Massenimport Schüler:innen und Eltern (Einschulung) | ⚠️ | ◐ | Entscheid 30.11.2026: Importdatei pro Klasse, Import durch Claude, danach Klassenbeginn per API; Import in Escola per Zwischenablage, live getestet 24.11.2026, Escola-Korrekturen nachgeprüft 27.11.2026 ✔️; Klassenbeginn ✅ `POST /api/v1/classes/{id}/class-start` (L19); Upload über die API offen ([#2](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/2)) |
 | WF-12 | Übertrittsformular ins Schülerdossier | ❌ | – | Dokumente ablegen ([#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3)) |
-| WF-13 | Klasseneinteilung durch die Schulleitung, Kontrolle | ✅ | 🧪 | Einteilung im Escola-Tool; Kontrolle `GET /klassenlisten` |
-| WF-14 | App-Zugang für Eltern, Nachfassen | ⚠️ | 🧪 | Eltern je Klasse ✅ `GET /klassen/{id}/eltern`; App-Status ([#4](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/4)) |
+| WF-13 | Klasseneinteilung durch die Schulleitung, Kontrolle | ✅ | 🧪 | Einteilung im Escola-Tool; Kontrolle `GET /api/v1/class-lists` |
+| WF-14 | App-Zugang für Eltern, Nachfassen | ⚠️ | 🧪 | Eltern je Klasse ✅ `GET /api/v1/classes/{id}/parents`; App-Status ([#4](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/4)) |
 | WF-15 | Zuteilungsbrief, Rekurs, Zuteilung definitiv | ⚠️ | 🧪 | Umteilung ✅ (WF-08); Brief ([#5](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/5)), Sichtbarkeit App ([#7](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/7)) |
 | WF-16 | Stundenpläne aus dem Stundenplaner einspielen | ⚠️ | ◐ | Einzelschreiben ✅, Abgleich ✅ live über die API ✔️ 28.11.2026 ([#6](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/6)) |
 | WF-17 | ICT: Klassenlisten, Zugänge, Geräte, Nutzungsvereinbarung | ⚠️ | 🧪 | Klassenlisten ✅; Vereinbarung + Rücklauf ([#5](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/5)), Ablage ([#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3)) |
@@ -45,18 +45,18 @@ Test-Arbeitsgruppe TEST 3).
 | L5 | Stichtag – Escola-Änderungen gelten sofort | offen, ausserhalb der API: IDA/CONNECT plant und löst am Datum aus |
 | L6 | Rechte (KLR/FP/SpM/Abs) fürs kommende Schuljahr | ✅ seit 1.19; Escola-Verhalten live geprüft 28.11.2026 (TEST_A1a, 649: FP gesetzt/zurück), API-Ablauf noch nicht live ([#11](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/11)) |
 | L7 | Neue Bezugsperson anlegen (`createNewPersonAndRelationshipRpc`) | ✅ live über die API geprüft 28.11.2026 (Testlauf unten); die Person lässt sich in Escola endgültig löschen ([#12](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/12)) |
-| L8 | Stundenplan von Arbeitsgruppen | ✅ Lesen seit 1.19 `GET /arbeitsgruppen/{id}/stundenplan` (`application_workgroup.php`, live mit Test-Eintrag geprüft 28.11.2026); Schreiben offen ([#13](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/13)) |
+| L8 | Stundenplan von Arbeitsgruppen | ✅ Lesen seit 1.19 `GET /api/v1/working-groups/{id}/timetable` (`application_workgroup.php`, live mit Test-Eintrag geprüft 28.11.2026); Schreiben offen ([#13](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/13)) |
 | L9 | Lehrpersonen-Schalter im Stundenplan bei mehreren Lehrpersonen pro Fach | ✅ live über die API geschaltet 28.11.2026 (Testlauf unten) ([#14](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/14)) |
 | L10 | Escola-Importformat und Upload | ⚠️ Format geklärt und nach Escolas Korrekturen live nachgeprüft 27.11.2026 (Excel-Zeilen per Zwischenablage, Feldliste, Werte für Berechtigung und Ja/Nein – README › Personenimport); Upload über die API offen, bei Escola ohne Termin geplant ([#2](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/2)) |
 | L11 | Dokumente im Schülerdossier lesen und ablegen | ✅ seit 1.19; Escola-Aufrufe live geprüft 28.11.2026 (650: hochladen, lesen, herunterladen, löschen), API-Ablauf noch nicht live ([#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3)) |
-| L12 | Eltern-App: Aktivierungsstatus, Zugänge | ✅ seit 1.19 `GET /personen/{id}/app`, `/klassen/{id}/eltern?app=true` bzw. `?nur_ohne_app=true`; Zugänge versendet Escola selbst (Aktion «Willkommensnachricht … für Eltern dieser SuS»); an/aus live geprüft 28.11.2026 (649) ([#4](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/4)) |
+| L12 | Eltern-App: Aktivierungsstatus, Zugänge | ✅ seit 1.19 `GET /api/v1/persons/{id}/app`, `/api/v1/classes/{id}/parents?app=true` bzw. `?nur_ohne_app=true`; Zugänge versendet Escola selbst (Aktion «Willkommensnachricht … für Eltern dieser SuS»); an/aus live geprüft 28.11.2026 (649) ([#4](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/4)) |
 | L13 | Mitteilungen über Escola senden, Rücklauf lesen | offen ([#5](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/5)) |
-| L14 | Stundenplan-Abgleich mit dem Stundenplaner | ✅ `POST /klassen/{id}/stundenplan/abgleich` (neutrales Format; Umwandlung des Stundenplaner-Exports in IDA/CONNECT), live über die API geprüft 28.11.2026 (Testlauf unten) ([#6](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/6)) |
+| L14 | Stundenplan-Abgleich mit dem Stundenplaner | ✅ `POST /api/v1/classes/{id}/timetable/matching` (neutrales Format; Umwandlung des Stundenplaner-Exports in IDA/CONNECT), live über die API geprüft 28.11.2026 (Testlauf unten) ([#6](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/6)) |
 | L15 | Sichtbarkeit in der Eltern-App pro Phase | offen, mit Escola klären ([#7](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/7)) |
-| L16 | Arzt-/Zahnarztkontrollen: Status, Liste der offenen | Lesen ✅ `GET /klassen/{id}/felder?nur_leer=true` (falls Escola-Feld); Entscheid Escola/CMI/eigene Anwendung offen ([#8](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/8)) |
+| L16 | Arzt-/Zahnarztkontrollen: Status, Liste der offenen | Lesen ✅ `GET /api/v1/classes/{id}/fields?nur_leer=true` (falls Escola-Feld); Entscheid Escola/CMI/eigene Anwendung offen ([#8](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/8)) |
 | L17 | Absenzen, Verhalten, Prüfungsresultate lesen | ⚠️ Absenzen ✅ seit 1.19.2 (live mit Test-Absenz 28.11.2026); Verhalten/Noten: Aufrufe bekannt, noch keine Daten in Escola → Format offen ([#9](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/9)) |
 | L18 | Prüfungen mit Note an Eltern | offen ([#10](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/10)) |
-| L19 | Klassenbeginn in der Vergangenheit (Import/Transfer teilen ab heute ein) | ✅ seit 1.16 über die Schullaufbahn (`PUT /schueler/{id}/klasse/beginn`, `POST /klassen/{id}/klassenbeginn`); Escola-Aufrufe live geprüft 24.11.2026 (SuS 650, 6 Durchläufe ok, Ø 0,76 s pro SuS), API-Ablauf noch nicht |
+| L19 | Klassenbeginn in der Vergangenheit (Import/Transfer teilen ab heute ein) | ✅ seit 1.16 über die Schullaufbahn (`PUT /api/v1/students/{id}/class/start`, `POST /api/v1/classes/{id}/class-start`); Escola-Aufrufe live geprüft 24.11.2026 (SuS 650, 6 Durchläufe ok, Ø 0,76 s pro SuS), API-Ablauf noch nicht |
 
 Testläufe der Schreib-Workflows WF-01 bis WF-10: [#15](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/15) – live über die API durchgeführt am 28.11.2026 (Abschnitt «Testläufe über die API»).
 
@@ -105,17 +105,17 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Aufruf | Erwartung / Prüfung |
 |---|---|---|
-| 1 | `POST /auth/login` → `POST /auth/2fa` | Session-Token |
-| 2 | `GET /rollen` | ID der Tätigkeitsrolle, `zuordenbar: true` |
-| 3 | `POST /mitarbeitende?probelauf=true` | Plan, Schulmail; `409` wenn AHV oder Mail vergeben |
-| 4 | `POST /mitarbeitende` `{nachname, vorname, geschlecht, schulhaus, rolle, rollen_ids, ahv, felder}` | `201`, `vollstaendig: true` |
-| 5 | `GET /personen/{id}` + `GET /personen/{id}/rollen` | Felder, Rolle, `email`, AHV (`***`) |
+| 1 | `POST /api/v1/auth/login` → `POST /api/v1/auth/2fa` | Session-Token |
+| 2 | `GET /api/v1/roles` | ID der Tätigkeitsrolle, `zuordenbar: true` |
+| 3 | `POST /api/v1/employees?probelauf=true` | Plan, Schulmail; `409` wenn AHV oder Mail vergeben |
+| 4 | `POST /api/v1/employees` `{nachname, vorname, geschlecht, schulhaus, rolle, rollen_ids, ahv, felder}` | `201`, `vollstaendig: true` |
+| 5 | `GET /api/v1/persons/{id}` + `GET /api/v1/persons/{id}/roles` | Felder, Rolle, `email`, AHV (`***`) |
 
-**Variante B – Einzelschritte:** `GET /hilfe/schulmail` → `GET /suche/personen?ahv=…&email=…` → `POST /personen` →
-`PATCH /personen/{id}/rollen` → `PATCH /personen/{id}` → `PUT /personen/{id}/ahv` → `POST /personen/{id}/schulmail`.
+**Variante B – Einzelschritte:** `GET /api/v1/help/school-mail` → `GET /api/v1/search/persons?ahv=…&email=…` → `POST /api/v1/persons` →
+`PATCH /api/v1/persons/{id}/roles` → `PATCH /api/v1/persons/{id}` → `PUT /api/v1/persons/{id}/ahv` → `POST /api/v1/persons/{id}/school-mail`.
 
 - **Prüfungen im Testlauf:** zweiter Durchlauf mit gleicher AHV → `409`, nichts angelegt · Umlaut/Doppelname → richtige Adresse · ungültige AHV → `400`.
-- **Aufräumen:** `POST /personen/{id}/deaktivieren`. AHV/Mail bleiben bei der inaktiven Person → für Wiederholungen andere Testdaten.
+- **Aufräumen:** `POST /api/v1/persons/{id}/deactivate`. AHV/Mail bleiben bei der inaktiven Person → für Wiederholungen andere Testdaten.
 
 ---
 
@@ -126,15 +126,15 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Wann | Aufruf | Erwartung |
 |---|---|---|---|
-| 1 | sofort | `GET /lehrpersonen/{id}/einsatz` | Klassenlehrperson-Plätze, Fächer, Lektionen |
-| 2 | sofort | `POST /personen/{id}/austritt` `{"datum": "2027-07-31"}` | Austrittsdatum gesetzt |
-| 3 | Stichtag | `POST /lehrpersonen/{id}/ersetzen` `{"neu_id": …}` (Lehrpersonen) | Nachfolge übernimmt Fächer/Plätze/Lektionen |
-| 4 | Stichtag | `POST /personen/{id}/rollen/ausgetreten` | nur noch Rolle „Ausgetreten“ (+ nicht zuordenbare) |
-| 5 | Stichtag | Escola deaktiviert die Person selbst | in `GET /personen?rolle=allInactive` – bei Mitarbeitenden im Testlauf bestätigen |
-| 6 | sofort (fristlos) | `POST /personen/{id}/austritt` `{"datum": …, "rollen_ausgetreten": true, "sofort_deaktivieren": true}` | sofort inaktiv |
-| 7 | Korrektur | `POST /personen/{id}/austritt` `{"datum": ""}` | Austritt zurückgenommen |
+| 1 | sofort | `GET /api/v1/teachers/{id}/assignment` | Klassenlehrperson-Plätze, Fächer, Lektionen |
+| 2 | sofort | `POST /api/v1/persons/{id}/departure` `{"datum": "2027-07-31"}` | Austrittsdatum gesetzt |
+| 3 | Stichtag | `POST /api/v1/teachers/{id}/replace` `{"neu_id": …}` (Lehrpersonen) | Nachfolge übernimmt Fächer/Plätze/Lektionen |
+| 4 | Stichtag | `POST /api/v1/persons/{id}/roles/departed` | nur noch Rolle „Ausgetreten“ (+ nicht zuordenbare) |
+| 5 | Stichtag | Escola deaktiviert die Person selbst | in `GET /api/v1/persons?rolle=allInactive` – bei Mitarbeitenden im Testlauf bestätigen |
+| 6 | sofort (fristlos) | `POST /api/v1/persons/{id}/departure` `{"datum": …, "rollen_ausgetreten": true, "sofort_deaktivieren": true}` | sofort inaktiv |
+| 7 | Korrektur | `POST /api/v1/persons/{id}/departure` `{"datum": ""}` | Austritt zurückgenommen |
 
-- **Aufräumen:** Schritt 7, Rollen zurück (`PATCH /personen/649/rollen`), `POST /personen/649/aktivieren`, TEST_A1a zurücksetzen.
+- **Aufräumen:** Schritt 7, Rollen zurück (`PATCH /api/v1/persons/649/roles`), `POST /api/v1/persons/649/activate`, TEST_A1a zurücksetzen.
 - **Voraussetzung:** Rolle „Ausgetreten“ in Escola angelegt.
 
 ---
@@ -145,21 +145,21 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Wann | Aufruf |
 |---|---|---|
-| 1 | sofort | WF-01 `POST /mitarbeitende` mit `rolle: lehrperson`, `rollen_ids: [13]` (Hibi) bzw. `[16]` (Mettmi), `felder.eintritt` |
-| 2a | SJ-Wechsel | `PUT /klassen/{k}/klassenlehrpersonen` `{"kommend": [<id>, …]}` |
-| 2b | sofort/Stichtag | `PUT /klassen/{k}/klassenlehrpersonen` `{"aktuell": [<id>, …]}` |
-| 3a | Fächer aktuelles SJ | `PATCH /lehrpersonen/{id}/faecher` `{"klasse_id": k, "vorlage": "fachlehrperson", "faecher": [...]}` |
+| 1 | sofort | WF-01 `POST /api/v1/employees` mit `rolle: lehrperson`, `rollen_ids: [13]` (Hibi) bzw. `[16]` (Mettmi), `felder.eintritt` |
+| 2a | SJ-Wechsel | `PUT /api/v1/classes/{k}/class-teachers` `{"kommend": [<id>, …]}` |
+| 2b | sofort/Stichtag | `PUT /api/v1/classes/{k}/class-teachers` `{"aktuell": [<id>, …]}` |
+| 3a | Fächer aktuelles SJ | `PATCH /api/v1/teachers/{id}/subjects` `{"klasse_id": k, "vorlage": "fachlehrperson", "faecher": [...]}` |
 | 3b | Fächer und Rechte kommendes SJ | dito mit `"schuljahr": 1` (Rechte seit 1.19, L6) |
-| 3c | Fachklasse | `PATCH /lehrpersonen/{id}/faecher` `{"arbeitsgruppe_id": ag, "faecher": [...]}` |
-| 4 | Lektionen | `POST/PATCH /klassen/{k}/stundenplan/{tag}/{lektion}` (Lehrperson ergibt sich aus der Fächer-Zuteilung) |
-| 5 | Kontrolle | `GET /lehrpersonen/{id}/einsatz` |
+| 3c | Fachklasse | `PATCH /api/v1/teachers/{id}/subjects` `{"arbeitsgruppe_id": ag, "faecher": [...]}` |
+| 4 | Lektionen | `POST/PATCH /api/v1/classes/{k}/timetable/{day}/{lektion}` (Lehrperson ergibt sich aus der Fächer-Zuteilung) |
+| 5 | Kontrolle | `GET /api/v1/teachers/{id}/assignment` |
 
 ---
 
 ### WF-04: Lehrperson verlässt die Schule
 
-- **Ablauf wie WF-02**, Kern ist `POST /lehrpersonen/{id}/ersetzen` (Nachfolge) am Stichtag. Ohne Nachfolge:
-  `PUT /klassen/{k}/klassenlehrpersonen` (Platz leeren) und `PATCH /lehrpersonen/{id}/faecher` `{"klasse_id": k, "faecher": []}` je Klasse.
+- **Ablauf wie WF-02**, Kern ist `POST /api/v1/teachers/{id}/replace` (Nachfolge) am Stichtag. Ohne Nachfolge:
+  `PUT /api/v1/classes/{k}/class-teachers` (Platz leeren) und `PATCH /api/v1/teachers/{id}/subjects` `{"klasse_id": k, "faecher": []}` je Klasse.
 - **Status:** ✅
 
 ---
@@ -170,12 +170,12 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Aufruf | Erwartung |
 |---|---|---|
-| 1 | `GET /klassen/{k}/klassenlehrpersonen` | bisherige Plätze A/B/C |
-| 2a | als KLP: `PUT /klassen/{k}/klassenlehrpersonen` `{"aktuell": [<bisherige…>, <id>]}` | KLR automatisch |
-| 2b | als FP: `PATCH /lehrpersonen/{id}/faecher` `{"klasse_id": k, "vorlage": "fachlehrperson", "faecher": [...]}` | Fächer, keine Rechte |
+| 1 | `GET /api/v1/classes/{k}/class-teachers` | bisherige Plätze A/B/C |
+| 2a | als KLP: `PUT /api/v1/classes/{k}/class-teachers` `{"aktuell": [<bisherige…>, <id>]}` | KLR automatisch |
+| 2b | als FP: `PATCH /api/v1/teachers/{id}/subjects` `{"klasse_id": k, "vorlage": "fachlehrperson", "faecher": [...]}` | Fächer, keine Rechte |
 | 2c | Fachklasse: `{"arbeitsgruppe_id": ag, "faecher": [...]}` | |
 | 3 | kommendes SJ: `{"kommend": …}` bzw. `"schuljahr": 1` | |
-| 4 | Lektionen: `POST /klassen/{k}/stundenplan/{tag}/{lektion}` | |
+| 4 | Lektionen: `POST /api/v1/classes/{k}/timetable/{day}/{lektion}` | |
 
 ---
 
@@ -185,9 +185,9 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Aufruf |
 |---|---|
-| 1 | `GET /lehrpersonen/{id}/einsatz` |
-| 2 | Nachfolge in der alten Klasse: `POST /lehrpersonen/{id}/ersetzen` `{"neu_id": <nachfolge>, "klassen_ids": [<alt>]}` |
-| 3 | Neue Klasse: `PUT /klassen/{neu}/klassenlehrpersonen` + `PATCH /lehrpersonen/{id}/faecher` + Stundenplan |
+| 1 | `GET /api/v1/teachers/{id}/assignment` |
+| 2 | Nachfolge in der alten Klasse: `POST /api/v1/teachers/{id}/replace` `{"neu_id": <nachfolge>, "klassen_ids": [<alt>]}` |
+| 3 | Neue Klasse: `PUT /api/v1/classes/{neu}/class-teachers` + `PATCH /api/v1/teachers/{id}/subjects` + Stundenplan |
 | 4 | Zum SJ-Wechsel: `{"kommend": …}` und `"schuljahr": 1` |
 
 ---
@@ -198,14 +198,14 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Aufruf | Erwartung |
 |---|---|---|
-| 1 | `POST /schueler` `{nachname, vorname, geschlecht, schulhaus, felder: {geburtstag, eintritt: X, …}}` | ID |
-| 2a | `POST /schueler/{id}/klasse` `{"klasse_id": k, "stichtag": X}` | Transfer ab X |
+| 1 | `POST /api/v1/students` `{nachname, vorname, geschlecht, schulhaus, felder: {geburtstag, eintritt: X, …}}` | ID |
+| 2a | `POST /api/v1/students/{id}/class` `{"klasse_id": k, "stichtag": X}` | Transfer ab X |
 | 2b | Start kommendes SJ: `{"klasse_id": k, "schuljahr": 1}` | |
-| 3 | `POST /schueler/{id}/bezugspersonen` `{"nachname", "vorname", "geschlecht": "w", "sorgerecht": "sorgeberechtigt", "felder": {…}}` | Mutter; `409` mit Liste, wenn es sie schon gibt |
+| 3 | `POST /api/v1/students/{id}/guardians` `{"nachname", "vorname", "geschlecht": "w", "sorgerecht": "sorgeberechtigt", "felder": {…}}` | Mutter; `409` mit Liste, wenn es sie schon gibt |
 | 3b | bei `409` / Geschwister: `{"person_id": <id>, "sorgerecht": …}` | bestehende Person verknüpft (F-06) |
 | 4 | Vater analog, z. B. `"sorgerecht": "informationsberechtigt"` | |
-| 5 | `GET /schueler/{id}/bezugspersonen` | Funktion, Sorgerecht |
-| 6 | Arbeitsgruppen `POST /schueler/{id}/arbeitsgruppen` | |
+| 5 | `GET /api/v1/students/{id}/guardians` | Funktion, Sorgerecht |
+| 6 | Arbeitsgruppen `POST /api/v1/students/{id}/working-groups` | |
 
 - **Live geprüft 15.11.2026:** Verknüpfen (TEST TEST ↔ SuS SuS), Sorgerecht ändern, Verknüpfung entfernen – alle Escola-Aufrufe ✔️.
 
@@ -217,10 +217,10 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Aufruf |
 |---|---|
-| 1 | `GET /schueler/{id}/klasse/optionen` |
-| 2 | `POST /schueler/{id}/klasse` `{"klasse_id": neu, "stichtag": X}` bzw. `"schuljahr": 1` |
+| 1 | `GET /api/v1/students/{id}/class/options` |
+| 2 | `POST /api/v1/students/{id}/class` `{"klasse_id": neu, "stichtag": X}` bzw. `"schuljahr": 1` |
 | 3 | Arbeitsgruppen anpassen |
-| 4 | Kontrolle `GET /schueler?klasse_id=neu` |
+| 4 | Kontrolle `GET /api/v1/students?klasse_id=neu` |
 
 - **Testlauf:** SuS SuS (650) von H_A1a (92) nach TEST_A1a (120) und zurück.
 
@@ -232,8 +232,8 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Wann | Aufruf |
 |---|---|---|
-| 1 | sofort | `POST /schueler/{id}/austritt` `{"datum": X, "wegzugsdatum": …, "wegzugsgemeinde": …}` – Escola deaktiviert selbst |
-| 2 | Stichtag | `POST /schueler/{id}/eltern/deaktivieren?probelauf=true`, dann ohne Probelauf (F-07) |
+| 1 | sofort | `POST /api/v1/students/{id}/departure` `{"datum": X, "wegzugsdatum": …, "wegzugsgemeinde": …}` – Escola deaktiviert selbst |
+| 2 | Stichtag | `POST /api/v1/students/{id}/parents/deactivate?probelauf=true`, dann ohne Probelauf (F-07) |
 | 3 | optional | Arbeitsgruppen entfernen |
 | 4 | Korrektur | `{"datum": ""}` |
 
@@ -245,9 +245,9 @@ Alle Fragen F-01 bis F-09 am 15.11.2026 beantwortet (siehe Entscheidungen).
 
 | Schritt | Aufruf |
 |---|---|
-| 1 | `GET /schueler/{id}/bezugspersonen` – `gleiche_adresse` |
-| 2a | eigene Adresse: `PATCH /schueler/{id}` `{"felder": {"strasse", "private_town_id", "private_civil_commune_federal_statistical_office_code"}}` |
-| 2b | Adresse der Bezugsperson: `PATCH /personen/{bezugsperson_id}` (gleiche Felder) |
+| 1 | `GET /api/v1/students/{id}/guardians` – `gleiche_adresse` |
+| 2a | eigene Adresse: `PATCH /api/v1/students/{id}` `{"felder": {"strasse", "private_town_id", "private_civil_commune_federal_statistical_office_code"}}` |
+| 2b | Adresse der Bezugsperson: `PATCH /api/v1/persons/{bezugsperson_id}` (gleiche Felder) |
 | 3 | Zuzug: `arrival_timestamp`, `arrival_municipality_name` |
 | 4 | Wegzug aus der Gemeinde → WF-09 |
 
@@ -266,12 +266,12 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 | Schritt | Wer | Aufruf |
 |---|---|---|
 | 1 | IDA/CONNECT | Datenlieferung einlesen, aufbereiten (Migration aus CMI: `cmi2escola.py`, ein Blatt pro Klasse) |
-| 2 | Wrapper | `POST /import/pruefen` `{"personen": [{nachname, vorname, geschlecht, art, schulhaus}]}` → `neu` / `moegliche_duplikate` / `fehler`, legt nichts an |
+| 2 | Wrapper | `POST /api/v1/import/validate` `{"personen": [{nachname, vorname, geschlecht, art, schulhaus}]}` → `neu` / `moegliche_duplikate` / `fehler`, legt nichts an |
 | 3 | IDA/CONNECT | Importdatei erzeugen (Excel, Kopfzeile = Escola-Feldnamen; Berechtigung als „EB“/„IB“/„Keine“, Ja/Nein als „ja“/„nein“; Werte wie im Escola-Export) |
 | 4 | Escola-Import | pro Klasse: „Schüler:innen (Klassen)“ → Klasse → Import → einfügen → Zuordnung prüfen → importieren; SuS ohne Klasse über „Zukünftige Schüler:innen“; Personal in Batches bis 200 |
-| 5 | Wrapper | `POST /klassen/{id}/klassenbeginn?probelauf=true`, dann ohne Probelauf – Klassenbeginn 1.8. bzw. Eintritt (L19) |
-| 6 | Wrapper | nur noch für Korrekturen: Berechtigung mit `PATCH /schueler/{id}/bezugspersonen/{beziehung_id}` (der Import übernimmt sie seit 27.11.2026) |
-| 7 | Wrapper | Kontrolle `GET /klassenlisten`, `GET /klassen/{id}/eltern`, `GET /schueler?ohne_klasse=true` |
+| 5 | Wrapper | `POST /api/v1/classes/{id}/class-start?probelauf=true`, dann ohne Probelauf – Klassenbeginn 1.8. bzw. Eintritt (L19) |
+| 6 | Wrapper | nur noch für Korrekturen: Berechtigung mit `PATCH /api/v1/students/{id}/guardians/{relation_id}` (der Import übernimmt sie seit 27.11.2026) |
+| 7 | Wrapper | Kontrolle `GET /api/v1/class-lists`, `GET /api/v1/classes/{id}/parents`, `GET /api/v1/students?ohne_klasse=true` |
 
 - **Live geprüft 24.11.2026** (Testklasse TEST_A1a, erfundene Testpersonen, danach gelöscht): Klassenimport mit
   SuS und 2 Vertretern ✔️ ohne „Vertreter 1 Abteilung (Firma)“, ❌ mit ihr (Escola-Fehler, gemeldet, behoben 27.11.2026); Klassenbeginn
@@ -293,8 +293,8 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 
 | Schritt | Aufruf |
 |---|---|
-| 1 | Einteilung im Escola-Tool (SL) bzw. einzeln `POST /schueler/{id}/klasse` `{"klasse_id": k, "schuljahr": 1}` |
-| 2 | Kontrolle `GET /klassenlisten?schuljahr=1` (CSV) und `GET /schueler?ohne_klasse=true` (wer fehlt noch) |
+| 1 | Einteilung im Escola-Tool (SL) bzw. einzeln `POST /api/v1/students/{id}/class` `{"klasse_id": k, "schuljahr": 1}` |
+| 2 | Kontrolle `GET /api/v1/class-lists?schuljahr=1` (CSV) und `GET /api/v1/students?ohne_klasse=true` (wer fehlt noch) |
 
 ### WF-14: App-Zugang für Eltern, Nachfassen
 
@@ -303,19 +303,19 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 
 | Schritt | Aufruf |
 |---|---|
-| 1 | `GET /klassen/{id}/eltern?schuljahr=1` – Bezugspersonen je Kind, Kinder ohne Eltern fallen auf |
+| 1 | `GET /api/v1/classes/{id}/parents?schuljahr=1` – Bezugspersonen je Kind, Kinder ohne Eltern fallen auf |
 | 2 | Zugänge versenden (L12 bzw. IDA/CONNECT, Smart Send) |
 | 3 | Aktivierungsstatus lesen, Liste säumiger Eltern (L12) |
 
 ### WF-15: Zuteilungsbrief, Rekurs, Zuteilung definitiv
 
 - **Ziel:** Brief per Escola, Eltern sehen nur Klasse und KLP; Rekurs über die App oder unsere Plattform; nach Rekursfrist und Umteilungen definitiv, danach sehen Eltern ggf. die Mitschüler:innen.
-- **Status:** ⚠️ – Umteilung ✅ (`POST /schueler/{id}/klasse`, WF-08); Brief versenden (L13); Sichtbarkeit (L15); Rekurs: IDA/CONNECT.
+- **Status:** ⚠️ – Umteilung ✅ (`POST /api/v1/students/{id}/class`, WF-08); Brief versenden (L13); Sichtbarkeit (L15); Rekurs: IDA/CONNECT.
 
 ### WF-16: Stundenpläne aus dem Stundenplaner einspielen
 
 - **Ziel:** Finaler Stundenplan als Export aus dem Stundenplaner nach Escola; ab dann sichtbar für Eltern.
-- **Status:** ⚠️ – Einzelschreiben ✅; Abgleich ✅ `POST /klassen/{id}/stundenplan/abgleich` `{eintraege: [{tag, lektion_id, fach_id, raum_ids?, lehrperson_ids?}], loeschen}` – Standard Probelauf, Fehler (Fach nicht zugeteilt) → nichts geschrieben. Offen: Exportformat des Stundenplaners → IDA/CONNECT wandelt um; Live-Test mit TEST_A1a.
+- **Status:** ⚠️ – Einzelschreiben ✅; Abgleich ✅ `POST /api/v1/classes/{id}/timetable/matching` `{eintraege: [{tag, lektion_id, fach_id, raum_ids?, lehrperson_ids?}], loeschen}` – Standard Probelauf, Fehler (Fach nicht zugeteilt) → nichts geschrieben. Offen: Exportformat des Stundenplaners → IDA/CONNECT wandelt um; Live-Test mit TEST_A1a.
 
 ### WF-17: ICT – Klassenlisten, Zugänge, Geräte, Nutzungsvereinbarung
 
@@ -324,7 +324,7 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 
 | Schritt | Wer | Aufruf |
 |---|---|---|
-| 1 | Wrapper | `GET /klassenlisten?format=csv` |
+| 1 | Wrapper | `GET /api/v1/class-lists?format=csv` |
 | 2 | IDA/CONNECT | Zugänge Entra/ASM, Erstanmeldung Gerät, Inventar |
 | 3 | Wrapper | Klassenliste/Login-Blatt ins Dossier (L11) |
 | 4 | Wrapper | Nutzungsvereinbarung senden, Rücklauf lesen (L13) |
@@ -332,7 +332,7 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 ### WF-18: Arzt- und Zahnarztkontrollen
 
 - **Ziel:** Gutscheine einmal jährlich bzw. einmal im Sekundarschulzyklus per Escola; Rückmeldungen der Ärzt:innen über unsere Plattform ins Dossier, Erhalt markieren; Liste der offenen für die Fachstelle.
-- **Status:** ❌/⚠️ – Gutscheine senden (L13), Rückmeldung ablegen (L11); Liste der offenen ✅ über `GET /klassen/{id}/felder?namen=<feld>&nur_leer=true`, sobald das Feld in Escola existiert (L16).
+- **Status:** ❌/⚠️ – Gutscheine senden (L13), Rückmeldung ablegen (L11); Liste der offenen ✅ über `GET /api/v1/classes/{id}/fields?namen=<feld>&nur_leer=true`, sobald das Feld in Escola existiert (L16).
 
 ### WF-19: Prüfungen mit Note an Eltern
 
@@ -342,7 +342,7 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 ### WF-20: Überführung nach CMI
 
 - **Ziel:** Zentrales Dossier und Archiv in CMI. Überführt werden Stammdaten/Klassenzuteilung (Mutationen), Absenzen/Verhalten/Prüfungsresultate (Einzeldatensätze oder mindestens PDF pro SJ), Dokumente des Dossiers (täglich, mindestens Semesterende, v. a. Zeugnisse), Schuljahresdossier (Absenzen, Zeugnisse, Klassenlisten als PDF).
-- **Status:** ⚠️ – Stammdaten ✅ (`/schueler`, `/klassenlisten`, `/schueler/{id}/bezugspersonen`); L17, L11; CMI-Seite: CMI-API (`apis/cmi`, #23) bzw. IDA/CONNECT.
+- **Status:** ⚠️ – Stammdaten ✅ (`/api/v1/students`, `/api/v1/class-lists`, `/api/v1/students/{id}/guardians`); L17, L11; CMI-Seite: CMI-API (`apis/cmi`, #23) bzw. IDA/CONNECT.
 
 ---
 
@@ -368,10 +368,10 @@ Sitzung im Browser. Nur Testobjekte; Endstand jeweils gleich Anfang.
 
 | Nr | Ablauf | Ergebnis |
 |---|---|---|
-| L14 / #6 | TEST TEST (649) Deutsch + Mathematik in TEST_A1a zugeteilt (`PATCH /lehrpersonen/649/faecher`) → Abgleich Soll Mo L1 D, Mo L2 M im Probelauf (Plan: 1 neu, 1 unverändert – Mo L1 D bestand schon) → ausgeführt → Zellen gelesen (Ist = Soll) → zweiter Probelauf: nichts zu tun → Aufräumen mit Soll nur D und `loeschen` (M gelöscht) → Fächer entfernt | ✔️ |
-| L7 / #12 | `POST /schueler/650/bezugspersonen` neu «TEST Bezugsperson» (Mutter, informationsberechtigt, nicht abholberechtigt) → gelesen → `PATCH …/bezugspersonen/50` sorgeberechtigt → `DELETE …/bezugspersonen/50` → 650 ohne Bezugsperson; Testperson danach in Escola gelöscht | ✔️ |
-| L9 / #14 | zweite Test-Lehrperson «TEST Zweite» (`POST /personen`, Rolle lehrperson) → beide Deutsch in TEST_A1a → Eintrag Mo L3 mit `lehrperson_ids [649]` → umgeschaltet auf `[738]` → auf `[649, 738]` → Eintrag gelöscht, Fächer entfernt, Testperson gelöscht | ✔️ |
-| WF-01 / #15 | Probelauf «TEST Workflow» (Plan, Schulmail `workflow.test@…`; falsche AHV → 400) → `POST /mitarbeitende` (739: Rolle 13, Eintritt, AHV, Schulmail, `vollstaendig`) → gleiche AHV nochmals → 409. Vorprüfung liest alle aktiven und inaktiven Personen und dauert mehrere Minuten (1.19.6: nur noch einmal) | ✔️ |
+| L14 / #6 | TEST TEST (649) Deutsch + Mathematik in TEST_A1a zugeteilt (`PATCH /api/v1/teachers/649/subjects`) → Abgleich Soll Mo L1 D, Mo L2 M im Probelauf (Plan: 1 neu, 1 unverändert – Mo L1 D bestand schon) → ausgeführt → Zellen gelesen (Ist = Soll) → zweiter Probelauf: nichts zu tun → Aufräumen mit Soll nur D und `loeschen` (M gelöscht) → Fächer entfernt | ✔️ |
+| L7 / #12 | `POST /api/v1/students/650/guardians` neu «TEST Bezugsperson» (Mutter, informationsberechtigt, nicht abholberechtigt) → gelesen → `PATCH …/bezugspersonen/50` sorgeberechtigt → `DELETE …/bezugspersonen/50` → 650 ohne Bezugsperson; Testperson danach in Escola gelöscht | ✔️ |
+| L9 / #14 | zweite Test-Lehrperson «TEST Zweite» (`POST /api/v1/persons`, Rolle lehrperson) → beide Deutsch in TEST_A1a → Eintrag Mo L3 mit `lehrperson_ids [649]` → umgeschaltet auf `[738]` → auf `[649, 738]` → Eintrag gelöscht, Fächer entfernt, Testperson gelöscht | ✔️ |
+| WF-01 / #15 | Probelauf «TEST Workflow» (Plan, Schulmail `workflow.test@…`; falsche AHV → 400) → `POST /api/v1/employees` (739: Rolle 13, Eintritt, AHV, Schulmail, `vollstaendig`) → gleiche AHV nochmals → 409. Vorprüfung liest alle aktiven und inaktiven Personen und dauert mehrere Minuten (1.19.6: nur noch einmal) | ✔️ |
 | WF-02 / #15 | 649: Austritt 31.07.2027 gesetzt → `rollen/ausgetreten` → 409 «Rolle „Ausgetreten“ fehlt» (nichts geändert) → fristlos (`sofort_deaktivieren`) → inaktiv → aktivieren → Austritt leeren. | ✔️ |
 | WF-02 / #71 | Rolle «Ausgetreten» (42) angelegt; 649: `rollen/ausgetreten` Probelauf → ausgeführt (nur noch 42) → zurück (13). `austritt` mit `rollen_ausgetreten: true` → Datum + Rolle 42 → Austritt leeren, Rolle 13 zurück | ✔️ |
 | WF-03 / #15 | 739 als KLP TEST_A1a (aktuell + kommend), Deutsch SJ 0 und SJ 1 (`vorlage` fachlehrperson; als KLP mit KLR/SpM/Abs), Fachklasse AG 3, Lektion Di L3 → `einsatz` zeigt alles | ✔️ |
@@ -379,8 +379,8 @@ Sitzung im Browser. Nur Testobjekte; Endstand jeweils gleich Anfang.
 | WF-06 / #15 | `ersetzen` 739 → 649 (`klassen_ids [120]`): Probelauf = Ausführung; Fach, KLP-Platz aktuell und Lektion übernommen. Kommendes SJ (KLP, Fächer) bleibt bei der bisherigen LP → separat (`kommend`, `schuljahr: 1`) | ✔️ |
 | WF-04 / #15 | ohne Nachfolge: KLP-Plätze und Fächer (Klasse, kommendes SJ, Arbeitsgruppe) geleert → `einsatz` 739 leer; Ausgangslage TEST_A1a wiederhergestellt (kommende KLP 576) | ✔️ |
 | WF-07 / #15 | «TEST Schuelerin» (740) ohne Klasse angelegt (500 trotz Anlegen → 1.19.7) → Transfer TEST_A1a heute und kommendes SJ (Schullaufbahn bestätigt) → neue Mutter (741) → gleiche Mutter nochmals → 409 mit 741 → 649 als Vater verknüpft → AG 3 ein/aus (1.19.8/1.19.9) → Vater-Verknüpfung entfernt | ✔️ |
-| WF-08 / #15 | 650 H_A1a → TEST_A1a (Transfer heute), AG 3 dazu, Kontrolle `GET /schueler?klasse_id=120` → AG weg, zurück nach H_A1a | ✔️ |
+| WF-08 / #15 | 650 H_A1a → TEST_A1a (Transfer heute), AG 3 dazu, Kontrolle `GET /api/v1/students?klasse_id=120` → AG weg, zurück nach H_A1a | ✔️ |
 | WF-09 / #15 | 740: Austritt 09.07.2027 mit Wegzug → Probelauf «Eltern deaktivieren» (Mutter ja, 649 nein – auch Lehrperson) → Austritt zurück (`datum: ""` leert den Wegzug **nicht**, nur mit `wegzugsdatum: ""`, `wegzugsgemeinde: ""`) → Mutter deaktiviert und wieder aktiviert | ✔️ |
 | WF-10 / #15 | 740: Strasse, Zuzugsdatum, Zuzugsgemeinde geschrieben und zurück. Bei `gleiche_adresse` schreibt Escola die Strasse der SuS in die gemeinsame Adresse mit der Mutter (Label «Daten von Mutter …») | ✔️ |
 
-**Gefunden und behoben im Testlauf #15:** Arbeitsgruppen einer SuS in frischer Sitzung (1.19.5, 1.19.8, 1.19.9: `application.php initial=1` → `GET assignments.php` → `mode=2&updateStudent=1`), Klassenliste leer, weil Escola den Unterbereich pro Benutzer merkt (1.19.9: immer `sub_k=4`), `POST /schueler` mit Feldern 500 (1.19.7), WF-01 las den Personen-Index doppelt (1.19.6), `/personen/{id}/rollen` 404 nach SuS-Listen (1.19.10).
+**Gefunden und behoben im Testlauf #15:** Arbeitsgruppen einer SuS in frischer Sitzung (1.19.5, 1.19.8, 1.19.9: `application.php initial=1` → `GET assignments.php` → `mode=2&updateStudent=1`), Klassenliste leer, weil Escola den Unterbereich pro Benutzer merkt (1.19.9: immer `sub_k=4`), `POST /api/v1/students` mit Feldern 500 (1.19.7), WF-01 las den Personen-Index doppelt (1.19.6), `/api/v1/persons/{id}/roles` 404 nach SuS-Listen (1.19.10).

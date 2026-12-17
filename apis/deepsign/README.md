@@ -36,17 +36,17 @@ Zugriff: 🔓 lesen · 🔑 nur mit gesetztem API-Key · ✏️ schreibend (`DEE
 
 | Methode | Pfad | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) |
-| POST | `/dokumente` | ✏️ | PDF + Auftrag: Entwurf anlegen, Unterzeichnende mit Feldern, optional starten; Rückbau bei Fehler |
-| GET | `/dokumente` | 🔓 | Übersicht (`?status=draft|in-progress|signed|withdrawn|rejected`, `offset`, `limit`) |
-| GET | `/dokumente/{id}` | 🔓 | Status von Dokument und Unterzeichnenden – ohne E-Mail, ohne `documentUrl`; höchstens alle 15 Min. frisch |
-| GET | `/dokumente/{id}/signiert` | 🔑 | Signiertes PDF (`Cache-Control: no-store`, Prüfsumme `X-Sha256`), nur bei Status «unterschrieben» |
-| POST | `/dokumente/{id}/starten` | ✏️ | Entwurf starten – Deepsign verschickt die Einladungen |
-| POST | `/dokumente/{id}/erinnern` | ✏️ | Einladung erneut senden (alle Offenen oder `?signee_id=`) |
-| POST | `/dokumente/{id}/zurueckziehen` | ✏️ | Laufende Unterschrift zurückziehen (endgültig) |
-| DELETE | `/dokumente/{id}` | ✏️ + `DEEPSIGN_LOESCHEN=1` | Bei Deepsign löschen (laufende zuerst zurückziehen) |
-| POST | `/webhook` | HMAC | Benachrichtigung von Deepsign; prüft `X-DeepSign-Signature-256`, braucht keinen API-Key |
-| GET | `/ereignisse` | 🔓 | Angenommene Webhook-Ereignisse (`?seit=`, `?dokument_id=`), nur im Arbeitsspeicher |
+| GET | `/api/v1/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) |
+| POST | `/api/v1/documents` | ✏️ | PDF + Auftrag: Entwurf anlegen, Unterzeichnende mit Feldern, optional starten; Rückbau bei Fehler |
+| GET | `/api/v1/documents` | 🔓 | Übersicht (`?status=draft|in-progress|signed|withdrawn|rejected`, `offset`, `limit`) |
+| GET | `/api/v1/documents/{id}` | 🔓 | Status von Dokument und Unterzeichnenden – ohne E-Mail, ohne `documentUrl`; höchstens alle 15 Min. frisch |
+| GET | `/api/v1/documents/{id}/signed` | 🔑 | Signiertes PDF (`Cache-Control: no-store`, Prüfsumme `X-Sha256`), nur bei Status «unterschrieben» |
+| POST | `/api/v1/documents/{id}/start` | ✏️ | Entwurf starten – Deepsign verschickt die Einladungen |
+| POST | `/api/v1/documents/{id}/remind` | ✏️ | Einladung erneut senden (alle Offenen oder `?signee_id=`) |
+| POST | `/api/v1/documents/{id}/withdraw` | ✏️ | Laufende Unterschrift zurückziehen (endgültig) |
+| DELETE | `/api/v1/documents/{id}` | ✏️ + `DEEPSIGN_LOESCHEN=1` | Bei Deepsign löschen (laufende zuerst zurückziehen) |
+| POST | `/api/v1/webhook` | HMAC | Benachrichtigung von Deepsign; prüft `X-DeepSign-Signature-256`, braucht keinen API-Key |
+| GET | `/api/v1/events` | 🔓 | Angenommene Webhook-Ereignisse (`?seit=`, `?dokument_id=`), nur im Arbeitsspeicher |
 | GET | `/plugin.json` | 🔓 | Plugin-Beschreibung für Testplattform und Intranet (#42) |
 
 Status deutsch → Deepsign: `entwurf` draft · `zur_unterschrift` in-progress · `unterschrieben` signed ·
@@ -66,7 +66,7 @@ curl -H "X-API-Key: $KEY" -F datei=@formular.pdf -F 'auftrag={
      "position": {"seite": 2, "x": 60, "y": 700, "breite": 180, "hoehe": 50}},
     {"email": "eltern.muster@example.org", "reihenfolge": 2,
      "position": {"seite": 2, "x": 300, "y": 700, "breite": 180, "hoehe": 50}}]}' \
-  "http://127.0.0.1:8083/dokumente?probelauf=true"
+  "http://127.0.0.1:8083/api/v1/documents?probelauf=true"
 # -> {"probelauf": true, "dateiname": "Übertrittsformular Sek Bülach – Ref. 3F2A.pdf", "sha256": "…",
 #     "unterzeichnende": [{"nr": 1, "reihenfolge": 1, "position": true}, …], "aufrufe": [...]}
 ```
@@ -86,10 +86,10 @@ curl -H "X-API-Key: $KEY" -F datei=@formular.pdf -F 'auftrag={
 ### Status und signiertes PDF
 
 ```bash
-curl -H "X-API-Key: $KEY" http://127.0.0.1:8083/dokumente/<id>
+curl -H "X-API-Key: $KEY" http://127.0.0.1:8083/api/v1/documents/<id>
 # -> {"dokument_id": "…", "status": "zur_unterschrift", "unterzeichnende": [{"signee_id": "…", "reihenfolge": 1,
 #     "status": "unterschrieben"}, …], "zwischengespeichert": false, "gelesen": "2026-12-05T08:00:00+00:00"}
-curl -H "X-API-Key: $KEY" -o signiert.pdf -D - http://127.0.0.1:8083/dokumente/<id>/signiert
+curl -H "X-API-Key: $KEY" -o signiert.pdf -D - http://127.0.0.1:8083/api/v1/documents/<id>/signed
 ```
 
 Die `documentUrl` von Deepsign ist ohne Anmeldung abrufbar und etwa eine Minute gültig: die API holt sie frisch,
@@ -116,53 +116,53 @@ Zugriff wie oben; 🗑️ zusätzlich `DEEPSIGN_LOESCHEN=1`, 👤 Personendaten.
 
 | Methode | Pfad | Zugriff | Zweck | Aufruf im Fremdsystem |
 |---|---|---|---|---|
-| GET | `/konto` | 🔓 | Service-Benutzer (wer bin ich, Firmen) | `GET /users/me` (account) |
-| GET | `/benutzer/ich` | 🔓 | DeepSign-Benutzer (Profil, Speicher) | `GET /users/me` |
-| PUT | `/benutzer/ich` | ✏️ | DeepSign-Benutzer ändern (Ort, Zusatztext) | `PUT /users/me` |
-| GET | `/signaturstufen` | 🔓 | Signaturstufen und Rechtsräume | `GET /available-modes` |
-| GET | `/benutzer/ich/identifikation` | 🔓 | Identifikation (MobileID, DeepID) je Stufe | `GET /users/me/available-authority-services` |
-| GET | `/benutzer/ich/siegel` | 🔓 | Siegel der Firma | `GET /users/me/seals` |
-| PUT | `/dokumente/{dokument_id}` | ✏️ | Dokument ändern (nur Entwurf) | `PUT /documents/{dokument_id}` |
-| GET | `/dokumente/{dokument_id}/unterzeichnende/{signeeId}` | 🔓 | Eine unterzeichnende Person | `GET /documents/{dokument_id}/signees/{signeeId}` |
-| PUT | `/dokumente/{dokument_id}/unterzeichnende/{signeeId}` | ✏️ | Unterzeichnende ändern | `PUT /documents/{dokument_id}/signees/{signeeId}` |
-| DELETE | `/dokumente/{dokument_id}/unterzeichnende/{signeeId}` | ✏️🗑️ | Unterzeichnende entfernen | `DELETE /documents/{dokument_id}/signees/{signeeId}` |
-| PUT | `/dokumente/{dokument_id}/gruppen/{signeeGroupId}` | ✏️ | Gruppe: nötige Unterschriften | `PUT /documents/{dokument_id}/signee-groups/{signeeGroupId}` |
-| PUT | `/dokumente/{dokument_id}/gruppen/{signeeGroupId}/dateien/{fileId}/unterschriftsfelder/{signatureSlot}` | ✏️ | Gruppe: Unterschriftsfeld in einer Datei | `PUT /documents/{dokument_id}/signee-groups/{signeeGroupId}/files/{fileId}/signature-slots/{signatureSlot}` |
-| PUT | `/dokumente/{dokument_id}/gruppen/reihenfolge` | ✏️ | Gruppen: Reihenfolge | `PUT /documents/{dokument_id}/signee-groups/order` |
-| GET | `/dokumente/{dokument_id}/unterschrift-reihenfolge` | 🔓 | Reihenfolge (Info) | `GET /documents/{dokument_id}/sign-order` |
-| PUT | `/dokumente/{dokument_id}/unterschrift-reihenfolge` | ✏️ | Reihenfolge festlegen | `PUT /documents/{dokument_id}/sign-order` |
-| DELETE | `/dokumente/{dokument_id}/unterschrift-reihenfolge` | ✏️🗑️ | Reihenfolge aufheben (alle gleichzeitig) | `DELETE /documents/{dokument_id}/sign-order` |
-| PUT | `/dokumente/{dokument_id}/unterschrift-reihenfolge/{signOrderType}` | ✏️ | Absender:in zuerst oder zuletzt | `PUT /documents/{dokument_id}/sign-order/{signOrderType}` |
-| PUT | `/dokumente/{dokument_id}/beobachtende/{observerId}` | ✏️ | Beobachtende ändern | `PUT /documents/{dokument_id}/observers/{observerId}` |
-| DELETE | `/dokumente/{dokument_id}/beobachtende/{observerId}` | ✏️🗑️ | Beobachtende entfernen | `DELETE /documents/{dokument_id}/observers/{observerId}` |
-| GET | `/dokumente/{dokument_id}/dateien/{fileId}` | 🔓 | Eine Datei des Dokuments (Download-Link) | `GET /documents/{dokument_id}/files/{fileId}` |
-| PUT | `/dokumente/{dokument_id}/dateien/{fileId}` | ✏️ | Datei umbenennen | `PUT /documents/{dokument_id}/files/{fileId}` |
-| DELETE | `/dokumente/{dokument_id}/dateien/{fileId}` | ✏️🗑️ | Datei entfernen (Umschlag) | `DELETE /documents/{dokument_id}/files/{fileId}` |
-| PUT | `/dokumente/{dokument_id}/dateien/reihenfolge` | ✏️ | Dateien: Reihenfolge | `PUT /documents/{dokument_id}/files/order` |
-| PUT | `/dokumente/{dokument_id}/anhaenge/{attachmentId}` | ✏️ | Anhang umbenennen | `PUT /documents/{dokument_id}/attachments/{attachmentId}` |
-| DELETE | `/dokumente/{dokument_id}/anhaenge/{attachmentId}` | ✏️🗑️ | Anhang entfernen | `DELETE /documents/{dokument_id}/attachments/{attachmentId}` |
-| PUT | `/dokumente/{dokument_id}/anhaenge/reihenfolge` | ✏️ | Anhänge: Reihenfolge | `PUT /documents/{dokument_id}/attachments/order` |
-| POST | `/benutzer/ich/unterschrift/vorschau` | 🔓 | Vorschau der eigenen Unterschrift | `POST /users/me/signature/preview` |
-| POST | `/benutzer/ich/unterschriftsbild` | ✏️ | Eigene Unterschrift (Bild) hochladen | `POST /users/me/autograph` |
-| DELETE | `/benutzer/ich/unterschriftsbild` | ✏️🗑️ | Eigene Unterschrift (Bild) löschen | `DELETE /users/me/autograph` |
-| POST | `/service/hash/signieren` | ✏️ | Hash unterschreiben (ohne Dokument) | `POST /service/hash/sign` |
-| POST | `/service/hash/versiegeln` | ✏️ | Hash versiegeln | `POST /service/hash/seal` |
-| POST | `/service/datei/signieren` | ✏️ | Datei selbst unterschreiben (Service) | `POST /service/file/sign` |
-| POST | `/service/datei/versiegeln` | ✏️ | Datei versiegeln (Firmensiegel) | `POST /service/file/seal` |
-| POST | `/service/datei/versiegeln/xml` | ✏️ | XML versiegeln (XAdES) | `POST /service/file/seal/xml` |
-| GET | `/dokumente/{dokument_id}/unterzeichnende` | 🔓 | Unterzeichnende eines Dokuments | `GET /documents/{dokument_id}/signees` |
-| POST | `/dokumente/{dokument_id}/unterzeichnende` | ✏️ | Unterzeichnende hinzufügen | `POST /documents/{dokument_id}/signees` |
-| POST | `/dokumente/{dokument_id}/beobachtende` | ✏️ | Beobachtende hinzufügen | `POST /documents/{dokument_id}/observers` |
-| POST | `/dokumente/{dokument_id}/dateien` | ✏️ | Datei hinzufügen (Umschlag) | `POST /documents/{dokument_id}/files` |
-| POST | `/dokumente/{dokument_id}/bearbeiten-link` | ✏️ | Link zum Bearbeiten in DeepSign (5 Minuten) | `POST /documents/{dokument_id}/document-access-url` |
-| GET | `/dokumente/{dokument_id}/anhaenge` | 🔓 | Anhänge eines Dokuments | `GET /documents/{dokument_id}/attachments` |
-| POST | `/dokumente/{dokument_id}/anhaenge` | ✏️ | Anhang hinzufügen | `POST /documents/{dokument_id}/attachments` |
-| POST | `/dokumente/datei/felder-pruefen` | 🔓 | PDF auf Unterschriftsfelder prüfen | `POST /documents/file/scan-predefined` |
-| POST | `/dokumente/aus-deepbox` | ✏️ | Dokument aus DeepBox übernehmen | `POST /documents/deepbox` |
-| GET | `/service/hash/{hashKey}/status` | 🔓 | Hash: Status | `GET /service/hash/{hashKey}/status` |
-| GET | `/service/datei/{fileKey}/status` | 🔓 | Datei-Unterschrift: Status | `GET /service/file/{fileKey}/status` |
-| GET | `/service/datei/{fileKey}/herunterladen` | 🔓 | Unterschriebene Datei herunterladen (Service) | `GET /service/file/{fileKey}/download` |
-| GET | `/dokumente/{dokument_id}/anhaenge/{attachmentId}/download-link` | 🔓 | Anhang: Download-Link | `GET /documents/{dokument_id}/attachments/{attachmentId}/download-url` |
+| GET | `/api/v1/account` | 🔓 | Service-Benutzer (wer bin ich, Firmen) | `GET /users/me` (account) |
+| GET | `/api/v1/users/me` | 🔓 | DeepSign-Benutzer (Profil, Speicher) | `GET /users/me` |
+| PUT | `/api/v1/users/me` | ✏️ | DeepSign-Benutzer ändern (Ort, Zusatztext) | `PUT /users/me` |
+| GET | `/api/v1/signature-levels` | 🔓 | Signaturstufen und Rechtsräume | `GET /available-modes` |
+| GET | `/api/v1/users/me/identification` | 🔓 | Identifikation (MobileID, DeepID) je Stufe | `GET /users/me/available-authority-services` |
+| GET | `/api/v1/users/me/seal` | 🔓 | Siegel der Firma | `GET /users/me/seals` |
+| PUT | `/api/v1/documents/{document_id}` | ✏️ | Dokument ändern (nur Entwurf) | `PUT /documents/{dokument_id}` |
+| GET | `/api/v1/documents/{document_id}/signees/{signeeId}` | 🔓 | Eine unterzeichnende Person | `GET /documents/{dokument_id}/signees/{signeeId}` |
+| PUT | `/api/v1/documents/{document_id}/signees/{signeeId}` | ✏️ | Unterzeichnende ändern | `PUT /documents/{dokument_id}/signees/{signeeId}` |
+| DELETE | `/api/v1/documents/{document_id}/signees/{signeeId}` | ✏️🗑️ | Unterzeichnende entfernen | `DELETE /documents/{dokument_id}/signees/{signeeId}` |
+| PUT | `/api/v1/documents/{document_id}/groups/{signeeGroupId}` | ✏️ | Gruppe: nötige Unterschriften | `PUT /documents/{dokument_id}/signee-groups/{signeeGroupId}` |
+| PUT | `/api/v1/documents/{document_id}/groups/{signeeGroupId}/files/{fileId}/signature-fields/{signatureSlot}` | ✏️ | Gruppe: Unterschriftsfeld in einer Datei | `PUT /documents/{dokument_id}/signee-groups/{signeeGroupId}/files/{fileId}/signature-slots/{signatureSlot}` |
+| PUT | `/api/v1/documents/{document_id}/groups/order` | ✏️ | Gruppen: Reihenfolge | `PUT /documents/{dokument_id}/signee-groups/order` |
+| GET | `/api/v1/documents/{document_id}/signing-order` | 🔓 | Reihenfolge (Info) | `GET /documents/{dokument_id}/sign-order` |
+| PUT | `/api/v1/documents/{document_id}/signing-order` | ✏️ | Reihenfolge festlegen | `PUT /documents/{dokument_id}/sign-order` |
+| DELETE | `/api/v1/documents/{document_id}/signing-order` | ✏️🗑️ | Reihenfolge aufheben (alle gleichzeitig) | `DELETE /documents/{dokument_id}/sign-order` |
+| PUT | `/api/v1/documents/{document_id}/signing-order/{signOrderType}` | ✏️ | Absender:in zuerst oder zuletzt | `PUT /documents/{dokument_id}/sign-order/{signOrderType}` |
+| PUT | `/api/v1/documents/{document_id}/observers/{observerId}` | ✏️ | Beobachtende ändern | `PUT /documents/{dokument_id}/observers/{observerId}` |
+| DELETE | `/api/v1/documents/{document_id}/observers/{observerId}` | ✏️🗑️ | Beobachtende entfernen | `DELETE /documents/{dokument_id}/observers/{observerId}` |
+| GET | `/api/v1/documents/{document_id}/files/{fileId}` | 🔓 | Eine Datei des Dokuments (Download-Link) | `GET /documents/{dokument_id}/files/{fileId}` |
+| PUT | `/api/v1/documents/{document_id}/files/{fileId}` | ✏️ | Datei umbenennen | `PUT /documents/{dokument_id}/files/{fileId}` |
+| DELETE | `/api/v1/documents/{document_id}/files/{fileId}` | ✏️🗑️ | Datei entfernen (Umschlag) | `DELETE /documents/{dokument_id}/files/{fileId}` |
+| PUT | `/api/v1/documents/{document_id}/files/order` | ✏️ | Dateien: Reihenfolge | `PUT /documents/{dokument_id}/files/order` |
+| PUT | `/api/v1/documents/{document_id}/attachments/{attachmentId}` | ✏️ | Anhang umbenennen | `PUT /documents/{dokument_id}/attachments/{attachmentId}` |
+| DELETE | `/api/v1/documents/{document_id}/attachments/{attachmentId}` | ✏️🗑️ | Anhang entfernen | `DELETE /documents/{dokument_id}/attachments/{attachmentId}` |
+| PUT | `/api/v1/documents/{document_id}/attachments/order` | ✏️ | Anhänge: Reihenfolge | `PUT /documents/{dokument_id}/attachments/order` |
+| POST | `/api/v1/users/me/signature/preview` | 🔓 | Vorschau der eigenen Unterschrift | `POST /users/me/signature/preview` |
+| POST | `/api/v1/users/me/signature-image` | ✏️ | Eigene Unterschrift (Bild) hochladen | `POST /users/me/autograph` |
+| DELETE | `/api/v1/users/me/signature-image` | ✏️🗑️ | Eigene Unterschrift (Bild) löschen | `DELETE /users/me/autograph` |
+| POST | `/api/v1/service/hash/sign` | ✏️ | Hash unterschreiben (ohne Dokument) | `POST /service/hash/sign` |
+| POST | `/api/v1/service/hash/seal` | ✏️ | Hash versiegeln | `POST /service/hash/seal` |
+| POST | `/api/v1/service/file/sign` | ✏️ | Datei selbst unterschreiben (Service) | `POST /service/file/sign` |
+| POST | `/api/v1/service/file/seal` | ✏️ | Datei versiegeln (Firmensiegel) | `POST /service/file/seal` |
+| POST | `/api/v1/service/file/seal/xml` | ✏️ | XML versiegeln (XAdES) | `POST /service/file/seal/xml` |
+| GET | `/api/v1/documents/{document_id}/signees` | 🔓 | Unterzeichnende eines Dokuments | `GET /documents/{dokument_id}/signees` |
+| POST | `/api/v1/documents/{document_id}/signees` | ✏️ | Unterzeichnende hinzufügen | `POST /documents/{dokument_id}/signees` |
+| POST | `/api/v1/documents/{document_id}/observers` | ✏️ | Beobachtende hinzufügen | `POST /documents/{dokument_id}/observers` |
+| POST | `/api/v1/documents/{document_id}/files` | ✏️ | Datei hinzufügen (Umschlag) | `POST /documents/{dokument_id}/files` |
+| POST | `/api/v1/documents/{document_id}/edit-link` | ✏️ | Link zum Bearbeiten in DeepSign (5 Minuten) | `POST /documents/{dokument_id}/document-access-url` |
+| GET | `/api/v1/documents/{document_id}/attachments` | 🔓 | Anhänge eines Dokuments | `GET /documents/{dokument_id}/attachments` |
+| POST | `/api/v1/documents/{document_id}/attachments` | ✏️ | Anhang hinzufügen | `POST /documents/{dokument_id}/attachments` |
+| POST | `/api/v1/documents/file/validate-fields` | 🔓 | PDF auf Unterschriftsfelder prüfen | `POST /documents/file/scan-predefined` |
+| POST | `/api/v1/documents/from-deepbox` | ✏️ | Dokument aus DeepBox übernehmen | `POST /documents/deepbox` |
+| GET | `/api/v1/service/hash/{hashKey}/status` | 🔓 | Hash: Status | `GET /service/hash/{hashKey}/status` |
+| GET | `/api/v1/service/file/{fileKey}/status` | 🔓 | Datei-Unterschrift: Status | `GET /service/file/{fileKey}/status` |
+| GET | `/api/v1/service/file/{fileKey}/download` | 🔓 | Unterschriebene Datei herunterladen (Service) | `GET /service/file/{fileKey}/download` |
+| GET | `/api/v1/documents/{document_id}/attachments/{attachmentId}/download-link` | 🔓 | Anhang: Download-Link | `GET /documents/{dokument_id}/attachments/{attachmentId}/download-url` |
 
 ## Konfiguration
 
@@ -241,5 +241,6 @@ Quelle: <https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html> (abgerufe
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.3.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 58 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
 | 0.2.0 | 2026-12-11 | Alle übrigen Endpunkte des Intranet-Plugins 0.8.2 als direkte Endpunkte (47, #228); Tests gegen nachgebautes Deepsign, nicht live |
 | 0.1.0 | 2026-12-05 | Neue API nach öffentlicher Doku: Dokument anlegen (Unterzeichnende, Felder, Rückbau), starten, Status mit 15-Minuten-Zwischenspeicher, signiertes PDF, erinnern, zurückziehen, löschen (`DEEPSIGN_LOESCHEN`), Webhook mit HMAC; Plugin-Beschreibung (#42); Tests gegen nachgebautes Deepsign, nicht live |

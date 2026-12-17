@@ -8,7 +8,7 @@ maschinenlesbar [`felder/api.json`](felder/api.json), [`felder/export.json`](fel
 
 | Quelle | Anzahl | Wie erhoben |
 |---|---|---|
-| **API** (Reiter einer Person) | **100** Felder: 75 bei SuS, 82 bei Lehrpersonen, 57 bei beiden; 80 über `PATCH` schreibbar | `GET /schueler/650?optionen=true`, `GET /personen/649?optionen=true` |
+| **API** (Reiter einer Person) | **100** Felder: 75 bei SuS, 82 bei Lehrpersonen, 57 bei beiden; 80 über `PATCH` schreibbar | `GET /api/v1/students/650?optionen=true`, `GET /api/v1/persons/649?optionen=true` |
 | **Import** «Schüler:innen (Klassen)» | **150** Zielfelder (+ «nicht importieren»), davon 68 für Vertreter 1/2 | Spaltenzuordnung, Klasse TEST_A1a (abgebrochen, nichts importiert) |
 | **Export** Konfigurierbare Liste | **227** Felder (+ «leeres Feld»), darunter Mutter, Vater, 25 Felder «Bezugsperson (dynamisch)» (wählbar als 1.–10. Bezugsperson bzw. 1.–3. Mutter/Vater/Vormund …), Klassenlehrpersonen | Spaltenauswahl aus «Schüler:innen (Klassen)» **mit einer Klasse, die SuS enthält** (H_A1a). Aus einer leeren Klasse zeigt Escola nur 92 Felder ohne Bezugspersonen. Vorlagen: «ALLES_DEV_BP» (252 Spalten: alle 227, die 25 dynamischen mit 1. Bezugsperson, dazu dieselben 25 mit 2. Bezugsperson), «MINIMAL» (Name, Vorname) |
 
@@ -16,8 +16,8 @@ Nicht enthalten: Reiter **Gesundheit & Ernährung** über die API (nur mit `ESCO
 seine 22 Felder kennt man aus dem Import (unten). Zusammen sind es rund **125 speicherbare Felder pro Person**.
 Escola blendet Felder je nach Konfiguration ein oder aus – bei Änderungen in Escola diese Liste neu erheben.
 
-**Spalten:** SuS / LP = kommt bei Schüler:innen bzw. Lehrpersonen vor · API = ✏️ über `PATCH /schueler/{id}` bzw.
-`/personen/{id}` schreibbar, 🔒 gesperrt (ggf. eigener Endpunkt) · Import / Export = Spaltenname in Escola, – = nicht vorhanden.
+**Spalten:** SuS / LP = kommt bei Schüler:innen bzw. Lehrpersonen vor · API = ✏️ über `PATCH /api/v1/students/{id}` bzw.
+`/api/v1/persons/{id}` schreibbar, 🔒 gesperrt (ggf. eigener Endpunkt) · Import / Export = Spaltenname in Escola, – = nicht vorhanden.
 «(Freitext)» = Ergänzungsfeld zu einem Auswahlfeld, wenn der Wert nicht in der Liste steht.
 
 ## 1. Felder einer Person (API)
@@ -75,7 +75,7 @@ Escola blendet Felder je nach Konfiguration ein oder aus – bei Änderungen in 
 | Aufenthaltsbewilligung gültig bis | `residence_permit_valid_until` | datum | ✓ | ✓ | ✏️ | Aufenthaltsbewilligung gültig bis | Aufenthaltsbewilligung gültig bis |
 | Religion | `religion` | text | ✓ | ✓ | ✏️ | Religion | Religion |
 | Konfession | `konfession` | text | ✓ | ✓ | ✏️ | Konfession | Konfession |
-| AHV-Nummer | `ahv` | text | ✓ | ✓ | 🔒 `PUT /personen/{id}/ahv` | AHV-Nummer | AHV-Nummer |
+| AHV-Nummer | `ahv` | text | ✓ | ✓ | 🔒 `PUT /api/v1/persons/{id}/ahv` | AHV-Nummer | AHV-Nummer |
 | Zivilstand | `civil_status` | auswahl |  | ✓ | ✏️ | Zivilstand | – |
 | Zivilstandsdatum | `civil_status_date` | datum |  | ✓ | ✏️ | Zivilstandsdatum | – |
 | Funktion | `funktion` | text |  | ✓ | ✏️ | – | Funktion |
@@ -140,7 +140,7 @@ Escola blendet Felder je nach Konfiguration ein oder aus – bei Änderungen in 
 | Telefon 2 (Geschäft) | `telefon_g_2` | text |  | ✓ | ✏️ | – | – |
 | Telefon mobil (Geschäft) | `natel_g` | text |  | ✓ | ✏️ | – | Mobiltelefon Geschäft |
 | Fax (Geschäft) | `fax_g` | text |  | ✓ | ✏️ | – | Fax Geschäft |
-| E-Mail (Schule) | `email` | text | ✓ | ✓ | ✏️ (Schulmail: `POST /personen/{id}/schulmail`) | E-Mail Geschäft/Schule | E-Mail Geschäft |
+| E-Mail (Schule) | `email` | text | ✓ | ✓ | ✏️ (Schulmail: `POST /api/v1/persons/{id}/school-mail`) | E-Mail Geschäft/Schule | E-Mail Geschäft |
 | Homepage (Schule) | `website_g` | text | ✓ | ✓ | ✏️ | – | Homepage der Schule |
 
 ### BISTA
@@ -186,8 +186,8 @@ Politische Gemeinde · Land · c/o Adresszusatz · Telefon privat · Telefon 2 p
 Telefon Geschäft 2 · Firma · Abteilung (Firma) · Strasse Geschäft · PLZ Geschäft · Ort Geschäft · E-Mail Geschäft ·
 E-Mail privat · Beruf
 
-Spaltenname jeweils «Vertreter 1 …» bzw. «Vertreter 2 …». Über die API: `POST /schueler/{id}/bezugspersonen`
-(Person, Funktion, Sorgerecht, abholberechtigt) und danach die Felder der Bezugsperson mit `PATCH /personen/{id}`.
+Spaltenname jeweils «Vertreter 1 …» bzw. «Vertreter 2 …». Über die API: `POST /api/v1/students/{id}/guardians`
+(Person, Funktion, Sorgerecht, abholberechtigt) und danach die Felder der Bezugsperson mit `PATCH /api/v1/persons/{id}`.
 
 ## 3. Nur im Export (berechnet oder Systemangaben, nicht speicherbar)
 
@@ -205,12 +205,12 @@ Passwort · Rollen
 
 | Was | API |
 |---|---|
-| Rollen / Personengruppen (inkl. «Ausgetreten») | `GET/PATCH /personen/{id}/rollen`, `POST …/rollen/ausgetreten` |
-| Bezugspersonen: Funktion, Sorgerecht, abholberechtigt | `/schueler/{id}/bezugspersonen` |
-| Klasse, Schullaufbahn, Klassenbeginn | `POST /schueler/{id}/klasse`, `PUT …/klasse/beginn`, `POST /klassen/{id}/klassenbeginn` |
-| Arbeitsgruppen | `/schueler/{id}/arbeitsgruppen` |
-| Klassenlehrpersonen (Plätze A/B/C, aktuell/kommend) | `PUT /klassen/{id}/klassenlehrpersonen` |
-| Fächer-Zuteilung und Rechte (KLR/FP/SpM/Abs) | `PATCH /lehrpersonen/{id}/faecher` |
-| Stundenplan (Fach, Raum, Lehrperson) | `/klassen/{id}/stundenplan/{tag}/{lektion}` |
-| Dokumente im Schülerdossier | `/schueler/{id}/dokumente` |
-| aktiv/inaktiv, App-Zugang | `POST /personen/{id}/aktivieren` / `deaktivieren`, `GET /personen/{id}/app` |
+| Rollen / Personengruppen (inkl. «Ausgetreten») | `GET/PATCH /api/v1/persons/{id}/roles`, `POST …/rollen/ausgetreten` |
+| Bezugspersonen: Funktion, Sorgerecht, abholberechtigt | `/api/v1/students/{id}/guardians` |
+| Klasse, Schullaufbahn, Klassenbeginn | `POST /api/v1/students/{id}/class`, `PUT …/klasse/beginn`, `POST /api/v1/classes/{id}/class-start` |
+| Arbeitsgruppen | `/api/v1/students/{id}/working-groups` |
+| Klassenlehrpersonen (Plätze A/B/C, aktuell/kommend) | `PUT /api/v1/classes/{id}/class-teachers` |
+| Fächer-Zuteilung und Rechte (KLR/FP/SpM/Abs) | `PATCH /api/v1/teachers/{id}/subjects` |
+| Stundenplan (Fach, Raum, Lehrperson) | `/api/v1/classes/{id}/timetable/{day}/{lektion}` |
+| Dokumente im Schülerdossier | `/api/v1/students/{id}/documents` |
+| aktiv/inaktiv, App-Zugang | `POST /api/v1/persons/{id}/activate` / `deaktivieren`, `GET /api/v1/persons/{id}/app` |

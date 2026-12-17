@@ -68,7 +68,7 @@ Modul sollte dafür nicht 150 Endpunkte kennen müssen. Vorschlag:
 | 4 | Zwei Schlüssel für den Wechsel, `Authorization: Bearer` zusätzlich, Abruflimit | Connectors, neues Issue | – |
 | 5 | Schlüssel je Abnehmer mit erlaubten Gruppen (nach dem Echtbetrieb der Registry) | Connectors, neues Issue | 1 |
 | 6 | Vergleich der Beschreibung in der CI, Version des Vertrags | Connectors, neues Issue | 2 |
-| 6a | Pfade auf Englisch überführen (ein Bruch, mit Zuordnungstabelle) | Connectors, neues Issue | 2 |
+| 6a | Pfade auf Englisch überführen (ein Bruch, mit Zuordnungstabelle) – **umgesetzt in #250, Status: Im Test** (Vertrag 2.0, `docs/PFADE-ZUORDNUNG-2026-12.md`) | Connectors, neues Issue | 2 |
 | 7 | Profile für Escola-Dossier und Deepsign-Unterschrift | Architektur und Connectors | 2, 6a |
 | 8 | PHP-Client als Paket | Connectors #243 | 3, 7 |
 | 9 | Registry stellt auf den Client um | Registry, neues Issue | 8 |
