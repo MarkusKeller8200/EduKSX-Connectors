@@ -154,7 +154,8 @@ def test_leerer_vorgaenger_oeffnet_nichts(monkeypatch) -> None:
     assert client.get("/ding", headers={"Authorization": "Bearer "}).status_code == 401
 
 
-def test_abruflimit_je_api_und_schluessel_mit_retry_after() -> None:
+def test_abruflimit_je_api_und_schluessel_mit_retry_after(monkeypatch) -> None:
+    monkeypatch.setenv("PROBE_API_KEY", "richtig")
     zeit = [600.0]
     server = FastAPI()
     server.mount("/probe", _api())
@@ -165,7 +166,7 @@ def test_abruflimit_je_api_und_schluessel_mit_retry_after() -> None:
     r = client.get("/probe/dinge/1", headers=kopf)
     assert r.status_code == 429 and r.headers["content-type"] == vertrag.FEHLERTYP
     assert r.headers["retry-after"] == "60" and r.json()["request_id"] == r.headers["x-request-id"]
-    # anderer Schlüssel und andere API zählen getrennt; /up bleibt erreichbar
+    # ungültiger Schlüssel (zählt je Absender) und andere API zählen getrennt; /up bleibt erreichbar
     assert client.get("/probe/dinge/1", headers={"X-API-Key": "anderer"}).status_code == 401
     assert client.get("/andere/x", headers=kopf).status_code == 404
     assert client.get("/up").status_code == 200

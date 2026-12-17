@@ -9,7 +9,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ### Hinzugefügt
 - **Schlüsselwechsel, Bearer und Abruflimit (#248):** `<NAME>_API_KEY_VORHER` gilt neben `<NAME>_API_KEY`, bis er
   entfernt wird; `Authorization: Bearer` wird zusätzlich zu `X-API-Key` angenommen; der Connector-Server begrenzt die
-  Abrufe je API und Schlüssel (`CONNECTORS_LIMIT_PRO_MINUTE`, Vorgabe 120) und antwortet darüber mit 429 und
+  Abrufe je API für den gültigen Schlüssel, sonst je Absender (`CONNECTORS_LIMIT_PRO_MINUTE`, Vorgabe 120) und antwortet darüber mit 429 und
   `Retry-After`. Ablauf des Wechsels in `server/README.md`.
 - **Gemeinsamer Vertrag für alle APIs und den Server (#247):** `shared/vertrag.py` liefert `X-Request-Id` in jeder
   Antwort und im Protokoll, Fehler als `application/problem+json` mit `request_id` (bisherige Felder wie `detail`

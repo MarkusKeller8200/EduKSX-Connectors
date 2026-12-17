@@ -17,7 +17,7 @@ legt eine schlanke ASGI-Schicht um die App:
   Schlüssel gleichzeitig gültig: ``<NAME>_API_KEY`` (aktuell) und ``<NAME>_API_KEY_VORHER`` (Vorgänger). Die Schicht
   übersetzt beides an der Kante in die Kopfzeile ``X-API-Key`` mit dem aktuellen Schlüssel; geprüft wird weiterhin in der
   API selbst (eine Stelle, Vergleich in konstanter Zeit). Die Nutzung des Vorgängers steht im Protokoll, nie der Wert.
-- **Abruflimit (#248):** am Connector-Server je API und Schlüssel (ohne Schlüssel je Absender), feste Minute,
+- **Abruflimit (#248):** am Connector-Server je API für den gültigen Schlüssel, sonst je Absender, feste Minute,
   ``CONNECTORS_LIMIT_PRO_MINUTE`` (Vorgabe 120, ``0`` = aus). Darüber ``429`` mit ``Retry-After``. Der Zähler lebt im
   Prozess; mehrere Prozesse zählen getrennt.
 
@@ -41,7 +41,6 @@ _SCOPE = "eduksx_request_id"
 _GRENZE = 1_000_000  # grössere Fehlerantworten werden unverändert durchgereicht
 
 log = logging.getLogger("connectors.anfrage")
-_ETIKETT = os.urandom(32)  # je Prozess neu; macht die Kennungen des Abruflimits nicht vorhersagbar
 
 
 def request_id(mitgeschickt: str | None) -> str:
@@ -131,13 +130,19 @@ class Vertrag:
             (b"x-api-key", erhalten.encode("latin-1", "replace"))]
 
     def _kennung(self, scope, pfad: str) -> str:
-        """Kennung für das Abruflimit: erster Pfadteil (API) und Schlüssel bzw. Absender, als Etikett."""
+        """Kennung für das Abruflimit: erster Pfadteil (API) und «gültiger Schlüssel» bzw. Absender."""
+        api = pfad.strip("/").split("/")[0]
         kopf = {k.lower(): v for k, v in scope.get("headers", [])}
-        wert = kopf.get(b"x-api-key") or kopf.get(b"authorization") or (scope.get("client") or ("?",))[0].encode()
-        if not isinstance(wert, bytes):
-            wert = str(wert).encode()
-        # Nur ein Zähler-Etikett im Arbeitsspeicher: HMAC mit einem Zufallswert je Prozess, nie gespeichert oder protokolliert
-        return pfad.strip("/").split("/")[0] + ":" + hmac.new(_ETIKETT, wert, "sha256").hexdigest()
+        erhalten = kopf.get(b"x-api-key", b"").decode("latin-1")
+        if not erhalten:
+            bearer = kopf.get(b"authorization", b"").decode("latin-1")
+            erhalten = bearer[7:].strip() if bearer[:7].lower() == "bearer " else ""
+        # Der Schlüssel selbst wird nie zur Kennung (auch nicht als Prüfwert): gültig oder Absender
+        praefix = re.sub(r"[^A-Z0-9]", "_", api.upper()) + "_"
+        if erhalten and (_gleich(os.environ.get(praefix + "API_KEY", ""), erhalten)
+                         or _gleich(os.environ.get(praefix + "API_KEY_VORHER", ""), erhalten)):
+            return api + ":schluessel"
+        return api + ":" + str((scope.get("client") or ("?",))[0])
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":

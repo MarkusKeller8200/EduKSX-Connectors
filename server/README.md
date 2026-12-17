@@ -29,8 +29,8 @@ Pflicht ab und ist nur für lokale Versuche gedacht.
 
 Abnehmer dürfen den Schlüssel als `X-API-Key` oder als `Authorization: Bearer <Schlüssel>` senden.
 
-**Abruflimit (#248):** `CONNECTORS_LIMIT_PRO_MINUTE` (Vorgabe 120, `0` = aus) gilt je API und Schlüssel, ohne
-Schlüssel je Absender. Darüber antwortet der Server mit 429 und `Retry-After`. Der Zähler lebt im Prozess.
+**Abruflimit (#248):** `CONNECTORS_LIMIT_PRO_MINUTE` (Vorgabe 120, `0` = aus) gilt je API für den gültigen
+Schlüssel, sonst je Absender. Darüber antwortet der Server mit 429 und `Retry-After`. Der Zähler lebt im Prozess.
 
 ## Dateien
 
