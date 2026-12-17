@@ -14,6 +14,7 @@ from escola_api.client import EscolaClient, EscolaConfig, SessionAbgelaufen
 
 FX = Path(__file__).parent / "fixtures"
 fx = lambda n: (FX / n).read_text(encoding="utf-8")
+from shared.vertrag import _heute as vertrag_heute  # noqa: E402
 
 
 # ------------------------------------------------------------------ Parser
@@ -187,7 +188,7 @@ def test_anmeldeprotokoll_ohne_adressen_und_meldungen(caplog, monkeypatch):
     with caplog.at_level("INFO", logger="escola_api.auth"):
         A._log("login.php", r)
     assert caplog.messages[-1] == "login.php: POST -> HTTP 401"
-    monkeypatch.setenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", __import__("datetime").date.today().isoformat())
+    monkeypatch.setenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", vertrag_heute().isoformat())
     with caplog.at_level("INFO", logger="escola_api.auth"):
         A._log("login.php", r)
     letzte = caplog.messages[-1]

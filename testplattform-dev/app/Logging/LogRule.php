@@ -27,10 +27,11 @@ final class LogRule
         if (! $monolog instanceof \Monolog\Logger) {
             return;
         }
-        $withText = self::enabled(config('logging.fehlertext'));
+        // Datum je Zeile prüfen, nicht einmal beim Aufbau: auch ein lange laufender Prozess hält den Ablauf ein
+        $value = config('logging.fehlertext');
         foreach ($monolog->getHandlers() as $handler) {
             if ($handler instanceof ProcessableHandlerInterface) {
-                $handler->pushProcessor(static fn (LogRecord $record): LogRecord => self::apply($record, $withText));
+                $handler->pushProcessor(static fn (LogRecord $record): LogRecord => self::apply($record, self::enabled($value)));
             }
         }
     }

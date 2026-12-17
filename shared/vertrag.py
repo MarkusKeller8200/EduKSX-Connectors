@@ -28,7 +28,6 @@ Nur Standardbibliothek; die App selbst kommt von FastAPI/Starlette (ASGI).
 from __future__ import annotations
 
 import contextvars
-from datetime import date, timedelta
 import hmac
 import json
 import logging
@@ -37,6 +36,7 @@ import re
 import time
 import traceback
 import uuid
+from datetime import date, datetime, timedelta
 from http import HTTPStatus
 
 KOPFZEILE = "X-Request-Id"
@@ -94,6 +94,15 @@ OHNE_ROUTE = "(keine Route)"
 FEHLERTEXT_TAGE = 7  # so weit darf das Ablaufdatum höchstens in der Zukunft liegen (#291)
 
 
+def _heute() -> date:
+    """Heutiges Datum in der Zeitzone der Schule (wie die Testplattform DEV); ohne Zeitzonendaten das des Servers."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Europe/Zurich")).date()
+    except Exception:  # keine tzdata im Image
+        return date.today()
+
+
 def fehlertext_bis(heute: date | None = None) -> date | None:
     """Ablaufdatum des Schalters für die Fehlersuche (#291) oder ``None``, wenn er nicht wirkt. Der Schalter trägt
     ein Datum ``JJJJ-MM-TT``; er gilt bis und mit diesem Tag und nur, wenn das Datum höchstens ``FEHLERTEXT_TAGE``
@@ -103,7 +112,7 @@ def fehlertext_bis(heute: date | None = None) -> date | None:
         bis = date.fromisoformat(roh) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", roh) else None
     except ValueError:
         bis = None
-    heute = heute or date.today()
+    heute = heute or _heute()
     return bis if bis and heute <= bis <= heute + timedelta(days=FEHLERTEXT_TAGE) else None
 
 

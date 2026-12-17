@@ -24,6 +24,7 @@ from cmi_api.client import CMIClient, CMIConfig
 ENTITAETEN = ("Kontakt", "Adresse", "Geschaeft", "Ordner", "Dokument", "Beteiligung", "Schullaufbahn",
               "KlassenzuteilungLernende", "Teilklasse",
               "Dossierkontakt", "Beziehung", "Zahlungsinformation", "MedizinischerInformationseintrag")
+from shared.vertrag import _heute as vertrag_heute  # noqa: E402
 
 
 class FakeCMI:
@@ -803,7 +804,7 @@ def test_texte_aus_cmi_bleiben_im_protokoll(caplog, monkeypatch):
     """#264–#278: Die Antwort ist allgemein, der Text des Fremdsystems steht nur im Protokoll."""
     from cmi_api.client import CMIFehler, NichtGefunden
 
-    monkeypatch.setenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", __import__("datetime").date.today().isoformat())  # #259: Text nur mit Schalter
+    monkeypatch.setenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", vertrag_heute().isoformat())  # #259: Text nur mit Schalter
     with caplog.at_level("WARNING"):
         r = A._cmi_fehler(None, CMIFehler(500, "Muster intern"))
         s = A._schritt_fehler(NichtGefunden("Muster fehlt"), "beteiligung")

@@ -230,7 +230,7 @@ def test_fehlertext_nur_mit_schalter(monkeypatch, caplog) -> None:
     with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
         monkeypatch.delenv(vertrag.SCHALTER_FEHLERTEXT, raising=False)
         vertrag.allgemein(502, fehler, "probe")
-        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, date.today().isoformat())
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, vertrag._heute().isoformat())
         vertrag.allgemein(502, fehler, "probe")
     aus, an = caplog.messages[-2:]
     assert aus.endswith("Fehler 502 probe RuntimeError") and "Muster" not in aus
@@ -247,7 +247,7 @@ def test_schalter_ist_technisch_befristet(monkeypatch, caplog) -> None:
     with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
         monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, "1")
         vertrag.einrichten(FastAPI(), "probe")
-        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, (date.today() + timedelta(days=2)).isoformat())
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, (vertrag._heute() + timedelta(days=2)).isoformat())
         vertrag.einrichten(FastAPI(), "probe")
     assert "wirkt nicht" in caplog.messages[-2] and "gilt bis und mit" in caplog.messages[-1]
 
