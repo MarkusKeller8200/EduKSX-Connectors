@@ -138,8 +138,8 @@ def login_schritt1(c: EscolaClient, benutzername: str, passwort: str, dauer_stun
     _log("login.php", r)
     j = _json(r)
     if r.status_code >= 400 or j.get("success") is False:
-        kurz = r.text.strip() if not j and len(r.content) < 300 else ""
-        raise LoginFehler(j.get("errorMessage") or f"Login fehlgeschlagen (HTTP {r.status_code}{': ' + kurz if kurz else ''})")
+        # Rohtext der Antwort gehört nicht in die Meldung (#264–#278); lesbar bleibt nur Escolas Text ans Formular
+        raise LoginFehler(j.get("errorMessage") or f"Login fehlgeschlagen (HTTP {r.status_code})")
     # Weitere Schritte, die Escola verlangen kann
     flags = {k: bool(j.get(k)) for k in ("twoFactorRequired", "twoFactorSetupRequired",
                                          "passwordUpdateRequired") if k in j}
