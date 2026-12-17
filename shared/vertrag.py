@@ -64,12 +64,32 @@ def request_id(mitgeschickt: str | None) -> str:
     return uuid.uuid4().hex
 
 
+_MASKEN = (
+    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "‹email›"),
+    (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "‹guid›"),
+    (re.compile(r"\b756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}\b"), "‹ahv›"),
+    (re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b"), "‹datum›"),
+    (re.compile(r"\d{4,}"), "‹zahl›"),
+)
+PROTOKOLL_LAENGE = 200
+
+
+def maskiert(text: str) -> str:
+    """Text für das Protokoll: E-Mail-Adressen, GUIDs, AHV-Nummern, Daten und längere Ziffernfolgen ersetzt,
+    Leerraum zusammengezogen, auf ``PROTOKOLL_LAENGE`` Zeichen gekürzt. Namen erkennt die Maske nicht."""
+    aus = " ".join(text.split())
+    for muster, ersatz in _MASKEN:
+        aus = muster.sub(ersatz, aus)
+    return aus[:PROTOKOLL_LAENGE]
+
+
 def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
     """Allgemeine Meldung für die Antwort; die Einzelheiten stehen nur im Protokoll, unter der ``request_id`` der
-    Anfrage (die Antwort trägt dieselbe Nummer). Verwendung: ``raise HTTPException(409, allgemein(409, e))``."""
+    Anfrage (die Antwort trägt dieselbe Nummer). Verwendung: ``raise HTTPException(409, allgemein(409, e))``.
+    Ins Protokoll geht der Text nur maskiert und gekürzt (``maskiert``). Ausserhalb einer Anfrage (eigener
+    Hintergrund-Thread) steht statt der Nummer ein Strich."""
     art = type(fehler).__name__ if isinstance(fehler, BaseException) else "Meldung"
-    text = " ".join(str(fehler).split())[:500]
-    log.warning("%s Fehler %s%s %s: %s", _AKTUELL.get(), status, f" {wo}" if wo else "", art, text)
+    log.warning("%s Fehler %s%s %s: %s", _AKTUELL.get(), status, f" {wo}" if wo else "", art, maskiert(str(fehler)))
     return ALLGEMEIN.get(status, ALLGEMEIN[500]) + " Einzelheiten stehen im Protokoll unter der request_id."
 
 

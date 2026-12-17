@@ -212,3 +212,14 @@ def test_allgemeine_meldung_nach_aussen_einzelheiten_nur_im_protokoll(caplog) ->
     zeile = next(m for m in caplog.messages if "Fehler 409" in m)
     assert zeile.startswith("abcdef123456 Fehler 409 transfer RuntimeError: Transfer fehlgeschlagen: Muster Beispiel, intern-7")
     assert vertrag.allgemein(418, "x").startswith(vertrag.ALLGEMEIN[500])
+
+
+def test_protokolltext_ist_maskiert_und_gekuerzt() -> None:
+    """Auflage Datenschutz: Kennungen von Personen gehen nicht im Klartext ins Protokoll."""
+    roh = ("Person 4711123 max.muster@schule.example  geb. 01.02.2010 / 2010-02-01, AHV 756.1234.5678.97, "
+           "Objekt 0f8fad5b-d9cb-469f-a165-70867728950e " + "x" * 400)
+    aus = vertrag.maskiert(roh)
+    for wert in ("4711123", "max.muster", "01.02.2010", "2010-02-01", "756.1234", "0f8fad5b"):
+        assert wert not in aus
+    assert "‹email›" in aus and "‹ahv›" in aus and "‹guid›" in aus and "‹datum›" in aus and "‹zahl›" in aus
+    assert len(aus) == vertrag.PROTOKOLL_LAENGE

@@ -35,14 +35,7 @@ try:
     from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
 except ImportError:  # pragma: no cover – nur im Einzel-Image ohne shared/
     vertrag_einrichten = None
-try:
-    from shared.vertrag import allgemein as _allgemein  # noqa: E402
-except ImportError:  # pragma: no cover – nur im Einzel-Image ohne shared/
-    def _allgemein(status: int, fehler, wo: str = "") -> str:
-        """Wie shared.vertrag.allgemein: Einzelheiten nur ins Protokoll, nach aussen eine allgemeine Meldung."""
-        A.log.warning("Fehler %s%s %s: %s", status, f" {wo}" if wo else "", type(fehler).__name__,
-                      " ".join(str(fehler).split())[:500])
-        return "Die Anfrage ist fehlgeschlagen. Einzelheiten stehen im Protokoll."
+from .meldung import allgemein as _allgemein  # noqa: E402
 try:
     from shared.zugang import schluessel_stimmt  # noqa: E402
 except ImportError:  # pragma: no cover – nur im Einzel-Image

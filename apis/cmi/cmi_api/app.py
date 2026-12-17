@@ -1263,7 +1263,7 @@ def klassen_einteilen(body: EinteilungListe, probelauf: bool = False, _=Depends(
                                                     "vonBis": dauer(p["ab"], p["bis"])})
                 schritte.append({"schritt": "zuteilung_anlegen", "ok": True, "guid": kz_guid})
         except (CMIFehler, NichtGefunden) as ex:
-            schritte.append({"schritt": p["aktion"], "ok": False, "fehler": str(ex)})
+            schritte.append({"schritt": p["aktion"], "ok": False, "fehler": _schritt_fehler(ex, p["aktion"])})
         if p["aktion"] != "unveraendert" and all(s["ok"] for s in schritte):
             aktiv = _aktiv_am([x for x in _laufbahn(c, p["lernendendossier"]) if x["zuteilung"]], p["ab"])
             ok = len(aktiv) == 1 and aktiv[0]["klassenstufe"] == p["klassenstufe"]

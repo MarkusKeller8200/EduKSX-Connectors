@@ -77,7 +77,20 @@ def test_einstellen_teilfehler_wird_gemeldet(c, monkeypatch):
     monkeypatch.setattr(c, "schulmail_setzen", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("Escola hat die E-Mail nicht übernommen")))
     r = c.mitarbeiter_einstellen("Muster", "Max", "m", "Hinterbirch", "lehrperson")
     assert r["id"] == 701 and not r["vollstaendig"]
-    assert r["schritte"][-1] == {"schritt": "schulmail", "ok": False, "fehler": "Escola hat die E-Mail nicht übernommen"}
+    letzter = r["schritte"][-1]
+    assert letzter["schritt"] == "schulmail" and letzter["ok"] is False
+    assert "E-Mail" not in letzter["fehler"] and "Protokoll" in letzter["fehler"]  # #264–#278
+
+
+def test_schrittliste_eingabemeldung_bleibt_lesbar_fremdtext_nicht(caplog):
+    from escola_api.client import KonfliktFehler
+    from escola_api.meldung import schritt_fehler
+    assert schritt_fehler(ValueError("Rolle unbekannt"), "x") == "Rolle unbekannt"
+    assert schritt_fehler(KeyError("Klasse 9 nicht gefunden"), "x") == "Klasse 9 nicht gefunden"
+    assert schritt_fehler(KonfliktFehler("schon vergeben"), "x") == "schon vergeben"
+    with caplog.at_level("WARNING"):
+        aus = schritt_fehler(RuntimeError("HTTP 500: Muster intern"), "schulmail")
+    assert "Muster" not in aus and any("schulmail" in m for m in caplog.messages)
 
 
 def test_rollen_vorab_geprueft(c, monkeypatch):

@@ -15,7 +15,16 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - CodeQL kann die verbleibenden Eingabemeldungen weiter melden; solche Issues werden begründet als «Nicht geplant»
   geschlossen (nur nach Rückfrage). Status: Offen.
 - Übrige APIs (Deepsign, SLplaner usw.) sind nicht umgestellt. Status: Offen.
-- Aufbewahrung und Zugriff auf das Protokoll mit Fremdsystem-Texten: hängt an #259. Status: Offen.
+- Schritt- und Ergebnislisten im Escola-Client: `escola_api/meldung.py` → `schritt_fehler` (Eingabemeldungen bleiben,
+  alles andere allgemein); im Einzel-Image ohne `shared/` protokolliert der Rückfall nur die Art der Ausnahme, ohne
+  Text und ohne `request_id`. Status: Im Test.
+- Datenschutzprüfung: «unbedenklich mit Auflagen». Umgesetzt: Maskierung und Kürzung auf 200 Zeichen
+  (`vertrag.maskiert`), Vermerk in `docs/DATENSCHUTZ.md` und `docs/betrieb-webanwendung.md`. Status: Im Test.
+- Das Protokoll kann trotz Maske Personendaten enthalten (Namen in Texten der Fremdsysteme). Frist, Rotation und
+  Zugriffskreis des Protokolls festlegen (#259; Fristen und Rechtsgrundlage klärt die projektverantwortliche Person
+  mit der Schule). Status: Offen.
+- Pfade und Kennungen in eigenen Meldungen (`NichtGefunden`, `KeyError`) als Muster statt als Wert führen (#259).
+  Status: Offen.
 
 ## Nachtrag 2026-12-17 (7) – Reihenfolge der Prüfung am echten System (#245)
 

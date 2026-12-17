@@ -12,7 +12,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   zurück; die Einzelheiten stehen unter der `request_id` der Antwort im Protokoll (`shared/vertrag.py`, `allgemein`).
   Eigene Eingabemeldungen (400, 404, z. B. «geschlecht muss w, m oder d sein») bleiben lesbar. **Übernahme nötig:**
   Abnehmer, die bisher den Text von 409/502 oder `fehler` in Schrittlisten auswerten, lesen neu `request_id` und den
-  Statuscode; `status_cmi` bleibt.
+  Statuscode; `status_cmi` bleibt. Auch die Schritt- und Ergebnislisten im Escola-Client und die Meldung von Escola
+  bei HTTP 422 (Absenzen) sind umgestellt. **Datenschutz:** Das Protokoll enthält damit neu Texte der Fremdsysteme;
+  sie können Personendaten enthalten (z. B. Namen). Der Text wird vor dem Schreiben maskiert (E-Mail-Adressen, GUIDs,
+  AHV-Nummern, Daten, längere Ziffernfolgen) und auf 200 Zeichen gekürzt; Namen erkennt die Maske nicht. Frist und
+  Zugriff auf das Protokoll sind offen (`docs/DATENSCHUTZ.md`, #259).
 
 ### Hinzugefügt
 - **Vertragsversion und Vergleich in der CI (#249):** `/plugin.json` jeder API nennt `x-eduksx.vertrag` (`1.0`).
