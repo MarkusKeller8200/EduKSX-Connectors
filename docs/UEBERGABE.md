@@ -5,6 +5,18 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 (5) – Blueprint 0.13.0 (#256)
+
+- Blueprint 0.11.0 → 0.13.0 übernommen (PR #256, Squash). «Einstellungen anwenden» grün, 0 Änderungen;
+  Konformität im Workflow 33 bestanden, 0 nicht bestanden, gemeldet.
+- Konflikte nach Entscheid an die Vorlage angeglichen: PR-Vorlage (Architektur-Zeile), `docs/GITHUB-ABLAUF.md`
+  (projekteigene Teile behalten), `installer.yml` (Herkunftsnachweis), `SECURITY.md`, `ISSUE_TEMPLATE/config.yml`.
+- Entscheid: Sponsorships als bewusste Abweichung (`[konformitaet] abweichungen`, proprietäre Lizenz).
+- Neue Einstellungen mit Vorgabe: `workflows_als = "kopie"`, `[test_ausrollen]` und `[container]` aus (Werte für
+  Komodo bzw. Images fehlen noch). Veralteter PR #237 (0.11.1) geschlossen.
+- Offen: Branch `blueprint/0.11.1` von Hand löschen. Hinweis: Die Skills in EduKSX-Registry heissen gleich wie die
+  Blueprint-Skills und werden über `skills_quelle` deshalb übersprungen.
+
 ## Nachtrag 2026-12-17 (4) – Schlüsselwechsel, Bearer, Abruflimit (#248)
 
 - Alles in `shared/vertrag.py`: Die Schicht übersetzt `Authorization: Bearer` und den Vorgänger-Schlüssel
