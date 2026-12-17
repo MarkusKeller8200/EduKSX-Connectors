@@ -57,7 +57,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Sitzungen bei Escola | Arbeitsspeicher | bis 8 Stunden Leerlauf, endet mit dem Neustart | Im Test |
 | Status und Webhook-Ereignisse Deepsign | Arbeitsspeicher | höchstens 1000 Ereignisse, endet mit dem Neustart | Im Test |
 | Aufrufzähler unter `/api/v1/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
-| Protokolle des Servers | Docker-Protokoll des Hosts | nicht festgelegt | Offen |
+| Protokolle des Servers; seit #264–#278 mit Warnmeldungen zu Fehlern der Fremdsysteme (Art der Ausnahme und bis 200 Zeichen Text, maskiert; Namen nicht ausgeschlossen) | Docker-Protokoll des Hosts | nicht festgelegt | Offen |
 | Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
 | Testplattform DEV: Prüfspur, Testszenarien und Testläufe | eigene Datenbank der Testplattform | nicht festgelegt | Offen |
 | Testplattform DEV: Importe | eigene Datenbank, verschlüsselt | Zeilen bis nach der Kontrolle; der Bericht eines ausgeführten Imports bleibt | Im Test |
@@ -80,6 +80,7 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Schalter für heikle Bereiche | Schreiben, Löschen, Gesundheit, Zeugnisse, Dokumente, schützenswerte Felder, Personaldossier, Versand: Vorgabe aus | Im Test |
 | Abruflimit | 120 Anfragen je Minute (`CONNECTORS_LIMIT_PRO_MINUTE`) | Im Test |
 | Protokoll der Zugriffe | je Anfrage Kennung (`X-Request-Id`), Methode, Pfad ohne Abfrageteil und Status; Durchreiche-APIs nur mit Pfad-Muster | Im Test |
+| Warnmeldungen `connectors.anfrage` zu Fehlern der Fremdsysteme | Text maskiert (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen) und auf 200 Zeichen gekürzt; Personendaten nicht ausgeschlossen. Frist, Zugriff und weitere Maskierung festlegen (#259) | Offen |
 | Inhalt der Protokolle einheitlich: überall nur Pfad-Muster, keine Kennungen von Personen, kein zweites Zugriffsprotokoll | prüfen und angleichen (#259) | Offen |
 | Testplattform DEV | Anmeldung mit zweitem Faktor; Prüfspur mit Person, Pfad-Vorlage und Status, ohne Inhalte | Im Test |
 | Administratorzugänge zum Server und Notfallzugriff | festhalten, wer Zugriff hat | Offen |

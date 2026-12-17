@@ -797,3 +797,15 @@ def test_zeugnisse_titel_ohne_schluessel_409(fake, api):
     fake.neu("Dokument", titel="Zeugnis 2026/27 2. Semester", geschaeft={"guid": ds["E1"][0]})
     r = _zeugnis_post(api, [("lea.pdf", PDF)], [{"datei": "lea.pdf", "fremdkey": "E1", "semester": 2}])
     assert r.status_code == 400 and "schon ein Dokument" in r.json()["detail"]["betroffene"][0]["fehler"]
+
+
+def test_texte_aus_cmi_bleiben_im_protokoll(caplog):
+    """#264–#278: Die Antwort ist allgemein, der Text des Fremdsystems steht nur im Protokoll."""
+    from cmi_api.client import CMIFehler, NichtGefunden
+
+    with caplog.at_level("WARNING"):
+        r = A._cmi_fehler(None, CMIFehler(500, "Muster intern"))
+        s = A._schritt_fehler(NichtGefunden("Muster fehlt"), "beteiligung")
+    assert r.status_code == 502 and b"Muster" not in r.body and b"status_cmi" in r.body
+    assert "Muster" not in s
+    assert any("Muster intern" in m for m in caplog.messages) and any("beteiligung" in m for m in caplog.messages)

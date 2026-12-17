@@ -189,3 +189,37 @@ def test_abruflimit_begrenzt_die_zahl_der_kennungen() -> None:
     assert limit.pruefen("c") == 0, "erste weitere Kennung zählt im gemeinsamen Zähler"
     assert limit.pruefen("d") == 60, "weitere teilen sich den Zähler"
     assert len(limit.zaehler) == 3
+
+
+def test_allgemeine_meldung_nach_aussen_einzelheiten_nur_im_protokoll(caplog) -> None:
+    """#264–#278: Texte des Fremdsystems und unerwartete Fehler verlassen die API nicht."""
+    app = FastAPI()
+
+    @app.get("/x")
+    def x():  # synchron: läuft im Arbeits-Thread, die request_id muss dort ankommen
+        try:
+            raise RuntimeError("Transfer fehlgeschlagen:  Muster Beispiel,\n intern-7")
+        except RuntimeError as e:
+            raise HTTPException(409, vertrag.allgemein(409, e, "transfer"))
+
+    client = TestClient(vertrag.einrichten(app, "probe", "1.0.0"))
+    with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
+        r = client.get("/x", headers={"X-Request-Id": "abcdef123456"})
+    assert r.status_code == 409
+    assert "Muster" not in r.text and "intern-7" not in r.text
+    assert r.json()["detail"].startswith(vertrag.ALLGEMEIN[409])
+    assert r.json()["request_id"] == "abcdef123456"
+    zeile = next(m for m in caplog.messages if "Fehler 409" in m)
+    assert zeile.startswith("abcdef123456 Fehler 409 transfer RuntimeError: Transfer fehlgeschlagen: Muster Beispiel, intern-7")
+    assert vertrag.allgemein(418, "x").startswith(vertrag.ALLGEMEIN[500])
+
+
+def test_protokolltext_ist_maskiert_und_gekuerzt() -> None:
+    """Auflage Datenschutz: Kennungen von Personen gehen nicht im Klartext ins Protokoll."""
+    roh = ("Person 4711123 max.muster@schule.example  geb. 01.02.2010 / 2010-02-01, AHV 756.1234.5678.97, "
+           "Objekt 0f8fad5b-d9cb-469f-a165-70867728950e " + "x" * 400)
+    aus = vertrag.maskiert(roh)
+    for wert in ("4711123", "max.muster", "01.02.2010", "2010-02-01", "756.1234", "0f8fad5b"):
+        assert wert not in aus
+    assert "‹email›" in aus and "‹ahv›" in aus and "‹guid›" in aus and "‹datum›" in aus and "‹zahl›" in aus
+    assert len(aus) == vertrag.PROTOKOLL_LAENGE

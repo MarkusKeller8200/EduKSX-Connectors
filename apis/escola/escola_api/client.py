@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 import httpx
 
 from . import parsers as P
+from .meldung import allgemein as _allgemein, schritt_fehler as _schritt_fehler
 
 TT = "inc/ajax/timetable/ajax_functions_timetable.php"
 
@@ -603,7 +604,7 @@ class EscolaClient:
             titel = [e["titel"] or "" for e in self.schullaufbahn(pid)
                      if e["modul"] == self.SC_KLASSE and e["schuljahr"] == sj]
         except Exception as e:  # Prüfung darf das Anlegen nicht verdecken
-            return {"klasse_geprueft": None, "warnung": f"Klasse nicht prüfbar: {e}"}
+            return {"klasse_geprueft": None, "warnung": "Klasse nicht prüfbar. " + _allgemein(409, e, "klasse_pruefen")}
         ok = any(t == ziel["name"] or t.startswith(ziel["name"] + " ") for t in titel)
         if ok:
             return {"klasse_geprueft": True}
@@ -830,7 +831,7 @@ class EscolaClient:
                 r = self.klassenbeginn_setzen(s["id"], ab, probelauf=probelauf)
                 ergebnisse.append({**r, "name": f"{s['nachname']} {s['vorname']}", "fehler": None})
             except (ValueError, RuntimeError, KonfliktFehler) as ex:
-                ergebnisse.append({"id": s["id"], "name": f"{s['nachname']} {s['vorname']}", "fehler": str(ex)})
+                ergebnisse.append({"id": s["id"], "name": f"{s['nachname']} {s['vorname']}", "fehler": _schritt_fehler(ex, "klassenbeginn")})
         return {"klasse_id": klasse_id, "ab": ab, "probelauf": probelauf, "anzahl": len(sus),
                 "geaendert": sum(1 for r in ergebnisse if r.get("geaendert")),
                 "fehler": sum(1 for r in ergebnisse if r.get("fehler")), "schueler": ergebnisse}
@@ -1547,7 +1548,7 @@ class EscolaClient:
             try:
                 schritte.append({"schritt": name, "ok": True, "ergebnis": fn()})
             except Exception as e:
-                schritte.append({"schritt": name, "ok": False, "fehler": str(e)})
+                schritte.append({"schritt": name, "ok": False, "fehler": _schritt_fehler(e, name)})
         if rollen_ids:
             def r():
                 res = self.person_rollen_setzen(pid, rollen_ids, [])
@@ -1775,20 +1776,20 @@ class EscolaClient:
                 self.stundenplan_schreiben(klasse_id, x["tag"], x["lektion_id"], None, x["fach_id"], x["raum_ids"], x["lehrperson_ids"])
                 schritte.append({**x, "aktion": "neu", "ok": True})
             except (ValueError, RuntimeError) as err:
-                schritte.append({**x, "aktion": "neu", "ok": False, "fehler": str(err)})
+                schritte.append({**x, "aktion": "neu", "ok": False, "fehler": _schritt_fehler(err, "stundenplan")})
         for x in plan["aendern"]:
             try:
                 self.stundenplan_schreiben(klasse_id, x["tag"], x["lektion_id"], x["eintrag_id"], None,
                                            x.get("raum_ids"), x.get("lehrperson_ids"))
                 schritte.append({**x, "aktion": "aendern", "ok": True})
             except (ValueError, RuntimeError) as err:
-                schritte.append({**x, "aktion": "aendern", "ok": False, "fehler": str(err)})
+                schritte.append({**x, "aktion": "aendern", "ok": False, "fehler": _schritt_fehler(err, "stundenplan")})
         for x in plan["loeschen"]:
             try:
                 self.stundenplan_schreiben(klasse_id, x["tag"], x["lektion_id"], x["eintrag_id"], loeschen=True)
                 schritte.append({**x, "aktion": "loeschen", "ok": True})
             except (ValueError, RuntimeError) as err:
-                schritte.append({**x, "aktion": "loeschen", "ok": False, "fehler": str(err)})
+                schritte.append({**x, "aktion": "loeschen", "ok": False, "fehler": _schritt_fehler(err, "stundenplan")})
         self._cache.pop("stundenplaene", None)
         return {**res, "schritte": schritte, "vollstaendig": all(x["ok"] for x in schritte)}
 
@@ -1811,7 +1812,7 @@ class EscolaClient:
                        "unbekannte_felder": ", ".join(unbekannt)}
             except (KeyError, ValueError, RuntimeError) as err:
                 row = {"schueler_id": k["id"], "nachname": k.get("nachname"), "vorname": k.get("vorname"),
-                       **{f: None for f in felder}, "unbekannte_felder": "", "fehler": str(err)}
+                       **{f: None for f in felder}, "unbekannte_felder": "", "fehler": _schritt_fehler(err, "felder_lesen")}
             if not nur_leer or any(row.get(f) in (None, "") for f in felder):
                 out.append(row)
         return out
@@ -1852,7 +1853,7 @@ class EscolaClient:
             try:
                 bericht.append({"schritt": name, "ok": True, "ergebnis": fn()})
             except Exception as ex:
-                bericht.append({"schritt": name, "ok": False, "fehler": str(ex)})
+                bericht.append({"schritt": name, "ok": False, "fehler": _schritt_fehler(ex, name)})
 
         for k in plan["klassen"]:  # 1. neue Lehrperson bekommt die Fächer (+ FP/SpM)
             rechte = {"fp": True} if k["fp"] else {}
@@ -2114,10 +2115,8 @@ class EscolaClient:
         if r.status_code == 404:
             raise KeyError(f"Escola kennt {pfad} nicht")
         if r.status_code == 422:
-            try:
-                raise ValueError(_json.loads(r.text).get("message", r.text[:200]))
-            except ValueError as e:
-                raise ValueError(str(e)) from None
+            _allgemein(400, r.text, "absenzen 422")  # Text von Escola nur ins Protokoll
+            raise ValueError("Escola lehnt die Angaben ab (HTTP 422)")
         text = self._check(r)
         return _json.loads(text) if text.strip() else None
 

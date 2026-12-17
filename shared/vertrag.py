@@ -25,6 +25,7 @@ Nur Standardbibliothek; die App selbst kommt von FastAPI/Starlette (ASGI).
 """
 from __future__ import annotations
 
+import contextvars
 import hmac
 import json
 import logging
@@ -41,6 +42,19 @@ _SCOPE = "eduksx_request_id"
 _GRENZE = 1_000_000  # grössere Fehlerantworten werden unverändert durchgereicht
 
 log = logging.getLogger("connectors.anfrage")
+_AKTUELL: contextvars.ContextVar[str] = contextvars.ContextVar("eduksx_request_id", default="-")
+
+# Allgemeine Meldungen für Fehler, deren Einzelheiten nicht nach aussen gehören (#264–#278): Antworten des
+# Fremdsystems und unerwartete Fehler können interne Angaben oder Personendaten enthalten.
+ALLGEMEIN = {
+    400: "Die Anfrage ist ungültig.",
+    401: "Die Anmeldung ist fehlgeschlagen.",
+    404: "Der Eintrag wurde nicht gefunden.",
+    409: "Das Fremdsystem hat die Anfrage nicht übernommen.",
+    500: "Interner Fehler.",
+    502: "Das Fremdsystem hat fehlerhaft geantwortet.",
+    503: "Das Fremdsystem ist zurzeit nicht erreichbar.",
+}
 
 
 def request_id(mitgeschickt: str | None) -> str:
@@ -48,6 +62,35 @@ def request_id(mitgeschickt: str | None) -> str:
     if mitgeschickt and _ERLAUBT.match(mitgeschickt):
         return mitgeschickt
     return uuid.uuid4().hex
+
+
+_MASKEN = (
+    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "‹email›"),
+    (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "‹guid›"),
+    (re.compile(r"\b756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}\b"), "‹ahv›"),
+    (re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b"), "‹datum›"),
+    (re.compile(r"\d{4,}"), "‹zahl›"),
+)
+PROTOKOLL_LAENGE = 200
+
+
+def maskiert(text: str) -> str:
+    """Text für das Protokoll: E-Mail-Adressen, GUIDs, AHV-Nummern, Daten und längere Ziffernfolgen ersetzt,
+    Leerraum zusammengezogen, auf ``PROTOKOLL_LAENGE`` Zeichen gekürzt. Namen erkennt die Maske nicht."""
+    aus = " ".join(text.split())
+    for muster, ersatz in _MASKEN:
+        aus = muster.sub(ersatz, aus)
+    return aus[:PROTOKOLL_LAENGE]
+
+
+def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
+    """Allgemeine Meldung für die Antwort; die Einzelheiten stehen nur im Protokoll, unter der ``request_id`` der
+    Anfrage (die Antwort trägt dieselbe Nummer). Verwendung: ``raise HTTPException(409, allgemein(409, e))``.
+    Ins Protokoll geht der Text nur maskiert und gekürzt (``maskiert``). Ausserhalb einer Anfrage (eigener
+    Hintergrund-Thread) steht statt der Nummer ein Strich."""
+    art = type(fehler).__name__ if isinstance(fehler, BaseException) else "Meldung"
+    log.warning("%s Fehler %s%s %s: %s", _AKTUELL.get(), status, f" {wo}" if wo else "", art, maskiert(str(fehler)))
+    return ALLGEMEIN.get(status, ALLGEMEIN[500]) + " Einzelheiten stehen im Protokoll unter der request_id."
 
 
 def problem(status: int, inhalt: object, rid: str) -> dict:
@@ -154,6 +197,7 @@ class Vertrag:
             kopf = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
             rid = request_id(kopf.get(KOPFZEILE.lower()))
             scope[_SCOPE] = rid
+        _AKTUELL.set(rid)  # für allgemein(): gilt für diese Anfrage, auch in den Arbeits-Threads der Endpunkte
         # Pfad innerhalb dieser App (eingebundene Apps sehen ihren Teil nach dem Einbindepfad)
         pfad = scope.get("path", "")
         wurzel = scope.get("root_path", "")
