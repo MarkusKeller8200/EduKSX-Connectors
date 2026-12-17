@@ -27,7 +27,7 @@ from fastapi import FastAPI
 REPO = Path(os.environ.get("CONNECTORS_REPO", Path(__file__).resolve().parent.parent))
 if str(REPO) not in sys.path:
     sys.path.append(str(REPO))
-from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
+from shared.vertrag import einrichten as vertrag_einrichten, limit_aus_umgebung  # noqa: E402
 from shared.zugang import ohne_schluessel, schluessel_pflicht  # noqa: E402
 
 log = logging.getLogger("connectors_server")
@@ -66,8 +66,9 @@ def create_app() -> FastAPI:
     def health() -> dict:
         return {"status": "ok", "apis": geladen, "ohne_schluessel": ausgelassen}
 
-    # Gemeinsamer Vertrag (#247): der Server vergibt die request_id und protokolliert; /health bleibt sein eigenes
-    vertrag_einrichten(server, "connectors", health=False)
+    # Gemeinsamer Vertrag (#247): der Server vergibt die request_id, protokolliert und führt das Abruflimit
+    # (#248, CONNECTORS_LIMIT_PRO_MINUTE); /health bleibt sein eigenes
+    vertrag_einrichten(server, "connectors", health=False, limit=limit_aus_umgebung())
     return server
 
 

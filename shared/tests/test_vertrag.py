@@ -99,3 +99,92 @@ def test_eingebundene_api_uebernimmt_die_request_id_und_protokoll_ohne_schluesse
     assert client.get("/probe/up").json() == {"status": "ok"}
     assert client.get("/up").json() == {"status": "ok"}
     assert client.get("/health").status_code == 404, "der Server führt sein eigenes /health"
+
+
+# ------------------------------------------------------------------------------- Schlüssel und Abruflimit (#248)
+def _api_mit_umgebung(monkeypatch, aktuell: str = "neu-und-lang-genug", vorher: str = "") -> TestClient:
+    """API «probe», die ihren Schlüssel wie die echten APIs selbst prüft (X-API-Key gegen PROBE_API_KEY)."""
+    monkeypatch.setenv("PROBE_API_KEY", aktuell)
+    if vorher:
+        monkeypatch.setenv("PROBE_API_KEY_VORHER", vorher)
+    else:
+        monkeypatch.delenv("PROBE_API_KEY_VORHER", raising=False)
+
+    def pruefen(x_api_key: str = Header(default="")) -> None:
+        if x_api_key != aktuell:
+            raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
+
+    app = FastAPI(dependencies=[Depends(pruefen)])
+
+    @app.get("/ding")
+    def ding() -> dict:
+        return {"ok": True}
+
+    return TestClient(vertrag.einrichten(app, "probe", "1.0.0"))
+
+
+def test_bearer_gilt_zusaetzlich_zu_x_api_key(monkeypatch) -> None:
+    client = _api_mit_umgebung(monkeypatch)
+    assert client.get("/ding", headers={"X-API-Key": "neu-und-lang-genug"}).status_code == 200
+    assert client.get("/ding", headers={"Authorization": "Bearer neu-und-lang-genug"}).status_code == 200
+    assert client.get("/ding", headers={"Authorization": "bearer neu-und-lang-genug"}).status_code == 200
+    assert client.get("/ding", headers={"Authorization": "Bearer falsch"}).status_code == 401
+    assert client.get("/ding", headers={"Authorization": "Basic neu-und-lang-genug"}).status_code == 401
+    assert client.get("/ding").status_code == 401
+
+
+def test_vorgaenger_schluessel_gilt_bis_er_entfernt_wird(monkeypatch, caplog) -> None:
+    client = _api_mit_umgebung(monkeypatch, vorher="alt-und-lang-genug")
+    with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
+        assert client.get("/ding", headers={"X-API-Key": "alt-und-lang-genug"}).status_code == 200
+        assert client.get("/ding", headers={"Authorization": "Bearer alt-und-lang-genug"}).status_code == 200
+    assert client.get("/ding", headers={"X-API-Key": "neu-und-lang-genug"}).status_code == 200
+    text = " ".join(z.getMessage() for z in caplog.records)
+    assert "Vorgänger-Schlüssel von probe verwendet" in text
+    assert "alt-und-lang-genug" not in text and "neu-und-lang-genug" not in text
+
+    monkeypatch.delenv("PROBE_API_KEY_VORHER")
+    assert client.get("/ding", headers={"X-API-Key": "alt-und-lang-genug"}).status_code == 401
+
+
+def test_leerer_vorgaenger_oeffnet_nichts(monkeypatch) -> None:
+    client = _api_mit_umgebung(monkeypatch, vorher="")
+    monkeypatch.setenv("PROBE_API_KEY_VORHER", "")
+    assert client.get("/ding", headers={"X-API-Key": ""}).status_code == 401
+    assert client.get("/ding", headers={"Authorization": "Bearer "}).status_code == 401
+
+
+def test_abruflimit_je_api_und_schluessel_mit_retry_after() -> None:
+    zeit = [600.0]
+    server = FastAPI()
+    server.mount("/probe", _api())
+    server.add_middleware(vertrag.Vertrag, name="connectors", health=False, limit=3, uhr=lambda: zeit[0])
+    client = TestClient(server)
+    kopf = {"X-API-Key": "richtig"}
+    assert [client.get("/probe/dinge/1", headers=kopf).status_code for _ in range(3)] == [200, 200, 200]
+    r = client.get("/probe/dinge/1", headers=kopf)
+    assert r.status_code == 429 and r.headers["content-type"] == vertrag.FEHLERTYP
+    assert r.headers["retry-after"] == "60" and r.json()["request_id"] == r.headers["x-request-id"]
+    # anderer Schlüssel und andere API zählen getrennt; /up bleibt erreichbar
+    assert client.get("/probe/dinge/1", headers={"X-API-Key": "anderer"}).status_code == 401
+    assert client.get("/andere/x", headers=kopf).status_code == 404
+    assert client.get("/up").status_code == 200
+    zeit[0] += 60
+    assert client.get("/probe/dinge/1", headers=kopf).status_code == 200
+
+
+def test_limit_aus_umgebung() -> None:
+    assert vertrag.limit_aus_umgebung({}) == 120
+    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": "0"}) == 0
+    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": " 30 "}) == 30
+    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": "viel"}) == 0
+    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": "-5"}) == 0
+
+
+def test_abruflimit_begrenzt_die_zahl_der_kennungen() -> None:
+    limit = vertrag.Abruflimit(1, uhr=lambda: 0.0)
+    limit.HOECHSTENS = 2
+    assert limit.pruefen("a") == 0 and limit.pruefen("b") == 0
+    assert limit.pruefen("c") == 0, "erste weitere Kennung zählt im gemeinsamen Zähler"
+    assert limit.pruefen("d") == 60, "weitere teilen sich den Zähler"
+    assert len(limit.zaehler) == 3

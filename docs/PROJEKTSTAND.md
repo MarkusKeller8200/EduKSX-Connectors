@@ -1,5 +1,7 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-17 (4): Schlüsselwechsel mit zwei Schlüsseln, `Authorization: Bearer` und Abruflimit am Server (#248, im PR).
+>
 > Stand 2026-12-17 (3): Gemeinsamer Vertrag `shared/vertrag.py` (#247, im PR): `X-Request-Id`, Fehler als
 > `application/problem+json`, `/up` und `/health` für alle APIs und den Server.
 >

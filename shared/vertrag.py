@@ -13,13 +13,25 @@ legt eine schlanke ASGI-Schicht um die App:
 - **/health:** Zustand der API ohne Zugangsdaten: ``{"status": "ok", "name": …, "version": …}``. Ebenfalls ohne
   Schlüssel; Einzelheiten (Schalter, Zähler) bleiben hinter dem Schlüssel unter ``/status``.
 
+- **Schlüssel (#248):** Neben ``X-API-Key`` gilt ``Authorization: Bearer <Schlüssel>``. Für den Wechsel sind zwei
+  Schlüssel gleichzeitig gültig: ``<NAME>_API_KEY`` (aktuell) und ``<NAME>_API_KEY_VORHER`` (Vorgänger). Die Schicht
+  übersetzt beides an der Kante in die Kopfzeile ``X-API-Key`` mit dem aktuellen Schlüssel; geprüft wird weiterhin in der
+  API selbst (eine Stelle, Vergleich in konstanter Zeit). Die Nutzung des Vorgängers steht im Protokoll, nie der Wert.
+- **Abruflimit (#248):** am Connector-Server je API und Schlüssel (ohne Schlüssel je Absender), feste Minute,
+  ``CONNECTORS_LIMIT_PRO_MINUTE`` (Vorgabe 120, ``0`` = aus). Darüber ``429`` mit ``Retry-After``. Der Zähler lebt im
+  Prozess; mehrere Prozesse zählen getrennt.
+
 Nur Standardbibliothek; die App selbst kommt von FastAPI/Starlette (ASGI).
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import logging
+import os
 import re
+import time
 import uuid
 from http import HTTPStatus
 
@@ -53,14 +65,78 @@ def problem(status: int, inhalt: object, rid: str) -> dict:
     return aus
 
 
+def limit_aus_umgebung(umgebung=None) -> int:
+    """Abrufe je Minute und Schlüssel am Connector-Server; Vorgabe 120, ``0`` oder ungültig = aus."""
+    umgebung = os.environ if umgebung is None else umgebung
+    try:
+        return max(0, int(str(umgebung.get("CONNECTORS_LIMIT_PRO_MINUTE", "120")).strip()))
+    except ValueError:
+        return 0
+
+
+def _gleich(a: str, b: str) -> bool:
+    return bool(a) and bool(b) and hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
+
+
+class Abruflimit:
+    """Feste Minute je Kennung. Die Kennung ist ein Hash, der Schlüssel selbst wird nie gespeichert."""
+
+    HOECHSTENS = 10_000  # Kennungen je Minute; begrenzt den Speicher
+
+    def __init__(self, je_minute: int, uhr=time.time):
+        self.je_minute = je_minute
+        self.uhr = uhr
+        self.fenster = 0
+        self.zaehler: dict[str, int] = {}
+
+    def pruefen(self, kennung: str) -> int:
+        """0 = erlaubt; sonst Sekunden bis zum nächsten Fenster."""
+        jetzt = self.uhr()
+        fenster = int(jetzt // 60)
+        if fenster != self.fenster:
+            self.fenster, self.zaehler = fenster, {}
+        if kennung not in self.zaehler and len(self.zaehler) >= self.HOECHSTENS:
+            kennung = "uebrige"  # sehr viele verschiedene Kennungen in einer Minute teilen sich einen Zähler
+        anzahl = self.zaehler.get(kennung, 0) + 1
+        self.zaehler[kennung] = anzahl
+        return 0 if anzahl <= self.je_minute else max(1, int(60 - jetzt % 60))
+
+
 class Vertrag:
     """ASGI-Schicht: ``/up``, ``/health``, ``X-Request-Id`` und einheitliches Fehlerformat."""
 
-    def __init__(self, app, name: str, version: str = "", health: bool = True):
+    def __init__(self, app, name: str, version: str = "", health: bool = True, limit: int = 0, uhr=time.time):
         self.app = app
         self.name = name
         self.version = version
         self.health = health
+        self.praefix = name.upper() + "_"
+        self.limit = Abruflimit(limit, uhr) if limit > 0 else None
+
+    def _schluessel(self, scope) -> None:
+        """``Authorization: Bearer`` und den Vorgänger-Schlüssel in ``X-API-Key`` mit dem aktuellen Schlüssel übersetzen."""
+        koepfe = scope.get("headers", [])
+        kopf = {k.lower(): v for k, v in koepfe}
+        erhalten = kopf.get(b"x-api-key", b"").decode("latin-1")
+        if not erhalten:
+            bearer = kopf.get(b"authorization", b"").decode("latin-1")
+            erhalten = bearer[7:].strip() if bearer[:7].lower() == "bearer " else ""
+            if not erhalten:
+                return
+        aktuell = os.environ.get(self.praefix + "API_KEY", "")
+        if _gleich(os.environ.get(self.praefix + "API_KEY_VORHER", ""), erhalten) and aktuell:
+            log.warning("%s Vorgänger-Schlüssel von %s verwendet", scope.get(_SCOPE, "-"), self.name)
+            erhalten = aktuell
+        scope["headers"] = [(k, v) for k, v in koepfe if k.lower() != b"x-api-key"] + [
+            (b"x-api-key", erhalten.encode("latin-1", "replace"))]
+
+    def _kennung(self, scope, pfad: str) -> str:
+        """Kennung für das Abruflimit: erster Pfadteil (API) und Schlüssel bzw. Absender, als Hash."""
+        kopf = {k.lower(): v for k, v in scope.get("headers", [])}
+        wert = kopf.get(b"x-api-key") or kopf.get(b"authorization") or (scope.get("client") or ("?",))[0].encode()
+        if not isinstance(wert, bytes):
+            wert = str(wert).encode()
+        return pfad.strip("/").split("/")[0] + ":" + hashlib.sha256(wert).hexdigest()
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -82,6 +158,16 @@ class Vertrag:
             if aussen:
                 log.info("%s %s %s %s", rid, scope.get("method"), pfad, 200)
             return
+
+        if self.limit is not None:
+            warten = self.limit.pruefen(self._kennung(scope, pfad))
+            if warten:
+                inhalt = problem(429, {"detail": "Zu viele Anfragen; bitte später erneut versuchen."}, rid)
+                await self._json(send, 429, inhalt, rid, FEHLERTYP, kopf_dazu=[(b"retry-after", str(warten).encode())])
+                if aussen:
+                    log.info("%s %s %s %s", rid, scope.get("method"), pfad, 429)
+                return
+        self._schluessel(scope)
 
         zustand: dict = {"start": None, "teile": [], "status": 0, "fehler_json": False}
 
@@ -133,15 +219,17 @@ class Vertrag:
         await send({"type": "http.response.body", "body": neu})
 
     @staticmethod
-    async def _json(send, status: int, inhalt: dict, rid: str, art: str, ohne_inhalt: bool = False) -> None:
+    async def _json(send, status: int, inhalt: dict, rid: str, art: str, ohne_inhalt: bool = False,
+                    kopf_dazu: list | None = None) -> None:
         roh = json.dumps(inhalt, ensure_ascii=False).encode("utf-8")
         await send({"type": "http.response.start", "status": status, "headers": [
             (b"content-type", art.encode()), (b"content-length", str(len(roh)).encode()),
-            (b"cache-control", b"no-store"), (KOPFZEILE.lower().encode(), rid.encode())]})
+            (b"cache-control", b"no-store"), (KOPFZEILE.lower().encode(), rid.encode()), *(kopf_dazu or [])]})
         await send({"type": "http.response.body", "body": b"" if ohne_inhalt else roh})
 
 
-def einrichten(app, name: str, version: str = "", health: bool = True):
-    """Legt den Vertrag um eine FastAPI-App. ``health=False`` für Apps mit eigenem ``/health`` (Connector-Server)."""
-    app.add_middleware(Vertrag, name=name, version=version, health=health)
+def einrichten(app, name: str, version: str = "", health: bool = True, limit: int = 0):
+    """Legt den Vertrag um eine FastAPI-App. ``health=False`` für Apps mit eigenem ``/health`` (Connector-Server);
+    ``limit`` (Abrufe je Minute) setzt nur der Connector-Server."""
+    app.add_middleware(Vertrag, name=name, version=version, health=health, limit=limit)
     return app
