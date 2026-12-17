@@ -10,7 +10,10 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Markus: hohe Priorität, die Module brauchen die Connectors bald.
 - `docs/PLAN-VERTRAG-2026-12.md`: Vorschlag «eigener Vertrag mit benannten Ausnahmen» (`spec/v1/connector`,
   Architektur #188), Angleichen von Fehlerformat, Nachverfolgung, Zustand, Schlüsselwechsel; Reihenfolge in neun
-  Schritten. Folge-Issues erst nach den Entscheiden anlegen.
+  Schritten.
+- Entscheide Markus 17.12.2026 (Abschnitt 6): eigener Vertrag; alle Pfade werden auf Englisch überführt, solange
+  nichts produktiv ist; Schlüssel je Abnehmer erst nach dem Echtbetrieb der Registry; Profile zuerst für
+  Escola-Dossier und Deepsign; PHP-Client als eigenes Paket neben Core.
 
 ## Nachtrag 2026-12-17 – gemeinsame Schlüsselprüfung (#239)
 

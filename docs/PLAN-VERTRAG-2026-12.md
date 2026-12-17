@@ -40,7 +40,7 @@ So bleibt der Umbau klein, und ein Modul kann sich trotzdem auf ein festes Verha
 | C1 Anmeldung | `Authorization: Bearer`, Präfix, Ablauf, Wechsel | `X-API-Key`, ein Schlüssel je API, kein Wechsel | **Teilweise.** Zwei gültige Schlüssel gleichzeitig für den Wechsel (wie bei den Ereignissen in Core). Kopfzeile `X-API-Key` bleibt als Ausnahme, weil Intranet und Testplattform sie verwenden; `Authorization: Bearer` zusätzlich annehmen. | klein |
 | C2 Rechte | Scopes je Ressource | ein Schlüssel öffnet alle Endpunkte einer API | **Entscheid.** Vorschlag: je Abnehmer ein eigener Schlüssel mit erlaubten Endpunkt-Gruppen (lesen, schreiben, besonders schützenswert). Das ist die wichtigste inhaltliche Lücke, sobald mehr als ein Modul zugreift. | mittel |
 | C5 Abruflimit | 120 je Minute | keines (nur das Fremdsystem bremst) | **Angleichen**, einfach gehalten: Limit je Schlüssel am Connector-Server. | klein |
-| A1 Pfade | `/api/v1/…`, englisch, Plural | deutsch, ohne Version, IDs des Fremdsystems | **Ausnahme.** Rund 370 Pfade umzubenennen bringt den Abnehmern nichts; sie lesen die Pfade aus `/plugin.json`. Stattdessen die **Version des Vertrags** in `/plugin.json` führen und Änderungen an Pfaden als Bruch behandeln. | – |
+| A1 Pfade | `/api/v1/…`, englisch, Plural | deutsch, ohne Version, IDs des Fremdsystems | **Angleichen** (Entscheid Markus 17.12.2026, siehe Abschnitt 6; der erste Vorschlag war eine Ausnahme). Die Pfade werden in einem Schritt auf Englisch überführt, solange noch kein Abnehmer produktiv ist. Die IDs des Fremdsystems bleiben. Dazu die **Version des Vertrags** in `/plugin.json` führen; spätere Änderungen an Pfaden gelten als Bruch. | neu |
 | A2 Feldnamen, Hülle | englisch, `{"data": …}` | Felder wie im Fremdsystem bzw. deutsch | **Ausnahme** für Durchreichen (die Antwort des Fremdsystems wird weitergegeben). Für die fachlichen Endpunkte (Escola, CMI, Deepsign) je Modul-Bedarf ein schmaler, stabiler Ausschnitt, siehe Abschnitt 4. | – |
 | A5 Listen | Cursor | wie das Fremdsystem, teils `offset`/`limit`, teils CSV | **Ausnahme**, im Vertrag je Endpunkt beschrieben. | – |
 | D1, D3 Versionierung, OpenAPI | `oasdiff`, Linter | OpenAPI je API vorhanden, `pruefen.py` prüft die Beschreibung | **Angleichen.** Vergleich der Beschreibung gegen den letzten Stand in der CI, damit ein entfernter Endpunkt auffällt. | klein |
@@ -62,27 +62,29 @@ Modul sollte dafür nicht 150 Endpunkte kennen müssen. Vorschlag:
 
 | Schritt | Inhalt | Wo | Hängt ab von |
 |---|---|---|---|
-| 1 | Entscheide zu Abschnitt 6 | Markus | – |
+| 1 | Entscheide zu Abschnitt 6 (erledigt 17.12.2026) | Markus | – |
 | 2 | Schema für `/plugin.json` und Fehlerformat, Ausnahmen eintragen | Architektur #188 | 1 |
 | 3 | Gemeinsamer Fehlerbaustein, `request_id`, `/up` und `/health` | Connectors, neues Issue | 2 |
 | 4 | Zwei Schlüssel für den Wechsel, `Authorization: Bearer` zusätzlich, Abruflimit | Connectors, neues Issue | – |
-| 5 | Schlüssel je Abnehmer mit erlaubten Gruppen | Connectors, neues Issue | 1 |
+| 5 | Schlüssel je Abnehmer mit erlaubten Gruppen (nach dem Echtbetrieb der Registry) | Connectors, neues Issue | 1 |
 | 6 | Vergleich der Beschreibung in der CI, Version des Vertrags | Connectors, neues Issue | 2 |
-| 7 | Profile für Escola-Dossier und Deepsign-Unterschrift | Architektur und Connectors | 2 |
+| 6a | Pfade auf Englisch überführen (ein Bruch, mit Zuordnungstabelle) | Connectors, neues Issue | 2 |
+| 7 | Profile für Escola-Dossier und Deepsign-Unterschrift | Architektur und Connectors | 2, 6a |
 | 8 | PHP-Client als Paket | Connectors #243 | 3, 7 |
 | 9 | Registry stellt auf den Client um | Registry, neues Issue | 8 |
 
 Schritte 3, 4 und 6 sind abwärtskompatibel und können sofort nach den Entscheiden beginnen. Für den Echtbetrieb der
 Registry im Januar genügen die Schritte 2 bis 4; die Umstellung der Registry auf den Client (9) kann danach folgen.
 
-## 6. Entscheide, die es von Markus braucht
+## 6. Entscheide von Markus (17.12.2026)
 
-1. Einverstanden mit dem Grundsatz «eigener Vertrag mit benannten Ausnahmen» statt Umbau auf alle Regeln des
-   API-Standards?
-2. Bleiben die deutschen Pfade (Ausnahme), oder sollen neue fachliche Endpunkte künftig englisch sein?
-3. Schlüssel je Abnehmer mit erlaubten Gruppen: jetzt oder nach dem Echtbetrieb der Registry?
-4. Welche Profile zuerst: Escola-Dossier und Deepsign-Unterschrift, oder weitere?
-5. Wo erscheint der PHP-Client: als Paket neben `eduksx/core` oder als Teil von Core?
+| Nr. | Frage | Entscheid | Folge |
+|---|---|---|---|
+| 1 | Eigener Vertrag mit benannten Ausnahmen statt Umbau auf alle Regeln des API-Standards? | Ja, eigener Vertrag. | `spec/v1/connector` entsteht im Architektur-Repo (#188), die Ausnahmen werden dort benannt. |
+| 2 | Deutsche Pfade behalten oder neue fachliche Endpunkte englisch? | Alles kann auf Englisch überführt werden; vertretbar, weil die Connectors noch nicht produktiv genutzt werden. | Die Ausnahme zu A1 entfällt. Umstellung aller Pfade in einem Schritt vor dem ersten produktiven Abnehmer, mit Zuordnungstabelle alt zu neu. Annahme von Claude, von Markus noch zu bestätigen: Dabei kommt auch das Präfix `/api/v1/` nach A1 dazu, und die Feldnamen beim Durchreichen bleiben wie im Fremdsystem (Ausnahme A2). |
+| 3 | Schlüssel je Abnehmer mit erlaubten Gruppen: wann? | Nach dem Echtbetrieb der Registry. | Bis dahin gilt ein Schlüssel je API mit zwei gültigen Werten für den Wechsel (Schritt in Abschnitt 5). |
+| 4 | Welche Profile zuerst? | Escola-Dossier und Deepsign-Unterschrift. | Die Registry braucht im Januar keines von beiden zwingend (dort genügen CSV, und Papier gilt als Unterschrift). Die Profile sind deshalb nicht an den Januar gebunden. |
+| 5 | Wo erscheint der PHP-Client? | Als eigenes Paket neben `eduksx/core`. | Core bleibt frei von Connector-Abhängigkeiten; das Paket entsteht erst, wenn der Vertrag steht. |
 
 ## 7. Nicht Teil dieses Plans
 

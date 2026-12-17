@@ -8,7 +8,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Doku
 - Plan «Vertrag der Connectors nach Plattform-Standard» (#242): `docs/PLAN-VERTRAG-2026-12.md` mit Abgleich gegen den
-  API-Standard, Vorschlag je Regel (angleichen oder Ausnahme), Reihenfolge und fünf Entscheiden für Markus. Kein Code.
+  API-Standard, Vorschlag je Regel (angleichen oder Ausnahme), Reihenfolge und den fünf Entscheiden von Markus vom 17.12.2026 (unter anderem: eigener Vertrag, Pfade künftig
+  englisch, PHP-Client als eigenes Paket). Kein Code.
 
 ### Geändert
 - **Übernahme nötig – gemeinsame Prüfung des API-Keys (#239):** Alle APIs und der Baukasten prüfen `X-API-Key` über
