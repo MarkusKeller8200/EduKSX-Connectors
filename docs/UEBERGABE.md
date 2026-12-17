@@ -5,6 +5,18 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 (8) – Fehlertexte des Fremdsystems (#264–#278)
+
+- Entscheid der projektverantwortlichen Person (17.12.2026): Eigene Eingabemeldungen (400, 404) bleiben lesbar; Texte
+  des Fremdsystems und unerwartete Fehler gehen nur ins Protokoll, nach aussen eine allgemeine Meldung mit
+  `request_id`. Status: Im Test.
+- Baustein `shared/vertrag.py` → `allgemein(status, fehler, wo)`; verwendet in Escola (`app.py`) und CMI (`app.py`,
+  `_schritt_fehler`). Neue Stellen mit Fremdsystem-Text immer darüber führen, nie `str(e)` zurückgeben. Status: Im Test.
+- CodeQL kann die verbleibenden Eingabemeldungen weiter melden; solche Issues werden begründet als «Nicht geplant»
+  geschlossen (nur nach Rückfrage). Status: Offen.
+- Übrige APIs (Deepsign, SLplaner usw.) sind nicht umgestellt. Status: Offen.
+- Aufbewahrung und Zugriff auf das Protokoll mit Fremdsystem-Texten: hängt an #259. Status: Offen.
+
 ## Nachtrag 2026-12-17 (7) – Reihenfolge der Prüfung am echten System (#245)
 
 - Entscheid Markus: zuerst Escola (#279), dann Deepsign (#280), dann CMI (#281); Entra und die übrigen nach Bedarf.

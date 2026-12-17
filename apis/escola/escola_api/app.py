@@ -36,6 +36,14 @@ try:
 except ImportError:  # pragma: no cover – nur im Einzel-Image ohne shared/
     vertrag_einrichten = None
 try:
+    from shared.vertrag import allgemein as _allgemein  # noqa: E402
+except ImportError:  # pragma: no cover – nur im Einzel-Image ohne shared/
+    def _allgemein(status: int, fehler, wo: str = "") -> str:
+        """Wie shared.vertrag.allgemein: Einzelheiten nur ins Protokoll, nach aussen eine allgemeine Meldung."""
+        A.log.warning("Fehler %s%s %s: %s", status, f" {wo}" if wo else "", type(fehler).__name__,
+                      " ".join(str(fehler).split())[:500])
+        return "Die Anfrage ist fehlgeschlagen. Einzelheiten stehen im Protokoll."
+try:
     from shared.zugang import schluessel_stimmt  # noqa: E402
 except ImportError:  # pragma: no cover – nur im Einzel-Image
     import hmac as _hmac
@@ -274,7 +282,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
 
     @app.exception_handler(SessionAbgelaufen)
     async def _expired(_, exc):
-        return JSONResponse(status_code=503, content={"fehler": "escola_session_abgelaufen", "detail": str(exc),
+        return JSONResponse(status_code=503, content={"fehler": "escola_session_abgelaufen",
+                                                      "detail": _allgemein(503, exc, "session"),
                                                       "loesung": "Neu anmelden (POST /api/v1/auth/login) bzw. ESCOLA_COOKIE erneuern"})
 
     def out(rows: list[dict], fmt: Format, name: str):
@@ -301,10 +310,14 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return s
 
     def _fehler(e: Exception, token: str | None = None, behalten=False):
-        A.log.warning("Anmeldung fehlgeschlagen: %s: %s", type(e).__name__, e)
         if token and not behalten:
             sessions.entfernen(token)
-        return JSONResponse(status_code=401, content={"status": "fehler", "meldung": str(e)})
+        if isinstance(e, A.LoginFehler):  # eigener Text für die Person am Anmeldeformular
+            A.log.warning("Anmeldung fehlgeschlagen: %s: %s", type(e).__name__, e)
+            meldung = str(e)
+        else:  # Netzwerkfehler tragen Adressen und Antworten des Fremdsystems: nur ins Protokoll
+            meldung = _allgemein(401, e, "anmeldung")
+        return JSONResponse(status_code=401, content={"status": "fehler", "meldung": meldung})
 
     @app.get("/login", response_class=HTMLResponse, include_in_schema=False)
     def login_seite():
@@ -544,7 +557,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                                                    False, gesundheit)
             except Exception as e:  # Person ist angelegt – ID nicht hinter einem 500 verstecken
                 res["felder"] = {"id": res["id"], "geschrieben": False,
-                                 "fehler": [{"feld": "*", "fehler": f"Felder nicht geschrieben: {e}"}]}
+                                 "fehler": [{"feld": "*", "fehler": "Felder nicht geschrieben. "
+                                             + _allgemein(500, e, "person_schreiben")}]}
         return JSONResponse(status_code=201, content=res)
 
     @app.get("/api/v1/students", dependencies=deps, tags=["Schüler:innen"])
@@ -576,7 +590,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.get("/api/v1/students/{pid}/class/options", dependencies=deps, tags=["Schüler:innen"])
     def schueler_klasse_optionen(pid: int, schuljahr: int = Query(0, description="0 = aktuelles, 1 = kommendes"),
@@ -588,7 +602,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.get("/api/v1/students/{pid}/school-career", dependencies=deps, tags=["Schüler:innen"])
     def schueler_schullaufbahn(pid: int, c: EscolaClient = Depends(get_client)):
@@ -596,7 +610,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             return c.schullaufbahn(pid)
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.put("/api/v1/students/{pid}/class/start", dependencies=deps, tags=["Schüler:innen"])
     def schueler_klassenbeginn(pid: int, body: Klassenbeginn,
@@ -612,7 +626,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.post("/api/v1/classes/{class_id}/class-start", dependencies=deps, tags=["Schuljahr vorbereiten"])
     def klasse_klassenbeginn(class_id: int, body: KlassenbeginnKlasse,
@@ -634,7 +648,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.post("/api/v1/students/{pid}/departure", dependencies=deps, tags=["Schüler:innen"])
     def schueler_austritt(pid: int, body: Austritt, c: EscolaClient = Depends(get_client)):
@@ -648,7 +662,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.get("/api/v1/working-groups", dependencies=deps, tags=["Arbeitsgruppen"])
     def arbeitsgruppen_liste(schuljahr: int = Query(0, description="0 = aktuelles, 1 = kommendes"),
@@ -672,7 +686,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             return c.schueler_arbeitsgruppen(pid, schuljahr)
         except RuntimeError as e:
-            raise HTTPException(502, str(e))
+            raise HTTPException(502, _allgemein(502, e))
 
     @app.post("/api/v1/students/{pid}/working-groups", dependencies=deps, tags=["Arbeitsgruppen"])
     def schueler_arbeitsgruppe_hinzu(pid: int, body: ArbeitsgruppeZuteilung, c: EscolaClient = Depends(get_client)):
@@ -683,7 +697,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.delete("/api/v1/students/{pid}/working-groups/{membership_id}", dependencies=deps, tags=["Arbeitsgruppen"])
     def schueler_arbeitsgruppe_weg(pid: int, membership_id: int, schuljahr: int = Query(0), c: EscolaClient = Depends(get_client)):
@@ -694,7 +708,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     # Dokumente im Schülerdossier (L11, #3) – schützenswert: eigener Schalter wie Zeugnisse
     dokumente_erlaubt = flag("ESCOLA_DOKUMENTE")
@@ -781,7 +795,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except KeyError as e:
             raise HTTPException(404, str(e))
         except RuntimeError as e:
-            raise HTTPException(502, str(e))
+            raise HTTPException(502, _allgemein(502, e))
         name = (z["datei"] or f"Zeugnis_{pid}") + ".pdf"
         from urllib.parse import quote
         return Response(pdf, media_type="application/pdf",
@@ -893,7 +907,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.get("/api/v1/teachers/{teacher_id}/subjects", dependencies=deps, tags=["Fächer-Zuteilung"])
     def lehrperson_faecher(teacher_id: int, klasse_id: int | None = Query(None), arbeitsgruppe_id: int | None = Query(None),
@@ -917,7 +931,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     # ------------------------------------------------------------------ Stundenplan schreiben
     def _st(fn):
@@ -926,7 +940,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.get("/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}", dependencies=deps, tags=["Stundenplan"])
     def stundenplan_zelle(class_id: int, day: Literal["A", "B", "C", "D", "E"], lesson_id: int,
@@ -1096,7 +1110,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.patch("/api/v1/students/{pid}/guardians/{relation_id}", dependencies=deps, tags=["Bezugspersonen"])
     def bezugsperson_sorgerecht(pid: int, relation_id: int, body: Sorgerecht, c: EscolaClient = Depends(get_client)):
@@ -1242,7 +1256,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             return c.person_aktiv_setzen(pid, aktiv)
         except RuntimeError as e:
-            raise HTTPException(409, str(e))
+            raise HTTPException(409, _allgemein(409, e))
 
     @app.post("/api/v1/persons/{pid}/deactivate", dependencies=deps, tags=["Personen"])
     def person_deaktivieren(pid: int, c: EscolaClient = Depends(get_client)):

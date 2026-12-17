@@ -113,9 +113,12 @@ def test_arbeitsgruppen(monkeypatch):
     assert api.post("/api/v1/students/652/working-groups", json={"arbeitsgruppe_id": 99}).status_code == 400
 
 
-def test_arbeitsgruppen_ohne_kontext_klare_meldung(monkeypatch):
+def test_arbeitsgruppen_ohne_kontext_klare_meldung(monkeypatch, caplog):
     fake, api = make(monkeypatch)
     from escola_api.client import EscolaClient
     monkeypatch.setattr(EscolaClient, "_wg_kontext", lambda self, pid, sj=0: None)
-    r = api.get("/api/v1/students/652/working-groups")
-    assert r.status_code == 502 and "nicht geliefert" in r.text
+    with caplog.at_level("WARNING"):
+        r = api.get("/api/v1/students/652/working-groups")
+    # #264–#278: Texte aus dem Fremdsystem stehen nur im Protokoll, die Antwort bleibt allgemein
+    assert r.status_code == 502 and "nicht geliefert" not in r.text and "request_id" in r.text
+    assert any("nicht geliefert" in m for m in caplog.messages)

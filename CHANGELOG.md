@@ -6,6 +6,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Sicherheit
+- **Fehlertexte des Fremdsystems bleiben im Protokoll (#264–#278):** Escola- und CMI-API geben bei Antworten des
+  Fremdsystems (409, 502, Schrittlisten der Abläufe) und bei unerwarteten Fehlern nur noch eine allgemeine Meldung
+  zurück; die Einzelheiten stehen unter der `request_id` der Antwort im Protokoll (`shared/vertrag.py`, `allgemein`).
+  Eigene Eingabemeldungen (400, 404, z. B. «geschlecht muss w, m oder d sein») bleiben lesbar. **Übernahme nötig:**
+  Abnehmer, die bisher den Text von 409/502 oder `fehler` in Schrittlisten auswerten, lesen neu `request_id` und den
+  Statuscode; `status_cmi` bleibt.
+
 ### Hinzugefügt
 - **Vertragsversion und Vergleich in der CI (#249):** `/plugin.json` jeder API nennt `x-eduksx.vertrag` (`1.0`).
   `python3 pruefen.py` vergleicht die Beschreibung mit dem abgelegten Stand `apis/<name>/vertrag.json`; ein entfernter

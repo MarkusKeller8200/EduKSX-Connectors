@@ -41,7 +41,7 @@ import sys as _sys_zugang  # noqa: E402
 
 if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
     _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
-from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
+from shared.vertrag import allgemein as _allgemein, einrichten as vertrag_einrichten  # noqa: E402
 from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 SCHREIBEN = os.environ.get(PRAEFIX + "SCHREIBEN", "0") == "1"
 
@@ -164,20 +164,27 @@ app = FastAPI(title="CMI-API", version=VERSION, dependencies=[Depends(api_key_pr
 vertrag_einrichten(app, "cmi", VERSION)
 
 
+# Texte aus CMI bzw. Entra können interne Angaben oder Personendaten tragen (#264–#278): nach aussen geht eine
+# allgemeine Meldung, die Einzelheiten stehen unter der request_id im Protokoll.
 @app.exception_handler(SessionAbgelaufen)
 def _abgelaufen(_, e):
-    return JSONResponse({"detail": str(e)}, status_code=401)
+    return JSONResponse({"detail": _allgemein(401, e, "cmi")}, status_code=401)
 
 
 @app.exception_handler(NichtGefunden)
 def _fehlt(_, e):
-    return JSONResponse({"detail": f"In CMI nicht gefunden: {e}"}, status_code=404)
+    return JSONResponse({"detail": "In CMI nicht gefunden. " + _allgemein(404, e, "cmi")}, status_code=404)
 
 
 @app.exception_handler(CMIFehler)
 def _cmi_fehler(_, e: CMIFehler):
     status = 409 if e.status == 409 else 502 if e.status >= 500 else 400
-    return JSONResponse({"detail": f"CMI: {e}", "status_cmi": e.status}, status_code=status)
+    return JSONResponse({"detail": "CMI: " + _allgemein(status, e, "cmi"), "status_cmi": e.status}, status_code=status)
+
+
+def _schritt_fehler(e: Exception, schritt: str) -> str:
+    """Fehlertext für die Schrittlisten der Abläufe: allgemein, Einzelheiten im Protokoll."""
+    return _allgemein(404 if isinstance(e, NichtGefunden) else 409, e, schritt)
 
 
 # ================================================================ Hilfen
@@ -464,7 +471,7 @@ def kontakt_vollstaendig_lesen(c: CMIClient, guid: str, schuetzenswert: bool) ->
                 try:
                     o = _verweis_lesen(c, entitaet, v)
                 except (CMIFehler, NichtGefunden) as e:
-                    aus["nicht_lesbar"].append({"beziehung": feld, "guid": guid_von(v) or v, "fehler": str(e)})
+                    aus["nicht_lesbar"].append({"beziehung": feld, "guid": guid_von(v) or v, "fehler": _schritt_fehler(e, "beziehung")})
                     continue
                 eintrag = (_adresse_aus(o) if bereich == "adressen" else
                            _dossier_aus(o) if bereich == "dossiers" else _bereinigt(o))
@@ -606,7 +613,7 @@ def _kontakt_schreiben(c: CMIClient, k: KontaktEingabe, plan: dict, guid: str | 
             fn()
             schritte.append({"schritt": name, "ok": True})
         except (CMIFehler, NichtGefunden) as e:
-            schritte.append({"schritt": name, "ok": False, "fehler": str(e)})
+            schritte.append({"schritt": name, "ok": False, "fehler": _schritt_fehler(e, name)})
             raise
 
     neu_werte = _kontakt_werte({f: v[1] for f, v in plan["aenderungen"].items()})
@@ -850,7 +857,7 @@ def _dossier_anlegen(art: Literal["schueler", "personal"], body: DossierEingabe,
         guid = c.anlegen("Geschaeft", daten, vorlage or None)
         schritte.append({"schritt": "dossier_anlegen", "ok": True, "guid": guid})
     except CMIFehler as e:
-        schritte.append({"schritt": "dossier_anlegen", "ok": False, "fehler": str(e)})
+        schritte.append({"schritt": "dossier_anlegen", "ok": False, "fehler": _schritt_fehler(e, "dossier_anlegen")})
         return JSONResponse({"probelauf": False, "vollstaendig": False, "schritte": schritte}, status_code=409)
     if E.beteiligung_entitaet:
         bet = {"kontakt": ref(kontakt_daten["guid"]), "geschaeft": ref(guid)}
@@ -860,7 +867,7 @@ def _dossier_anlegen(art: Literal["schueler", "personal"], body: DossierEingabe,
             schritte.append({"schritt": "beteiligung", "ok": True,
                              "guid": c.anlegen(E.beteiligung_entitaet, bet)})
         except (CMIFehler, NichtGefunden) as e:
-            schritte.append({"schritt": "beteiligung", "ok": False, "fehler": str(e)})
+            schritte.append({"schritt": "beteiligung", "ok": False, "fehler": _schritt_fehler(e, "beteiligung")})
     else:
         schritte.append({"schritt": "beteiligung", "ok": True, "uebersprungen": True,
                          "hinweis": "Person über das Feld «person» verknüpft"})
@@ -1011,13 +1018,13 @@ def klasse_anlegen(body: KlasseEingabe, probelauf: bool = False, _=Depends(schre
     except CMIFehler as e:
         # z. B. SCV102: Geschäftseigner muss eine Schuleinheit sein
         return JSONResponse({"probelauf": False, "vollstaendig": False,
-                             "schritte": [{"schritt": "klasse_anlegen", "ok": False, "fehler": str(e)}]}, status_code=409)
+                             "schritte": [{"schritt": "klasse_anlegen", "ok": False, "fehler": _schritt_fehler(e, "klasse_anlegen")}]}, status_code=409)
     if body.klassenlehrplan:
         try:
             st = c.anlegen(E.stufe_entitaet, {"schulklassendossier": ref(guid), "klassenlehrplan": ref(body.klassenlehrplan)})
             schritte.append({"schritt": "klassenstufe_anlegen", "ok": True, "guid": st})
         except (CMIFehler, NichtGefunden) as e:
-            schritte.append({"schritt": "klassenstufe_anlegen", "ok": False, "fehler": str(e)})
+            schritte.append({"schritt": "klassenstufe_anlegen", "ok": False, "fehler": _schritt_fehler(e, "klassenstufe_anlegen")})
     neu = c.lesen("Geschaeft", guid)
     ok = (neu.get("titel") or "").lower().startswith(body.titel.lower())
     schritte.append({"schritt": "kontrolle", "ok": ok, **({} if ok else {"titel_cmi": neu.get("titel")})})
@@ -1331,7 +1338,7 @@ def _dokument_ablegen(c: CMIClient, dossier: str, ordner_guid: str | None, fehle
             c.einchecken(dok_guid, name, inhalt, "Upload EduKSX")
             schritte.append({"schritt": "datei_einchecken", "ok": True})
     except (CMIFehler, NichtGefunden) as e:
-        schritte.append({"schritt": "hochladen", "ok": False, "fehler": str(e)})
+        schritte.append({"schritt": "hochladen", "ok": False, "fehler": _schritt_fehler(e, "hochladen")})
     if dok_guid and all(s["ok"] for s in schritte):
         try:
             d = c.lesen("Dokument", dok_guid)
@@ -1345,7 +1352,7 @@ def _dokument_ablegen(c: CMIClient, dossier: str, ordner_guid: str | None, fehle
                 abw.append("inhalt")
             schritte.append({"schritt": "kontrolle", "ok": not abw, **({"abweichungen": abw} if abw else {})})
         except (CMIFehler, NichtGefunden) as e:
-            schritte.append({"schritt": "kontrolle", "ok": False, "fehler": str(e)})
+            schritte.append({"schritt": "kontrolle", "ok": False, "fehler": _schritt_fehler(e, "kontrolle")})
     return dok_guid, schritte
 
 
