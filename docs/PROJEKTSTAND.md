@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-17 (2): Plan zum Vertrag nach Plattform-Standard (#242, `docs/PLAN-VERTRAG-2026-12.md`, im PR). Wartet
+> auf fünf Entscheide von Markus; Meilenstein «Vertrag nach Plattform-Standard» (#242–#245).
+>
 > Stand 2026-12-17: Gemeinsame Prüfung des API-Keys (`shared/zugang.py`, #239, im PR) für alle APIs; der
 > Connector-Server bindet APIs ohne `<NAME>_API_KEY` nicht mehr ein. **Vor dem nächsten Server-Update** alle zehn
 > Schlüssel in `connectors.env` setzen (bisher erzeugte `einrichten.sh` nur vier).

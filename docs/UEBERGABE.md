@@ -5,6 +5,13 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 (2) – Plan zum Vertrag (#242)
+
+- Markus: hohe Priorität, die Module brauchen die Connectors bald.
+- `docs/PLAN-VERTRAG-2026-12.md`: Vorschlag «eigener Vertrag mit benannten Ausnahmen» (`spec/v1/connector`,
+  Architektur #188), Angleichen von Fehlerformat, Nachverfolgung, Zustand, Schlüsselwechsel; Reihenfolge in neun
+  Schritten. Folge-Issues erst nach den Entscheiden anlegen.
+
 ## Nachtrag 2026-12-17 – gemeinsame Schlüsselprüfung (#239)
 
 - Aus der Architekturbewertung (EduKSX-Architektur, Phase 1), Auftrag Markus «mergen und umsetzen».

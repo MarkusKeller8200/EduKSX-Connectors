@@ -6,6 +6,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Doku
+- Plan «Vertrag der Connectors nach Plattform-Standard» (#242): `docs/PLAN-VERTRAG-2026-12.md` mit Abgleich gegen den
+  API-Standard, Vorschlag je Regel (angleichen oder Ausnahme), Reihenfolge und fünf Entscheiden für Markus. Kein Code.
+
 ### Geändert
 - **Übernahme nötig – gemeinsame Prüfung des API-Keys (#239):** Alle APIs und der Baukasten prüfen `X-API-Key` über
   `shared/zugang.py`. Der Connector-Server bindet eine API nur noch ein, wenn ihr `<NAME>_API_KEY` gesetzt ist
