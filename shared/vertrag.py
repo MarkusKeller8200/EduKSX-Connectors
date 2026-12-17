@@ -25,7 +25,6 @@ Nur Standardbibliothek; die App selbst kommt von FastAPI/Starlette (ASGI).
 """
 from __future__ import annotations
 
-import hashlib
 import hmac
 import json
 import logging
@@ -42,6 +41,7 @@ _SCOPE = "eduksx_request_id"
 _GRENZE = 1_000_000  # grössere Fehlerantworten werden unverändert durchgereicht
 
 log = logging.getLogger("connectors.anfrage")
+_ETIKETT = os.urandom(32)  # je Prozess neu; macht die Kennungen des Abruflimits nicht vorhersagbar
 
 
 def request_id(mitgeschickt: str | None) -> str:
@@ -79,7 +79,7 @@ def _gleich(a: str, b: str) -> bool:
 
 
 class Abruflimit:
-    """Feste Minute je Kennung. Die Kennung ist ein Hash, der Schlüssel selbst wird nie gespeichert."""
+    """Feste Minute je Kennung. Die Kennung ist ein Etikett (HMAC), der Schlüssel selbst wird nie gespeichert."""
 
     HOECHSTENS = 10_000  # Kennungen je Minute; begrenzt den Speicher
 
@@ -131,12 +131,13 @@ class Vertrag:
             (b"x-api-key", erhalten.encode("latin-1", "replace"))]
 
     def _kennung(self, scope, pfad: str) -> str:
-        """Kennung für das Abruflimit: erster Pfadteil (API) und Schlüssel bzw. Absender, als Hash."""
+        """Kennung für das Abruflimit: erster Pfadteil (API) und Schlüssel bzw. Absender, als Etikett."""
         kopf = {k.lower(): v for k, v in scope.get("headers", [])}
         wert = kopf.get(b"x-api-key") or kopf.get(b"authorization") or (scope.get("client") or ("?",))[0].encode()
         if not isinstance(wert, bytes):
             wert = str(wert).encode()
-        return pfad.strip("/").split("/")[0] + ":" + hashlib.sha256(wert).hexdigest()
+        # Nur ein Zähler-Etikett im Arbeitsspeicher: HMAC mit einem Zufallswert je Prozess, nie gespeichert oder protokolliert
+        return pfad.strip("/").split("/")[0] + ":" + hmac.new(_ETIKETT, wert, "sha256").hexdigest()
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
