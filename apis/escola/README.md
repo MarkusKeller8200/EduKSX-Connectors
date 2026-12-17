@@ -272,8 +272,8 @@ wie 1Password füllen sie aus (im Eintrag die URL `http://127.0.0.1:8080` ergän
 `…/two-factor/login-infos` aufrufen – beides beendet die halbe Anmeldung.
 
 **Protokoll:** Jeder Login-Schritt erscheint im Startfenster mit Methode und Status – nie Benutzername, Passwort,
-Code, Adressen oder Cookies (#259). Die Meldung von Escola kommt maskiert dazu, wenn `CONNECTORS_FEHLERTEXT_PROTOKOLL=1`
-gesetzt ist (nur für die Fehlersuche). Abgelehnte API-Keys werden mit Grund protokolliert.
+Code, Adressen oder Cookies (#259). Die Meldung von Escola kommt maskiert dazu, solange `CONNECTORS_FEHLERTEXT_PROTOKOLL`
+ein gültiges Ablaufdatum trägt (nur für die Fehlersuche, höchstens 7 Tage). Abgelehnte API-Keys werden mit Grund protokolliert.
 
 ### Endpunkte
 

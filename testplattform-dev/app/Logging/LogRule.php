@@ -12,7 +12,8 @@ use Throwable;
  * trägt nur Art und Stelle im Code – nicht den Text der Ausnahme (er kann Adressen, Kennungen oder Antworten der
  * Fremdsysteme enthalten) und nicht die Benutzer-ID, die Laravel von sich aus anhängt.
  *
- * Mit `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` (config logging.fehlertext) kommt der Text für die Fehlersuche dazu:
+ * Trägt `CONNECTORS_FEHLERTEXT_PROTOKOLL` (config logging.fehlertext) ein gültiges Ablaufdatum `JJJJ-MM-TT`
+ * (bis und mit diesem Tag, höchstens 7 Tage voraus, #291), kommt der Text für die Fehlersuche dazu:
  * maskiert (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen) und auf 200 Zeichen gekürzt, wie
  * bei den Python-APIs (shared/vertrag.py). Namen erkennt die Maske nicht. Stacktrace, Vorgänger-Ausnahme und
  * Benutzer-ID fallen immer weg. Eine eigene Meldung (`Log::error('Import fehlgeschlagen', ['exception' => $e])`)
@@ -26,12 +27,31 @@ final class LogRule
         if (! $monolog instanceof \Monolog\Logger) {
             return;
         }
-        $withText = (bool) config('logging.fehlertext', false);
+        // Datum je Zeile prüfen, nicht einmal beim Aufbau: auch ein lange laufender Prozess hält den Ablauf ein
+        $value = config('logging.fehlertext');
         foreach ($monolog->getHandlers() as $handler) {
             if ($handler instanceof ProcessableHandlerInterface) {
-                $handler->pushProcessor(static fn (LogRecord $record): LogRecord => self::apply($record, $withText));
+                $handler->pushProcessor(static fn (LogRecord $record): LogRecord => self::apply($record, self::enabled($value)));
             }
         }
+    }
+
+    /** Höchstens so viele Tage darf das Ablaufdatum voraus liegen (wie FEHLERTEXT_TAGE in shared/vertrag.py). */
+    public const MAX_DAYS = 7;
+
+    /** Schalter mit Ablaufdatum (#291): `1`, `true`, ein abgelaufenes oder zu fernes Datum schalten nichts ein. */
+    public static function enabled(mixed $value, ?\DateTimeImmutable $today = null): bool
+    {
+        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
+            return false;
+        }
+        $until = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        if ($until === false || $until->format('Y-m-d') !== $value) {
+            return false;
+        }
+        $today = ($today ?? new \DateTimeImmutable)->setTime(0, 0);
+
+        return $until >= $today && $until <= $today->modify('+'.self::MAX_DAYS.' days');
     }
 
     public static function apply(LogRecord $record, bool $withText = false): LogRecord

@@ -7,14 +7,20 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- **Schalter für Fehlertexte technisch befristet (#291):** `CONNECTORS_FEHLERTEXT_PROTOKOLL` nimmt neu ein Ablaufdatum
+  (`JJJJ-MM-TT`, höchstens 7 Tage voraus) und wirkt bis und mit diesem Tag; danach steht von selbst kein Fehlertext
+  mehr im Protokoll. Gilt für die Python-APIs (`shared/vertrag.py`, `fehlertext_bis`) und die Testplattform DEV
+  (`LogRule::enabled`). Die Warnung beim Start nennt das Datum oder meldet, dass der Schalter nicht wirkt.
+  Ein Datum weiter voraus wirkt, sobald es innerhalb von 7 Tagen liegt. **Übernahme nötig:**
+  `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` schaltet nichts mehr ein.
 - **Testplattform DEV protokolliert nach derselben Regel (#288):** Zeilen zu Ausnahmen tragen nur Art und Stelle im
   Code, nicht mehr den Text der Ausnahme und nicht die Benutzer-ID (`App\Logging\LogRule`); der Text bleibt nur mit
-  `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` stehen. Der Kanal `stderr` des Containers nutzt neu Format und Maskierung aus
+  `CONNECTORS_FEHLERTEXT_PROTOKOLL` (siehe oben) stehen. Der Kanal `stderr` des Containers nutzt neu Format und Maskierung aus
   `eduksx/core`, der Webserver im Image schreibt kein Zugriffsprotokoll mehr, der Dateikanal `daily` behält 30 Tage.
 - **Protokolle einheitlich nach der Regel «nur Pfad-Muster» (#259):** Das Zugriffsprotokoll (`connectors.anfrage`)
   schreibt das Muster der Route (`/escola/api/v1/persons/{pid}`) statt des konkreten Pfads; ohne getroffene Route
   steht `(keine Route)`. Fehler der Fremdsysteme stehen nur noch mit Ort und Art der Ausnahme da; der maskierte Text
-  kommt nur mit dem neuen Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` dazu (Fehlersuche, vorübergehend). Die
+  kommt nur mit dem neuen Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` dazu (Fehlersuche, vorübergehend). Die
   Escola-Anmeldung protokolliert keinen Benutzernamen, keine Adressen, Cookies und Meldungen mehr, Deepsign keine
   Dokument-Kennungen; Aufrufe an Fremdsysteme tragen die `request_id`. uvicorn läuft ohne eigenes Zugriffsprotokoll
   (`--no-access-log` in beiden Dockerfiles und den Startskripten). **Übernahme nötig:** Wer das Protokoll auswertet,

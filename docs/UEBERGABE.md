@@ -13,8 +13,9 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Das Image wurde in der Sitzung nicht gebaut (kein Docker): Nach dem nächsten Ausrollen am Server prüfen, dass keine
   Zugriffszeilen mehr erscheinen und die Zeilen als JSON kommen. Status: Offen.
 - `request_id` in den Zeilen der Testplattform, Feld `endpoint` und Frist der Prüfspur. Status: Offen.
-- Befristung des Schalters: Entscheid 18.12.2026 «technisch befristen» (Ablaufdatum), Umsetzung als #291 (`triage`).
-  Status: Offen.
+- Befristung des Schalters: Entscheid 18.12.2026 «technisch befristen», höchstens 7 Tage. Umgesetzt (#291):
+  `fehlertext_bis` in `shared/vertrag.py`, `LogRule::enabled` in der Testplattform DEV; `1` schaltet nichts mehr ein.
+  Status: Im Test.
 - Zugriff auf Protokolle: Entscheid 18.12.2026: projektverantwortliche Person und von ihr benannte Entwickler:innen,
   Namen ausserhalb des Repositorys. Status: 🟢 Erledigt (Bestätigung der Rechtsgrundlage durch die Schule: Offen).
 - Rest der Testplattform DEV (Fehlerprotokoll des Webservers, `request_id`, Prüfspur): #290 (`triage`). Status: Offen.

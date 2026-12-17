@@ -54,7 +54,7 @@ def _hinweis(r: httpx.Response) -> str:
 
 def _log(schritt: str, r: httpx.Response) -> None:
     """Protokolliert eine Escola-Antwort: nur Schritt, Methode und Status (#259). Meldungen von Escola und der
-    Seitentitel kommen maskiert dazu, wenn ``CONNECTORS_FEHLERTEXT_PROTOKOLL=1`` gesetzt ist; nie Pfade, Adressen,
+    Seitentitel kommen maskiert dazu, solange ``CONNECTORS_FEHLERTEXT_PROTOKOLL`` ein gültiges Ablaufdatum trägt; nie Pfade, Adressen,
     Cookies oder Inhalte."""
     try:
         hinweis = _hinweis(r)

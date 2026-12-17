@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import date, timedelta
 import sys
 from pathlib import Path
 
@@ -224,16 +225,31 @@ def test_allgemeine_meldung_nach_aussen_einzelheiten_nur_im_protokoll(caplog) ->
 
 
 def test_fehlertext_nur_mit_schalter(monkeypatch, caplog) -> None:
-    """#259: Der maskierte Text steht nur mit ``CONNECTORS_FEHLERTEXT_PROTOKOLL=1`` im Protokoll."""
+    """#259: Der maskierte Text steht nur mit gültigem Ablaufdatum im Schalter im Protokoll."""
     fehler = RuntimeError("HTTP 500: Muster Beispiel 4711123")
     with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
         monkeypatch.delenv(vertrag.SCHALTER_FEHLERTEXT, raising=False)
         vertrag.allgemein(502, fehler, "probe")
-        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, "1")
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, vertrag._heute().isoformat())
         vertrag.allgemein(502, fehler, "probe")
     aus, an = caplog.messages[-2:]
     assert aus.endswith("Fehler 502 probe RuntimeError") and "Muster" not in aus
     assert an.endswith("RuntimeError: HTTP 500: Muster Beispiel ‹zahl›")
+
+
+def test_schalter_ist_technisch_befristet(monkeypatch, caplog) -> None:
+    """#291: Der Schalter trägt ein Ablaufdatum, höchstens sieben Tage voraus; ``1`` schaltet nichts ein."""
+    heute = date(2026, 12, 18)
+    for wert, erwartet in (("2026-12-18", True), ("2026-12-25", True), ("2026-12-26", False), ("2026-12-17", False),
+                           ("1", False), ("true", False), ("2026-13-40", False), ("", False)):
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, wert)
+        assert (vertrag.fehlertext_bis(heute) is not None) is erwartet, wert
+    with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, "1")
+        vertrag.einrichten(FastAPI(), "probe")
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, (vertrag._heute() + timedelta(days=2)).isoformat())
+        vertrag.einrichten(FastAPI(), "probe")
+    assert "wirkt nicht" in caplog.messages[-2] and "gilt bis und mit" in caplog.messages[-1]
 
 
 def test_pfad_an_das_fremdsystem_als_muster() -> None:
