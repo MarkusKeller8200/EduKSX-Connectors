@@ -51,7 +51,7 @@ def test_unveraendert_wird_gezaehlt_und_api_standard_probelauf():
     c, calls = client()
     api = TestClient(create_app(client=c))
     body = {"eintraege": [{"tag": "A", "lektion_id": 2, "fach_id": 12}, {"tag": "B", "lektion_id": 3, "fach_id": 15, "raum_ids": [9]}]}
-    r = api.post("/klassen/120/stundenplan/abgleich", json=body)
+    r = api.post("/api/v1/classes/120/timetable/matching", json=body)
     assert r.status_code == 200 and r.json()["plan"]["unveraendert"] == 2 and not calls
 
 

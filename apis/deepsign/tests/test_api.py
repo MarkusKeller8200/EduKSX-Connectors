@@ -161,18 +161,18 @@ def auftrag(**mehr) -> str:
 
 
 def anlegen(api, inhalt=PDF, probelauf=False, **mehr):
-    return api.post("/dokumente" + ("?probelauf=true" if probelauf else ""),
+    return api.post("/api/v1/documents" + ("?probelauf=true" if probelauf else ""),
                     files={"datei": ("x.pdf", inhalt, "application/pdf")}, data={"auftrag": auftrag(**mehr)})
 
 
 # ================================================================ Grundlagen
 
 def test_ohne_api_key_401(fake):
-    assert TestClient(A.app).get("/status").status_code == 401
+    assert TestClient(A.app).get("/api/v1/status").status_code == 401
 
 
 def test_status_ohne_geheimnisse(fake, api):
-    s = api.get("/status").json()
+    s = api.get("/api/v1/status").json()
     assert s["konfiguriert"] and s["schreiben"] and s["webhook"]["geheimnis"] is True
     text = json.dumps(s)
     assert "GEHEIM" not in text
@@ -180,13 +180,13 @@ def test_status_ohne_geheimnisse(fake, api):
 
 def test_nicht_eingerichtet_501(monkeypatch, api):
     monkeypatch.setattr(A, "_client", DeepsignClient(DeepsignConfig()))
-    assert api.get("/dokumente/abc").status_code == 501
+    assert api.get("/api/v1/documents/abc").status_code == 501
 
 
 def test_token_password_grant_und_zwischengespeichert(fake, api):
     i = fake.neu()
-    api.get(f"/dokumente/{i}")
-    api.get("/dokumente")
+    api.get(f"/api/v1/documents/{i}")
+    api.get("/api/v1/documents")
     assert fake.token_abrufe == 1
     login = next(r for r in fake.aufrufe if r.url.host == "login.test")
     assert b"grant_type=password" in login.content and b"username=svc" in login.content
@@ -194,9 +194,9 @@ def test_token_password_grant_und_zwischengespeichert(fake, api):
 
 def test_token_abgelaufen_wird_einmal_erneuert(fake, api):
     i = fake.neu()
-    api.get("/dokumente")
+    api.get("/api/v1/documents")
     fake.token_gueltig = "tok-2"  # Deepsign lehnt das alte Token ab
-    assert api.get(f"/dokumente/{i}").status_code == 200
+    assert api.get(f"/api/v1/documents/{i}").status_code == 200
     assert fake.token_abrufe == 2
 
 
@@ -307,7 +307,7 @@ def test_start_nicht_uebernommen_409(fake, api):
 
 def test_status_ohne_personendaten_und_ohne_url(fake, api):
     i = fake.neu(signees=[fake.signee("signed", 1, MAIL_KLP), fake.signee("pending", 2)])
-    r = api.get(f"/dokumente/{i}")
+    r = api.get(f"/api/v1/documents/{i}")
     d = r.json()
     assert d["status"] == "zur_unterschrift"
     assert [u["status"] for u in d["unterzeichnende"]] == ["unterschrieben", "eingeladen"]
@@ -316,8 +316,8 @@ def test_status_ohne_personendaten_und_ohne_url(fake, api):
 
 def test_status_polling_hoechstens_alle_15_minuten(fake, api):
     i = fake.neu()
-    assert api.get(f"/dokumente/{i}").json()["zwischengespeichert"] is False
-    d = api.get(f"/dokumente/{i}").json()
+    assert api.get(f"/api/v1/documents/{i}").json()["zwischengespeichert"] is False
+    d = api.get(f"/api/v1/documents/{i}").json()
     assert d["zwischengespeichert"] is True and "naechste_abfrage_ab" in d
     assert sum(1 for r in fake.aufrufe if r.url.path.endswith(i)) == 1
 
@@ -325,23 +325,23 @@ def test_status_polling_hoechstens_alle_15_minuten(fake, api):
 def test_uebersicht(fake, api):
     fake.neu("signed")
     fake.neu("in-progress")
-    d = api.get("/dokumente?status=signed").json()
+    d = api.get("/api/v1/documents?status=signed").json()
     assert d["anzahl"] == 1 and d["dokumente"][0]["status"] == "unterschrieben"
     assert fake.aufrufe[-1].url.params["filterDocumentStatus"] == "signed"
 
 
 def test_unbekanntes_dokument_404_und_ungueltige_id_400(fake, api):
-    assert api.get("/dokumente/gibt-es-nicht").status_code == 404
-    assert api.get("/dokumente/a%20b").status_code == 400
+    assert api.get("/api/v1/documents/gibt-es-nicht").status_code == 404
+    assert api.get("/api/v1/documents/a%20b").status_code == 400
 
 
 def test_lesen_loest_keine_schreibaufrufe_aus(fake, api):
     i = fake.neu("signed", [fake.signee("signed")])
-    api.get("/status")
-    api.get("/dokumente")
-    api.get(f"/dokumente/{i}")
-    api.get(f"/dokumente/{i}/signiert")
-    api.get("/ereignisse")
+    api.get("/api/v1/status")
+    api.get("/api/v1/documents")
+    api.get(f"/api/v1/documents/{i}")
+    api.get(f"/api/v1/documents/{i}/signed")
+    api.get("/api/v1/events")
     assert fake.schreibaufrufe() == []
 
 
@@ -350,7 +350,7 @@ def test_lesen_loest_keine_schreibaufrufe_aus(fake, api):
 def test_signiertes_pdf(fake, api):
     i = fake.neu("signed", [fake.signee("signed")])
     fake.dateien[i] = SIGNIERT
-    r = api.get(f"/dokumente/{i}/signiert")
+    r = api.get(f"/api/v1/documents/{i}/signed")
     assert r.status_code == 200 and r.content == SIGNIERT
     assert r.headers["cache-control"] == "no-store"
     assert r.headers["x-sha256"] == hashlib.sha256(SIGNIERT).hexdigest()
@@ -359,37 +359,37 @@ def test_signiertes_pdf(fake, api):
 
 
 def test_signiertes_pdf_nur_wenn_unterschrieben(fake, api):
-    assert api.get(f"/dokumente/{fake.neu('in-progress')}/signiert").status_code == 409
+    assert api.get(f"/api/v1/documents/{fake.neu('in-progress')}/signed").status_code == 409
 
 
 def test_signiertes_pdf_nur_mit_api_key(fake, monkeypatch):
     monkeypatch.setattr(A, "API_KEY", "")
-    assert TestClient(A.app).get(f"/dokumente/{fake.neu('signed')}/signiert").status_code == 403
+    assert TestClient(A.app).get(f"/api/v1/documents/{fake.neu('signed')}/signed").status_code == 403
 
 
 # ================================================================ Starten, erinnern, zurückziehen, löschen
 
 def test_starten_probelauf_und_echt(fake, api):
     i = fake.neu("draft", [fake.signee("on-hold")])
-    r = api.post(f"/dokumente/{i}/starten?probelauf=true")
+    r = api.post(f"/api/v1/documents/{i}/start?probelauf=true")
     assert r.status_code == 200 and r.json()["probelauf"]
     assert fake.schreibaufrufe() == []
-    d = api.post(f"/dokumente/{i}/starten").json()
+    d = api.post(f"/api/v1/documents/{i}/start").json()
     assert d["vollstaendig"] and d["status"] == "zur_unterschrift"
 
 
 def test_starten_nur_entwurf_mit_unterzeichnenden(fake, api):
-    assert api.post(f"/dokumente/{fake.neu('in-progress')}/starten").status_code == 409
-    assert api.post(f"/dokumente/{fake.neu('draft')}/starten").status_code == 409
+    assert api.post(f"/api/v1/documents/{fake.neu('in-progress')}/start").status_code == 409
+    assert api.post(f"/api/v1/documents/{fake.neu('draft')}/start").status_code == 409
 
 
 def test_erinnern_nur_offene(fake, api):
     offen = fake.signee("pending", 2)
     i = fake.neu("in-progress", [fake.signee("signed", 1, MAIL_KLP), offen])
-    p = api.post(f"/dokumente/{i}/erinnern?probelauf=true").json()
+    p = api.post(f"/api/v1/documents/{i}/remind?probelauf=true").json()
     assert p["erinnern"] == [offen["signeeId"]]
     assert fake.schreibaufrufe() == []
-    d = api.post(f"/dokumente/{i}/erinnern").json()
+    d = api.post(f"/api/v1/documents/{i}/remind").json()
     assert d["vollstaendig"] and len(d["schritte"]) == 1
     assert fake.schreibaufrufe()[0].url.path.endswith(f"/signees/{offen['signeeId']}/resend-invitation")
 
@@ -397,40 +397,40 @@ def test_erinnern_nur_offene(fake, api):
 def test_erinnern_einzelne_person_und_fehler(fake, api, monkeypatch):
     fertig = fake.signee("signed")
     i = fake.neu("in-progress", [fertig])
-    assert api.post(f"/dokumente/{i}/erinnern?signee_id={fertig['signeeId']}").status_code == 409
-    assert api.post(f"/dokumente/{fake.neu('signed')}/erinnern").status_code == 409
+    assert api.post(f"/api/v1/documents/{i}/remind?signee_id={fertig['signeeId']}").status_code == 409
+    assert api.post(f"/api/v1/documents/{fake.neu('signed')}/remind").status_code == 409
     monkeypatch.setattr(A, "SCHREIBEN", False)
-    assert api.post(f"/dokumente/{i}/erinnern").status_code == 403
+    assert api.post(f"/api/v1/documents/{i}/remind").status_code == 403
 
 
 def test_zurueckziehen(fake, api):
     i = fake.neu("in-progress", [fake.signee()])
-    assert api.post(f"/dokumente/{i}/zurueckziehen?probelauf=true").json()["probelauf"]
+    assert api.post(f"/api/v1/documents/{i}/withdraw?probelauf=true").json()["probelauf"]
     assert fake.docs[i]["documentStatus"] == "in-progress"
-    d = api.post(f"/dokumente/{i}/zurueckziehen").json()
+    d = api.post(f"/api/v1/documents/{i}/withdraw").json()
     assert d["vollstaendig"] and d["status"] == "zurueckgezogen"
-    assert api.post(f"/dokumente/{i}/zurueckziehen").status_code == 409
+    assert api.post(f"/api/v1/documents/{i}/withdraw").status_code == 409
 
 
 def test_loeschen_braucht_schalter(fake, api, monkeypatch):
     i = fake.neu("withdrawn")
     monkeypatch.setattr(A, "LOESCHEN", False)
-    assert api.delete(f"/dokumente/{i}").status_code == 403
-    assert api.delete(f"/dokumente/{i}?probelauf=true").status_code == 200
+    assert api.delete(f"/api/v1/documents/{i}").status_code == 403
+    assert api.delete(f"/api/v1/documents/{i}?probelauf=true").status_code == 200
     assert i in fake.docs
 
 
 def test_loeschen_mit_kontrolle(fake, api):
     i = fake.neu("withdrawn")
-    d = api.delete(f"/dokumente/{i}").json()
+    d = api.delete(f"/api/v1/documents/{i}").json()
     assert d["geloescht"] and d["vollstaendig"]
     assert i not in fake.docs
 
 
 def test_loeschen_laufend_409_und_signiert_von_deepsign_abgelehnt(fake, api):
-    assert api.delete(f"/dokumente/{fake.neu('in-progress')}").status_code == 409
+    assert api.delete(f"/api/v1/documents/{fake.neu('in-progress')}").status_code == 409
     i = fake.neu("signed")
-    r = api.delete(f"/dokumente/{i}")  # Deepsign lässt laut Doku nur draft/withdrawn löschen
+    r = api.delete(f"/api/v1/documents/{i}")  # Deepsign lässt laut Doku nur draft/withdrawn löschen
     assert r.status_code == 400 and "Deepsign" in r.json()["detail"]
     assert i in fake.docs
 
@@ -444,23 +444,23 @@ def _signiert(body: bytes, geheimnis=WH) -> dict:
 
 def test_webhook_gueltig_ohne_api_key_macht_cache_ungueltig(fake, api):
     i = fake.neu("in-progress", [fake.signee()])
-    api.get(f"/dokumente/{i}")
+    api.get(f"/api/v1/documents/{i}")
     fake.docs[i]["documentStatus"] = "signed"
     body = json.dumps({"eventType": "document-completed", "documentId": i,
                        "timestamp": "2026-12-05T09:00:00Z"}).encode()
-    r = TestClient(A.app).post("/webhook", content=body, headers=_signiert(body))
+    r = TestClient(A.app).post("/api/v1/webhook", content=body, headers=_signiert(body))
     assert r.status_code == 200, r.text
-    assert api.get(f"/dokumente/{i}").json()["status"] == "unterschrieben"
-    e = api.get(f"/ereignisse?dokument_id={i}").json()
+    assert api.get(f"/api/v1/documents/{i}").json()["status"] == "unterschrieben"
+    e = api.get(f"/api/v1/events?dokument_id={i}").json()
     assert e[0]["ereignis"] == "document-completed"
 
 
 def test_webhook_signatur_ungueltig_401(fake):
     body = json.dumps({"eventType": "document-completed", "documentId": "abc"}).encode()
     c = TestClient(A.app)
-    assert c.post("/webhook", content=body, headers=_signiert(body, "falsch")).status_code == 401
-    assert c.post("/webhook", content=body).status_code == 401
-    assert c.post("/webhook", content=body + b" ", headers=_signiert(body)).status_code == 401
+    assert c.post("/api/v1/webhook", content=body, headers=_signiert(body, "falsch")).status_code == 401
+    assert c.post("/api/v1/webhook", content=body).status_code == 401
+    assert c.post("/api/v1/webhook", content=body + b" ", headers=_signiert(body)).status_code == 401
     assert len(A._ereignisse) == 0
 
 
@@ -469,14 +469,14 @@ def test_webhook_mit_praefix_und_unbekanntes_ereignis(fake):
     body = json.dumps({"eventType": "signee-completed", "documentId": "abc", "signeeId": "s1"}).encode()
     h = _signiert(body)
     h["X-DeepSign-Signature-256"] = "sha256=" + h["X-DeepSign-Signature-256"]
-    assert c.post("/webhook", content=body, headers=h).status_code == 200
+    assert c.post("/api/v1/webhook", content=body, headers=h).status_code == 200
     body = json.dumps({"eventType": "anderes", "documentId": "abc"}).encode()
-    assert c.post("/webhook", content=body, headers=_signiert(body)).status_code == 400
+    assert c.post("/api/v1/webhook", content=body, headers=_signiert(body)).status_code == 400
 
 
 def test_webhook_ohne_geheimnis_501(fake, monkeypatch):
     monkeypatch.setattr(A, "WEBHOOK_SECRET", "")
-    assert TestClient(A.app).post("/webhook", content=b"{}").status_code == 501
+    assert TestClient(A.app).post("/api/v1/webhook", content=b"{}").status_code == 501
 
 
 # ================================================================ Protokoll
@@ -486,9 +486,9 @@ def test_protokoll_ohne_personendaten(fake, api, caplog):
     i = anlegen(api, starten=True).json()["dokument_id"]
     fake.docs[i]["documentStatus"] = "signed"
     A._status_cache.clear()
-    api.get(f"/dokumente/{i}/signiert")
+    api.get(f"/api/v1/documents/{i}/signed")
     body = json.dumps({"eventType": "document-completed", "documentId": i}).encode()
-    TestClient(A.app).post("/webhook", content=body, headers=_signiert(body))
+    TestClient(A.app).post("/api/v1/webhook", content=body, headers=_signiert(body))
     text = caplog.text
     assert "deepsign_api" in text  # es wird protokolliert …
     for verboten in (MAIL_KLP, MAIL_ELTERN, "@", "files.test", "t=gueltig", "GEHEIM", "tok-1",
@@ -501,9 +501,9 @@ def test_protokoll_ohne_personendaten(fake, api, caplog):
 def test_plugin_beschreibung(fake, api):
     m = api.get("/plugin.json").json()
     e = {f"{x['method']} {x['path']}": x for x in m["service"]["endpoints"]}
-    assert e["POST /dokumente"]["danger"] and e["POST /dokumente"]["probelauf"]
-    assert e["DELETE /dokumente/{dokument_id}"]["permission"] == "DEEPSIGN_LOESCHEN=1"
-    assert not e["POST /webhook"].get("danger")
+    assert e["POST /api/v1/documents"]["danger"] and e["POST /api/v1/documents"]["probelauf"]
+    assert e["DELETE /api/v1/documents/{document_id}"]["permission"] == "DEEPSIGN_LOESCHEN=1"
+    assert not e["POST /api/v1/webhook"].get("danger")
     assert m["version"] == A.VERSION
 
 
@@ -553,7 +553,7 @@ def test_direkt_alle_endpunkte(monkeypatch, direkt):
 
 def test_direkt_konto_host_mit_token(direkt):
     c, fake = direkt
-    assert c.get("/konto", headers={"X-API-Key": "k"}).status_code == 200
+    assert c.get("/api/v1/account", headers={"X-API-Key": "k"}).status_code == 200
     tok, req = fake.aufrufe[0], fake.fachaufrufe()[-1]
     assert tok.url.host == "kc.test" and b"grant_type=password" in tok.content and b"client_id=partner" in tok.content
     assert req.url.host == "konto.test" and req.url.path == "/api/v1/users/me"
@@ -563,7 +563,7 @@ def test_direkt_konto_host_mit_token(direkt):
 def test_direkt_umschlag_datei_multipart(monkeypatch, direkt):
     c, fake = direkt
     monkeypatch.setenv(A.PRAEFIX + "SCHREIBEN", "1")
-    r = c.post("/dokumente/3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c/dateien", headers={"X-API-Key": "k"},
+    r = c.post("/api/v1/documents/3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c/files", headers={"X-API-Key": "k"},
                files={"datei": ("b.pdf", b"%PDF-1.7 x", "application/pdf")}, data={"daten": '{"scanPredefined": true}'})
     assert r.status_code == 200
     req = fake.fachaufrufe()[-1]

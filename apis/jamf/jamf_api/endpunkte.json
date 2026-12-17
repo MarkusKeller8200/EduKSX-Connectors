@@ -2,7 +2,7 @@
  {
   "id": "version",
   "methode": "GET",
-  "pfad": "/version",
+  "pfad": "/api/v1/version",
   "fremd": "/api/v1/jamf-pro-version",
   "label": "Jamf-Pro-Version",
   "gruppe": "Status",
@@ -13,7 +13,7 @@
  {
   "id": "mobile-devices",
   "methode": "GET",
-  "pfad": "/mobilgeraete",
+  "pfad": "/api/v1/mobile-devices",
   "fremd": "/api/v2/mobile-devices/detail",
   "label": "Mobilgeräte (iPads)",
   "gruppe": "Mobilgeräte",
@@ -48,7 +48,7 @@
  {
   "id": "mobile-device",
   "methode": "GET",
-  "pfad": "/mobilgeraete/{id}",
+  "pfad": "/api/v1/mobile-devices/{id}",
   "fremd": "/api/v2/mobile-devices/{id}/detail",
   "label": "Ein Mobilgerät",
   "gruppe": "Mobilgeräte",
@@ -66,7 +66,7 @@
  {
   "id": "computers",
   "methode": "GET",
-  "pfad": "/computer",
+  "pfad": "/api/v1/computers",
   "fremd": "/api/v1/computers-inventory",
   "label": "Computer (Macs, v1)",
   "gruppe": "Computer",
@@ -100,7 +100,7 @@
  {
   "id": "computers-v4",
   "methode": "GET",
-  "pfad": "/computer/v4",
+  "pfad": "/api/v1/computers/v4",
   "fremd": "/api/v4/computers-inventory",
   "label": "Computer (v4)",
   "gruppe": "Computer",
@@ -111,7 +111,7 @@
  {
   "id": "mobile-device-update",
   "methode": "PATCH",
-  "pfad": "/mobilgeraete/{id}",
+  "pfad": "/api/v1/mobile-devices/{id}",
   "fremd": "/api/v2/mobile-devices/{id}",
   "label": "Mobilgerät ändern (Zuweisung)",
   "gruppe": "Mobilgeräte",
@@ -137,7 +137,7 @@
  {
   "id": "mdm-command",
   "methode": "POST",
-  "pfad": "/mdm-befehle",
+  "pfad": "/api/v1/mdm-commands",
   "fremd": "/api/v2/mdm/commands",
   "label": "MDM-Befehl senden",
   "gruppe": "MDM",

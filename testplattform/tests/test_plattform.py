@@ -55,7 +55,7 @@ class FakeApi:
             return httpx.Response(200, json=manifest(OPENAPI, {"name": "fake", "version": "0.1.0"}))
         if p == "/openapi.json":
             return httpx.Response(200, json=OPENAPI)
-        if p == "/status":
+        if p == "/api/v1/status":
             return httpx.Response(200, json={"ok": True, "version": "0.1.0", "konfiguriert": True})
         if p == "/kontakte" and request.method == "GET":
             return httpx.Response(200, json=[{"guid": "g-1", "name": "Muster"}])

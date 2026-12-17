@@ -12,8 +12,8 @@ unverändert, bis diese auf DEV läuft; danach wird sie entfernt (E5).
 
 - **Text:** Der Assistent prüft die Datei und erzeugt den Text für das Escola-Importfeld (Personen › Import);
   Escola importiert selbst. Danach Klassenbeginn und Kontrolle.
-- **per API:** Der Assistent legt jede Schüler:in mit `POST /schueler` an (mit Klassen-ID direkt in die Klasse) und
-  verknüpft die Eltern-Zeilen direkt darunter mit `POST /schueler/{id}/bezugspersonen`. Spalten «Art» (schueler /
+- **per API:** Der Assistent legt jede Schüler:in mit `POST /api/v1/students` an (mit Klassen-ID direkt in die Klasse) und
+  verknüpft die Eltern-Zeilen direkt darunter mit `POST /api/v1/students/{id}/guardians`. Spalten «Art» (schueler /
   eltern) und «Schulhaus» sind nötig, «Funktion» (Mutter, Vater …) optional. Fehler, vorhandene und mögliche
   Duplikate werden übersprungen.
 

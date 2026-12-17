@@ -25,7 +25,7 @@ from typing import Any
 API = 1  # Manifest-Version des Intranets (PluginManifest::API_VERSION)
 # Version des Vertrags der Connectors (EduKSX-Architektur spec/v1/connector.schema.json, Feld x-eduksx.vertrag, #249).
 # Erhöhen, wenn sich ein Endpunkt für Abnehmer ändert oder wegfällt; Ablauf in docs/konventionen.md «Vertragsversion».
-VERTRAG = "1.0"
+VERTRAG = "2.0"
 METHODEN = ("get", "post", "put", "patch", "delete")
 STATUS = ("full", "partial", "planned")
 AUTH_TYPEN = ("none", "bearer", "header", "basic", "oauth2_client_credentials", "oauth2_password")

@@ -56,7 +56,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Zwischenspeicher Escola (auch Personenlisten) | Arbeitsspeicher | Vorgabe 600 Sekunden, endet mit dem Neustart | Im Test |
 | Sitzungen bei Escola | Arbeitsspeicher | bis 8 Stunden Leerlauf, endet mit dem Neustart | Im Test |
 | Status und Webhook-Ereignisse Deepsign | Arbeitsspeicher | höchstens 1000 Ereignisse, endet mit dem Neustart | Im Test |
-| Aufrufzähler unter `/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
+| Aufrufzähler unter `/api/v1/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
 | Protokolle des Servers | Docker-Protokoll des Hosts | nicht festgelegt | Offen |
 | Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
 | Testplattform DEV: Prüfspur, Testszenarien und Testläufe | eigene Datenbank der Testplattform | nicht festgelegt | Offen |

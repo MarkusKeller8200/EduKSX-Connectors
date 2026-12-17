@@ -22,7 +22,7 @@ importiert und Feld für Feld mit dem Export verglichen; den Abbruch durch schri
 |---|---|
 | **Frage** | Import direkt in die Klasse und Transfer gelten ab Importtag; nötig wäre ab Schuljahresbeginn (1.8.) bzw. Eintrittsdatum. Transfer erlaubt kein vergangenes Datum, nur nachträglich je Person in der Schullaufbahn. Lässt sich das Datum beim Import oder Sammeltransfer setzen? Wunsch: Importfelder «Klasse» und «Klasse ab» pro Zeile (ein Import für alle Klassen). |
 | **Escola** | Eine neue Klassenzuordnung im laufenden Schuljahr beginnt am Tag der Erfassung. Bei einer Migration der Schullaufbahnen aus CMI Schule durch Escola würden die Schullaufbahnen bis Sommer 2027 ohnehin überschrieben. Sonst kann Escola die Schullaufbahnen nach dem Import per SQL gesammelt anpassen. |
-| **Stand** | Bleibt so. Entscheid 30.11.2026: keine Migration durch Escola, wir korrigieren nach jedem Klassen-Import über die API (`POST /klassen/{id}/klassenbeginn`, L19, live geprüft). Wunsch «Klasse»/«Klasse ab» pro Zeile nicht beantwortet. |
+| **Stand** | Bleibt so. Entscheid 30.11.2026: keine Migration durch Escola, wir korrigieren nach jedem Klassen-Import über die API (`POST /api/v1/classes/{id}/class-start`, L19, live geprüft). Wunsch «Klasse»/«Klasse ab» pro Zeile nicht beantwortet. |
 
 ## 3. Weitere Beobachtungen
 
@@ -56,7 +56,7 @@ importiert und Feld für Feld mit dem Export verglichen; den Abbruch durch schri
    Berechtigung als «EB»/«IB»/«Keine», Ja/Nein-Felder als ja/nein).
 2. Claude importiert jede Datei in Escola: «Schüler:innen (Klassen)» → Klasse wählen → Import → ERGÄNZEN →
    Zwischenablage → Zuordnung prüfen → «Daten importieren»; danach Stichprobe gegen die Datei.
-3. Direkt danach Klassenbeginn korrigieren: `POST /klassen/{id}/klassenbeginn` (Schuljahresbeginn bzw. Eintrittsdatum),
+3. Direkt danach Klassenbeginn korrigieren: `POST /api/v1/classes/{id}/class-start` (Schuljahresbeginn bzw. Eintrittsdatum),
    weil Escola die Klasse ab dem Importtag setzt. Die SQL-Anpassung durch Escola brauchen wir damit nicht.
 
 Dabei zu beachten:

@@ -23,8 +23,8 @@ class WriteGuardTest extends TestCase
     {
         $this->signIn('editor');
         Http::fake();
-        $this->aufruf('GET', '/schueler/650')->assertOk()->assertJsonPath('status', 200)->assertJsonPath('target', 'Simulation (Attrappe)');
-        $r = $this->aufruf('PUT', '/schueler/1234', ['body' => '{"vorname":"Lea"}'])->assertOk();
+        $this->aufruf('GET', '/api/v1/students/650')->assertOk()->assertJsonPath('status', 200)->assertJsonPath('target', 'Simulation (Attrappe)');
+        $r = $this->aufruf('PUT', '/api/v1/students/1234', ['body' => '{"vorname":"Lea"}'])->assertOk();
         $this->assertSame(200, $r->json('status'));
         $this->assertStringContainsString('"simulation":true', (string) $r->json('body'));
         Http::assertNothingSent();
@@ -34,7 +34,7 @@ class WriteGuardTest extends TestCase
     {
         $this->signIn('editor');
         $this->aufruf('GET', '/gibt-es-nicht')->assertJsonPath('status', 404)->assertJsonPath('blocked', true);
-        $this->aufruf('POST', '/zukunft')->assertJsonPath('status', 409)->assertJsonPath('code', 'geplant');
+        $this->aufruf('POST', '/api/v1/future')->assertJsonPath('status', 409)->assertJsonPath('code', 'geplant');
         $this->aufruf('GET', '/../etc/passwd')->assertJsonPath('status', 400);
     }
 
@@ -54,9 +54,9 @@ class WriteGuardTest extends TestCase
         Http::fake(['escola-live.test.example/*' => Http::response(['ok' => true, 'probelauf' => true])]);
         $this->post('/verbindungen/escola/modus', ['mode' => 'live_read']);
 
-        $this->aufruf('GET', '/schueler/650')->assertJsonPath('status', 200)->assertJsonPath('target', 'Live');
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{}'])->assertJsonPath('status', 423)->assertJsonPath('code', 'live_lesen');
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{}', 'query' => ['probelauf' => 'true']])->assertJsonPath('status', 200);
+        $this->aufruf('GET', '/api/v1/students/650')->assertJsonPath('status', 200)->assertJsonPath('target', 'Live');
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{}'])->assertJsonPath('status', 423)->assertJsonPath('code', 'live_lesen');
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{}', 'query' => ['probelauf' => 'true']])->assertJsonPath('status', 200);
 
         Http::assertSent(fn ($r) => $r->hasHeader('X-API-Key', 'test-key') && str_contains($r->url(), 'probelauf=true'));
     }
@@ -83,33 +83,33 @@ class WriteGuardTest extends TestCase
         app(ConnectionManager::class)->enableWrite('escola', $user, 15, 'Test');
 
         // ohne Bestätigung
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"SuS"}'])->assertJsonPath('status', 428)->assertJsonPath('code', 'bestaetigung_noetig');
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{"vorname":"SuS"}'])->assertJsonPath('status', 428)->assertJsonPath('code', 'bestaetigung_noetig');
         // bestätigt, aber ohne Probelauf
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"SuS"}', 'confirmed' => true])->assertJsonPath('code', 'probelauf_noetig');
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{"vorname":"SuS"}', 'confirmed' => true])->assertJsonPath('code', 'probelauf_noetig');
         // Probelauf, dann derselbe Aufruf
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"SuS"}', 'query' => ['probelauf' => 'true']])->assertJsonPath('status', 200);
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"SuS"}', 'confirmed' => true])->assertJsonPath('status', 200)->assertJsonPath('blocked', false);
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{"vorname":"SuS"}', 'query' => ['probelauf' => 'true']])->assertJsonPath('status', 200);
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{"vorname":"SuS"}', 'confirmed' => true])->assertJsonPath('status', 200)->assertJsonPath('blocked', false);
         // anderer Inhalt braucht einen eigenen Probelauf
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"Anders"}', 'confirmed' => true])->assertJsonPath('code', 'probelauf_noetig');
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{"vorname":"Anders"}', 'confirmed' => true])->assertJsonPath('code', 'probelauf_noetig');
         // fremdes Objekt
-        $this->aufruf('PUT', '/schueler/1234', ['body' => '{}', 'query' => ['probelauf' => 'true']]);
-        $this->aufruf('PUT', '/schueler/1234', ['body' => '{}', 'confirmed' => true])->assertJsonPath('status', 403)->assertJsonPath('code', 'kein_testobjekt');
+        $this->aufruf('PUT', '/api/v1/students/1234', ['body' => '{}', 'query' => ['probelauf' => 'true']]);
+        $this->aufruf('PUT', '/api/v1/students/1234', ['body' => '{}', 'confirmed' => true])->assertJsonPath('status', 403)->assertJsonPath('code', 'kein_testobjekt');
         // Anlegen ohne Objekt-ID: nur im Import-Modus
-        $this->aufruf('POST', '/schueler', ['body' => '{"nachname":"Neu"}', 'query' => ['probelauf' => 'true']]);
-        $this->aufruf('POST', '/schueler', ['body' => '{"nachname":"Neu"}', 'confirmed' => true])->assertJsonPath('status', 403);
+        $this->aufruf('POST', '/api/v1/students', ['body' => '{"nachname":"Neu"}', 'query' => ['probelauf' => 'true']]);
+        $this->aufruf('POST', '/api/v1/students', ['body' => '{"nachname":"Neu"}', 'confirmed' => true])->assertJsonPath('status', 403);
 
-        Http::assertSent(fn ($r) => $r->method() === 'PUT' && $r->url() === self::LIVE_URL.'/schueler/650');
+        Http::assertSent(fn ($r) => $r->method() === 'PUT' && $r->url() === self::LIVE_URL.'/api/v1/students/650');
     }
 
     public function test_probelauf_aus_der_simulation_zaehlt_nicht_fuer_live_schreiben(): void
     {
         $user = $this->signIn('editor');
         // Probelauf in der Simulation (Attrappe)
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"SuS"}', 'query' => ['probelauf' => 'true']])->assertJsonPath('status', 200);
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{"vorname":"SuS"}', 'query' => ['probelauf' => 'true']])->assertJsonPath('status', 200);
         $this->enableLiveTarget();
         Http::fake(['escola-live.test.example/*' => Http::response(['ok' => true])]);
         app(ConnectionManager::class)->enableWrite('escola', $user, 15, 'Test');
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"SuS"}', 'confirmed' => true])->assertJsonPath('code', 'probelauf_noetig');
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{"vorname":"SuS"}', 'confirmed' => true])->assertJsonPath('code', 'probelauf_noetig');
         Http::assertNotSent(fn ($r) => $r->method() === 'PUT');
     }
 
@@ -126,9 +126,9 @@ class WriteGuardTest extends TestCase
     public function test_protokoll_ohne_inhalte(): void
     {
         $user = $this->signIn('editor');
-        $this->aufruf('PUT', '/schueler/650', ['body' => '{"vorname":"Geheimer Wert"}']);
+        $this->aufruf('PUT', '/api/v1/students/650', ['body' => '{"vorname":"Geheimer Wert"}']);
         $e = AuditEntry::query()->where('user_id', $user->id)->firstOrFail();
-        $this->assertSame('/schueler/{pid}', $e->endpoint);
+        $this->assertSame('/api/v1/students/{pid}', $e->endpoint);
         $this->assertSame('simulation', $e->target);
         $this->assertTrue($e->writes);
         $this->assertStringNotContainsString('Geheim', (string) json_encode(AuditEntry::query()->get()->toArray()));
@@ -141,13 +141,13 @@ class WriteGuardTest extends TestCase
         config(['testplattform.targets.escola.sim_url' => 'https://escola-sim.test.example']);
         Http::fake([
             'escola-sim.test.example/plugin.json' => Http::response([], 404),
-            'escola-sim.test.example/auth/login' => Http::response(['status' => 'angemeldet', 'session' => 'geheimer-sitzungsschluessel']),
+            'escola-sim.test.example/api/v1/auth/login' => Http::response(['status' => 'angemeldet', 'session' => 'geheimer-sitzungsschluessel']),
             'escola-sim.test.example/*' => Http::response(['ok' => true]),
         ]);
-        $r = $this->aufruf('POST', '/auth/login', ['body' => '{"benutzername":"x","passwort":"y"}']);
+        $r = $this->aufruf('POST', '/api/v1/auth/login', ['body' => '{"benutzername":"x","passwort":"y"}']);
         $this->assertStringNotContainsString('geheimer-sitzungsschluessel', (string) $r->getContent());
-        $this->aufruf('GET', '/schueler/650');
-        Http::assertSent(fn ($req) => str_ends_with($req->url(), '/schueler/650') && $req->hasHeader('X-Escola-Session', 'geheimer-sitzungsschluessel'));
+        $this->aufruf('GET', '/api/v1/students/650');
+        Http::assertSent(fn ($req) => str_ends_with($req->url(), '/api/v1/students/650') && $req->hasHeader('X-Escola-Session', 'geheimer-sitzungsschluessel'));
         $this->assertNull(User::query()->first()?->getAttribute('session'));
     }
 }

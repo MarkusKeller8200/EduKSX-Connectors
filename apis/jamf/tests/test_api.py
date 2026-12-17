@@ -27,7 +27,7 @@ def client(monkeypatch, fake):
 
 
 def test_token_relativ_zur_instanz(client, fake):
-    r = client.get('/mobilgeraete?filter=emailAddress=="lea.muster@sekbuelach.example"', headers=K)
+    r = client.get('/api/v1/mobile-devices?filter=emailAddress=="lea.muster@sekbuelach.example"', headers=K)
     assert r.status_code == 200
     assert str(fake.aufrufe[0].url) == "https://schule.jamf.test/api/v1/oauth/token"
     req = fake.fachaufrufe()[-1]
@@ -53,12 +53,12 @@ def test_gefaehrliche_mdm_befehle_gesperrt(monkeypatch, client, fake, typ):
     monkeypatch.setenv(A.PRAEFIX + "SCHREIBEN", "1")
     monkeypatch.setenv(A.PRAEFIX + "MDM_ERLAUBT", "DEVICE_INFORMATION,ERASE_DEVICE,DEVICE_LOCK")
     body = {"clientData": [{"managementId": "m-1"}], "commandData": {"commandType": typ}}
-    assert client.post("/mdm-befehle", json=body, headers=K).status_code == 403
+    assert client.post("/api/v1/mdm-commands", json=body, headers=K).status_code == 403
     assert fake.fachaufrufe() == []
 
 
 def test_inventar_aktualisieren_erlaubt(monkeypatch, client, fake):
     monkeypatch.setenv(A.PRAEFIX + "SCHREIBEN", "1")
     body = {"clientData": [{"managementId": "m-1"}], "commandData": {"commandType": "DEVICE_INFORMATION"}}
-    assert client.post("/mdm-befehle", json=body, headers=K).status_code == 200
+    assert client.post("/api/v1/mdm-commands", json=body, headers=K).status_code == 200
     assert fake.fachaufrufe()[-1].url.path == "/api/v2/mdm/commands"

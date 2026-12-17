@@ -1,13 +1,13 @@
 {
-  "vertrag": "1.0",
+  "vertrag": "2.0",
   "endpunkte": {
-    "computers": "GET /computer",
-    "computers-v4": "GET /computer/v4",
-    "mdm-command": "POST /mdm-befehle",
-    "mobile-device": "GET /mobilgeraete/{id}",
-    "mobile-device-update": "PATCH /mobilgeraete/{id}",
-    "mobile-devices": "GET /mobilgeraete",
-    "status": "GET /status",
-    "version": "GET /version"
+    "api-v1-status": "GET /api/v1/status",
+    "computers": "GET /api/v1/computers",
+    "computers-v4": "GET /api/v1/computers/v4",
+    "mdm-command": "POST /api/v1/mdm-commands",
+    "mobile-device": "GET /api/v1/mobile-devices/{id}",
+    "mobile-device-update": "PATCH /api/v1/mobile-devices/{id}",
+    "mobile-devices": "GET /api/v1/mobile-devices",
+    "version": "GET /api/v1/version"
   }
 }

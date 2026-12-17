@@ -18,7 +18,10 @@ CONNECT und weitere Module alle Schnittstellen gleich ansprechen können.
 - Gefährliche Aktionen des Fremdsystems (definitiv löschen, ganze Pläne löschen …) werden nicht angeboten.
 
 ## Endpunkte
-- Deutsche Namen: `/schueler`, `/personen`, `/klassen/{id}/…`; IDs immer die des Fremdsystems.
+- Pfade englisch (kebab-case) unter dem Präfix `/api/v1/`: `/api/v1/students`, `/api/v1/persons`, `/api/v1/classes/{class_id}/…`; IDs immer die des
+  Fremdsystems. Technische Endpunkte (`/plugin.json`, `/up`, `/health`, `/metrics`, `/openapi.json`, `/docs`, `/redoc`) und Seiten für Menschen
+  bleiben an der Wurzel. Feldnamen (Request, Response, Query) bleiben wie im Fremdsystem. Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`
+  (#250); `pruefen.py` verlangt das Präfix für jeden Endpunkt der Beschreibung.
 - Listen-Endpunkte: optional `?format=csv`.
 - Schreibende Endpunkte: `?probelauf=true` zeigt den Plan, ändert nichts.
 - Nach jedem Schreiben neu lesen und vergleichen; übernimmt das Fremdsystem nicht → `409`.
@@ -51,7 +54,7 @@ und `request_id`. Die bisherigen Felder bleiben, insbesondere `detail` (Text, be
   `Retry-After`.
 - `GET /up`: lebt der Prozess? Ohne Schlüssel, ohne Zugriff auf das Fremdsystem: `{"status": "ok"}`.
 - `GET /health`: Zustand ohne Zugangsdaten und ohne Schlüssel: `{"status": "ok", "name": …, "version": …}`. Der
-  Server führt unter `/health` zusätzlich die eingebundenen APIs. Einzelheiten bleiben hinter dem Schlüssel (`/status`).
+  Server führt unter `/health` zusätzlich die eingebundenen APIs. Einzelheiten bleiben hinter dem Schlüssel (`/api/v1/status`).
 
 ## Dokumentation je API
 - `README.md`: Endpunkt-Übersicht (Tabelle mit Zugriff 🔓/🔑/✏️/⏳), Beispiele, Besonderheiten des Fremdsystems,
@@ -84,7 +87,7 @@ Entscheid #42 (27.11.2026): Jede API beschreibt sich **im Code**; daraus entsteh
 
 ## Vertragsversion (#249)
 
-`/plugin.json` jeder API nennt unter `x-eduksx.vertrag` die Version des Vertrags (heute `1.0`, Konstante `VERTRAG` in
+`/plugin.json` jeder API nennt unter `x-eduksx.vertrag` die Version des Vertrags (heute `2.0`, Konstante `VERTRAG` in
 `shared/plugin_export.py`; Schema: EduKSX-Architektur `spec/v1/connector.schema.json`). Jede API führt dazu in
 `apis/<name>/vertrag.json` den Stand, den Abnehmer kennen: Version und je Endpunkt ID, Methode und Pfad.
 `python3 pruefen.py` vergleicht die erzeugte Beschreibung mit diesem Stand:
@@ -105,7 +108,7 @@ nehmen. Die ID eines Endpunkts bleibt beim Umbenennen des Pfads gleich. Eine neu
 Für Fremdsysteme, deren Endpunkte nur weitergereicht werden (z. B. die aus dem Intranet übernommenen Plugins
 ClickTime, Entra, Jamf, Inventory360, ePost, LMVZ), gibt es den Baukasten `shared/fremd_api.py`:
 
-- Endpunkte als Tabelle `<system>_api/endpunkte.json` (`id`, `methode`, `pfad` deutsch, `fremd`, `label`, `gruppe`,
+- Endpunkte als Tabelle `<system>_api/endpunkte.json` (`id`, `methode`, `pfad` englisch mit `/api/v1/`, `fremd`, `label`, `gruppe`,
   `params`, `body`, `datei`, `host`, `danger`/`effect`, `status`, `personendaten`). Pfadparameter heissen wie im
   Fremdsystem.
 - Es gelten alle Regeln oben: `X-API-Key`, `<SYSTEM>_SCHREIBEN=1`, Löschen zusätzlich `<SYSTEM>_LOESCHEN=1`,

@@ -96,9 +96,9 @@ class NeuePerson(BaseModel):
     geschlecht: Literal["w", "m", "d"]
     schulhaus: str = Field(..., description="Hinterbirch oder Mettmenriet")
     klasse_id: int | None = Field(None, description="nur bei Schüler:innen; leer = ohne Klasse")
-    rolle: str | None = Field(None, description="nur /personen: Escola-Rolle, z. B. lehrperson, gruppe_4 (Schulverwaltung) – siehe /personen/rollen")
+    rolle: str | None = Field(None, description="nur /api/v1/persons: Escola-Rolle, z. B. lehrperson, gruppe_4 (Schulverwaltung) – siehe /api/v1/persons/roles")
     kategorie: str | None = Field(None, description="veraltet, gleichbedeutend mit rolle")
-    zukuenftig: bool = Field(False, description="nur /schueler ohne Klasse: als zukünftige:r Schüler:in")
+    zukuenftig: bool = Field(False, description="nur /api/v1/students ohne Klasse: als zukünftige:r Schüler:in")
     trotz_duplikat: bool = Field(False, description="auch anlegen, wenn Escola mögliche Duplikate meldet")
     felder: dict[str, Any] | None = Field(None, description="optional: weitere Felder direkt setzen (wie PATCH)")
 
@@ -155,7 +155,7 @@ class PersonAustritt(BaseModel):
     wegzugsgemeinde: str | None = None
     sofort_deaktivieren: bool = False
     rollen_ausgetreten: bool = Field(False, description="Rollen sofort durch „Ausgetreten“ ersetzen (sonst am Stichtag "
-                                                       "mit POST /personen/{id}/rollen/ausgetreten)")
+                                                       "mit POST /api/v1/persons/{id}/roles/departed)")
 
 
 class NeueMitarbeitende(BaseModel):
@@ -179,7 +179,7 @@ class NeueBezugsperson(BaseModel):
     funktion: str | int | None = Field(None, description="Mutter, Vater, Vormund … oder ID (Standard nach Geschlecht)")
     sorgerecht: Literal["sorgeberechtigt", "informationsberechtigt", "keine"] = "sorgeberechtigt"
     abholberechtigt: bool = True
-    felder: dict[str, Any] = Field({}, description="weitere Felder der neuen Bezugsperson (wie PATCH /personen/{id})")
+    felder: dict[str, Any] = Field({}, description="weitere Felder der neuen Bezugsperson (wie PATCH /api/v1/persons/{id})")
     trotz_duplikat: bool = False
 
 
@@ -256,14 +256,14 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         if x_escola_session:
             s = sessions.get(x_escola_session)
             if s is None:
-                raise HTTPException(401, "Session unbekannt oder abgelaufen – neu anmelden (/auth/login)")
+                raise HTTPException(401, "Session unbekannt oder abgelaufen – neu anmelden (/api/v1/auth/login)")
             if s.status != "angemeldet":
                 raise HTTPException(401, f"Session nicht angemeldet (Status: {s.status})")
             return s.client
         if state["client"] is None:
             cfg = _config_from_env()
             if not cfg.cookie:
-                raise HTTPException(401, "Nicht angemeldet: zuerst POST /auth/login (oder ESCOLA_COOKIE setzen)")
+                raise HTTPException(401, "Nicht angemeldet: zuerst POST /api/v1/auth/login (oder ESCOLA_COOKIE setzen)")
             state["client"] = EscolaClient(cfg)
         return state["client"]
 
@@ -275,7 +275,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     @app.exception_handler(SessionAbgelaufen)
     async def _expired(_, exc):
         return JSONResponse(status_code=503, content={"fehler": "escola_session_abgelaufen", "detail": str(exc),
-                                                      "loesung": "Neu anmelden (POST /auth/login) bzw. ESCOLA_COOKIE erneuern"})
+                                                      "loesung": "Neu anmelden (POST /api/v1/auth/login) bzw. ESCOLA_COOKIE erneuern"})
 
     def out(rows: list[dict], fmt: Format, name: str):
         if fmt == "json":
@@ -315,10 +315,10 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         """Testseite: Endpunkte lesen, schreiben und rückgängig machen (lesen → schreiben → lesen → zurück → lesen)."""
         return HTMLResponse((Path(__file__).parent / "testseite.html").read_text(encoding="utf-8"))
 
-    @app.post("/auth/login", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
+    @app.post("/api/v1/auth/login", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def auth_login(body: LoginDaten):
         """Schritt 1: Benutzername + Passwort an Escola weiterreichen (nichts wird gespeichert).
-        Antwort `status`: `angemeldet` oder `2fa_erforderlich` (dann POST /auth/2fa)."""
+        Antwort `status`: `angemeldet` oder `2fa_erforderlich` (dann POST /api/v1/auth/2fa)."""
         token, s = sessions.neu()
         try:
             res = A.login_schritt1(s.client, body.benutzername, body.passwort, body.dauer_stunden)
@@ -331,12 +331,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         s.status = res["status"]
         return {**res, "session": token}
 
-    @app.get("/auth/2fa/methoden", dependencies=deps, tags=["Anmeldung"], summary="Verfügbare 2FA-Methoden der Sitzung")
+    @app.get("/api/v1/auth/2fa/methods", dependencies=deps, tags=["Anmeldung"], summary="Verfügbare 2FA-Methoden der Sitzung")
     def auth_methoden(x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
         return {"methoden": A._methoden(A._zwei_faktor_infos(s.client))}
 
-    @app.post("/auth/2fa/methode", dependencies=deps, tags=["Anmeldung"], summary="2FA-Methode wählen (App, SMS, Escola-App)",
+    @app.post("/api/v1/auth/2fa/method", dependencies=deps, tags=["Anmeldung"], summary="2FA-Methode wählen (App, SMS, Escola-App)",
                openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def auth_methode(body: Methode, x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
@@ -346,7 +346,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             return _fehler(e, x_escola_session, behalten=True)
         return {"status": "2fa_erforderlich", "methode": body.methode}
 
-    @app.post("/auth/2fa/erneut", dependencies=deps, tags=["Anmeldung"], summary="2FA-Code erneut senden",
+    @app.post("/api/v1/auth/2fa/resend", dependencies=deps, tags=["Anmeldung"], summary="2FA-Code erneut senden",
                openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def auth_erneut(x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
@@ -355,7 +355,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except A.LoginFehler as e:
             return _fehler(e, x_escola_session, behalten=True)
 
-    @app.post("/auth/2fa", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
+    @app.post("/api/v1/auth/2fa", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def auth_2fa(body: Code, x_escola_session: str = Header(...)):
         """Schritt 2: 2FA-Code (Authentifizierungs-App / SMS) bestätigen."""
         s = _sitzung(x_escola_session)
@@ -366,16 +366,16 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         s.status = res["status"]
         return {**res, "session": x_escola_session}
 
-    @app.post("/auth/2fa/app", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
+    @app.post("/api/v1/auth/2fa/app", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def auth_app(x_escola_session: str = Header(...)):
-        """Alternative: Bestätigung in der Escola-App anfordern, danach GET /auth/2fa/app/{token} abfragen."""
+        """Alternative: Bestätigung in der Escola-App anfordern, danach GET /api/v1/auth/2fa/app/{token} abfragen."""
         s = _sitzung(x_escola_session)
         try:
             return A.app_anfrage(s.client)
         except A.LoginFehler as e:
             return _fehler(e, x_escola_session, behalten=True)
 
-    @app.get("/auth/2fa/app/{app_token}", dependencies=deps, tags=["Anmeldung"], summary="Status der Bestätigung in der Escola-App")
+    @app.get("/api/v1/auth/2fa/app/{app_token}", dependencies=deps, tags=["Anmeldung"], summary="Status der Bestätigung in der Escola-App")
     def auth_app_status(app_token: str, x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
         try:
@@ -386,20 +386,20 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             s.status = "angemeldet"
         return res
 
-    @app.get("/fortschritt", dependencies=deps, tags=["Anmeldung"])
+    @app.get("/api/v1/progress", dependencies=deps, tags=["Anmeldung"])
     def fortschritt(c: EscolaClient = Depends(get_client)):
         """Anzahl bisheriger Anfragen dieser Sitzung an Escola – für eine Fortschrittsanzeige
         während langer Listen (Seite fragt alle ~0.5 s ab und zeigt die Differenz)."""
         return {"aufrufe": c.zaehler, "zuletzt": c.zuletzt}
 
-    @app.get("/auth/status", dependencies=deps, tags=["Anmeldung"], summary="Status der Anmeldesitzung")
+    @app.get("/api/v1/auth/status", dependencies=deps, tags=["Anmeldung"], summary="Status der Anmeldesitzung")
     def auth_status(x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
         if s.status == "angemeldet" and not A._ist_angemeldet(s.client):
             s.status = "abgelaufen"
         return {"status": s.status, "seit": int(s.erstellt)}
 
-    @app.post("/auth/logout", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
+    @app.post("/api/v1/auth/logout", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def auth_logout(x_escola_session: str = Header(...)):
         """Bei Escola abmelden und Session löschen."""
         s = sessions.get(x_escola_session)
@@ -411,33 +411,33 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             sessions.entfernen(x_escola_session)
         return {"status": "abgemeldet"}
 
-    @app.get("/status", dependencies=deps, tags=["System"])
+    @app.get("/api/v1/status", dependencies=deps, tags=["System"])
     def status(c: EscolaClient = Depends(get_client)):
         """Prüft, ob die Escola-Session gültig ist."""
         return c.status()
 
-    @app.get("/klassen", dependencies=deps, tags=["Stammdaten"], summary="Klassen und Arbeitsgruppen (nach Schulhaus, Typ)")
+    @app.get("/api/v1/classes", dependencies=deps, tags=["Stammdaten"], summary="Klassen und Arbeitsgruppen (nach Schulhaus, Typ)")
     def klassen(schulhaus: str | None = None, typ: Literal["Klasse", "Arbeitsgruppe"] | None = None,
                 format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         rows = [k for k in c.klassen(refresh) if (not schulhaus or k["schulhaus"] == schulhaus) and (not typ or k["typ"] == typ)]
         return out(rows, format, "klassen")
 
-    @app.get("/faecher", dependencies=deps, tags=["Stammdaten"], summary="Fächer")
+    @app.get("/api/v1/subjects", dependencies=deps, tags=["Stammdaten"], summary="Fächer")
     def faecher(format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         return out(c.faecher(refresh), format, "faecher")
 
-    @app.get("/lehrpersonen", dependencies=deps, tags=["Stammdaten"], summary="Lehrpersonen (nach Schulhaus)")
+    @app.get("/api/v1/teachers", dependencies=deps, tags=["Stammdaten"], summary="Lehrpersonen (nach Schulhaus)")
     def lehrpersonen(schulhaus: str | None = None, format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         rows = [p for p in c.lehrpersonen(refresh) if not schulhaus or schulhaus in p["schulhaeuser"]]
         return out(rows, format, "lehrpersonen")
 
-    @app.get("/raeume", dependencies=deps, tags=["Stammdaten"], summary="Räume (nach Schulhaus)")
+    @app.get("/api/v1/rooms", dependencies=deps, tags=["Stammdaten"], summary="Räume (nach Schulhaus)")
     def raeume(schulhaus: str | None = None, format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         data = c.raeume(refresh)
         rows = [r for sh, rs in data.items() if not schulhaus or sh == schulhaus for r in rs]
         return out(rows, format, "raeume")
 
-    @app.get("/ressourcen", dependencies=deps, tags=["Stammdaten"])
+    @app.get("/api/v1/resources", dependencies=deps, tags=["Stammdaten"])
     def ressourcen(schulhaus: str | None = None, kategorie: str | None = None, nur_reservierbar: bool = False,
                    format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         """Alle Ressourcen aus dem Modul Ressourcen: ID (= Raum-ID im Stundenplan), Kürzel, Name, Kategorie
@@ -446,7 +446,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                 and (not kategorie or kategorie.lower() in r["kategorie"].lower()) and (not nur_reservierbar or r["reservierbar"])]
         return out(rows, format, "ressourcen")
 
-    @app.get("/ressourcen/kategorien", dependencies=deps, tags=["Stammdaten"])
+    @app.get("/api/v1/resources/categories", dependencies=deps, tags=["Stammdaten"])
     def ressourcen_kategorien(refresh: bool = R, c: EscolaClient = Depends(get_client)):
         """Ressourcen-Kategorien mit Anzahl Ressourcen."""
         k: dict[int, dict] = {}
@@ -456,7 +456,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             e["anzahl"] += 1
         return list(k.values())
 
-    @app.get("/ressourcen/zeiteinteilung", dependencies=deps, tags=["Stammdaten"])
+    @app.get("/api/v1/resources/time-slots", dependencies=deps, tags=["Stammdaten"])
     def ressourcen_zeiteinteilung(format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         """Zeiteinteilung des Moduls Ressourcen je Profil (HIBI / METTMI) mit allen Zeitfenstern."""
         data = c.zeiteinteilung(refresh)
@@ -465,7 +465,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                         for p in data for z in p["zeiten"]], "csv", "zeiteinteilung")
         return data
 
-    @app.get("/tage", dependencies=deps, tags=["Raster"], summary="Schultage des Stundenplanrasters")
+    @app.get("/api/v1/days", dependencies=deps, tags=["Raster"], summary="Schultage des Stundenplanrasters")
     def tage(format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         seen, rows = set(), []
         for r in c.raster(refresh).values():
@@ -474,13 +474,13 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                     seen.add(t["code"]); rows.append(t)
         return out(rows, format, "tage")
 
-    @app.get("/lektionen", dependencies=deps, tags=["Raster"])
+    @app.get("/api/v1/lessons", dependencies=deps, tags=["Raster"])
     def lektionen(schulhaus: str | None = None, format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         """Lektionen je Schulhaus – Hinterbirch und Mettmenriet haben eigene IDs und Zeiten."""
         rows = [{"schulhaus": sh, **l} for sh, r in c.raster(refresh).items() if not schulhaus or sh == schulhaus for l in r["lektionen"]]
         return out(rows, format, "lektionen")
 
-    @app.get("/eintraege", dependencies=deps, tags=["Stundenplan"])
+    @app.get("/api/v1/entries", dependencies=deps, tags=["Stundenplan"])
     def eintraege(klasse_id: int | None = None, schulhaus: str | None = None,
                   genau: bool = Query(False, description="exakte Escola-IDs pro Eintrag lesen (langsamer)"),
                   format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
@@ -547,7 +547,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                                  "fehler": [{"feld": "*", "fehler": f"Felder nicht geschrieben: {e}"}]}
         return JSONResponse(status_code=201, content=res)
 
-    @app.get("/schueler", dependencies=deps, tags=["Schüler:innen"])
+    @app.get("/api/v1/students", dependencies=deps, tags=["Schüler:innen"])
     def schueler_liste(klasse_id: int | None = None, schulhaus: str | None = None,
                        schuljahr: int = Query(0, description="0 = aktuelles, 1 = kommendes Schuljahr"),
                        ohne_klasse: bool = Query(False, description="nur Schüler:innen ohne Klasse (inkl. zukünftige)"),
@@ -558,14 +558,14 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                 and (not schulhaus or s["schulhaus"] == schulhaus)]
         return out(rows, format, "schueler")
 
-    @app.post("/schueler", dependencies=deps, tags=["Schüler:innen"], status_code=201)
+    @app.post("/api/v1/students", dependencies=deps, tags=["Schüler:innen"], status_code=201)
     def schueler_anlegen(body: NeuePerson, c: EscolaClient = Depends(get_client)):
         """Schüler:in anlegen – mit `klasse_id` direkt in eine Klasse, ohne `klasse_id` als
         „Schüler:in ohne Klasse“ (bzw. `zukuenftig=true`) zum späteren Zuordnen."""
         kat = "schueler" if body.klasse_id else ("future-students" if body.zukuenftig else "students-without-schoolclass")
         return _anlegen(c, body, kat)
 
-    @app.post("/schueler/{pid}/klasse", dependencies=deps, tags=["Schüler:innen"])
+    @app.post("/api/v1/students/{pid}/class", dependencies=deps, tags=["Schüler:innen"])
     def schueler_klasse(pid: int, body: Transfer, c: EscolaClient = Depends(get_client)):
         """Schüler:in in eine Klasse transferieren (ab Stichtag, aktuelles oder kommendes Schuljahr)."""
         _schreib_check()
@@ -578,7 +578,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.get("/schueler/{pid}/klasse/optionen", dependencies=deps, tags=["Schüler:innen"])
+    @app.get("/api/v1/students/{pid}/class/options", dependencies=deps, tags=["Schüler:innen"])
     def schueler_klasse_optionen(pid: int, schuljahr: int = Query(0, description="0 = aktuelles, 1 = kommendes"),
                                  c: EscolaClient = Depends(get_client)):
         """Klassen, in die diese:r Schüler:in transferiert werden kann – fürs kommende Schuljahr mit den
@@ -590,7 +590,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.get("/schueler/{pid}/schullaufbahn", dependencies=deps, tags=["Schüler:innen"])
+    @app.get("/api/v1/students/{pid}/school-career", dependencies=deps, tags=["Schüler:innen"])
     def schueler_schullaufbahn(pid: int, c: EscolaClient = Depends(get_client)):
         """Schullaufbahn: Klassen je Schuljahr mit Von/Bis (z. B. „TEST_A1a 2026-08-01 – 2027-07-31“)."""
         try:
@@ -598,7 +598,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.put("/schueler/{pid}/klasse/beginn", dependencies=deps, tags=["Schüler:innen"])
+    @app.put("/api/v1/students/{pid}/class/start", dependencies=deps, tags=["Schüler:innen"])
     def schueler_klassenbeginn(pid: int, body: Klassenbeginn,
                                probelauf: bool = Query(False, description="nur zeigen, nichts speichern"),
                                c: EscolaClient = Depends(get_client)):
@@ -614,16 +614,16 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.post("/klassen/{klasse_id}/klassenbeginn", dependencies=deps, tags=["Schuljahr vorbereiten"])
-    def klasse_klassenbeginn(klasse_id: int, body: KlassenbeginnKlasse,
+    @app.post("/api/v1/classes/{class_id}/class-start", dependencies=deps, tags=["Schuljahr vorbereiten"])
+    def klasse_klassenbeginn(class_id: int, body: KlassenbeginnKlasse,
                              probelauf: bool = Query(False, description="nur zeigen, nichts speichern"),
                              c: EscolaClient = Depends(get_client)):
         """Klassenbeginn für alle SuS einer Klasse setzen (nach dem Import einer Klasse, WF-11).
         Standard `eintritt`: 1.8., bei späterem Eintritt das Eintrittsdatum. Fehler pro SuS stehen in der Liste."""
         _schreib_check(probelauf)
-        return c.klasse_klassenbeginn(klasse_id, body.ab, probelauf)
+        return c.klasse_klassenbeginn(class_id, body.ab, probelauf)
 
-    @app.delete("/schueler/{pid}/klasse", dependencies=deps, tags=["Schüler:innen"])
+    @app.delete("/api/v1/students/{pid}/class", dependencies=deps, tags=["Schüler:innen"])
     def schueler_klasse_entfernen(pid: int, schuljahr: int = Query(0, description="0 = aktuelles, 1 = kommendes"),
                                   klasse_id: int | None = Query(None, description="optional; sonst wird die Klasse gesucht"),
                                   c: EscolaClient = Depends(get_client)):
@@ -636,7 +636,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.post("/schueler/{pid}/austritt", dependencies=deps, tags=["Schüler:innen"])
+    @app.post("/api/v1/students/{pid}/departure", dependencies=deps, tags=["Schüler:innen"])
     def schueler_austritt(pid: int, body: Austritt, c: EscolaClient = Depends(get_client)):
         """Austritt erfassen (Austrittsdatum, optional Wegzug). Escola deaktiviert die Person danach selbst;
         mit `sofort_deaktivieren: true` sofort."""
@@ -650,23 +650,23 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.get("/arbeitsgruppen", dependencies=deps, tags=["Arbeitsgruppen"])
+    @app.get("/api/v1/working-groups", dependencies=deps, tags=["Arbeitsgruppen"])
     def arbeitsgruppen_liste(schuljahr: int = Query(0, description="0 = aktuelles, 1 = kommendes"),
                              format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         """Alle Arbeitsgruppen mit ID, Name, Schulhaus und Anzahl Schüler:innen."""
         return out(c.arbeitsgruppen(schuljahr, refresh), format, "arbeitsgruppen")
 
-    @app.get("/arbeitsgruppen/{ag_id}/stundenplan", dependencies=deps, tags=["Arbeitsgruppen"],
+    @app.get("/api/v1/working-groups/{working_group_id}/timetable", dependencies=deps, tags=["Arbeitsgruppen"],
              summary="Stundenplan-Einträge einer Arbeitsgruppe")
-    def arbeitsgruppe_stundenplan(ag_id: int, format: Format = F, c: EscolaClient = Depends(get_client)):
+    def arbeitsgruppe_stundenplan(working_group_id: int, format: Format = F, c: EscolaClient = Depends(get_client)):
         """Einträge im Stundenplan einer Arbeitsgruppe (L8, #13), gleiche Felder wie bei Klassen."""
         try:
-            rows = c.arbeitsgruppe_stundenplan(ag_id)
+            rows = c.arbeitsgruppe_stundenplan(working_group_id)
         except KeyError as e:
             raise HTTPException(404, str(e))
-        return out(rows, format, f"stundenplan_ag_{ag_id}")
+        return out(rows, format, f"stundenplan_ag_{working_group_id}")
 
-    @app.get("/schueler/{pid}/arbeitsgruppen", dependencies=deps, tags=["Arbeitsgruppen"])
+    @app.get("/api/v1/students/{pid}/working-groups", dependencies=deps, tags=["Arbeitsgruppen"])
     def schueler_arbeitsgruppen(pid: int, schuljahr: int = Query(0), c: EscolaClient = Depends(get_client)):
         """Arbeitsgruppen einer Schülerin / eines Schülers."""
         try:
@@ -674,7 +674,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(502, str(e))
 
-    @app.post("/schueler/{pid}/arbeitsgruppen", dependencies=deps, tags=["Arbeitsgruppen"])
+    @app.post("/api/v1/students/{pid}/working-groups", dependencies=deps, tags=["Arbeitsgruppen"])
     def schueler_arbeitsgruppe_hinzu(pid: int, body: ArbeitsgruppeZuteilung, c: EscolaClient = Depends(get_client)):
         """Schüler:in einer Arbeitsgruppe zuteilen (andere Arbeitsgruppen bleiben unverändert)."""
         _schreib_check()
@@ -685,12 +685,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.delete("/schueler/{pid}/arbeitsgruppen/{wg_id}", dependencies=deps, tags=["Arbeitsgruppen"])
-    def schueler_arbeitsgruppe_weg(pid: int, wg_id: int, schuljahr: int = Query(0), c: EscolaClient = Depends(get_client)):
+    @app.delete("/api/v1/students/{pid}/working-groups/{membership_id}", dependencies=deps, tags=["Arbeitsgruppen"])
+    def schueler_arbeitsgruppe_weg(pid: int, membership_id: int, schuljahr: int = Query(0), c: EscolaClient = Depends(get_client)):
         """Schüler:in aus einer Arbeitsgruppe entfernen."""
         _schreib_check()
         try:
-            return c.schueler_arbeitsgruppe_setzen(pid, wg_id, False, schuljahr)
+            return c.schueler_arbeitsgruppe_setzen(pid, membership_id, False, schuljahr)
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
@@ -713,7 +713,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.get("/schueler/{pid}/dokumente", dependencies=deps, tags=["Dokumente"],
+    @app.get("/api/v1/students/{pid}/documents", dependencies=deps, tags=["Dokumente"],
              summary="Ordner mit Unterordnern und Dateien (Schüler:innen-Dokumente)")
     def schueler_dokumente(pid: int, ordner_id: int | None = Query(None, description="leer = Wurzelordner"),
                            alle: bool = Query(False, description="alle Dateien aller Ordner als Liste"),
@@ -722,15 +722,15 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         _dok_check()
         return _dok(lambda: c.dokumente_alle(pid) if alle else c.dokumente_ordner(pid, ordner_id))
 
-    @app.get("/schueler/{pid}/dokumente/{datei_id}", dependencies=deps, tags=["Dokumente"], summary="Datei herunterladen")
-    def schueler_dokument(pid: int, datei_id: int, c: EscolaClient = Depends(get_client)):
+    @app.get("/api/v1/students/{pid}/documents/{file_id}", dependencies=deps, tags=["Dokumente"], summary="Datei herunterladen")
+    def schueler_dokument(pid: int, file_id: int, c: EscolaClient = Depends(get_client)):
         _dok_check()
-        inhalt, typ, cd = _dok(lambda: c.dokument_herunterladen(pid, datei_id))
+        inhalt, typ, cd = _dok(lambda: c.dokument_herunterladen(pid, file_id))
         return Response(inhalt, media_type=typ, headers={"Content-Disposition": cd} if cd else {})
 
-    @app.post("/schueler/{pid}/dokumente/{ordner_id}", dependencies=deps, tags=["Dokumente"],
+    @app.post("/api/v1/students/{pid}/documents/{folder_id}", dependencies=deps, tags=["Dokumente"],
               summary="Datei in einen Ordner hochladen")
-    async def schueler_dokument_hochladen(pid: int, ordner_id: int, request: Request,
+    async def schueler_dokument_hochladen(pid: int, folder_id: int, request: Request,
                                          dateiname: str = Query(..., description="Name der Datei in Escola"),
                                          probelauf: bool = Query(True), c: EscolaClient = Depends(get_client)):
         """Rohdaten im Body (z. B. `curl --data-binary @datei.pdf`). Zuerst Probelauf."""
@@ -740,15 +740,15 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         if not inhalt:
             raise HTTPException(400, "Leere Datei")
         typ = request.headers.get("content-type", "application/octet-stream")
-        return _dok(lambda: c.dokument_hochladen(pid, ordner_id, dateiname, inhalt, typ, probelauf))
+        return _dok(lambda: c.dokument_hochladen(pid, folder_id, dateiname, inhalt, typ, probelauf))
 
-    @app.delete("/schueler/{pid}/dokumente/{datei_id}", dependencies=deps, tags=["Dokumente"], summary="Datei löschen")
-    def schueler_dokument_loeschen(pid: int, datei_id: int, probelauf: bool = Query(True),
+    @app.delete("/api/v1/students/{pid}/documents/{file_id}", dependencies=deps, tags=["Dokumente"], summary="Datei löschen")
+    def schueler_dokument_loeschen(pid: int, file_id: int, probelauf: bool = Query(True),
                                    c: EscolaClient = Depends(get_client)):
         """Nur für das Rückgängigmachen eines eigenen Uploads gedacht. Zuerst Probelauf."""
         _dok_check()
         _schreib_check(probelauf)
-        return _dok(lambda: c.dokument_loeschen(pid, datei_id, probelauf))
+        return _dok(lambda: c.dokument_loeschen(pid, file_id, probelauf))
 
     # Zeugnis-Archiv (Personenverwaltung → «Zeugnis-/Formular-Archiv»), schützenswert: eigener Schalter
     zeugnisse_erlaubt = flag("ESCOLA_ZEUGNISSE")
@@ -759,7 +759,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         if not api_key:
             raise HTTPException(403, "Für Zeugnisse muss ESCOLA_API_KEY gesetzt sein")
 
-    @app.get("/schueler/{pid}/zeugnisse", dependencies=deps, tags=["Zeugnisse"])
+    @app.get("/api/v1/students/{pid}/report-cards", dependencies=deps, tags=["Zeugnisse"])
     def schueler_zeugnisse(pid: int, schuljahr: str | None = Query(None, description="z. B. 2026/27"),
                            nur_definitiv: bool = Query(False, description="nur ausgedruckte (definitive) Versionen"),
                            format: Format = F, c: EscolaClient = Depends(get_client)):
@@ -772,12 +772,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         rows = [z for z in rows if (not schuljahr or z["schuljahr"] == schuljahr) and (not nur_definitiv or z["definitiv"])]
         return out([{k: v for k, v in z.items() if k != "url"} for z in rows], format, f"zeugnisse_{pid}")
 
-    @app.get("/schueler/{pid}/zeugnisse/{zeugnis_id}/pdf", dependencies=deps, tags=["Zeugnisse"])
-    def schueler_zeugnis_pdf(pid: int, zeugnis_id: str, c: EscolaClient = Depends(get_client)):
+    @app.get("/api/v1/students/{pid}/report-cards/{report_card_id}/pdf", dependencies=deps, tags=["Zeugnisse"])
+    def schueler_zeugnis_pdf(pid: int, report_card_id: str, c: EscolaClient = Depends(get_client)):
         """Ein archiviertes Zeugnis als PDF herunterladen."""
         _zeugnis_check()
         try:
-            z, pdf = c.zeugnis_pdf(pid, zeugnis_id)
+            z, pdf = c.zeugnis_pdf(pid, report_card_id)
         except KeyError as e:
             raise HTTPException(404, str(e))
         except RuntimeError as e:
@@ -787,15 +787,15 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return Response(pdf, media_type="application/pdf",
                         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
 
-    @app.get("/klassen/{klasse_id}/zeugnisse", dependencies=deps, tags=["Zeugnisse"])
-    def klasse_zeugnisse(klasse_id: int, schuljahr: str | None = Query(None, description="z. B. 2026/27"),
+    @app.get("/api/v1/classes/{class_id}/report-cards", dependencies=deps, tags=["Zeugnisse"])
+    def klasse_zeugnisse(class_id: int, schuljahr: str | None = Query(None, description="z. B. 2026/27"),
                          titel: str | None = Query(None, description="z. B. «Zeugnis 1. Semester»"),
                          nur_definitiv: bool = Query(False), nur_neuestes: bool = Query(True, description="je SuS und Titel nur das neueste"),
                          format: Format = F, c: EscolaClient = Depends(get_client)):
         """Zeugnisse aller Schüler:innen einer Klasse – Grundlage für die Ablage in CMI (WF-27)."""
         _zeugnis_check()
         rows = []
-        for s in [s for s in c.schueler() if s["klasse_id"] == klasse_id]:
+        for s in [s for s in c.schueler() if s["klasse_id"] == class_id]:
             gesehen = set()
             for z in c.zeugnisse(s["id"]):
                 if (schuljahr and z["schuljahr"] != schuljahr) or (titel and z["titel"] != titel) \
@@ -806,16 +806,16 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                 gesehen.add((z["schuljahr"], z["titel"]))
                 rows.append({"schueler_id": s["id"], "nachname": s["nachname"], "vorname": s["vorname"],
                              "klasse": s["klasse"], **{k: v for k, v in z.items() if k != "url"}})
-        return out(rows, format, f"zeugnisse_klasse_{klasse_id}")
+        return out(rows, format, f"zeugnisse_klasse_{class_id}")
 
-    @app.get("/schueler/{pid}", dependencies=deps, tags=["Schüler:innen"])
+    @app.get("/api/v1/students/{pid}", dependencies=deps, tags=["Schüler:innen"])
     def schueler_detail(pid: int, abschnitte: str | None = Query(None, description="z. B. name,personalien,privat"),
                         optionen: bool = Query(False, description="Auswahlmöglichkeiten mitliefern"),
                         format: Format = F, c: EscolaClient = Depends(get_client)):
         """Alle Felder einer Schülerin / eines Schülers."""
         return _detail(c, pid, "schueler", abschnitte, optionen, format)
 
-    @app.patch("/schueler/{pid}", dependencies=deps, tags=["Schüler:innen"])
+    @app.patch("/api/v1/students/{pid}", dependencies=deps, tags=["Schüler:innen"])
     def schueler_schreiben(pid: int, body: Aenderung, probelauf: bool = Query(False, description="nur prüfen, nichts speichern"),
                            c: EscolaClient = Depends(get_client)):
         """Felder ändern. Gesperrt: AHV, IBAN/BIC, Austritt/Wegzug, Login/Passwort."""
@@ -829,19 +829,19 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return [{"rolle": k, "name": v, "typ": "ansicht" if k in ANSICHTEN else "rolle"}
                 for k, v in c.kategorien(refresh).items()]
 
-    @app.get("/personen/rollen", dependencies=deps, tags=["Personen"])
+    @app.get("/api/v1/persons/roles", dependencies=deps, tags=["Personen"])
     def personen_rollen(refresh: bool = R, c: EscolaClient = Depends(get_client)):
         """Escola-Rollen live (Personen → Rollen-Konfiguration), inkl. eigener Rollen wie „_neu“
         (Kennung `gruppe_<n>`). `typ: ansicht` = reine Filteransicht der Personenverwaltung
         (z. B. alle aktiven Personen, SuS ohne Klasse), keine Rolle."""
         return _rollen(c, refresh)
 
-    @app.get("/personen/kategorien", dependencies=deps, tags=["Personen"], include_in_schema=False)
+    @app.get("/api/v1/persons/categories", dependencies=deps, tags=["Personen"], include_in_schema=False)
     def personen_kategorien(refresh: bool = R, c: EscolaClient = Depends(get_client)):
-        return _rollen(c, refresh)  # veraltet, Alias für /personen/rollen
+        return _rollen(c, refresh)  # veraltet, Alias für /api/v1/persons/roles
 
-    @app.get("/personen", dependencies=deps, tags=["Personen"])
-    def personen_liste(rolle: str = Query("allActive", description="Rolle oder Ansicht, siehe /personen/rollen"),
+    @app.get("/api/v1/persons", dependencies=deps, tags=["Personen"])
+    def personen_liste(rolle: str = Query("allActive", description="Rolle oder Ansicht, siehe /api/v1/persons/roles"),
                        kategorie: str | None = Query(None, include_in_schema=False),
                        schulhaus: str | None = None, format: Format = F, refresh: bool = R,
                        c: EscolaClient = Depends(get_client)):
@@ -854,63 +854,63 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         rows = [p for p in rows if not schulhaus or schulhaus in p.get("schulhaeuser", [p.get("schulhaus")])]
         return out(rows, format, f"personen_{kategorie}")
 
-    @app.post("/personen", dependencies=deps, tags=["Personen"], status_code=201)
+    @app.post("/api/v1/persons", dependencies=deps, tags=["Personen"], status_code=201)
     def personen_anlegen(body: NeuePerson, c: EscolaClient = Depends(get_client)):
         """Person mit einer Escola-Rolle anlegen, z. B. `rolle: "lehrperson"`, `"gruppe_4"` (Schulverwaltung)
         oder eine eigene Rolle wie „_neu“."""
         rolle = body.rolle or body.kategorie
         if not rolle:
-            raise HTTPException(400, "rolle fehlt (siehe /personen/rollen)")
+            raise HTTPException(400, "rolle fehlt (siehe /api/v1/persons/roles)")
         return _anlegen(c, body, rolle)
 
     # ------------------------------------------------------------------ Fächer-Zuteilung
-    @app.get("/klassen/{klasse_id}/lehrpersonen", dependencies=deps, tags=["Fächer-Zuteilung"])
-    def klasse_lehrpersonen(klasse_id: int, schuljahr: int = Query(0, ge=0, le=1, description="0 = aktuelles, 1 = kommendes Schuljahr"), c: EscolaClient = Depends(get_client)):
+    @app.get("/api/v1/classes/{class_id}/teachers", dependencies=deps, tags=["Fächer-Zuteilung"])
+    def klasse_lehrpersonen(class_id: int, schuljahr: int = Query(0, ge=0, le=1, description="0 = aktuelles, 1 = kommendes Schuljahr"), c: EscolaClient = Depends(get_client)):
         """Alle Lehrpersonen einer Klasse mit Fächern, Art (KLR/Fach/SoPä) und Rechten KLR/FP/SpM/Abs/Gesundheit."""
-        return c.klasse_lehrpersonen(klasse_id, schuljahr)
+        return c.klasse_lehrpersonen(class_id, schuljahr)
 
-    @app.get("/arbeitsgruppen/{ag_id}/lehrpersonen", dependencies=deps, tags=["Fächer-Zuteilung"])
-    def arbeitsgruppe_lehrpersonen(ag_id: int, schuljahr: int = Query(0, ge=0, le=1, description="0 = aktuelles, 1 = kommendes Schuljahr"), c: EscolaClient = Depends(get_client)):
+    @app.get("/api/v1/working-groups/{working_group_id}/teachers", dependencies=deps, tags=["Fächer-Zuteilung"])
+    def arbeitsgruppe_lehrpersonen(working_group_id: int, schuljahr: int = Query(0, ge=0, le=1, description="0 = aktuelles, 1 = kommendes Schuljahr"), c: EscolaClient = Depends(get_client)):
         """Alle Lehrpersonen einer Arbeitsgruppe (Fachklasse) mit Fächern, Abs und Gesundheit."""
-        return c.klasse_lehrpersonen(None, schuljahr, arbeitsgruppe_id=ag_id)
+        return c.klasse_lehrpersonen(None, schuljahr, arbeitsgruppe_id=working_group_id)
 
-    @app.get("/klassen/{klasse_id}/klassenlehrpersonen", dependencies=deps, tags=["Fächer-Zuteilung"])
-    def klasse_klp(klasse_id: int, waehlbar: bool = Query(False, description="auch alle wählbaren Lehrpersonen"),
+    @app.get("/api/v1/classes/{class_id}/class-teachers", dependencies=deps, tags=["Fächer-Zuteilung"])
+    def klasse_klp(class_id: int, waehlbar: bool = Query(False, description="auch alle wählbaren Lehrpersonen"),
                    c: EscolaClient = Depends(get_client)):
         """Klassenlehrpersonen A/B/C der Klasse im aktuellen und kommenden Schuljahr."""
         try:
-            return c.klassenlehrpersonen(klasse_id, waehlbar)
+            return c.klassenlehrpersonen(class_id, waehlbar)
         except ValueError as e:
             raise HTTPException(404, str(e))
 
-    @app.put("/klassen/{klasse_id}/klassenlehrpersonen", dependencies=deps, tags=["Fächer-Zuteilung"])
-    def klasse_klp_setzen(klasse_id: int, body: KlassenlehrpersonenAenderung, probelauf: bool = Query(False),
+    @app.put("/api/v1/classes/{class_id}/class-teachers", dependencies=deps, tags=["Fächer-Zuteilung"])
+    def klasse_klp_setzen(class_id: int, body: KlassenlehrpersonenAenderung, probelauf: bool = Query(False),
                           c: EscolaClient = Depends(get_client)):
         """Klassenlehrpersonen setzen (max. 3). Escola vergibt damit automatisch die KLR-Rechte."""
         _schreib_check(probelauf)
         try:
-            return c.klassenlehrpersonen_setzen(klasse_id, body.aktuell, body.kommend, probelauf)
+            return c.klassenlehrpersonen_setzen(class_id, body.aktuell, body.kommend, probelauf)
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.get("/lehrpersonen/{lp_id}/faecher", dependencies=deps, tags=["Fächer-Zuteilung"])
-    def lehrperson_faecher(lp_id: int, klasse_id: int | None = Query(None), arbeitsgruppe_id: int | None = Query(None),
+    @app.get("/api/v1/teachers/{teacher_id}/subjects", dependencies=deps, tags=["Fächer-Zuteilung"])
+    def lehrperson_faecher(teacher_id: int, klasse_id: int | None = Query(None), arbeitsgruppe_id: int | None = Query(None),
                            schuljahr: int = Query(0, ge=0, le=1, description="0 = aktuelles, 1 = kommendes Schuljahr"), c: EscolaClient = Depends(get_client)):
         """Fächer der Klasse bzw. Arbeitsgruppe mit Zuteilung dieser Lehrperson und ihren Rechten."""
         try:
-            return c.lehrperson_faecher(lp_id, klasse_id, schuljahr, arbeitsgruppe_id)
+            return c.lehrperson_faecher(teacher_id, klasse_id, schuljahr, arbeitsgruppe_id)
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.patch("/lehrpersonen/{lp_id}/faecher", dependencies=deps, tags=["Fächer-Zuteilung"])
-    def lehrperson_faecher_setzen(lp_id: int, body: FaecherAenderung, probelauf: bool = Query(False),
+    @app.patch("/api/v1/teachers/{teacher_id}/subjects", dependencies=deps, tags=["Fächer-Zuteilung"])
+    def lehrperson_faecher_setzen(teacher_id: int, body: FaecherAenderung, probelauf: bool = Query(False),
                                   c: EscolaClient = Depends(get_client)):
         """Fächer zuteilen/entfernen, Rechte setzen oder eine Vorlage anwenden (klassenlehrperson, fachlehrperson, sopae)."""
         _schreib_check(probelauf)
         try:
-            return c.lehrperson_faecher_setzen(lp_id, body.klasse_id, body.faecher_hinzu, body.faecher_weg,
+            return c.lehrperson_faecher_setzen(teacher_id, body.klasse_id, body.faecher_hinzu, body.faecher_weg,
                                                body.rechte.model_dump() if body.rechte else None,
                                                body.vorlage, body.faecher, probelauf, body.schuljahr,
                                                body.arbeitsgruppe_id)
@@ -928,62 +928,62 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.get("/klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}", dependencies=deps, tags=["Stundenplan"])
-    def stundenplan_zelle(klasse_id: int, tag: Literal["A", "B", "C", "D", "E"], lektion_id: int,
+    @app.get("/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}", dependencies=deps, tags=["Stundenplan"])
+    def stundenplan_zelle(class_id: int, day: Literal["A", "B", "C", "D", "E"], lesson_id: int,
                           c: EscolaClient = Depends(get_client)):
         """Einträge einer Zelle mit Eintrags-ID, Fach, Räumen, Lehrpersonen und was wählbar ist."""
-        return _st(lambda: c.stundenplan_zelle(klasse_id, tag, lektion_id))
+        return _st(lambda: c.stundenplan_zelle(class_id, day, lesson_id))
 
-    @app.post("/klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}", dependencies=deps, tags=["Stundenplan"],
+    @app.post("/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}", dependencies=deps, tags=["Stundenplan"],
               status_code=201)
-    def stundenplan_anlegen(klasse_id: int, tag: Literal["A", "B", "C", "D", "E"], lektion_id: int,
+    def stundenplan_anlegen(class_id: int, day: Literal["A", "B", "C", "D", "E"], lesson_id: int,
                             body: StundenplanEintrag, probelauf: bool = Query(False), c: EscolaClient = Depends(get_client)):
         """Eintrag anlegen (auch zusätzlicher Eintrag in einer belegten Zelle)."""
         _schreib_check(probelauf)
-        return _st(lambda: c.stundenplan_schreiben(klasse_id, tag, lektion_id, None, body.fach_id, body.raum_ids,
+        return _st(lambda: c.stundenplan_schreiben(class_id, day, lesson_id, None, body.fach_id, body.raum_ids,
                                                    body.lehrperson_ids, probelauf=probelauf))
 
-    @app.patch("/klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}/{eintrag_id}", dependencies=deps, tags=["Stundenplan"])
-    def stundenplan_aendern(klasse_id: int, tag: Literal["A", "B", "C", "D", "E"], lektion_id: int, eintrag_id: int,
+    @app.patch("/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}/{entry_id}", dependencies=deps, tags=["Stundenplan"])
+    def stundenplan_aendern(class_id: int, day: Literal["A", "B", "C", "D", "E"], lesson_id: int, entry_id: int,
                             body: StundenplanEintrag, probelauf: bool = Query(False), c: EscolaClient = Depends(get_client)):
         """Fach, Räume und/oder Lehrpersonen eines Eintrags ändern."""
         _schreib_check(probelauf)
-        return _st(lambda: c.stundenplan_schreiben(klasse_id, tag, lektion_id, eintrag_id, body.fach_id, body.raum_ids,
+        return _st(lambda: c.stundenplan_schreiben(class_id, day, lesson_id, entry_id, body.fach_id, body.raum_ids,
                                                    body.lehrperson_ids, probelauf=probelauf))
 
-    @app.delete("/klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}/{eintrag_id}", dependencies=deps, tags=["Stundenplan"])
-    def stundenplan_loeschen(klasse_id: int, tag: Literal["A", "B", "C", "D", "E"], lektion_id: int, eintrag_id: int,
+    @app.delete("/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}/{entry_id}", dependencies=deps, tags=["Stundenplan"])
+    def stundenplan_loeschen(class_id: int, day: Literal["A", "B", "C", "D", "E"], lesson_id: int, entry_id: int,
                              probelauf: bool = Query(False), c: EscolaClient = Depends(get_client)):
         """Einen Eintrag löschen (nur diesen, nie den ganzen Stundenplan)."""
         _schreib_check(probelauf)
-        return _st(lambda: c.stundenplan_schreiben(klasse_id, tag, lektion_id, eintrag_id, loeschen=True,
+        return _st(lambda: c.stundenplan_schreiben(class_id, day, lesson_id, entry_id, loeschen=True,
                                                    probelauf=probelauf))
 
-    @app.post("/klassen/{klasse_id}/stundenplan/abgleich", dependencies=deps, tags=["Stundenplan"])
-    def stundenplan_abgleich(klasse_id: int, body: StundenplanAbgleich, probelauf: bool = Query(True),
+    @app.post("/api/v1/classes/{class_id}/timetable/matching", dependencies=deps, tags=["Stundenplan"])
+    def stundenplan_abgleich(class_id: int, body: StundenplanAbgleich, probelauf: bool = Query(True),
                              c: EscolaClient = Depends(get_client)):
         """Soll-Stundenplan einer Klasse (z. B. aus dem Stundenplaner-Export) gegen Escola abgleichen.
         Standard ist **Probelauf** (nur Plan). Mit `probelauf=false` werden fehlende Einträge angelegt,
         abweichende geändert und – nur mit `loeschen: true` – überzählige gelöscht. Fehler → nichts geschrieben."""
         _schreib_check(probelauf)
-        return _st(lambda: c.stundenplan_abgleich(klasse_id, [e.model_dump() for e in body.eintraege],
+        return _st(lambda: c.stundenplan_abgleich(class_id, [e.model_dump() for e in body.eintraege],
                                                   body.loeschen, probelauf))
 
-    @app.post("/lehrpersonen/{lp_id}/ersetzen", dependencies=deps, tags=["Stundenplan"])
-    def lehrperson_ersetzen(lp_id: int, body: Ersetzen, probelauf: bool = Query(False),
+    @app.post("/api/v1/teachers/{teacher_id}/replace", dependencies=deps, tags=["Stundenplan"])
+    def lehrperson_ersetzen(teacher_id: int, body: Ersetzen, probelauf: bool = Query(False),
                             c: EscolaClient = Depends(get_client)):
         """Nachfolge: Fächer, Klassenlehrperson-Plätze und Stundenplan-Einträge an eine andere Lehrperson übergeben."""
         _schreib_check(probelauf)
-        return _st(lambda: c.lehrperson_ersetzen(lp_id, body.neu_id, body.klassen_ids, body.klassenlehrperson, probelauf))
+        return _st(lambda: c.lehrperson_ersetzen(teacher_id, body.neu_id, body.klassen_ids, body.klassenlehrperson, probelauf))
 
     # ------------------------------------------------------------------ Bezugspersonen / Eltern
-    @app.get("/schueler/{pid}/bezugspersonen", dependencies=deps, tags=["Bezugspersonen"])
+    @app.get("/api/v1/students/{pid}/guardians", dependencies=deps, tags=["Bezugspersonen"])
     def bezugspersonen(pid: int, c: EscolaClient = Depends(get_client)):
         """Eltern/Bezugspersonen mit Funktion, Sorgerecht, abholberechtigt, gleicher Adresse."""
         return c.bezugspersonen(pid)
 
     # ------------------------------------------------------------------ Schuljahr vorbereiten (WF-11 ff.)
-    @app.get("/klassenlisten", dependencies=deps, tags=["Schuljahr vorbereiten"])
+    @app.get("/api/v1/class-lists", dependencies=deps, tags=["Schuljahr vorbereiten"])
     def klassenlisten(schuljahr: int = Query(0, ge=0, le=1, description="0 = aktuelles, 1 = kommendes Schuljahr"),
                       schulhaus: str | None = None, format: Format = F, refresh: bool = R,
                       c: EscolaClient = Depends(get_client)):
@@ -991,23 +991,23 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         Für ICT (Zugänge), Drucklisten und den Abgleich nach der Einteilung."""
         return out(c.klassenlisten(schuljahr, schulhaus, refresh), format, f"klassenlisten_sj{schuljahr}")
 
-    @app.get("/klassen/{klasse_id}/felder", dependencies=deps, tags=["Schuljahr vorbereiten"])
-    def klasse_felder(klasse_id: int, namen: str = Query(..., description="Feldnamen, kommagetrennt (siehe GET /schueler/{id})"),
+    @app.get("/api/v1/classes/{class_id}/fields", dependencies=deps, tags=["Schuljahr vorbereiten"])
+    def klasse_felder(class_id: int, namen: str = Query(..., description="Feldnamen, kommagetrennt (siehe GET /api/v1/students/{id})"),
                       abschnitte: str | None = Query(None, description="Reiter, kommagetrennt – beschleunigt das Lesen"),
                       nur_leer: bool = Query(False, description="nur SuS mit leerem Feld (Liste der offenen)"),
                       schuljahr: int = Query(0, ge=0, le=1), format: Format = F, c: EscolaClient = Depends(get_client)):
         """Ausgewählte Felder aller Schüler:innen einer Klasse, z. B. Kontrollen Arzt/Zahnarzt in
-        benutzerdefinierten Feldern. Liest jede Person einzeln (Fortschritt über GET /fortschritt)."""
+        benutzerdefinierten Feldern. Liest jede Person einzeln (Fortschritt über GET /api/v1/progress)."""
         felder = [f.strip() for f in namen.split(",") if f.strip()]
         abs_ = [a.strip() for a in abschnitte.split(",") if a.strip()] if abschnitte else None
         try:
-            rows = c.klasse_felder(klasse_id, felder, abs_, nur_leer, schuljahr)
+            rows = c.klasse_felder(class_id, felder, abs_, nur_leer, schuljahr)
         except ValueError as e:
             raise HTTPException(400, str(e))
-        return out(rows, format, f"felder_klasse_{klasse_id}")
+        return out(rows, format, f"felder_klasse_{class_id}")
 
-    @app.get("/klassen/{klasse_id}/eltern", dependencies=deps, tags=["Schuljahr vorbereiten"])
-    def klasse_eltern(klasse_id: int, schuljahr: int = Query(0, ge=0, le=1),
+    @app.get("/api/v1/classes/{class_id}/parents", dependencies=deps, tags=["Schuljahr vorbereiten"])
+    def klasse_eltern(class_id: int, schuljahr: int = Query(0, ge=0, le=1),
                       app: bool = Query(False, description="App-Status je Bezugsperson mitlesen (langsamer): "
                                                            "app_aktiviert, anzahl_logins, letzter_login"),
                       nur_ohne_app: bool = Query(False, description="nur Bezugspersonen, die die App nicht aktiviert "
@@ -1016,11 +1016,11 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         """Alle Bezugspersonen der Schüler:innen einer Klasse (eine Zeile pro Kind und Bezugsperson) –
         für App-Onboarding, Zuteilungsbrief und Nachfassen. Kinder ohne Bezugsperson mit leeren Feldern.
         Mit `app=true` zusätzlich der App-Status (L12, #4); `nur_ohne_app=true` liefert die Liste zum Nachfassen."""
-        rows = c.eltern_der_klasse(klasse_id, schuljahr, app=app or nur_ohne_app)
+        rows = c.eltern_der_klasse(class_id, schuljahr, app=app or nur_ohne_app)
         if nur_ohne_app:
             rows = [r for r in rows if r["bezugsperson_id"] is not None
                     and (r.get("app_aktiviert") is not True or not (r.get("app_eingeloggt") or r.get("anzahl_logins")))]
-        return out(rows, format, f"eltern_klasse_{klasse_id}")
+        return out(rows, format, f"eltern_klasse_{class_id}")
 
     # ------------------------------------------------------------------ Absenzen (L17, #9)
     def _abs(fn):
@@ -1031,28 +1031,28 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.get("/klassen/{klasse_id}/absenzen/auswahl", dependencies=deps, tags=["Absenzen"],
+    @app.get("/api/v1/classes/{class_id}/absences/selection", dependencies=deps, tags=["Absenzen"],
              summary="Absenzen-Semester, Schüler:innen und Absenzarten einer Klasse")
-    def absenzen_auswahl(klasse_id: int, c: EscolaClient = Depends(get_client)):
+    def absenzen_auswahl(class_id: int, c: EscolaClient = Depends(get_client)):
         """Auswahllisten des Absenzen-Moduls. `semester` liefert die IDs für die Einträge (leer = noch keine Absenzen)."""
-        return _abs(lambda: c.absenzen_auswahl(klasse_id))
+        return _abs(lambda: c.absenzen_auswahl(class_id))
 
-    @app.get("/klassen/{klasse_id}/absenzen", dependencies=deps, tags=["Absenzen"], summary="Absenzen einer Klasse")
-    def klasse_absenzen(klasse_id: int, semester: int = Query(..., description="ID aus /absenzen/auswahl, z. B. 20261"),
+    @app.get("/api/v1/classes/{class_id}/absences", dependencies=deps, tags=["Absenzen"], summary="Absenzen einer Klasse")
+    def klasse_absenzen(class_id: int, semester: int = Query(..., description="ID aus /absenzen/auswahl, z. B. 20261"),
                         sortierung: str = Query("date-asc"), roh: bool = Query(False, description="Escola-Felder unverändert"),
                         format: Format = F, c: EscolaClient = Depends(get_client)):
         """Absenz-Einträge einer Klasse in einem Absenzen-Semester (Datum, Schüler:in, Art, Dauer …)."""
-        rows = _abs(lambda: c.absenzen(semester, klasse_id=klasse_id, sortierung=sortierung))
-        return out(rows if roh else [c.absenz_kurz(x) for x in rows], format, f"absenzen_klasse_{klasse_id}")
+        rows = _abs(lambda: c.absenzen(semester, klasse_id=class_id, sortierung=sortierung))
+        return out(rows if roh else [c.absenz_kurz(x) for x in rows], format, f"absenzen_klasse_{class_id}")
 
-    @app.get("/schueler/{pid}/absenzen", dependencies=deps, tags=["Absenzen"], summary="Absenzen einer Schülerin")
+    @app.get("/api/v1/students/{pid}/absences", dependencies=deps, tags=["Absenzen"], summary="Absenzen einer Schülerin")
     def schueler_absenzen(pid: int, semester: int = Query(...), sortierung: str = Query("date-asc"),
                           roh: bool = Query(False), format: Format = F, c: EscolaClient = Depends(get_client)):
         """Absenz-Einträge einer Schülerin / eines Schülers in einem Absenzen-Semester."""
         rows = _abs(lambda: c.absenzen(semester, schueler_id=pid, sortierung=sortierung))
         return out(rows if roh else [c.absenz_kurz(x) for x in rows], format, f"absenzen_{pid}")
 
-    @app.get("/personen/{pid}/app", dependencies=deps, tags=["Schuljahr vorbereiten"],
+    @app.get("/api/v1/persons/{pid}/app", dependencies=deps, tags=["Schuljahr vorbereiten"],
              summary="Escola-App: freigeschaltet, Anzahl Logins, letzter Login")
     def person_app(pid: int, c: EscolaClient = Depends(get_client)):
         """App-Status einer Person (Reiter „Escola App“ und „Aktivität“), nur lesen."""
@@ -1061,7 +1061,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except KeyError as e:
             raise HTTPException(404, str(e))
 
-    @app.post("/import/pruefen", dependencies=deps, tags=["Schuljahr vorbereiten"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
+    @app.post("/api/v1/import/validate", dependencies=deps, tags=["Schuljahr vorbereiten"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def import_pruefen(body: ImportListe, format: Format = F, c: EscolaClient = Depends(get_client)):
         """Vorprüfung einer Importliste (Schüler:innen und Eltern) mit der Escola-Duplikatprüfung.
         Legt nichts an. `status`: `neu`, `moegliche_duplikate` (mit Liste) oder `fehler`.
@@ -1072,12 +1072,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                      "duplikate": "; ".join(f"{d['id']} {d['name']}" for d in r["duplikate"])} for r in rows]
         return out(rows, format, "import_pruefung")
 
-    @app.get("/personen/{pid}/kinder", dependencies=deps, tags=["Bezugspersonen"])
+    @app.get("/api/v1/persons/{pid}/children", dependencies=deps, tags=["Bezugspersonen"])
     def kinder(pid: int, c: EscolaClient = Depends(get_client)):
         """Alle Kinder, mit denen eine Bezugsperson verknüpft ist."""
         return c.kinder(pid)
 
-    @app.post("/schueler/{pid}/bezugspersonen", dependencies=deps, tags=["Bezugspersonen"], status_code=201)
+    @app.post("/api/v1/students/{pid}/guardians", dependencies=deps, tags=["Bezugspersonen"], status_code=201)
     def bezugsperson_neu(pid: int, body: NeueBezugsperson, c: EscolaClient = Depends(get_client)):
         """Bestehende Person verknüpfen (person_id) oder neue Bezugsperson anlegen und verknüpfen."""
         _schreib_check()
@@ -1098,19 +1098,19 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.patch("/schueler/{pid}/bezugspersonen/{beziehung_id}", dependencies=deps, tags=["Bezugspersonen"])
-    def bezugsperson_sorgerecht(pid: int, beziehung_id: int, body: Sorgerecht, c: EscolaClient = Depends(get_client)):
+    @app.patch("/api/v1/students/{pid}/guardians/{relation_id}", dependencies=deps, tags=["Bezugspersonen"])
+    def bezugsperson_sorgerecht(pid: int, relation_id: int, body: Sorgerecht, c: EscolaClient = Depends(get_client)):
         """Sorgerecht ändern: sorgeberechtigt / informationsberechtigt / keine."""
         _schreib_check()
-        return _st(lambda: c.sorgerecht_setzen(pid, beziehung_id, body.sorgerecht))
+        return _st(lambda: c.sorgerecht_setzen(pid, relation_id, body.sorgerecht))
 
-    @app.delete("/schueler/{pid}/bezugspersonen/{beziehung_id}", dependencies=deps, tags=["Bezugspersonen"])
-    def bezugsperson_weg(pid: int, beziehung_id: int, deaktivieren: bool = Query(False), c: EscolaClient = Depends(get_client)):
+    @app.delete("/api/v1/students/{pid}/guardians/{relation_id}", dependencies=deps, tags=["Bezugspersonen"])
+    def bezugsperson_weg(pid: int, relation_id: int, deaktivieren: bool = Query(False), c: EscolaClient = Depends(get_client)):
         """Verknüpfung entfernen (Person bleibt); mit deaktivieren=true Bezugsperson zusätzlich deaktivieren."""
         _schreib_check()
-        return _st(lambda: c.bezugsperson_entfernen(pid, beziehung_id, deaktivieren))
+        return _st(lambda: c.bezugsperson_entfernen(pid, relation_id, deaktivieren))
 
-    @app.post("/schueler/{pid}/eltern/deaktivieren", dependencies=deps, tags=["Bezugspersonen"])
+    @app.post("/api/v1/students/{pid}/parents/deactivate", dependencies=deps, tags=["Bezugspersonen"])
     def eltern_deaktivieren(pid: int, probelauf: bool = Query(False), c: EscolaClient = Depends(get_client)):
         """F-07: Eltern ohne weitere aktive Kinder (und ohne andere Rolle) deaktivieren – z. B. am Austrittstag."""
         _schreib_check(probelauf)
@@ -1120,7 +1120,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     def _konflikt(e):
         return JSONResponse(status_code=409, content={"detail": str(e), "personen": getattr(e, "personen", [])})
 
-    @app.post("/mitarbeitende", dependencies=deps, tags=["Mitarbeitende"], status_code=201)
+    @app.post("/api/v1/employees", dependencies=deps, tags=["Mitarbeitende"], status_code=201)
     def mitarbeitende_einstellen(body: NeueMitarbeitende, probelauf: bool = Query(False),
                                  c: EscolaClient = Depends(get_client)):
         """Einstellen in einem Schritt: prüfen (AHV, Schulmail frei), anlegen, Rollen, Felder, AHV, Schulmail."""
@@ -1134,7 +1134,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.get("/suche/personen", dependencies=deps, tags=["Mitarbeitende"])
+    @app.get("/api/v1/search/persons", dependencies=deps, tags=["Mitarbeitende"])
     def personen_suche(ahv: str | None = None, email: str | None = None, refresh: bool = Query(False),
                        c: EscolaClient = Depends(get_client)):
         """Personen (aktiv + inaktiv) mit dieser AHV-Nummer oder E-Mail. Erster Aufruf dauert (liest alle Personen)."""
@@ -1143,7 +1143,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.get("/hilfe/schulmail", tags=["Mitarbeitende"], dependencies=deps)
+    @app.get("/api/v1/help/school-mail", tags=["Mitarbeitende"], dependencies=deps)
     def hilfe_schulmail(vorname: str, nachname: str):
         """Schulmail nach Regel bilden (ohne Escola-Zugriff)."""
         from .personen import schulmail, FeldFehler
@@ -1152,7 +1152,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except FeldFehler as e:
             raise HTTPException(400, str(e))
 
-    @app.put("/personen/{pid}/ahv", dependencies=deps, tags=["Mitarbeitende"])
+    @app.put("/api/v1/persons/{pid}/ahv", dependencies=deps, tags=["Mitarbeitende"])
     def person_ahv(pid: int, body: AhvDaten, probelauf: bool = Query(False), c: EscolaClient = Depends(get_client)):
         """AHV-Nummer setzen (Prüfziffer, darf keiner anderen Person gehören)."""
         _schreib_check(probelauf)
@@ -1163,7 +1163,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.post("/personen/{pid}/schulmail", dependencies=deps, tags=["Mitarbeitende"])
+    @app.post("/api/v1/persons/{pid}/school-mail", dependencies=deps, tags=["Mitarbeitende"])
     def person_schulmail(pid: int, probelauf: bool = Query(False), c: EscolaClient = Depends(get_client)):
         """Schulmail aus Vor-/Nachname bilden, auf Doppelte prüfen und als E-Mail (Geschäft) setzen."""
         _schreib_check(probelauf)
@@ -1174,7 +1174,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.post("/personen/{pid}/austritt", dependencies=deps, tags=["Mitarbeitende"])
+    @app.post("/api/v1/persons/{pid}/departure", dependencies=deps, tags=["Mitarbeitende"])
     def person_austritt(pid: int, body: PersonAustritt, c: EscolaClient = Depends(get_client)):
         """Austritt von Mitarbeitenden erfassen (Austrittsdatum, optional Wegzug, optional sofort deaktivieren)."""
         _schreib_check()
@@ -1186,7 +1186,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.post("/personen/{pid}/rollen/ausgetreten", dependencies=deps, tags=["Mitarbeitende"])
+    @app.post("/api/v1/persons/{pid}/roles/departed", dependencies=deps, tags=["Mitarbeitende"])
     def person_rollen_ausgetreten(pid: int, probelauf: bool = Query(False), c: EscolaClient = Depends(get_client)):
         """Alle zuordenbaren Rollen durch die Rolle „Ausgetreten“ ersetzen (Austritt Mitarbeitende, F-03)."""
         _schreib_check(probelauf)
@@ -1197,20 +1197,20 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except ValueError as e:
             raise HTTPException(400, str(e))
 
-    @app.get("/lehrpersonen/{lp_id}/einsatz", dependencies=deps, tags=["Mitarbeitende"])
-    def lehrperson_einsatz(lp_id: int, c: EscolaClient = Depends(get_client)):
+    @app.get("/api/v1/teachers/{teacher_id}/assignment", dependencies=deps, tags=["Mitarbeitende"])
+    def lehrperson_einsatz(teacher_id: int, c: EscolaClient = Depends(get_client)):
         """Klassenlehrperson-Plätze, Fach-Zuteilungen und Stundenplan-Einträge einer Lehrperson (für den Austritt)."""
-        return c.lehrperson_einsatz(lp_id)
+        return c.lehrperson_einsatz(teacher_id)
 
-    @app.get("/rollen", dependencies=deps, tags=["Rollen"])
+    @app.get("/api/v1/roles", dependencies=deps, tags=["Rollen"])
     def rollen_liste(nur_neue: bool = Query(False, description="nur Rollen, die nach dem 14.11.2026 dazugekommen sind"),
                      format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
         """Alle Escola-Rollen (ID, Name, Typ, Schulhaus). `neu: true` = nicht in der Liste vom 14.11.2026,
-        `zuordenbar: true` = kann über PATCH /personen/{id}/rollen vergeben werden."""
+        `zuordenbar: true` = kann über PATCH /api/v1/persons/{id}/roles vergeben werden."""
         rows = [r for r in c.rollen(refresh) if not nur_neue or r["neu"]]
         return out(rows, format, "rollen")
 
-    @app.get("/personen/{pid}/rollen", dependencies=deps, tags=["Rollen"])
+    @app.get("/api/v1/persons/{pid}/roles", dependencies=deps, tags=["Rollen"])
     def person_rollen(pid: int, alle: bool = Query(False, description="auch nicht zugewiesene Rollen zeigen"),
                       c: EscolaClient = Depends(get_client)):
         """Rollen einer Person."""
@@ -1220,7 +1220,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             raise HTTPException(404, str(e))
         return r if alle else [x for x in r if x["zugewiesen"]]
 
-    @app.patch("/personen/{pid}/rollen", dependencies=deps, tags=["Rollen"])
+    @app.patch("/api/v1/persons/{pid}/roles", dependencies=deps, tags=["Rollen"])
     def person_rollen_aendern(pid: int, body: RollenAenderung, probelauf: bool = False,
                               c: EscolaClient = Depends(get_client)):
         """Einer Person eine oder mehrere Rollen zuweisen bzw. entziehen.
@@ -1244,27 +1244,27 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         except RuntimeError as e:
             raise HTTPException(409, str(e))
 
-    @app.post("/personen/{pid}/deaktivieren", dependencies=deps, tags=["Personen"])
+    @app.post("/api/v1/persons/{pid}/deactivate", dependencies=deps, tags=["Personen"])
     def person_deaktivieren(pid: int, c: EscolaClient = Depends(get_client)):
         """Person deaktivieren (kein Login mehr, nicht mehr in den aktiven Listen). Umkehrbar mit /aktivieren."""
         return _aktiv(c, pid, False)
 
-    @app.post("/personen/{pid}/aktivieren", dependencies=deps, tags=["Personen"])
+    @app.post("/api/v1/persons/{pid}/activate", dependencies=deps, tags=["Personen"])
     def person_aktivieren(pid: int, c: EscolaClient = Depends(get_client)):
         """Deaktivierte Person wieder aktivieren."""
         return _aktiv(c, pid, True)
 
-    @app.get("/personen/{pid}", dependencies=deps, tags=["Personen"])
+    @app.get("/api/v1/persons/{pid}", dependencies=deps, tags=["Personen"])
     def personen_detail(pid: int, abschnitte: str | None = None, optionen: bool = False,
                         format: Format = F, c: EscolaClient = Depends(get_client)):
         """Alle Felder einer beliebigen Person (Lehrperson, Mitarbeitende, Eltern …)."""
         return _detail(c, pid, "allActive", abschnitte, optionen, format)
 
-    @app.patch("/personen/{pid}", dependencies=deps, tags=["Personen"], summary="Felder einer Person ändern (nur Genanntes)")
+    @app.patch("/api/v1/persons/{pid}", dependencies=deps, tags=["Personen"], summary="Felder einer Person ändern (nur Genanntes)")
     def personen_schreiben(pid: int, body: Aenderung, probelauf: bool = False, c: EscolaClient = Depends(get_client)):
         return _schreiben(c, pid, "allActive", body, probelauf)
 
-    @app.get("/export", dependencies=deps, tags=["Stundenplan"])
+    @app.get("/api/v1/export", dependencies=deps, tags=["Stundenplan"])
     def export(refresh: bool = R, c: EscolaClient = Depends(get_client)):
         """Alles in einem JSON-Dokument (für einen kompletten Import)."""
         return {

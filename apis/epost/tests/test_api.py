@@ -29,7 +29,7 @@ def client(monkeypatch, fake):
 
 
 def test_testumgebung_und_password_grant(client, fake):
-    assert client.get("/briefe/posteingang/anzahl", headers=K).status_code == 200
+    assert client.get("/api/v1/letters/inbox/count", headers=K).status_code == 200
     tok = fake.aufrufe[0]
     assert str(tok.url) == "https://api-test.klara-epost.tech/core/latest/token"
     assert b"grant_type=password" in tok.content and b"tenant_id=t-1" in tok.content and b"company_id=c-1" in tok.content
@@ -41,7 +41,7 @@ def test_api_schluessel_statt_anmeldung(monkeypatch, fake):
     for k in ("BENUTZER", "PASSWORT", "MANDANT", "FIRMA"):
         monkeypatch.delenv(A.PRAEFIX + k, raising=False)
     A.fa.zuruecksetzen()
-    assert c.get("/briefe", headers=K).status_code == 200
+    assert c.get("/api/v1/letters", headers=K).status_code == 200
     assert fake.token_abrufe == 0 and fake.fachaufrufe()[-1].headers["X-API-KEY"] == "ak-77"
 
 
@@ -55,7 +55,7 @@ def test_schreiben_gesperrt(client, fake):
 
 def test_versand_braucht_eigenen_schalter(monkeypatch, client, fake):
     monkeypatch.setenv(A.PRAEFIX + "SCHREIBEN", "1")
-    for pfad in ("/versand", "/versand-synchron", "/versand-einzeldokument"):
+    for pfad in ("/api/v1/delivery", "/api/v1/synchronous-delivery", "/api/v1/single-document-delivery"):
         r = client.post(pfad, files={"datei": ("brief.pdf", b"%PDF", "application/pdf")}, headers=K)
         assert r.status_code == 403 and "EPOST_VERSAND" in r.text
     assert fake.fachaufrufe() == []

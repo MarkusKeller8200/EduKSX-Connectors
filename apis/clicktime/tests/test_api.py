@@ -31,27 +31,27 @@ def client(monkeypatch, fake):
 
 
 def test_status_ohne_geheimnisse(client):
-    r = client.get("/status", headers={"X-API-Key": "k"})
+    r = client.get("/api/v1/status", headers={"X-API-Key": "k"})
     d = r.json()
     assert d["konfiguriert"] is True and d["schreiben"] is False and d["endpunkte"] == 52
     assert "geheim-1" not in r.text
 
 
 def test_api_key_pflicht(client):
-    assert client.get("/abteilungen").status_code == 401
+    assert client.get("/api/v1/departments").status_code == 401
 
 
 def test_nicht_eingerichtet(monkeypatch, fake):
     for k in ("KUNDE", "BASE_URL"):
         monkeypatch.delenv(A.PRAEFIX + k, raising=False)
     c = einrichten(monkeypatch, A, {"API_KEY": "k"}, fake)
-    r = c.get("/abteilungen", headers={"X-API-Key": "k"})
+    r = c.get("/api/v1/departments", headers={"X-API-Key": "k"})
     assert r.status_code == 501 and "CLICKTIME_KUNDE" in r.text
     assert fake.aufrufe == []
 
 
 def test_token_und_filter(client, fake):
-    r = client.get("/buchungen?filters=date::GE::2026-11-01|date::LE::2026-11-30&filters=employee_no::IN::1,2",
+    r = client.get("/api/v1/bookings?filters=date::GE::2026-11-01|date::LE::2026-11-30&filters=employee_no::IN::1,2",
                    headers={"X-API-Key": "k"})
     assert r.status_code == 200
     req = fake.fachaufrufe()[-1]
@@ -61,14 +61,14 @@ def test_token_und_filter(client, fake):
     assert req.headers["Authorization"] == "Bearer tok-1"
     tok = fake.aufrufe[0]
     assert tok.url.host == "login.clicktime.ch" and b"grant_type=client_credentials" in tok.content
-    client.get("/abteilungen", headers={"X-API-Key": "k"})
+    client.get("/api/v1/departments", headers={"X-API-Key": "k"})
     assert fake.token_abrufe == 1  # Token wird wiederverwendet
 
 
 def test_token_abgelaufen_einmal_neu(client, fake):
-    client.get("/abteilungen", headers={"X-API-Key": "k"})
+    client.get("/api/v1/departments", headers={"X-API-Key": "k"})
     fake.abgelaufen = True
-    assert client.get("/abteilungen", headers={"X-API-Key": "k"}).status_code == 200
+    assert client.get("/api/v1/departments", headers={"X-API-Key": "k"}).status_code == 200
     assert fake.token_abrufe == 2
 
 
@@ -88,28 +88,28 @@ def test_alle_endpunkte(monkeypatch, client, fake):
 
 def test_loeschen_braucht_eigenen_schalter(monkeypatch, client, fake):
     monkeypatch.setenv(A.PRAEFIX + "SCHREIBEN", "1")
-    r = client.delete("/buchungen/123", headers={"X-API-Key": "k"})
+    r = client.delete("/api/v1/bookings/123", headers={"X-API-Key": "k"})
     assert r.status_code == 403 and "LOESCHEN" in r.text
     assert fake.fachaufrufe() == []
 
 
 def test_fehler_von_clicktime(client, fake):
     fake.antwort = lambda req: httpx.Response(400, json={"message": "Filter ungültig"})
-    r = client.get("/mitarbeitende?filters=x::EQ::1", headers={"X-API-Key": "k"})
+    r = client.get("/api/v1/employees?filters=x::EQ::1", headers={"X-API-Key": "k"})
     assert r.status_code == 400 and "Filter ungültig" in r.text
     fake.antwort = lambda req: httpx.Response(404, json={})
-    assert client.get("/mitarbeitende/99", headers={"X-API-Key": "k"}).status_code == 404
+    assert client.get("/api/v1/employees/99", headers={"X-API-Key": "k"}).status_code == 404
 
 
 def test_protokoll_ohne_personendaten(client, fake, caplog):
     caplog.set_level(logging.INFO, logger="clicktime_api")
-    client.get("/mitarbeitende/4242?", headers={"X-API-Key": "k"})
-    client.get("/mitarbeitende?filters=last_name::LIKE::Muster", headers={"X-API-Key": "k"})
+    client.get("/api/v1/employees/4242?", headers={"X-API-Key": "k"})
+    client.get("/api/v1/employees?filters=last_name::LIKE::Muster", headers={"X-API-Key": "k"})
     text = caplog.text
     assert "4242" not in text and "Muster" not in text and "geheim-1" not in text and "tok-1" not in text
     assert "GET /employees/{employee_no} → 200" in text
 
 
 def test_ungueltiger_pfadparameter(client, fake):
-    assert client.get("/mitarbeitende/..", headers={"X-API-Key": "k"}).status_code in (400, 404)
+    assert client.get("/api/v1/employees/..", headers={"X-API-Key": "k"}).status_code in (400, 404)
     assert fake.fachaufrufe() == []

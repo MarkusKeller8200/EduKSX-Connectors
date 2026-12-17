@@ -41,7 +41,7 @@ def test_klassenlisten_sortiert_mit_klp_und_csv():
     assert [r["schueler_id"] for r in rows] == [652, 651, 650]
     assert rows[0]["klassenlehrperson"] == "Muster Anna" and rows[2]["klasse"] == "TEST_A1a"
     api = TestClient(create_app(client=c))
-    r = api.get("/klassenlisten?format=csv&schulhaus=Hinterbirch")
+    r = api.get("/api/v1/class-lists?format=csv&schulhaus=Hinterbirch")
     assert r.status_code == 200 and "klassenlehrperson" in r.text and "Alpha" in r.text
 
 
@@ -57,7 +57,7 @@ def test_eltern_der_klasse_zeigt_luecken():
 def test_import_pruefen_legt_nichts_an():
     c, geschrieben = client()
     api = TestClient(create_app(client=c))
-    r = api.post("/import/pruefen", json={"personen": [
+    r = api.post("/api/v1/import/validate", json={"personen": [
         {"nachname": "TEST", "vorname": "TEST", "geschlecht": "w", "art": "eltern"},
         {"nachname": "Neu", "vorname": "Lea", "geschlecht": "w", "schulhaus": "Hinterbirch"},
         {"nachname": "Ohne", "vorname": "", "geschlecht": "x"}]})

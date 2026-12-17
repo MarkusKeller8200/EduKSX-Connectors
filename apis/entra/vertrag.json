@@ -1,13 +1,13 @@
 {
-  "vertrag": "1.0",
+  "vertrag": "2.0",
   "endpunkte": {
-    "group-add-member": "POST /gruppen/{id}/mitglieder",
-    "group-members": "GET /gruppen/{id}/mitglieder",
-    "groups": "GET /gruppen",
-    "organization": "GET /organisation",
-    "status": "GET /status",
-    "user": "GET /benutzer/{id}",
-    "user-groups": "GET /benutzer/{id}/gruppen",
-    "users": "GET /benutzer"
+    "api-v1-status": "GET /api/v1/status",
+    "group-add-member": "POST /api/v1/groups/{id}/members",
+    "group-members": "GET /api/v1/groups/{id}/members",
+    "groups": "GET /api/v1/groups",
+    "organization": "GET /api/v1/organization",
+    "user": "GET /api/v1/users/{id}",
+    "user-groups": "GET /api/v1/users/{id}/groups",
+    "users": "GET /api/v1/users"
   }
 }

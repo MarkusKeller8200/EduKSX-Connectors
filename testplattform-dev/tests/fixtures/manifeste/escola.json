@@ -9,7 +9,7 @@
             {
                 "id": "status",
                 "method": "GET",
-                "path": "/status",
+                "path": "/api/v1/status",
                 "label": "Status",
                 "status": "full",
                 "group": "Anmeldung und System"
@@ -17,7 +17,7 @@
             {
                 "id": "post-auth-login",
                 "method": "POST",
-                "path": "/auth/login",
+                "path": "/api/v1/auth/login",
                 "label": "Login",
                 "status": "full",
                 "group": "Anmeldung und System",
@@ -30,7 +30,7 @@
             {
                 "id": "post-auth-logout",
                 "method": "POST",
-                "path": "/auth/logout",
+                "path": "/api/v1/auth/logout",
                 "label": "Logout",
                 "status": "full",
                 "group": "Anmeldung und System",
@@ -39,7 +39,7 @@
             {
                 "id": "schueler",
                 "method": "GET",
-                "path": "/schueler",
+                "path": "/api/v1/students",
                 "label": "Schüler:innen",
                 "status": "full",
                 "group": "Schüler:innen",
@@ -52,7 +52,7 @@
             {
                 "id": "schueler-pid",
                 "method": "GET",
-                "path": "/schueler/{pid}",
+                "path": "/api/v1/students/{pid}",
                 "label": "Schüler:in",
                 "status": "full",
                 "group": "Schüler:innen",
@@ -67,7 +67,7 @@
             {
                 "id": "put-schueler-pid",
                 "method": "PUT",
-                "path": "/schueler/{pid}",
+                "path": "/api/v1/students/{pid}",
                 "label": "Ändern",
                 "status": "full",
                 "group": "Schüler:innen",
@@ -84,7 +84,7 @@
             {
                 "id": "post-schueler",
                 "method": "POST",
-                "path": "/schueler",
+                "path": "/api/v1/students",
                 "label": "Anlegen",
                 "status": "full",
                 "group": "Schüler:innen",
@@ -94,7 +94,7 @@
             {
                 "id": "post-schueler-pid-bezugspersonen",
                 "method": "POST",
-                "path": "/schueler/{pid}/bezugspersonen",
+                "path": "/api/v1/students/{pid}/guardians",
                 "label": "Bezugsperson anlegen und verknüpfen",
                 "status": "full",
                 "group": "Bezugspersonen",
@@ -110,7 +110,7 @@
             {
                 "id": "post-import-pruefen",
                 "method": "POST",
-                "path": "/import/pruefen",
+                "path": "/api/v1/import/validate",
                 "label": "Importliste prüfen",
                 "status": "full",
                 "group": "Schuljahr vorbereiten",
@@ -120,7 +120,7 @@
             {
                 "id": "post-klassenbeginn",
                 "method": "POST",
-                "path": "/klassen/{klasse_id}/klassenbeginn",
+                "path": "/api/v1/classes/{class_id}/class-start",
                 "label": "Klassenbeginn",
                 "status": "full",
                 "group": "Klassen und Schullaufbahn",
@@ -128,7 +128,7 @@
                 "probelauf": true,
                 "params": [
                     {
-                        "name": "klasse_id",
+                        "name": "class_id",
                         "in": "path",
                         "required": true
                     }
@@ -137,7 +137,7 @@
             {
                 "id": "geplant",
                 "method": "POST",
-                "path": "/zukunft",
+                "path": "/api/v1/future",
                 "label": "Geplant",
                 "status": "planned",
                 "group": "Allgemein",

@@ -2,7 +2,7 @@
  {
   "id": "organization",
   "methode": "GET",
-  "pfad": "/organisation",
+  "pfad": "/api/v1/organization",
   "fremd": "/organization",
   "label": "Organisation (Tenant)",
   "gruppe": "Organisation",
@@ -19,7 +19,7 @@
  {
   "id": "users",
   "methode": "GET",
-  "pfad": "/benutzer",
+  "pfad": "/api/v1/users",
   "fremd": "/users",
   "label": "Benutzer",
   "gruppe": "Benutzer",
@@ -45,7 +45,7 @@
  {
   "id": "user",
   "methode": "GET",
-  "pfad": "/benutzer/{id}",
+  "pfad": "/api/v1/users/{id}",
   "fremd": "/users/{id}",
   "label": "Ein Benutzer",
   "gruppe": "Benutzer",
@@ -68,7 +68,7 @@
  {
   "id": "user-groups",
   "methode": "GET",
-  "pfad": "/benutzer/{id}/gruppen",
+  "pfad": "/api/v1/users/{id}/groups",
   "fremd": "/users/{id}/memberOf",
   "label": "Gruppen eines Benutzers",
   "gruppe": "Benutzer",
@@ -89,7 +89,7 @@
  {
   "id": "groups",
   "methode": "GET",
-  "pfad": "/gruppen",
+  "pfad": "/api/v1/groups",
   "fremd": "/groups",
   "label": "Gruppen",
   "gruppe": "Gruppen",
@@ -114,7 +114,7 @@
  {
   "id": "group-members",
   "methode": "GET",
-  "pfad": "/gruppen/{id}/mitglieder",
+  "pfad": "/api/v1/groups/{id}/members",
   "fremd": "/groups/{id}/members",
   "label": "Mitglieder einer Gruppe",
   "gruppe": "Gruppen",
@@ -139,7 +139,7 @@
  {
   "id": "group-add-member",
   "methode": "POST",
-  "pfad": "/gruppen/{id}/mitglieder",
+  "pfad": "/api/v1/groups/{id}/members",
   "fremd": "/groups/{id}/members/$ref",
   "label": "Mitglied hinzufügen",
   "gruppe": "Gruppen",

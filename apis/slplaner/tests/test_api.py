@@ -66,24 +66,24 @@ def api():
 def test_status_ohne_konfiguration(monkeypatch, api):
     monkeypatch.setattr(A, "_client", None)
     monkeypatch.delenv("SLPLANER_BASE_URL", raising=False)
-    s = api.get("/status").json()
+    s = api.get("/api/v1/status").json()
     assert s["ok"] is True and s["konfiguriert"] is False and s["schreiben"] is False
-    assert api.get("/pensen").status_code == 501
+    assert api.get("/api/v1/workloads").status_code == 501
 
 
 def test_ressourcentypen_alle_seiten_und_rest(fake, api):
-    r = api.get("/ressourcentypen", params={"sj": "2025/26"}).json()
+    r = api.get("/api/v1/resource-types", params={"sj": "2025/26"}).json()
     assert [x["name"] for x in r] == ["VZE Unterricht Primar", "DaZ"]
     assert r[0]["einh_rest"] == 1.5 and r[1]["einh_rest"] == -1.0  # DaZ überplant
     assert fake.aufrufe[0].url.params["sj"] == "2025/26"
 
 
 def test_paginierung_ueber_next_link(fake, api):
-    assert [e["name"] for e in api.get("/einheiten").json()] == ["Wochenlektion (WL)", "Stunde (60 Minuten)"]
+    assert [e["name"] for e in api.get("/api/v1/units").json()] == ["Wochenlektion (WL)", "Stunde (60 Minuten)"]
 
 
 def test_planung_csv_eine_zeile_pro_zuweisung(fake, api):
-    r = api.get("/planung/klassenlektionen", params={"format": "csv"})
+    r = api.get("/api/v1/planning/klassenlektionen", params={"format": "csv"})
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
     zeilen = r.text.lstrip("﻿").strip().splitlines()
     assert len(zeilen) == 1 + 3  # Kopf + 2 Zuweisungen BS + M ohne Zuweisung
@@ -92,11 +92,11 @@ def test_planung_csv_eine_zeile_pro_zuweisung(fake, api):
 
 
 def test_unbekannter_bereich(fake, api):
-    assert api.get("/planung/stundenplan").status_code == 422
+    assert api.get("/api/v1/planning/stundenplan").status_code == 422
 
 
 def test_pensen_csv_uebersicht(fake, api):
-    zeilen = api.get("/pensen", params={"format": "csv"}).text.lstrip("﻿").splitlines()
+    zeilen = api.get("/api/v1/workloads", params={"format": "csv"}).text.lstrip("﻿").splitlines()
     kopf, werte = zeilen[0].split(";"), zeilen[1].split(";")
     z = dict(zip(kopf, werte))
     assert z["bg_total"] == "92" and z["wl_total"] == "24"
@@ -105,43 +105,43 @@ def test_pensen_csv_uebersicht(fake, api):
 
 
 def test_nicht_gefunden_und_token_falsch(fake, api, monkeypatch):
-    assert api.get("/pensen/unbekannt").status_code == 404
+    assert api.get("/api/v1/workloads/unbekannt").status_code == 404
     monkeypatch.setattr(A._client.cfg, "token", "falsch")
     falsch = SLPlanerClient(SLPlanerConfig(base_url="https://slplaner.test/api", token="falsch"),
                             transport=httpx.MockTransport(fake))
     monkeypatch.setattr(A, "_client", falsch)
-    assert api.get("/pensen").status_code == 401
+    assert api.get("/api/v1/workloads").status_code == 401
 
 
 def test_api_key_schuetzt(fake, api, monkeypatch):
     monkeypatch.setattr(A, "API_KEY", "k")
-    assert api.get("/status").status_code == 401
-    assert api.get("/status", headers={"X-API-Key": "k"}).status_code == 200
+    assert api.get("/api/v1/status").status_code == 401
+    assert api.get("/api/v1/status", headers={"X-API-Key": "k"}).status_code == 200
 
 
 def test_personaldossier_standardmaessig_aus(fake, api):
-    assert api.get("/mab/m1").status_code == 403
+    assert api.get("/api/v1/appraisals/m1").status_code == 403
     assert fake.aufrufe == []  # SL-Planer gar nicht gefragt
 
 
 def test_personaldossier_braucht_api_key(fake, api, monkeypatch):
     monkeypatch.setattr(A, "PERSONALDOSSIER", True)
-    assert api.get("/mab/m1").status_code == 403
+    assert api.get("/api/v1/appraisals/m1").status_code == 403
 
 
 def test_mab_ohne_pdf_und_pdf_separat(fake, api, monkeypatch):
     monkeypatch.setattr(A, "PERSONALDOSSIER", True)
     monkeypatch.setattr(A, "API_KEY", "k")
     h = {"X-API-Key": "k"}
-    m = api.get("/mab/m1", headers=h).json()
+    m = api.get("/api/v1/appraisals/m1", headers=h).json()
     assert m["beurteilungsresultat"] == "II" and "associated_document" not in m
-    pdf = api.get("/mab/m1/pdf", headers=h)
+    pdf = api.get("/api/v1/appraisals/m1/pdf", headers=h)
     assert pdf.headers["content-type"] == "application/pdf"
     assert pdf.content == base64.b64decode(lade("mab.json")["associated_document"])
 
 
 def test_lesen_loest_keine_schreibaufrufe_aus(fake, api):
-    for pfad in ("/ressourcentypen", "/einheiten", "/planung/klassenlektionen", "/pensen"):
+    for pfad in ("/api/v1/resource-types", "/api/v1/units", "/api/v1/planning/klassenlektionen", "/api/v1/workloads"):
         api.get(pfad)
     assert fake.aufrufe and all(r.method == "GET" for r in fake.aufrufe)
 

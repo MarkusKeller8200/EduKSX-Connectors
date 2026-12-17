@@ -2,7 +2,7 @@
  {
   "id": "home",
   "methode": "GET",
-  "pfad": "/shop",
+  "pfad": "/api/v1/shop",
   "fremd": "/de/",
   "label": "Shop erreichbar",
   "gruppe": "Shop",
@@ -13,18 +13,18 @@
  {
   "id": "product",
   "methode": "GET",
-  "pfad": "/shop/artikel/{reihe}/{artikel}",
-  "fremd": "/de/Katalog/{reihe}/{artikel}.html",
+  "pfad": "/api/v1/shop/articles/{series}/{article}",
+  "fremd": "/de/Katalog/{series}/{article}.html",
   "label": "Artikelseite",
   "gruppe": "Shop",
   "params": [
    {
-    "name": "reihe",
+    "name": "series",
     "required": true,
     "example": "New-Inspiration"
    },
    {
-    "name": "artikel",
+    "name": "article",
     "required": true,
     "example": "New-Inspiration-3-Workbook-7334"
    }
@@ -36,7 +36,7 @@
  {
   "id": "basket",
   "methode": "GET",
-  "pfad": "/shop/warenkorb",
+  "pfad": "/api/v1/shop/cart",
   "fremd": "/de/basket.htm",
   "label": "Warenkorb (Schulkonto)",
   "gruppe": "Shop",
@@ -47,7 +47,7 @@
  {
   "id": "d-org",
   "methode": "GET",
-  "pfad": "/digital/schule/{orgId}",
+  "pfad": "/api/v1/digital/school/{orgId}",
   "fremd": "/rest/clientpreferences/{orgId}",
   "label": "Schule (Organisation)",
   "gruppe": "LMVZ Digital",
@@ -66,7 +66,7 @@
  {
   "id": "d-licenses",
   "methode": "POST",
-  "pfad": "/digital/schule/{orgId}/lizenzen/{view}",
+  "pfad": "/api/v1/digital/school/{orgId}/licenses/{view}",
   "fremd": "/rest/lizenzpakete/{view}/orgId/{orgId}",
   "label": "Lizenzübersicht der Schule",
   "gruppe": "LMVZ Digital",
@@ -96,7 +96,7 @@
  {
   "id": "d-person-licenses",
   "methode": "POST",
-  "pfad": "/digital/schule/{orgId}/personen/{personId}/lizenzen",
+  "pfad": "/api/v1/digital/school/{orgId}/persons/{personId}/licenses",
   "fremd": "/rest/lizenzpakete/list/orgId/{orgId}/personId/{personId}",
   "label": "Lizenzen einer Person",
   "gruppe": "LMVZ Digital",
@@ -126,7 +126,7 @@
  {
   "id": "d-users",
   "methode": "GET",
-  "pfad": "/digital/schule/{orgId}/benutzer",
+  "pfad": "/api/v1/digital/school/{orgId}/users",
   "fremd": "/rest/organizations/{orgId}/benutzer",
   "label": "Benutzer der Schule",
   "gruppe": "LMVZ Digital",
@@ -156,7 +156,7 @@
  {
   "id": "d-users-export",
   "methode": "POST",
-  "pfad": "/digital/benutzer/export",
+  "pfad": "/api/v1/digital/users/export",
   "fremd": "/rest/benutzer/list/export",
   "label": "Benutzerliste exportieren",
   "gruppe": "LMVZ Digital",
@@ -180,7 +180,7 @@
  {
   "id": "d-user",
   "methode": "GET",
-  "pfad": "/digital/schule/{orgId}/personen/{personId}",
+  "pfad": "/api/v1/digital/school/{orgId}/persons/{personId}",
   "fremd": "/rest/benutzer/orgId/{orgId}/personId/{personId}",
   "label": "Benutzer (Details)",
   "gruppe": "LMVZ Digital",
@@ -204,7 +204,7 @@
  {
   "id": "d-user-info",
   "methode": "GET",
-  "pfad": "/digital/schule/{orgId}/personen/{personId}/infos",
+  "pfad": "/api/v1/digital/school/{orgId}/persons/{personId}/info",
   "fremd": "/rest/benutzer/personinfos/orgId/{orgId}/personId/{personId}",
   "label": "Benutzer (Personeninfos)",
   "gruppe": "LMVZ Digital",
@@ -228,7 +228,7 @@
  {
   "id": "d-user-groups",
   "methode": "GET",
-  "pfad": "/digital/personen/{personId}/gruppen",
+  "pfad": "/api/v1/digital/persons/{personId}/groups",
   "fremd": "/rest/benutzer/{personId}",
   "label": "Gruppen einer Person",
   "gruppe": "LMVZ Digital",
@@ -247,7 +247,7 @@
  {
   "id": "d-groups",
   "methode": "POST",
-  "pfad": "/digital/gruppen",
+  "pfad": "/api/v1/digital/groups",
   "fremd": "/rest/tags",
   "label": "Gruppen und Klassen der Schule",
   "gruppe": "LMVZ Digital",
@@ -270,7 +270,7 @@
  {
   "id": "d-join-codes",
   "methode": "POST",
-  "pfad": "/digital/schule/{orgId}/beitrittscodes",
+  "pfad": "/api/v1/digital/school/{orgId}/join-codes",
   "fremd": "/rest/beitrittscodes/list/orgId/{orgId}",
   "label": "Beitrittscodes",
   "gruppe": "LMVZ Digital",
@@ -300,7 +300,7 @@
  {
   "id": "d-roles-edit",
   "methode": "GET",
-  "pfad": "/digital/schule/{orgId}/rollen/bearbeiten",
+  "pfad": "/api/v1/digital/school/{orgId}/roles/edit",
   "fremd": "/rest/role/edit/{orgId}",
   "label": "Zuweisbare Rollen (Bearbeiten)",
   "gruppe": "LMVZ Digital",
@@ -326,7 +326,7 @@
  {
   "id": "d-roles-new",
   "methode": "GET",
-  "pfad": "/digital/schule/{orgId}/rollen/neu",
+  "pfad": "/api/v1/digital/school/{orgId}/roles/new",
   "fremd": "/rest/role/new/{orgId}",
   "label": "Zuweisbare Rollen (Neu)",
   "gruppe": "LMVZ Digital",
@@ -345,7 +345,7 @@
  {
   "id": "d-qr-codes",
   "methode": "GET",
-  "pfad": "/digital/schule/{orgId}/qr-codes/{studentIds}/datei",
+  "pfad": "/api/v1/digital/school/{orgId}/qr-codes/{studentIds}/file",
   "fremd": "/rest/blob/qrCodes/orgId/{orgId}/studentIds/{studentIds}",
   "label": "QR-Anmeldecodes (Datei)",
   "gruppe": "LMVZ Digital",
@@ -371,7 +371,7 @@
  {
   "id": "d-qr-codes-show",
   "methode": "GET",
-  "pfad": "/digital/schule/{orgId}/qr-codes/{studentIds}",
+  "pfad": "/api/v1/digital/school/{orgId}/qr-codes/{studentIds}",
   "fremd": "/rest/blob/show/qrCodes/orgId/{orgId}/studentIds/{studentIds}",
   "label": "QR-Anmeldecodes (Anzeige)",
   "gruppe": "LMVZ Digital",
@@ -396,7 +396,7 @@
  {
   "id": "d-user-create",
   "methode": "POST",
-  "pfad": "/digital/schule/{orgId}/benutzer",
+  "pfad": "/api/v1/digital/school/{orgId}/users",
   "fremd": "/rest/member/orgId/{orgId}",
   "label": "Benutzer anlegen",
   "gruppe": "LMVZ Digital",
@@ -430,7 +430,7 @@
  {
   "id": "d-group-save",
   "methode": "PUT",
-  "pfad": "/digital/schule/{orgId}/gruppen",
+  "pfad": "/api/v1/digital/school/{orgId}/groups",
   "fremd": "/rest/tags/updateTag/orgid/{orgId}",
   "label": "Gruppe/Klasse anlegen oder ändern",
   "gruppe": "LMVZ Digital",
@@ -456,7 +456,7 @@
  {
   "id": "d-org-default",
   "methode": "PATCH",
-  "pfad": "/digital/standard-organisation",
+  "pfad": "/api/v1/digital/default-organization",
   "fremd": "/rest/organization/default",
   "label": "Standard-Organisation setzen",
   "gruppe": "LMVZ Digital",
@@ -470,7 +470,7 @@
  {
   "id": "d-avatar-reset",
   "methode": "GET",
-  "pfad": "/digital/personen/{personId}/avatar-zuruecksetzen",
+  "pfad": "/api/v1/digital/persons/{personId}/reset-avatar",
   "fremd": "/rest/benutzer/resetAvatar/personId/{personId}",
   "label": "Avatar zurücksetzen",
   "gruppe": "LMVZ Digital",

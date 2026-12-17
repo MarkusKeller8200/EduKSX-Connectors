@@ -124,7 +124,7 @@ F = Query("json", description="json oder csv")
 
 # ---------------------------------------------------------------- Status
 
-@app.get("/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe")
+@app.get("/api/v1/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe")
 def status():
     c = _client or SLPlanerClient(config_aus_env())
     return {"ok": True, "version": VERSION, "konfiguriert": c.konfiguriert, "schreiben": False,
@@ -140,36 +140,36 @@ def _ressource_mit_rest(r: dict) -> dict:
     return r
 
 
-@app.get("/ressourcentypen", tags=["Ressourcen"],
+@app.get("/api/v1/resource-types", tags=["Ressourcen"],
          summary="Ressourcen der Schule (Soll/Ist), mit berechnetem Rest einh_rest = Soll − Ist")
 def ressourcentypen(sj: str | None = SJ, format: Format = F):
     daten = [_ressource_mit_rest(r) for r in client().liste("/ressourcentypen", {"sj": sj})]
     return _antwort(daten, format, "ressourcentypen")
 
 
-@app.get("/ressourcentypen/{id}", tags=["Ressourcen"], summary="Ein Ressourcentyp")
+@app.get("/api/v1/resource-types/{id}", tags=["Ressourcen"], summary="Ein Ressourcentyp")
 def ressourcentyp(id: str, sj: str | None = SJ):
     return _ressource_mit_rest(client().einzeln(f"/ressourcentypen/{id}", {"sj": sj}))
 
 
-@app.get("/einheiten", tags=["Ressourcen"], summary="Einheiten (VZE, WL, Stunden …)")
+@app.get("/api/v1/units", tags=["Ressourcen"], summary="Einheiten (VZE, WL, Stunden …)")
 def einheiten(format: Format = F):
     return _antwort(client().liste("/einheiten"), format, "einheiten")
 
 
-@app.get("/einheiten/{id}", tags=["Ressourcen"], summary="Eine Einheit")
+@app.get("/api/v1/units/{id}", tags=["Ressourcen"], summary="Eine Einheit")
 def einheit(id: str):
     return client().einzeln(f"/einheiten/{id}")
 
 
 # ---------------------------------------------------------------- Personen (5.1.1 – Felder ZU PRÜFEN)
 
-@app.get("/personen", tags=["Personen"], summary="Alle Personen (Liste)")
+@app.get("/api/v1/persons", tags=["Personen"], summary="Alle Personen (Liste)")
 def personen(sj: str | None = SJ, format: Format = F):
     return _antwort(client().liste("/personen", {"sj": sj}), format, "personen")
 
 
-@app.get("/personen/{id}", tags=["Personen"], summary="Eine Person")
+@app.get("/api/v1/persons/{id}", tags=["Personen"], summary="Eine Person")
 def person(id: str, sj: str | None = SJ):
     return client().einzeln(f"/personen/{id}", {"sj": sj})
 
@@ -187,16 +187,16 @@ def _zuweisungs_zeilen(daten: list[dict]) -> list[dict]:
     return zeilen
 
 
-@app.get("/planung/{bereich}", tags=["Pensenplanung"],
+@app.get("/api/v1/planning/{area}", tags=["Pensenplanung"],
          summary="Aufgaben eines Bereichs inkl. Zuweisung an Personen (CSV: eine Zeile pro Zuweisung)")
-def planung(bereich: Bereich, sj: str | None = SJ, format: Format = F):
-    daten = client().liste("/" + BEREICHE[bereich], {"sj": sj})
-    return _antwort(daten, format, bereich, _zuweisungs_zeilen)
+def planung(area: Bereich, sj: str | None = SJ, format: Format = F):
+    daten = client().liste("/" + BEREICHE[area], {"sj": sj})
+    return _antwort(daten, format, area, _zuweisungs_zeilen)
 
 
-@app.get("/planung/{bereich}/{id}", tags=["Pensenplanung"], summary="Eine Aufgabe eines Bereichs mit Zuweisungen")
-def planung_einzeln(bereich: Bereich, id: str, sj: str | None = SJ):
-    return client().einzeln(f"/{BEREICHE[bereich]}/{id}", {"sj": sj})
+@app.get("/api/v1/planning/{area}/{id}", tags=["Pensenplanung"], summary="Eine Aufgabe eines Bereichs mit Zuweisungen")
+def planung_einzeln(area: Bereich, id: str, sj: str | None = SJ):
+    return client().einzeln(f"/{BEREICHE[area]}/{id}", {"sj": sj})
 
 
 # ---------------------------------------------------------------- 5.1.6 Pensen
@@ -221,13 +221,13 @@ def _pensum_zeilen(daten: list[dict]) -> list[dict]:
     return zeilen
 
 
-@app.get("/pensen", tags=["Pensen"],
+@app.get("/api/v1/workloads", tags=["Pensen"],
          summary="Pensen aller Personen (ab Freigabe zur Anstellung). CSV: Übersicht eine Zeile pro Person")
 def pensen(sj: str | None = SJ, format: Format = F):
     return _antwort(client().liste("/pensen", {"sj": sj}), format, "pensen", _pensum_zeilen)
 
 
-@app.get("/pensen/{id}", tags=["Pensen"], summary="Pensum einer Person")
+@app.get("/api/v1/workloads/{id}", tags=["Pensen"], summary="Pensum einer Person")
 def pensum(id: str, sj: str | None = SJ):
     return client().einzeln(f"/pensen/{id}", {"sj": sj})
 
@@ -246,23 +246,23 @@ def _pdf(d: dict, name: str) -> Response:
                     headers={"Content-Disposition": f'attachment; filename="{name}.pdf"'})
 
 
-@app.get("/mab", tags=["Personaldossier"], dependencies=[Depends(dossier_check)],
+@app.get("/api/v1/appraisals", tags=["Personaldossier"], dependencies=[Depends(dossier_check)],
          summary="Alle Mitarbeiterbeurteilungen eines Schuljahres (Übersicht, ohne PDF)")
 def mab_liste(sj: str | None = SJ):
     return client().liste("/pfiles/mab", {"sj": sj})
 
 
-@app.get("/mab/{mab_id}", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Eine Mitarbeiterbeurteilung")
-def mab(mab_id: str):
-    return _ohne_pdf(client().einzeln(f"/pfiles/mab/{mab_id}"))
+@app.get("/api/v1/appraisals/{appraisal_id}", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Eine Mitarbeiterbeurteilung")
+def mab(appraisal_id: str):
+    return _ohne_pdf(client().einzeln(f"/pfiles/mab/{appraisal_id}"))
 
 
-@app.get("/mab/{mab_id}/pdf", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Mitarbeiterbeurteilung als PDF")
-def mab_pdf(mab_id: str):
-    return _pdf(client().einzeln(f"/pfiles/mab/{mab_id}"), f"mab_{mab_id}")
+@app.get("/api/v1/appraisals/{appraisal_id}/pdf", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Mitarbeiterbeurteilung als PDF")
+def mab_pdf(appraisal_id: str):
+    return _pdf(client().einzeln(f"/pfiles/mab/{appraisal_id}"), f"mab_{appraisal_id}")
 
 
-@app.get("/personen/{person_id}/mab", tags=["Personaldossier"], dependencies=[Depends(dossier_check)],
+@app.get("/api/v1/persons/{person_id}/appraisals", tags=["Personaldossier"], dependencies=[Depends(dossier_check)],
          summary="Mitarbeiterbeurteilungen einer Person – im Schuljahr oder mit alle_schuljahre=true über alle")
 def person_mab(person_id: str, sj: str | None = SJ, alle_schuljahre: bool = False):
     if alle_schuljahre:  # Doku: /pfiles_by_local_user/mab/{person_id} – erwartet vermutlich local_user_id (ZU PRÜFEN)
@@ -270,19 +270,19 @@ def person_mab(person_id: str, sj: str | None = SJ, alle_schuljahre: bool = Fals
     return client().liste(f"/pfiles_by_person/mab/{person_id}", {"sj": sj})
 
 
-@app.get("/personen/{person_id}/dokumente", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Dokumente im Personaldossier einer Person")
+@app.get("/api/v1/persons/{person_id}/documents", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Dokumente im Personaldossier einer Person")
 def person_dokumente(person_id: str, sj: str | None = SJ):
     return client().liste(f"/pfiles_by_person/{person_id}", {"sj": sj})
 
 
-@app.get("/dokumente/{dokument_id}", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Metadaten eines Dokuments im Personaldossier")
-def dokument(dokument_id: str):
-    return _ohne_pdf(client().einzeln(f"/pfiles/{dokument_id}"))
+@app.get("/api/v1/documents/{document_id}", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Metadaten eines Dokuments im Personaldossier")
+def dokument(document_id: str):
+    return _ohne_pdf(client().einzeln(f"/pfiles/{document_id}"))
 
 
-@app.get("/dokumente/{dokument_id}/pdf", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Dokument im Personaldossier als PDF")
-def dokument_pdf(dokument_id: str):
-    return _pdf(client().einzeln(f"/pfiles/{dokument_id}"), f"dokument_{dokument_id}")
+@app.get("/api/v1/documents/{document_id}/pdf", tags=["Personaldossier"], dependencies=[Depends(dossier_check)], summary="Dokument im Personaldossier als PDF")
+def dokument_pdf(document_id: str):
+    return _pdf(client().einzeln(f"/pfiles/{document_id}"), f"dokument_{document_id}")
 
 
 # Plugin-Beschreibung für Testplattform und Intranet (GET /plugin.json, #42). Fehlt shared/ (z. B. im Docker-Image),

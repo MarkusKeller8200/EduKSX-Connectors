@@ -56,10 +56,10 @@ class FakeApp(FakePersonen):
 
 def test_endpunkt_person_app(monkeypatch):
     api = make(monkeypatch, FakeApp(), schreiben=False)
-    assert api.get("/personen/650/app").json() == {"person_id": 650, "app_aktiviert": False, "app_manuell": False,
+    assert api.get("/api/v1/persons/650/app").json() == {"person_id": 650, "app_aktiviert": False, "app_manuell": False,
                                                     "app_eingeloggt": False, "app_schaltbar": False,
                                                     "anzahl_logins": 0, "letzter_login": None}
-    assert api.get("/personen/1/app").status_code == 404
+    assert api.get("/api/v1/persons/1/app").status_code == 404
 
 
 # ------------------------------------------------------------------ Stundenplan Arbeitsgruppe
@@ -96,7 +96,7 @@ def test_stundenplan_arbeitsgruppe_zelle_live(monkeypatch):
     fake = FakeAG()
     fake.html = "<div>" + AG_ZELLE + "</div>"
     api = make(monkeypatch, fake, schreiben=False)
-    assert api.get("/arbeitsgruppen/3/stundenplan").json() == [{
+    assert api.get("/api/v1/working-groups/3/timetable").json() == [{
         "arbeitsgruppe_id": 3, "tag_code": "A", "lektion_id": 2, "fach_kuerzel": "D", "fach": "Deutsch",
         "lehrpersonen": ["TEST TEST"], "lehrpersonen_kuerzel": [], "raeume": [], "raeume_kuerzel": [],
         "zusatz": "O. SUS", "arbeitsgruppe": "TEST"}]
@@ -105,13 +105,13 @@ def test_stundenplan_arbeitsgruppe_zelle_live(monkeypatch):
 def test_stundenplan_arbeitsgruppe(monkeypatch):
     fake = FakeAG()
     api = make(monkeypatch, fake, schreiben=False)
-    rows = api.get("/arbeitsgruppen/3/stundenplan").json()
+    rows = api.get("/api/v1/working-groups/3/timetable").json()
     assert rows and all(r["arbeitsgruppe_id"] == 3 for r in rows)
     assert {"tag_code", "lektion_id", "fach_kuerzel", "lehrpersonen", "raeume"} <= set(rows[0])
     assert ("admin.php?page_request=6&workgroup_id=3", {}) in fake.posts
     assert not any(n == "application_class.php" for n, _ in fake.posts)
-    assert api.get("/arbeitsgruppen/99/stundenplan").status_code == 404
-    csv = api.get("/arbeitsgruppen/3/stundenplan", params={"format": "csv"}).text.lstrip("﻿")
+    assert api.get("/api/v1/working-groups/99/timetable").status_code == 404
+    csv = api.get("/api/v1/working-groups/3/timetable", params={"format": "csv"}).text.lstrip("﻿")
     assert csv.splitlines()[0].startswith("arbeitsgruppe_id;tag_code;lektion_id")
 
 
@@ -154,22 +154,22 @@ class FakeAbsenzen:
 def test_absenzen_auswahl_und_eintraege(monkeypatch):
     fake = FakeAbsenzen()
     api = make(monkeypatch, fake, schreiben=False)
-    a = api.get("/klassen/92/absenzen/auswahl").json()
+    a = api.get("/api/v1/classes/92/absences/selection").json()
     assert a["semester"] == [{"id": 20261, "text": "2026/27 – 1. Semester"}]
     assert [s["id"] for s in a["schueler"]] == [651, 650]  # „Alle“ (ohne ID) fällt weg
     assert a["arten"] == [{"code": "E", "text": "Entschuldigt"}, {"code": "O", "text": "Unentschuldigt"}]
-    assert api.get("/klassen/92/absenzen", params={"semester": 20261}).json() == [{
+    assert api.get("/api/v1/classes/92/absences", params={"semester": 20261}).json() == [{
         "id": 1, "datum": "2026-11-27", "schueler_id": 650, "schueler": "Testname Testvorname", "klasse_id": 92,
         "art": "Entschuldigt", "kategorie": "excused", "dauer": 2, "dauer_text": "2 Lektionen", "bemerkung": "",
         "von_eltern": False, "erstellt": "2026-11-27T23:52:34.000000Z", "erstellt_von": "Keller Markus",
         "bestaetigt_am": None, "bestaetigt_von": None}]
-    assert api.get("/klassen/92/absenzen", params={"semester": 20261, "roh": True}).json() == [FakeAbsenzen.EINTRAG]
+    assert api.get("/api/v1/classes/92/absences", params={"semester": 20261, "roh": True}).json() == [FakeAbsenzen.EINTRAG]
     assert ("/escola/api/absences/schoolclasses/92/absences", {"semester": "20261", "sorting": "date-asc"}) in fake.gets
-    assert api.get("/schueler/650/absenzen", params={"semester": 1}).json() == []
-    assert api.get("/schueler/650/absenzen", params={"semester": 20261, "sortierung": "falsch"}).status_code == 400
-    assert api.get("/klassen/92/absenzen").status_code == 422  # semester fehlt (FastAPI)
-    assert api.get("/klassen/5/absenzen/auswahl").status_code == 404
-    csv = api.get("/klassen/92/absenzen", params={"semester": 20261, "format": "csv"}).text.lstrip("﻿").splitlines()
+    assert api.get("/api/v1/students/650/absences", params={"semester": 1}).json() == []
+    assert api.get("/api/v1/students/650/absences", params={"semester": 20261, "sortierung": "falsch"}).status_code == 400
+    assert api.get("/api/v1/classes/92/absences").status_code == 422  # semester fehlt (FastAPI)
+    assert api.get("/api/v1/classes/5/absences/selection").status_code == 404
+    csv = api.get("/api/v1/classes/92/absences", params={"semester": 20261, "format": "csv"}).text.lstrip("﻿").splitlines()
     assert csv[0].startswith("id;datum;schueler_id;schueler;klasse_id;art") and csv[1].startswith("1;2026-11-27;650;")
 
 
@@ -225,35 +225,35 @@ def _docs_api(monkeypatch, fake, schreiben=True):
 
 def test_dokumente_lesen(monkeypatch):
     api = _docs_api(monkeypatch, FakeDocs())
-    w = api.get("/schueler/650/dokumente").json()
+    w = api.get("/api/v1/students/650/documents").json()
     assert w["id"] == 63 and w["pfad"] == ["Schüler:innen-Dokumente"] and w["sichtbar_eltern"] is True
     assert w["unterordner"] == [{"id": 65, "name": "10_Schülergrunddaten", "anzahl_dateien": 1,
                                  "sichtbar_eltern": False, "sichtbar_schueler": False}]
-    alle = api.get("/schueler/650/dokumente", params={"alle": True}).json()
+    alle = api.get("/api/v1/students/650/documents", params={"alle": True}).json()
     assert len(alle) == 1 and alle[0]["ordner"] == "Schüler:innen-Dokumente / 10_Schülergrunddaten"
     assert (alle[0]["folderFileId"], alle[0]["name"], alle[0]["extension"]) == (900, "alt", "pdf")
-    r = api.get("/schueler/650/dokumente/900")
+    r = api.get("/api/v1/students/650/documents/900")
     assert r.content == b"%PDF erfunden" and r.headers["content-type"] == "application/pdf"
-    assert api.get("/schueler/650/dokumente/777").status_code == 404
-    assert api.get("/schueler/651/dokumente").status_code == 404
+    assert api.get("/api/v1/students/650/documents/777").status_code == 404
+    assert api.get("/api/v1/students/651/documents").status_code == 404
 
 
 def test_dokument_hochladen_und_zuruecksetzen(monkeypatch):
     fake = FakeDocs()
     api = _docs_api(monkeypatch, fake)
-    probe = api.post("/schueler/650/dokumente/65", params={"dateiname": "neu.pdf"}, content=b"%PDF neu").json()
+    probe = api.post("/api/v1/students/650/documents/65", params={"dateiname": "neu.pdf"}, content=b"%PDF neu").json()
     assert probe["probelauf"] is True and probe["ordner"] == "Schüler:innen-Dokumente / 10_Schülergrunddaten"
     assert not any(m == "POST" for m, _ in fake.calls)
-    assert api.post("/schueler/650/dokumente/65", params={"dateiname": "ALT.pdf", "probelauf": False}, content=b"x").status_code == 400
-    neu = api.post("/schueler/650/dokumente/65", params={"dateiname": "neu.pdf", "probelauf": False}, content=b"%PDF neu",
+    assert api.post("/api/v1/students/650/documents/65", params={"dateiname": "ALT.pdf", "probelauf": False}, content=b"x").status_code == 400
+    neu = api.post("/api/v1/students/650/documents/65", params={"dateiname": "neu.pdf", "probelauf": False}, content=b"%PDF neu",
                    headers={"content-type": "application/pdf"}).json()
     assert neu["datei_id"] == 901 and neu["escola"]["name"] == "neu" and len(fake.dateien[65]) == 2
-    assert api.delete("/schueler/650/dokumente/901").json()["probelauf"] is True and len(fake.dateien[65]) == 2
-    assert api.delete("/schueler/650/dokumente/901", params={"probelauf": False}).json()["geloescht"] is True
+    assert api.delete("/api/v1/students/650/documents/901").json()["probelauf"] is True and len(fake.dateien[65]) == 2
+    assert api.delete("/api/v1/students/650/documents/901", params={"probelauf": False}).json()["geloescht"] is True
     assert [d["folderFileId"] for d in fake.dateien[65]] == [900]
 
 
 def test_dokumente_schreiben_gesperrt(monkeypatch):
     api = _docs_api(monkeypatch, FakeDocs(), schreiben=False)
-    assert api.post("/schueler/650/dokumente/65", params={"dateiname": "neu.pdf", "probelauf": False}, content=b"x").status_code == 403
-    assert api.post("/schueler/650/dokumente/65", params={"dateiname": "neu.pdf"}, content=b"x").status_code == 200
+    assert api.post("/api/v1/students/650/documents/65", params={"dateiname": "neu.pdf", "probelauf": False}, content=b"x").status_code == 403
+    assert api.post("/api/v1/students/650/documents/65", params={"dateiname": "neu.pdf"}, content=b"x").status_code == 200

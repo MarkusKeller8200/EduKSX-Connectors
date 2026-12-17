@@ -36,7 +36,7 @@ def test_entfernter_endpunkt_und_geaenderte_methode_sind_brueche():
 
 
 def test_bruch_mit_hoeherer_version_verlangt_nur_den_neuen_stand():
-    fehler = vergleichen_mit([("status", "GET", "/status"), ("geraete", "GET", "/devices")], vertrag="1.1")
+    fehler = vergleichen_mit([("status", "GET", "/status"), ("geraete", "GET", "/devices")], vertrag="2.1")
     assert fehler == ["vertrag.json ist veraltet (python3 pruefen.py --stand-schreiben)"]
 
 

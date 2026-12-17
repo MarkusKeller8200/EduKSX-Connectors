@@ -21,16 +21,16 @@ unterschrieben, das signierte PDF in registry beim Kind abgelegt und später ins
 
 **Schritte**
 1. registry erzeugt das PDF (ohne AHV, neutraler Titel «Übertrittsformular Sek Bülach – Ref. …»).
-2. `POST /dokumente?probelauf=true` mit PDF und Auftrag (KLP `reihenfolge` 1, Eltern 2, Felder) – Plan prüfen.
-3. `POST /dokumente` mit `"starten": true` (oder zuerst Entwurf, dann `POST /dokumente/{id}/starten`);
+2. `POST /api/v1/documents?probelauf=true` mit PDF und Auftrag (KLP `reihenfolge` 1, Eltern 2, Felder) – Plan prüfen.
+3. `POST /api/v1/documents` mit `"starten": true` (oder zuerst Entwurf, dann `POST /api/v1/documents/{id}/start`);
    `dokument_id` und `signee_id` in registry speichern. Webhook: `webhook_url` von registry (U23).
-4. Status: Webhook-Ereignis bzw. `GET /dokumente/{id}` höchstens alle 15 Minuten; bei Bedarf
-   `POST /dokumente/{id}/erinnern`.
-5. Bei `unterschrieben`: `GET /dokumente/{id}/signiert` innert 14 Tagen, Prüfsumme `X-Sha256` kontrollieren,
+4. Status: Webhook-Ereignis bzw. `GET /api/v1/documents/{id}` höchstens alle 15 Minuten; bei Bedarf
+   `POST /api/v1/documents/{id}/remind`.
+5. Bei `unterschrieben`: `GET /api/v1/documents/{id}/signed` innert 14 Tagen, Prüfsumme `X-Sha256` kontrollieren,
    verschlüsselt in registry ablegen.
-6. Danach bei Deepsign löschen (`DELETE /dokumente/{id}`, Z7) – sonst löscht Deepsign nach 14 Tagen.
-7. Abbruch: `POST /dokumente/{id}/zurueckziehen`, dann löschen; Papier als Rückfallweg.
-8. Später: Import ins Escola-SuS-Dossier über `apis/escola` (`POST /schueler/{id}/dokumente/{ordner_id}`).
+6. Danach bei Deepsign löschen (`DELETE /api/v1/documents/{id}`, Z7) – sonst löscht Deepsign nach 14 Tagen.
+7. Abbruch: `POST /api/v1/documents/{id}/withdraw`, dann löschen; Papier als Rückfallweg.
+8. Später: Import ins Escola-SuS-Dossier über `apis/escola` (`POST /api/v1/students/{id}/documents/{folder_id}`).
 
 **Aufräumen (Test):** Testdokumente zurückziehen und löschen (`DEEPSIGN_LOESCHEN=1` nur für den Test).
 

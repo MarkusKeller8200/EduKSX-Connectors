@@ -57,7 +57,7 @@ function direktBackend(liste) {
     plugins: async () => Promise.all(liste.map(async (p) => {
       const e = oeffentlich(p);
       try {
-        const r = await fetch(e.base_url + "/status", { headers: kopf(p.name) });
+        const r = await fetch(e.base_url + "/api/v1/status", { headers: kopf(p.name) });
         e.erreichbar = true; e.status_code = r.status; e.status = await r.json().catch(() => null);
       } catch { e.erreichbar = false; e.status_code = null; e.status = null; }
       return e;
@@ -277,10 +277,10 @@ function sitzungsBox(name, s) {
   };
   if (aktiv) {
     zeigen("Sitzung vorhanden – Status wird geprüft …");
-    rufe("GET", s.status || "/auth/status").then((j) => zeigen(`Sitzung: ${j.status || "aktiv"}`, j.status === "angemeldet" ? "pill ok" : "pill gelb"))
+    rufe("GET", s.status || "/api/v1/auth/status").then((j) => zeigen(`Sitzung: ${j.status || "aktiv"}`, j.status === "angemeldet" ? "pill ok" : "pill gelb"))
       .catch((e) => zeigen(`Sitzung ungültig: ${e.message}`, "fehler"));
     box.append(el("div", { class: "knoepfe" }, el("button", { class: "sekundaer", onclick: async () => {
-      try { await rufe("POST", "/auth/logout"); } catch { /* egal */ } store.set(sitzungsKey(name), null); route(); }, text: "Abmelden" })));
+      try { await rufe("POST", "/api/v1/auth/logout"); } catch { /* egal */ } store.set(sitzungsKey(name), null); route(); }, text: "Abmelden" })));
     return box;
   }
   const benutzer = el("input", { type: "text", id: "s-benutzer", autocomplete: "username" });
@@ -288,13 +288,13 @@ function sitzungsBox(name, s) {
   const code = el("input", { type: "text", id: "s-code", inputmode: "numeric", autocomplete: "one-time-code" });
   const codeTeil = el("div", { hidden: true }, el("label", { for: "s-code", text: "2FA-Code" }), code,
     el("div", { class: "knoepfe" }, el("button", { type: "button", onclick: async () => {
-      try { const j = await rufe("POST", "/auth/2fa", { code: code.value.trim() }); if (j.session) store.set(sitzungsKey(name), j.session); zeigen("Angemeldet.", "pill ok"); route(); }
+      try { const j = await rufe("POST", "/api/v1/auth/2fa", { code: code.value.trim() }); if (j.session) store.set(sitzungsKey(name), j.session); zeigen("Angemeldet.", "pill ok"); route(); }
       catch (e) { zeigen(e.message, "fehler"); } }, text: "Code bestätigen" }),
-      el("button", { type: "button", class: "sekundaer", onclick: async () => { try { await rufe("POST", "/auth/2fa/erneut"); zeigen("Neuer Code gesendet."); } catch (e) { zeigen(e.message, "fehler"); } }, text: "Code erneut senden" })));
+      el("button", { type: "button", class: "sekundaer", onclick: async () => { try { await rufe("POST", "/api/v1/auth/2fa/resend"); zeigen("Neuer Code gesendet."); } catch (e) { zeigen(e.message, "fehler"); } }, text: "Code erneut senden" })));
   const form = el("form", { onsubmit: async (ev) => {
     ev.preventDefault(); zeigen("Anmeldung läuft …");
     try {
-      const j = await rufe("POST", s.anmeldung || "/auth/login", { benutzername: benutzer.value, passwort: passwort.value });
+      const j = await rufe("POST", s.anmeldung || "/api/v1/auth/login", { benutzername: benutzer.value, passwort: passwort.value });
       passwort.value = "";
       if (j[s.feld || "session"]) store.set(sitzungsKey(name), j[s.feld || "session"]);
       if (j.status === "2fa_erforderlich") { codeTeil.hidden = false; code.focus(); zeigen("Code aus der Authentifizierungs-App bzw. SMS eingeben."); }

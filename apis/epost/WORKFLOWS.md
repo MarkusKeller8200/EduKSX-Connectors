@@ -4,9 +4,9 @@ Status: ✅ umgesetzt und live geprüft · ⚠️ umgesetzt, nicht live geprüft
 
 | Nr | Geschäftsfall | Status | Aufrufe |
 |---|---|---|---|
-| EP-1 | Verbindung prüfen | ⚠️ | `GET /status`, `GET /briefe/posteingang/anzahl` |
-| EP-2 | Versandstatus verfolgen | ⚠️ | `GET /versand/monitoring`, `GET /versand/{delivery_id}/status` |
-| EP-3 | Elternbrief versenden | ❌ | `POST /versand` (gesperrt bis Vertrag und Freigabe) |
+| EP-1 | Verbindung prüfen | ⚠️ | `GET /api/v1/status`, `GET /api/v1/letters/inbox/count` |
+| EP-2 | Versandstatus verfolgen | ⚠️ | `GET /api/v1/delivery/monitoring`, `GET /api/v1/delivery/{delivery_id}/status` |
+| EP-3 | Elternbrief versenden | ❌ | `POST /api/v1/delivery` (gesperrt bis Vertrag und Freigabe) |
 
 ## Testdaten und Aufräumen
 

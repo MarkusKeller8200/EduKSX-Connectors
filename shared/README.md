@@ -4,7 +4,7 @@ Bausteine, die mehrere APIs bzw. die Testplattform brauchen.
 
 | Datei | Inhalt |
 |---|---|
-| `fremd_api.py` | Baukasten für Durchreiche-APIs zu Fremdsystemen (übernommene Intranet-Plugins, 11.12.2026): Endpunkt-Tabelle `endpunkte.json` → FastAPI-Routen mit deutschen Pfaden, Beschreibung (#42), Anmeldung (Client Credentials, Password-Grant, Kopfzeile), Schalter `SCHREIBEN`/`LOESCHEN`, Probelauf, Protokoll ohne Personendaten. Braucht FastAPI und httpx |
+| `fremd_api.py` | Baukasten für Durchreiche-APIs zu Fremdsystemen (übernommene Intranet-Plugins, 11.12.2026): Endpunkt-Tabelle `endpunkte.json` → FastAPI-Routen mit englischen Pfaden unter `/api/v1/`, Beschreibung (#42), Anmeldung (Client Credentials, Password-Grant, Kopfzeile), Schalter `SCHREIBEN`/`LOESCHEN`, Probelauf, Protokoll ohne Personendaten. Braucht FastAPI und httpx |
 | `fremd_testhilfe.py` | Nachgebautes Fremdsystem und gemeinsame Prüfungen für die Tests dieser APIs |
 | `zugang.py` | Gemeinsame Prüfung des API-Keys (`X-API-Key`) für alle APIs und den Connector-Server, Schlüsselpflicht auf dem Server (#239). Nur Standardbibliothek |
 | `plugin_export.py` | Plugin-Beschreibung einer API aus OpenAPI + `api.json` (Format `plugin.json` des Intranets), Prüfung, `GET /plugin.json` (#42) |

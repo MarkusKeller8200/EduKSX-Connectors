@@ -30,6 +30,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   englisch, PHP-Client als eigenes Paket). Kein Code.
 
 ### Geändert
+- **Bruch – alle Pfade englisch unter `/api/v1/` (#250, Vertrag 2.0):** Alle 372 fachlichen Endpunkte der zehn APIs
+  heissen englisch (kebab-case) und liegen unter `/api/v1/…` (z. B. `GET /klassen/{klasse_id}/absenzen` →
+  `GET /api/v1/classes/{class_id}/absences`). Alte Pfade liefern `404`, es gibt keinen Alias und keine Weiterleitung.
+  Feldnamen (Request, Response, Query) bleiben unverändert; einzelne Pfadparameter heissen neu (`{klasse_id}` →
+  `{class_id}`, `{dokument_id}` → `{document_id}`, `{tag}` → `{day}` …). `/plugin.json`, `/up`, `/health`, `/openapi.json`,
+  `/docs` und die Seiten `/login`, `/testseite` bleiben an der Wurzel. Endpunkt-IDs aus dem Pfad ändern sich mit;
+  `x-eduksx.vertrag` steht auf `2.0`, die Module der APIs auf je eine neue Version (Escola 2.0.0). **Abnehmer müssen
+  alle Aufrufe umstellen** (Intranet-Plugin, Testplattform DEV, Registry), ausserdem bei Deepsign die Webhook-Adresse
+  `POST /api/v1/webhook`. Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`. `pruefen.py` verlangt das Präfix für
+  jeden Endpunkt; ein Test belegt je API, dass alte Pfade `404` liefern. Testplattform DEV: Testobjekt-Prüfung folgt den
+  neuen Pfadparametern (`class_id`, `membership_id`, `teacher_id`, `document_id`).
 - **Übernahme nötig – gemeinsame Prüfung des API-Keys (#239):** Alle APIs und der Baukasten prüfen `X-API-Key` über
   `shared/zugang.py`. Der Connector-Server bindet eine API nur noch ein, wenn ihr `<NAME>_API_KEY` gesetzt ist
   (`/health` nennt die übrigen unter `ohne_schluessel`). Vor dem nächsten Update des Servers in `connectors.env` alle

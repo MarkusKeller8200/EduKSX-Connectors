@@ -42,35 +42,35 @@ def _api(monkeypatch, fake, an=True, key="geheim"):
 
 
 def test_zeugnisse_schalter(monkeypatch):
-    assert _api(monkeypatch, FakeZeugnisse(), an=False).get("/schueler/650/zeugnisse").status_code == 403
-    assert _api(monkeypatch, FakeZeugnisse(), key="").get("/schueler/650/zeugnisse").status_code == 403
+    assert _api(monkeypatch, FakeZeugnisse(), an=False).get("/api/v1/students/650/report-cards").status_code == 403
+    assert _api(monkeypatch, FakeZeugnisse(), key="").get("/api/v1/students/650/report-cards").status_code == 403
 
 
 def test_zeugnisse_liste_und_pdf(monkeypatch):
     fake = FakeZeugnisse()
     api = _api(monkeypatch, fake)
-    z = api.get("/schueler/650/zeugnisse").json()
+    z = api.get("/api/v1/students/650/report-cards").json()
     assert len(z) == 3 and z[0]["erstellt"] == "2026-11-26T07:55" and "url" not in z[0]
-    assert [x["id"] for x in api.get("/schueler/650/zeugnisse", params={"schuljahr": "2026/27", "nur_definitiv": True}).json()] == [
+    assert [x["id"] for x in api.get("/api/v1/students/650/report-cards", params={"schuljahr": "2026/27", "nur_definitiv": True}).json()] == [
         "wIFFAEmaM5hnZJA72oBxMKnaBxxhGbkg_5_2"]
-    r = api.get(f"/schueler/650/zeugnisse/{z[0]['id']}/pdf")
+    r = api.get(f"/api/v1/students/650/report-cards/{z[0]['id']}/pdf")
     assert r.status_code == 200 and r.content == PDF and r.headers["content-type"] == "application/pdf"
     assert "Zeugnis_2026-27_1.-Semester_SUS-OHNE-KLASSE_ID651.pdf" in r.headers["content-disposition"]
     assert fake.downloads == [f"/api/0/de/MediaServer/Download/{z[0]['id']}/Zeugnis_2026-27_1.-Semester_SUS-OHNE-KLASSE_ID651."]
-    assert api.get("/schueler/650/zeugnisse/fremd/pdf").status_code == 404
-    assert api.get("/schueler/999/zeugnisse").status_code == 404
+    assert api.get("/api/v1/students/650/report-cards/fremd/pdf").status_code == 404
+    assert api.get("/api/v1/students/999/report-cards").status_code == 404
 
 
 def test_zeugnis_kein_pdf_502(monkeypatch):
     fake = FakeZeugnisse()
     fake.pages["certificates"] = fake.pages["certificates"].replace("wIFFAEmaM5hnZJA72oBxMKnaBxxhGbkg_5_2", "Kaputt_5_2")
-    assert _api(monkeypatch, fake).get("/schueler/650/zeugnisse/Kaputt_5_2/pdf").status_code == 502
+    assert _api(monkeypatch, fake).get("/api/v1/students/650/report-cards/Kaputt_5_2/pdf").status_code == 502
 
 
 def test_klasse_zeugnisse(monkeypatch):
     api = _api(monkeypatch, FakeZeugnisse())
-    rows = api.get("/klassen/92/zeugnisse", params={"schuljahr": "2026/27"}).json()
+    rows = api.get("/api/v1/classes/92/report-cards", params={"schuljahr": "2026/27"}).json()
     assert [(r["schueler_id"], r["titel"], r["definitiv"]) for r in rows] == [(650, "Zeugnis 1. Semester", True)]
-    alle = api.get("/klassen/92/zeugnisse", params={"nur_neuestes": False}).json()
+    alle = api.get("/api/v1/classes/92/report-cards", params={"nur_neuestes": False}).json()
     assert len(alle) == 3
-    assert api.get("/klassen/93/zeugnisse").json() == []
+    assert api.get("/api/v1/classes/93/report-cards").json() == []

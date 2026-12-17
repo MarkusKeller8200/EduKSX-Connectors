@@ -4,9 +4,9 @@ Status: ✅ umgesetzt und live geprüft · ⚠️ umgesetzt, nicht live geprüft
 
 | Nr | Geschäftsfall | Status | Aufrufe |
 |---|---|---|---|
-| LM-1 | Artikel nachschlagen | ⚠️ | `GET /shop/artikel/{reihe}/{artikel}` |
-| LM-2 | Lizenzübersicht der Schule | ⚠️ | `POST /digital/schule/{orgId}/lizenzen/{view}` |
-| LM-3 | Benutzer und Gruppen | ⚠️ | `GET /digital/schule/{orgId}/benutzer`, `POST /digital/gruppen` |
+| LM-1 | Artikel nachschlagen | ⚠️ | `GET /api/v1/shop/articles/{series}/{article}` |
+| LM-2 | Lizenzübersicht der Schule | ⚠️ | `POST /api/v1/digital/school/{orgId}/licenses/{view}` |
+| LM-3 | Benutzer und Gruppen | ⚠️ | `GET /api/v1/digital/school/{orgId}/users`, `POST /api/v1/digital/groups` |
 
 ## Testdaten und Aufräumen
 

@@ -60,16 +60,16 @@ def test_api_ressourcen(monkeypatch):
     fake = Fake()
     c = EscolaClient(EscolaConfig(base_url="https://x.test/", cookie="PHPSESSID=a"), transport=httpx.MockTransport(fake))
     api = TestClient(create_app(c))
-    assert len(api.get("/ressourcen").json()) == 4
-    assert [r["id"] for r in api.get("/ressourcen", params={"schulhaus": "Mettmenriet"}).json()] == [106, 170]
-    assert [r["id"] for r in api.get("/ressourcen", params={"nur_reservierbar": True}).json()] == [37]
-    k = api.get("/ressourcen/kategorien").json()
+    assert len(api.get("/api/v1/resources").json()) == 4
+    assert [r["id"] for r in api.get("/api/v1/resources", params={"schulhaus": "Mettmenriet"}).json()] == [106, 170]
+    assert [r["id"] for r in api.get("/api/v1/resources", params={"nur_reservierbar": True}).json()] == [37]
+    k = api.get("/api/v1/resources/categories").json()
     assert {"id": 1, "name": "Hibi - Trakt A", "typ": "Räume", "schulhaus": "Hinterbirch", "anzahl": 2} in k
-    z = api.get("/ressourcen/zeiteinteilung").json()
+    z = api.get("/api/v1/resources/time-slots").json()
     assert [p["name"] for p in z] == ["HIBI - Lektionen", "METTMI - Lektionen"]
     assert z[1]["zeiten"][2]["von"] == "13.00" and fake.profil == 1  # Auswahl wieder wie vorher
     # /raeume nutzt jetzt das Ressourcen-Modul -> beide Schulhäuser
-    r = api.get("/raeume").json()
+    r = api.get("/api/v1/rooms").json()
     assert {x["schulhaus"] for x in r} == {"Hinterbirch", "Mettmenriet"} and len(r) == 4
-    csv = api.get("/ressourcen", params={"format": "csv"}).text.lstrip("﻿").splitlines()
+    csv = api.get("/api/v1/resources", params={"format": "csv"}).text.lstrip("﻿").splitlines()
     assert csv[0].startswith("id;kuerzel;name;geschoss") and len(csv) == 5

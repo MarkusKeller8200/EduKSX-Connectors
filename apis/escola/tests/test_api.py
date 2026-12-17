@@ -135,34 +135,34 @@ def api(fake):
 
 
 def test_api_stammdaten(api, fake):
-    assert len(api.get("/klassen").json()) == 8
-    assert len(api.get("/klassen", params={"typ": "Arbeitsgruppe"}).json()) == 2
-    f = api.get("/faecher").json()
+    assert len(api.get("/api/v1/classes").json()) == 8
+    assert len(api.get("/api/v1/classes", params={"typ": "Arbeitsgruppe"}).json()) == 2
+    f = api.get("/api/v1/subjects").json()
     assert len(f) == 13
     assert next(x for x in f if x["kuerzel"] == "WAH")["name"] == "Wirtschaft, Arbeit, Haushalt"  # voller Name aus Tooltip
-    lp = api.get("/lehrpersonen").json()
+    lp = api.get("/api/v1/teachers").json()
     assert len(lp) == 6 and {"Hinterbirch"} == set(next(x for x in lp if x["id"] == 135)["schulhaeuser"])
-    r = api.get("/raeume").json()
+    r = api.get("/api/v1/rooms").json()
     assert all(x["schulhaus"] == "Hinterbirch" for x in r) and len(r) > 5
-    assert api.get("/tage").json()[4] == {"code": "E", "nr": 5, "name": "Freitag"}
-    lek = api.get("/lektionen").json()
+    assert api.get("/api/v1/days").json()[4] == {"code": "E", "nr": 5, "name": "Freitag"}
+    lek = api.get("/api/v1/lessons").json()
     assert {(x["schulhaus"], x["id"]) for x in lek} >= {("Hinterbirch", 2), ("Mettmenriet", 24), ("Mettmenriet", 30)}
-    assert api.get("/lektionen", params={"schulhaus": "Mettmenriet"}).json()[1]["von"] == "13.00"
+    assert api.get("/api/v1/lessons", params={"schulhaus": "Mettmenriet"}).json()[1]["von"] == "13.00"
     assert fake.writes == []  # nichts geschrieben
 
 
 def test_api_eintraege(api, fake):
-    rows = api.get("/eintraege").json()
+    rows = api.get("/api/v1/entries").json()
     assert len(rows) == 6 and all(r["klasse_id"] == 92 for r in rows)
     wah = next(r for r in rows if r["fach_kuerzel"] == "WAH")
     assert wah["fach_id"] == 25 and wah["tag"] == "Donnerstag" and wah["von"] == "07.30"
     assert wah["raum_ids"] == [33, 34] and wah["lehrperson_ids"] == [578, 632]
     d = next(r for r in rows if r["fach_kuerzel"] == "D")
     assert d["raum_ids"] == [75] and d["lehrperson_ids"] == [135]
-    exact = api.get("/eintraege", params={"genau": True}).json()
+    exact = api.get("/api/v1/entries", params={"genau": True}).json()
     wah2 = next(r for r in exact if r["fach_kuerzel"] == "WAH")
     assert wah2["eintrag_id"] == 21 and wah2["lehrperson_ids"] == [632, 578]
-    csv = api.get("/eintraege", params={"format": "csv"})
+    csv = api.get("/api/v1/entries", params={"format": "csv"})
     assert csv.headers["content-type"].startswith("text/csv")
     lines = csv.text.lstrip("﻿").splitlines()
     assert lines[0].startswith("klasse_id;klasse;schulhaus;tag_code") and len(lines) == 7
@@ -171,7 +171,7 @@ def test_api_eintraege(api, fake):
 
 def test_session_abgelaufen():
     c = EscolaClient(EscolaConfig(base_url="https://x.test/", cookie="PHPSESSID=abc"), transport=httpx.MockTransport(FakeEscola(expired=True)))
-    r = TestClient(create_app(c)).get("/klassen")
+    r = TestClient(create_app(c)).get("/api/v1/classes")
     assert r.status_code == 503 and r.json()["fehler"] == "escola_session_abgelaufen"
     with pytest.raises(SessionAbgelaufen):
         c.status()
