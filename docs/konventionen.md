@@ -51,10 +51,11 @@ und `request_id`. Die bisherigen Felder bleiben, insbesondere `detail` (Text, be
 - Protokoll (#259): Zeilen tragen nur `request_id`, Methode, Pfad-Muster (`/api/v1/persons/{pid}`, nie den eingesetzten
   Wert, nie den Abfrageteil) und Status; bei Fehlern zusätzlich Ort und Art der Ausnahme. Keine Kennungen von Personen,
   keine Benutzernamen, Adressen oder Texte der Fremdsysteme. Der maskierte Fehlertext (200 Zeichen) kommt nur mit
-  `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` dazu, für die Fehlersuche und nur vorübergehend. Aufrufe an Fremdsysteme mit
+  `CONNECTORS_FEHLERTEXT_PROTOKOLL=JJJJ-MM-TT` dazu: ein Ablaufdatum, höchstens 7 Tage voraus (#291); danach wirkt der
+  Schalter von selbst nicht mehr, `1` schaltet nichts ein. Aufrufe an Fremdsysteme mit
   `vertrag.ohne_werte(pfad)` oder dem Muster der Endpunkt-Tabelle protokollieren. uvicorn läuft mit `--no-access-log`.
   Unerwartete Fehler protokolliert die Schicht selbst (Art und Stelle im Code, kein Text), sie erreichen uvicorn nicht.
-  Ist der Schalter gesetzt, meldet das jede API beim Start als Warnung; er wird nach der Fehlersuche wieder entfernt.
+  Ist der Schalter gesetzt, meldet jede API beim Start als Warnung, bis wann er gilt oder dass er nicht wirkt.
   `ohne_werte` lässt Abschnitte nur aus Buchstaben stehen: Werte ohne Ziffern (Namen) als Pfadabschnitt immer über
   ein Muster protokollieren. Routen ohne `include_router` mit Präfix anlegen, sonst fehlt das Präfix im Muster.
 - Schlüssel: `X-API-Key` oder `Authorization: Bearer <Schlüssel>`. Für den Wechsel gelten `<SYSTEM>_API_KEY` und

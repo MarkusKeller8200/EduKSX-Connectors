@@ -187,7 +187,7 @@ def test_anmeldeprotokoll_ohne_adressen_und_meldungen(caplog, monkeypatch):
     with caplog.at_level("INFO", logger="escola_api.auth"):
         A._log("login.php", r)
     assert caplog.messages[-1] == "login.php: POST -> HTTP 401"
-    monkeypatch.setenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", "1")
+    monkeypatch.setenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", __import__("datetime").date.today().isoformat())
     with caplog.at_level("INFO", logger="escola_api.auth"):
         A._log("login.php", r)
     letzte = caplog.messages[-1]

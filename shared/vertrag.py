@@ -6,7 +6,8 @@ legt eine schlanke ASGI-Schicht um die App:
 - **request_id:** Jede Antwort trägt ``X-Request-Id``. Ein mitgeschickter Wert wird übernommen, wenn er unbedenklich ist
   (8–64 Zeichen aus Buchstaben, Ziffern, ``.``, ``_``, ``-``), sonst entsteht ein neuer. Der Wert steht im Protokoll
   (Logger ``connectors.anfrage``: Methode, Pfad-Muster der Route, Status) – nie Schlüssel, Kopfzeilen, Inhalte oder
-  eingesetzte Werte wie Kennungen (#259). Texte von Fehlern stehen nur mit ``CONNECTORS_FEHLERTEXT_PROTOKOLL=1`` da.
+  eingesetzte Werte wie Kennungen (#259). Texte von Fehlern stehen nur da, solange
+  ``CONNECTORS_FEHLERTEXT_PROTOKOLL`` ein gültiges Ablaufdatum trägt (#291).
 - **Fehlerformat:** JSON-Fehler (Status ab 400) kommen als ``application/problem+json`` (RFC 9457) mit ``type``,
   ``title``, ``status`` und ``request_id``. Alle bisherigen Felder bleiben erhalten, insbesondere ``detail``; bestehende
   Abnehmer lesen weiter wie bisher.
@@ -27,6 +28,7 @@ Nur Standardbibliothek; die App selbst kommt von FastAPI/Starlette (ASGI).
 from __future__ import annotations
 
 import contextvars
+from datetime import date, timedelta
 import hmac
 import json
 import logging
@@ -89,9 +91,25 @@ SCHALTER_FEHLERTEXT = "CONNECTORS_FEHLERTEXT_PROTOKOLL"
 OHNE_ROUTE = "(keine Route)"
 
 
+FEHLERTEXT_TAGE = 7  # so weit darf das Ablaufdatum höchstens in der Zukunft liegen (#291)
+
+
+def fehlertext_bis(heute: date | None = None) -> date | None:
+    """Ablaufdatum des Schalters für die Fehlersuche (#291) oder ``None``, wenn er nicht wirkt. Der Schalter trägt
+    ein Datum ``JJJJ-MM-TT``; er gilt bis und mit diesem Tag und nur, wenn das Datum höchstens ``FEHLERTEXT_TAGE``
+    Tage voraus liegt. ``1``, ``true``, ein abgelaufenes oder ein zu fernes Datum schalten nichts ein."""
+    roh = os.environ.get(SCHALTER_FEHLERTEXT, "").strip()
+    try:
+        bis = date.fromisoformat(roh) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", roh) else None
+    except ValueError:
+        bis = None
+    heute = heute or date.today()
+    return bis if bis and heute <= bis <= heute + timedelta(days=FEHLERTEXT_TAGE) else None
+
+
 def fehlertext_an() -> bool:
-    """Schalter für die Fehlersuche (#259): nur dann steht der maskierte Text eines Fehlers im Protokoll."""
-    return os.environ.get(SCHALTER_FEHLERTEXT, "").strip().lower() in ("1", "true", "ja", "yes", "on")
+    """Nur dann steht der maskierte Text eines Fehlers im Protokoll (#259): Schalter mit gültigem Ablaufdatum."""
+    return fehlertext_bis() is not None
 
 
 def einzelheiten(text: object) -> str:
@@ -131,7 +149,8 @@ def ohne_werte(pfad: str) -> str:
 
 def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
     """Allgemeine Meldung für die Antwort. Ins Protokoll gehen ``request_id``, Status, Ort und Art der Ausnahme; der
-    Text nur maskiert und gekürzt (``maskiert``) und nur mit ``CONNECTORS_FEHLERTEXT_PROTOKOLL=1`` (#259).
+    Text nur maskiert und gekürzt (``maskiert``) und nur, solange der Schalter
+    ``CONNECTORS_FEHLERTEXT_PROTOKOLL`` ein gültiges Ablaufdatum trägt (#259, #291).
     Verwendung: ``raise HTTPException(409, allgemein(409, e))``. Ausserhalb einer Anfrage (eigener
     Hintergrund-Thread) steht statt der Nummer ein Strich."""
     art = type(fehler).__name__ if isinstance(fehler, BaseException) else "Meldung"
@@ -338,7 +357,11 @@ def einrichten(app, name: str, version: str = "", health: bool = True, limit: in
     """Legt den Vertrag um eine FastAPI-App. ``health=False`` für Apps mit eigenem ``/health`` (Connector-Server);
     ``limit`` (Abrufe je Minute) setzt nur der Connector-Server."""
     app.add_middleware(Vertrag, name=name, version=version, health=health, limit=limit)
-    if fehlertext_an():
-        log.warning("%s: %s ist gesetzt – Fehlertexte der Fremdsysteme stehen im Protokoll (nur für die Fehlersuche, "
-                    "danach wieder entfernen)", name, SCHALTER_FEHLERTEXT)
+    bis = fehlertext_bis()
+    if bis:
+        log.warning("%s: %s gilt bis und mit %s – Fehlertexte der Fremdsysteme stehen so lange maskiert im Protokoll",
+                    name, SCHALTER_FEHLERTEXT, bis.isoformat())
+    elif os.environ.get(SCHALTER_FEHLERTEXT, "").strip():
+        log.warning("%s: %s wirkt nicht – erwartet wird ein Ablaufdatum JJJJ-MM-TT, höchstens %s Tage voraus",
+                    name, SCHALTER_FEHLERTEXT, FEHLERTEXT_TAGE)
     return app

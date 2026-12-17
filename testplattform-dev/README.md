@@ -37,7 +37,7 @@ unverändert, bis diese auf DEV läuft; danach wird sie entfernt (E5).
 
 Jeder Aufruf steht im Protokoll (wer, wann, Zustand, Ergebnis; Zugangsdaten maskiert). Im Server-Protokoll des
 Containers (stderr) stehen Ausnahmen der Anwendung nur mit Art und Stelle im Code, der Webserver schreibt kein
-Zugriffsprotokoll (#288; Text von Ausnahmen nur mit `CONNECTORS_FEHLERTEXT_PROTOKOLL=1`, maskiert). Das
+Zugriffsprotokoll (#288; Text von Ausnahmen nur solange `CONNECTORS_FEHLERTEXT_PROTOKOLL` ein gültiges Ablaufdatum trägt, maskiert). Das
 Fehlerprotokoll von Apache und PHP bleibt an und kann Pfad, Absenderadresse und bei einem PHP-Abbruch dessen Text
 enthalten (offen, `docs/DATENSCHUTZ.md`). Das Escola-Sitzungstoken
 bleibt auf dem Server. Mails gehen auf DEV nur an `.example`-Adressen; alles andere wird an

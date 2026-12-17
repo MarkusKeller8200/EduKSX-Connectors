@@ -53,10 +53,11 @@ return [
     */
 
     /*
-    | Fehlersuche (Connectors #259/#288): true schreibt den Text von Ausnahmen maskiert und gekürzt ins Protokoll
-    | (App\Logging\LogRule). Vorgabe aus; nur vorübergehend einschalten. Gleicher Schalter wie bei den Python-APIs.
+    | Fehlersuche (Connectors #259/#288/#291): Ablaufdatum JJJJ-MM-TT, höchstens 7 Tage voraus. Bis und mit diesem
+    | Tag schreibt App\Logging\LogRule den Text von Ausnahmen maskiert und gekürzt ins Protokoll; alles andere
+    | (leer, 1, true, abgelaufen) lässt ihn weg. Gleicher Schalter wie bei den Python-APIs.
     */
-    'fehlertext' => (bool) env('CONNECTORS_FEHLERTEXT_PROTOKOLL', false),
+    'fehlertext' => env('CONNECTORS_FEHLERTEXT_PROTOKOLL'),
 
     'channels' => [
 

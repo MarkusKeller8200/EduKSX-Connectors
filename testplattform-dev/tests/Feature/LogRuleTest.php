@@ -51,6 +51,18 @@ class LogRuleTest extends TestCase
         $this->assertSame(200, mb_strlen($out));
     }
 
+    public function test_switch_needs_an_expiry_date_within_seven_days(): void
+    {
+        $today = new \DateTimeImmutable('2026-12-18 15:30');
+        $cases = ['2026-12-18' => true, '2026-12-25' => true, '2026-12-26' => false, '2026-12-17' => false,
+            '1' => false, 'true' => false, '2026-13-40' => false, '' => false];
+        foreach ($cases as $value => $expected) {
+            $this->assertSame($expected, LogRule::enabled((string) $value, $today), (string) $value);
+        }
+        $this->assertFalse(LogRule::enabled(true, $today));
+        $this->assertFalse(LogRule::enabled(null, $today));
+    }
+
     public function test_own_message_stays(): void
     {
         $e = new RuntimeException('Muster Beispiel');
@@ -73,7 +85,7 @@ class LogRuleTest extends TestCase
         foreach (['stack', 'single', 'daily', 'stderr'] as $channel) {
             $this->assertContains(LogRule::class, config("logging.channels.$channel.tap"), $channel);
         }
-        $this->assertFalse(config('logging.fehlertext'));
+        $this->assertFalse(LogRule::enabled(config('logging.fehlertext')));
         $this->assertSame(30, (int) config('logging.channels.daily.max_files'));
     }
 }
