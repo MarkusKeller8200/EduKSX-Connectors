@@ -25,6 +25,22 @@ from fastapi.responses import HTMLResponse
 from . import auth as A
 from .client import EscolaClient, EscolaConfig, KonfliktFehler, SessionAbgelaufen
 
+# Gemeinsame Prüfung des API-Keys (shared/zugang.py, #239). Im Docker-Image nur dieser API fehlt shared/; dort gilt
+# derselbe Vergleich in konstanter Zeit.
+import sys as _sys_zugang  # noqa: E402
+
+if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
+    _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
+try:
+    from shared.zugang import schluessel_stimmt  # noqa: E402
+except ImportError:  # pragma: no cover – nur im Einzel-Image
+    import hmac as _hmac
+
+    def schluessel_stimmt(erwartet: str | None, erhalten: str | None) -> bool:
+        if not erwartet:
+            return True
+        return bool(erhalten) and _hmac.compare_digest(erwartet.encode("utf-8"), erhalten.encode("utf-8"))
+
 Format = Literal["json", "csv"]
 
 
@@ -248,9 +264,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return state["client"]
 
     def auth(x_api_key: str = Header(default="")):
-        if api_key and x_api_key != api_key:
-            A.log.warning("API-Key abgelehnt: %s", "kein X-API-Key mitgeschickt" if not x_api_key
-                          else f"falscher Key ({len(x_api_key)} statt {len(api_key)} Zeichen)")
+        if not schluessel_stimmt(api_key, x_api_key):
+            A.log.warning("API-Key abgelehnt: %s", "kein X-API-Key mitgeschickt" if not x_api_key else "falscher Key")
             raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
 
     @app.exception_handler(SessionAbgelaufen)

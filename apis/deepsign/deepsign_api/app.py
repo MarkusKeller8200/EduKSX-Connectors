@@ -41,6 +41,13 @@ def _env(name: str, standard: str = "") -> str:
 
 
 API_KEY = _env("API_KEY")
+
+# Gemeinsame Prüfung des API-Keys (shared/zugang.py, #239)
+import sys as _sys_zugang  # noqa: E402
+
+if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
+    _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
+from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 SCHREIBEN = _env("SCHREIBEN", "0") == "1"
 LOESCHEN = _env("LOESCHEN", "0") == "1"
 ABSENDER = _env("ABSENDER", "Sekundarschule Bülach")      # initiatorAliasName (in den Einladungen sichtbar)
@@ -87,8 +94,8 @@ def client() -> DeepsignClient:
 def api_key_pruefen(request: Request, x_api_key: str | None = Header(None)):
     if request.url.path == "/webhook":  # Deepsign kennt den API-Key nicht; dort gilt die HMAC-Signatur
         return
-    if API_KEY and x_api_key != API_KEY:
-        raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
+    if not schluessel_stimmt(API_KEY, x_api_key):
+        raise HTTPException(401, FEHLERTEXT)
 
 
 def schreib_check(probelauf: bool = False):

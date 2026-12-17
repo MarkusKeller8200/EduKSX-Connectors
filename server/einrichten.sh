@@ -75,7 +75,8 @@ setzen() { # NAME=WERT in Datei setzen
 neu .env .env.example
 neu connectors.env connectors.env.example
 neu testplattform.env testplattform.env.example
-for api in ESCOLA CMI SLPLANER DEEPSIGN; do
+# Jede API braucht einen Schlüssel: ohne <NAME>_API_KEY bindet der Connector-Server sie nicht ein (#239)
+for api in ESCOLA CMI SLPLANER DEEPSIGN CLICKTIME ENTRA JAMF INVENTORY360 EPOST LMVZ; do
     if ! grep -q "^${api}_API_KEY=." connectors.env; then
         key=$(openssl rand -base64 24 | tr -d '/+=')
         setzen connectors.env "${api}_API_KEY" "$key"

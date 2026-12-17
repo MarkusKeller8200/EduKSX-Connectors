@@ -1,5 +1,9 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-17: Gemeinsame Prüfung des API-Keys (`shared/zugang.py`, #239, im PR) für alle APIs; der
+> Connector-Server bindet APIs ohne `<NAME>_API_KEY` nicht mehr ein. **Vor dem nächsten Server-Update** alle zehn
+> Schlüssel in `connectors.env` setzen (bisher erzeugte `einrichten.sh` nur vier).
+>
 > Stand 2026-12-11 (Nacht): Fremd-APIs aus dem Intranet übernommen (Entscheid Markus: alle 7) – ClickTime, Entra,
 > Jamf, Inventory360, ePost, LMVZ als neue Durchreiche-APIs (je 0.1.0, eigener Meilenstein, #224–#227, #229, #230),
 > Deepsign-API 0.2.0 mit allen übrigen Plugin-Endpunkten (#228). Baukasten `shared/fremd_api.py`. Nur gegen

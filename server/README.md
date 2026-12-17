@@ -12,6 +12,12 @@ die Testplattform DEV, getrennt vom Intranet (`sekbuelach-dev` bleibt bei «nur 
 Ein Worker, weil die Escola-Sitzung im Speicher liegt. Die Testplattform ruft die APIs über das interne Netz auf
 (`http://connectors:8080/<api>`); die API-Keys kennen nur die beiden Container.
 
+**Schlüsselpflicht (#239):** Der Connector-Server bindet nur APIs ein, deren `<NAME>_API_KEY` in `connectors.env` gesetzt
+ist. Eine API ohne Schlüssel antwortet unter ihrem Pfad mit 404; `/health` nennt sie unter `ohne_schluessel`, das
+Protokoll beim Start ebenfalls. Vor einem Update prüfen, dass alle zehn Schlüssel gesetzt sind (`einrichten.sh` ergänzt
+fehlende; denselben Wert als `<NAME>_LIVE_API_KEY` in `testplattform.env`). `CONNECTORS_KEY_PFLICHT=0` schaltet die
+Pflicht ab und ist nur für lokale Versuche gedacht.
+
 ## Dateien
 
 | Datei | Zweck |

@@ -10,12 +10,19 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 
 PRAEFIX = "VORLAGE_"  # z. B. "INTUNE_"
 API_KEY = os.environ.get(PRAEFIX + "API_KEY", "")
+
+# Gemeinsame Prüfung des API-Keys (shared/zugang.py, #239)
+import sys as _sys_zugang  # noqa: E402
+
+if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
+    _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
+from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 SCHREIBEN = os.environ.get(PRAEFIX + "SCHREIBEN", "0") == "1"
 
 
 def api_key_pruefen(x_api_key: str | None = Header(None)):
-    if API_KEY and x_api_key != API_KEY:
-        raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
+    if not schluessel_stimmt(API_KEY, x_api_key):
+        raise HTTPException(401, FEHLERTEXT)
 
 
 def schreib_check(probelauf: bool = False):
