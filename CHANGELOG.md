@@ -14,8 +14,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Escola-Anmeldung protokolliert keinen Benutzernamen, keine Adressen, Cookies und Meldungen mehr, Deepsign keine
   Dokument-Kennungen; Aufrufe an Fremdsysteme tragen die `request_id`. uvicorn läuft ohne eigenes Zugriffsprotokoll
   (`--no-access-log` in beiden Dockerfiles und den Startskripten). **Übernahme nötig:** Wer das Protokoll auswertet,
-  findet dort Muster statt Pfaden; eigene Startbefehle um `--no-access-log` ergänzen. Aufbewahrung der
-  Server-Protokolle: 30 Tage, Zugriff Betrieb und Entwicklung (`docs/DATENSCHUTZ.md`).
+  findet dort Muster statt Pfaden; eigene Startbefehle um `--no-access-log` ergänzen. Unerwartete Fehler (500)
+  protokolliert die Schicht selbst mit Art und Stelle im Code und antwortet als `problem+json`; uvicorn schreibt dazu
+  nichts mehr. Ist der Schalter gesetzt, steht beim Start eine Warnung. Aufbewahrung der Server-Protokolle: 30 Tage
+  festgelegt, Zugriff Betrieb und Entwicklung; die Löschung am Server und die Bestätigung durch die Schule sind offen
+  (`docs/DATENSCHUTZ.md`).
 
 ### Sicherheit
 - **Fehlertexte des Fremdsystems bleiben im Protokoll (#264–#278):** Escola- und CMI-API geben bei Antworten des

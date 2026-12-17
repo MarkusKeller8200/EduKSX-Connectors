@@ -33,6 +33,7 @@ import logging
 import os
 import re
 import time
+import traceback
 import uuid
 from http import HTTPStatus
 
@@ -110,21 +111,22 @@ def muster(scope) -> str:
     vorlage = getattr(route, "path", None)
     if not isinstance(vorlage, str):
         # /up und /health beantwortet die Schicht selbst (auch die einer eingebundenen API): feste Pfade ohne Werte
-        pfad = scope.get("path", "")
-        fest = pfad.rsplit("/", 1)[-1] in ("up", "health") and pfad.count("/") <= 2
-        return pfad if fest else OHNE_ROUTE
+        pfad, wurzel = scope.get("path", ""), scope.get("root_path", "") or ""
+        return pfad if pfad in (wurzel + "/up", wurzel + "/health") else OHNE_ROUTE
     # eingesetzte Werte im Einbindepfad gibt es nicht: er ist fest; die Vorlage der Route trägt die Platzhalter
     return (scope.get("root_path", "") or "") + vorlage
 
 
-_WERT = re.compile(r"^(?:\d+|[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}|(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{16,})$")
+_FEST = re.compile(r"^(?:v\d+|[A-Za-z][A-Za-z_-]*)$")  # Versionsabschnitt oder reines Wort
 
 
 def ohne_werte(pfad: str) -> str:
-    """Konkreter Pfad eines Aufrufs an ein Fremdsystem als Muster: Abschnitte, die wie ein Wert aussehen (Zahl, GUID,
-    lange Kennung mit Ziffern), werden zu ``{id}``; der Abfrageteil fällt weg."""
+    """Konkreter Pfad eines Aufrufs an ein Fremdsystem als Muster: Nur Abschnitte aus Buchstaben, ``_`` und ``-``
+    sowie Versionsabschnitte (``v1``) bleiben stehen; alles andere (Ziffern, GUID, ``.``, ``@``, ``%`` …) wird zu
+    ``{id}``, der Abfrageteil fällt weg. Grenze: Ein Wert, der nur aus Buchstaben besteht (z. B. ein Name als
+    Pfadabschnitt), bleibt stehen – solche Aufrufe mit dem Muster der Endpunkt-Tabelle protokollieren."""
     teile = pfad.split("?", 1)[0].split("/")
-    return "/".join("{id}" if _WERT.match(t) else t for t in teile)
+    return "/".join(t if not t or _FEST.match(t) else "{id}" for t in teile)
 
 
 def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
@@ -288,6 +290,16 @@ class Vertrag:
 
         try:
             await self.app(scope, receive, senden)
+        except Exception as e:
+            if not aussen:
+                raise  # die äusserste Schicht protokolliert
+            # Unerwarteter Fehler (#259): Stellen im Code ja, Text der Ausnahme nur mit Schalter. Ohne diesen Zweig
+            # schriebe uvicorn die Ausnahme samt Text (bei httpx mit Adresse) ins Protokoll.
+            stellen = "".join(traceback.format_tb(e.__traceback__)[-6:]).rstrip()
+            log.error("%s Fehler 500 %s %s%s\n%s", rid, muster(scope), type(e).__name__, einzelheiten(e), stellen)
+            if not zustand["status"]:
+                zustand["status"] = 500
+                await self._json(send, 500, problem(500, {"detail": ALLGEMEIN[500]}, rid), rid, FEHLERTYP)
         finally:
             if aussen:
                 log.info("%s %s %s %s", rid, scope.get("method"), muster(scope), zustand["status"])
@@ -326,4 +338,7 @@ def einrichten(app, name: str, version: str = "", health: bool = True, limit: in
     """Legt den Vertrag um eine FastAPI-App. ``health=False`` für Apps mit eigenem ``/health`` (Connector-Server);
     ``limit`` (Abrufe je Minute) setzt nur der Connector-Server."""
     app.add_middleware(Vertrag, name=name, version=version, health=health, limit=limit)
+    if fehlertext_an():
+        log.warning("%s: %s ist gesetzt – Fehlertexte der Fremdsysteme stehen im Protokoll (nur für die Fehlersuche, "
+                    "danach wieder entfernen)", name, SCHALTER_FEHLERTEXT)
     return app

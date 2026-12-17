@@ -8,12 +8,16 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 ## Nachtrag 2026-12-17 (9) – Protokolle einheitlich (#259)
 
 - Entscheide der projektverantwortlichen Person (17.12.2026): Fehlertext nur mit Schalter; Aufbewahrung der
-  Server-Protokolle 30 Tage; Zugriff Betrieb und Entwicklung. Status: 🟢 Erledigt.
+  Server-Protokolle 30 Tage; Zugriff Betrieb und Entwicklung. Status: Im Test (entschieden; Umsetzung siehe unten).
 - Umsetzung: `shared/vertrag.py` (`muster`, `ohne_werte`, `einzelheiten`, Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL`),
   `shared/fremd_api.py`, Escola `auth.py`/`app.py`, Deepsign `client.py`/`app.py`, uvicorn ohne Zugriffsprotokoll.
   Regel in `docs/konventionen.md`. Status: Im Test.
 - Ersetzt im Nachtrag (8) die Punkte «Maskierung … Im Test» und «Protokoll kann Personendaten enthalten»: Das gilt nur
   noch bei gesetztem Schalter. Status: Im Test.
+- Datenschutzprüfung: «unbedenklich mit Auflagen»; umgesetzt sind Startwarnung bei gesetztem Schalter, strengeres
+  `ohne_werte`, eigener Zweig für unerwartete Fehler (kein Text über uvicorn). Status: Im Test.
+- Befristung des Schalters (wer schaltet ein, wie lange, wo vermerkt) und Rollen für den Zugriff «Betrieb und
+  Entwicklung» festlegen. Status: Offen.
 - Löschung nach 30 Tagen am Server einrichten (Issue im Betriebs-Repository) und Frist mit der Schule bestätigen.
   Status: Offen.
 - CMI, SLplaner und die Testplattform DEV (Laravel) sind auf eigene Protokollzeilen nicht eigens geprüft worden; die

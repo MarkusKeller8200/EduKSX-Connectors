@@ -100,7 +100,10 @@ def test_eingebundene_api_uebernimmt_die_request_id_und_protokoll_ohne_schluesse
     with caplog.at_level(logging.INFO, logger="connectors.anfrage"):
         client.get("/probe/gibt-es-nicht/4711")
         client.get("/probe/up")
-    assert [z.getMessage().split(" ", 1)[1] for z in caplog.records] == [f"GET {vertrag.OHNE_ROUTE} 404", "GET /probe/up 200"]
+        client.get("/4711/up")
+        client.get("/max.muster/health")
+    assert [z.getMessage().split(" ", 1)[1] for z in caplog.records] == [
+        f"GET {vertrag.OHNE_ROUTE} 404", "GET /probe/up 200", f"GET {vertrag.OHNE_ROUTE} 404", f"GET {vertrag.OHNE_ROUTE} 404"]
     assert client.get("/probe/health").json()["name"] == "probe"
     assert client.get("/probe/up").json() == {"status": "ok"}
     assert client.get("/up").json() == {"status": "ok"}
@@ -238,6 +241,26 @@ def test_pfad_an_das_fremdsystem_als_muster() -> None:
         "documents/{id}/signees/{id}"
     assert vertrag.ohne_werte("users/AbCdEf0123456789xyz/status") == "users/{id}/status"
     assert vertrag.ohne_werte("api/v1/documents") == "api/v1/documents"
+    assert vertrag.ohne_werte("users/max.muster@schule.example/AB12/a%20b") == "users/{id}/{id}/{id}"
+
+
+def test_unerwarteter_fehler_ohne_text_im_protokoll(monkeypatch, caplog) -> None:
+    """#259: Eine unbehandelte Ausnahme erreicht uvicorn nicht; im Protokoll stehen Art und Stelle, kein Text."""
+    monkeypatch.delenv(vertrag.SCHALTER_FEHLERTEXT, raising=False)
+    app = FastAPI()
+
+    @app.get("/dinge/{nr}")
+    def ding(nr: int):
+        raise RuntimeError("https://fremd.example/personen/4711 Muster Beispiel")
+
+    client = TestClient(vertrag.einrichten(app, "probe", "1.0.0"), raise_server_exceptions=False)
+    with caplog.at_level(logging.INFO, logger="connectors.anfrage"):
+        r = client.get("/dinge/7")
+    assert r.status_code == 500 and "Muster" not in r.text
+    text = "\n".join(caplog.messages)
+    assert "Fehler 500 /dinge/{nr} RuntimeError" in text and "test_vertrag.py" in text
+    assert "fremd.example" not in text.replace('raise RuntimeError("https://fremd.example', "")
+    assert caplog.messages[-1].endswith("GET /dinge/{nr} 500")
 
 
 def test_protokolltext_ist_maskiert_und_gekuerzt() -> None:

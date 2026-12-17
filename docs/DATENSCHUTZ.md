@@ -81,6 +81,8 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Abruflimit | 120 Anfragen je Minute (`CONNECTORS_LIMIT_PRO_MINUTE`) | Im Test |
 | Protokoll der Zugriffe | je Anfrage Kennung (`X-Request-Id`), Methode, Pfad-Muster der Route und Status; Aufrufe an Fremdsysteme ebenfalls nur mit Muster; Zugriff: Betrieb und Entwicklung (Entscheid 17.12.2026) | Im Test |
 | Warnmeldungen `connectors.anfrage` zu Fehlern der Fremdsysteme | Vorgabe ohne Text (nur Ort und Art der Ausnahme); maskierter Text (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen ersetzt, 200 Zeichen) nur mit `CONNECTORS_FEHLERTEXT_PROTOKOLL=1`, vorübergehend für die Fehlersuche (#259) | Im Test |
+| Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` | Warnung beim Start vorhanden; Befristung (wer, wie lange, wo vermerkt) festlegen | Offen |
+| Zugriff auf Protokolle «Betrieb und Entwicklung» | Rollen benennen, Rechtsgrundlage mit der Schule bestätigen | Offen |
 | Inhalt der Protokolle einheitlich: überall nur Pfad-Muster, keine Kennungen von Personen, kein zweites Zugriffsprotokoll (uvicorn mit `--no-access-log`) | umgesetzt für Server, `shared/`, Escola und Deepsign (#259) | Im Test |
 | Testplattform DEV | Anmeldung mit zweitem Faktor; Prüfspur mit Person, Pfad-Vorlage und Status, ohne Inhalte | Im Test |
 | Administratorzugänge zum Server und Notfallzugriff | festhalten, wer Zugriff hat | Offen |
