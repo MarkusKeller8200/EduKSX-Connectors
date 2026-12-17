@@ -49,7 +49,7 @@ export default function Testfaelle({
         name: '',
         api: apis[0]?.name ?? '',
         method: 'GET',
-        path: '/status',
+        path: '/api/v1/status',
         body: '',
         expect_status: '200',
     });
@@ -213,7 +213,7 @@ export default function Testfaelle({
                                 </NativeSelect>
                             </Field>
                             <Field
-                                label="Pfad (mit Werten, z. B. /schueler/650)"
+                                label="Pfad (mit Werten, z. B. /api/v1/students/650)"
                                 error={form.errors.path}
                                 required
                             >

@@ -71,7 +71,7 @@ export default function SessionLogin({
         setLaeuft(true);
         setMeldung(null);
         try {
-            const r = await aufruf('/auth/login', {
+            const r = await aufruf('/api/v1/auth/login', {
                 benutzername: benutzer,
                 passwort,
             });
@@ -103,7 +103,7 @@ export default function SessionLogin({
         event.preventDefault();
         setLaeuft(true);
         try {
-            const r = await aufruf('/auth/2fa', { code });
+            const r = await aufruf('/api/v1/auth/2fa', { code });
             setCode('');
             if (r.status >= 300) {
                 setMeldung({
@@ -126,7 +126,7 @@ export default function SessionLogin({
     const abmelden = async () => {
         setLaeuft(true);
         try {
-            await aufruf('/auth/logout', null);
+            await aufruf('/api/v1/auth/logout', null);
             router.reload();
         } finally {
             setLaeuft(false);

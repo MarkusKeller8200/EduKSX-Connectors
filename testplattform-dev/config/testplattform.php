@@ -66,12 +66,12 @@ return [
         'deepsign' => $liste(env('DEEPSIGN_TEST_OBJECTS', '')),
     ],
 
-    // Pfad-Parameter, die ein Objekt bezeichnen (Testobjekt-Prüfung); andere (z. B. lektion_id, tag) zählen nicht
+    // Pfad-Parameter, die ein Objekt bezeichnen (Testobjekt-Prüfung); andere (z. B. lesson_id, day) zählen nicht
     'id_params' => [
-        'escola' => ['pid', 'klasse_id', 'wg_id', 'lp_id'],
+        'escola' => ['pid', 'class_id', 'membership_id', 'teacher_id'],
         'cmi' => ['guid'],
         'slplaner' => [],
-        'deepsign' => ['dokument_id'],
+        'deepsign' => ['document_id'],
     ],
 
     // Body-Felder, die ein Objekt bezeichnen (auch in Listen von Objekten, eine Ebene tief)

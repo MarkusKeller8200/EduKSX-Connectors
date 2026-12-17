@@ -75,7 +75,7 @@ class AuthTest extends TestCase
         $this->get('/verbindungen')->assertOk();
         $this->get('/importe')->assertForbidden();
         $this->get('/benutzer')->assertForbidden();
-        $this->postJson('/apis/escola/aufruf', ['method' => 'GET', 'path' => '/status'])->assertForbidden();
+        $this->postJson('/apis/escola/aufruf', ['method' => 'GET', 'path' => '/api/v1/status'])->assertForbidden();
     }
 
     public function test_konten_brauchen_frische_bestaetigung(): void

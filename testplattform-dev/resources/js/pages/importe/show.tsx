@@ -214,7 +214,7 @@ export default function ImportShow({
                         title="3 · Prüfen"
                         description={
                             run.api === 'escola'
-                                ? 'Escola prüft Pflichtfelder und mögliche Duplikate (POST /import/pruefen, legt nichts an).'
+                                ? 'Escola prüft Pflichtfelder und mögliche Duplikate (POST /api/v1/import/validate, legt nichts an).'
                                 : 'Pflichtfelder, doppelte Fremdschlüssel und vorhandene Kontakte in CMI.'
                         }
                         action={
@@ -304,7 +304,7 @@ export default function ImportShow({
                                 ? run.method === 'api'
                                     ? 'Plant das Anlegen per API (Zeilen mit Fehler, vorhandene und mögliche Duplikate entfallen) und prüft den Klassenbeginn als Probelauf.'
                                     : 'Erzeugt den Text für den Escola-Import (Zeilen mit Fehler entfallen) und prüft den Klassenbeginn als Probelauf.'
-                                : 'POST /kontakte/sync als Probelauf: zeigt, was CMI anlegen bzw. ändern würde.'
+                                : 'POST /api/v1/contacts/sync als Probelauf: zeigt, was CMI anlegen bzw. ändern würde.'
                         }
                         action={
                             <Button

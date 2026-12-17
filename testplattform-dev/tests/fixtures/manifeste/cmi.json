@@ -9,7 +9,7 @@
             {
                 "id": "status",
                 "method": "GET",
-                "path": "/status",
+                "path": "/api/v1/status",
                 "label": "Status",
                 "status": "partial",
                 "group": "Status"
@@ -17,7 +17,7 @@
             {
                 "id": "kontakte",
                 "method": "GET",
-                "path": "/kontakte",
+                "path": "/api/v1/contacts",
                 "label": "Kontakte",
                 "status": "partial",
                 "group": "Kontakte",
@@ -30,7 +30,7 @@
             {
                 "id": "post-kontakte-sync",
                 "method": "POST",
-                "path": "/kontakte/sync",
+                "path": "/api/v1/contacts/sync",
                 "label": "Sync",
                 "status": "partial",
                 "group": "Kontakte",

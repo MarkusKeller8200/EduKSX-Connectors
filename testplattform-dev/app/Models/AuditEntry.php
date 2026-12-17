@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Protokoll der Aufrufe und Umschaltungen (#210): nie Parameterwerte, Inhalte oder Zugangsdaten; der Endpunkt steht
- * als Pfad-Vorlage (z. B. /schueler/{pid}).
+ * als Pfad-Vorlage (z. B. /api/v1/students/{pid}).
  *
  * @property int $id
  * @property string|null $user_id

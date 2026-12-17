@@ -127,7 +127,7 @@ class PluginRegistry
     }
 
     /**
-     * Werte der Pfad-Parameter, z. B. /schueler/{pid} + /schueler/650 → ['pid' => '650'].
+     * Werte der Pfad-Parameter, z. B. /api/v1/students/{pid} + /api/v1/students/650 → ['pid' => '650'].
      *
      * @return array<string, string>
      */

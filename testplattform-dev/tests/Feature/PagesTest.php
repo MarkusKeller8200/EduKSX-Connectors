@@ -36,7 +36,7 @@ class PagesTest extends TestCase
     public function test_testfall_speichern_und_testlauf(): void
     {
         $this->signIn('editor');
-        $this->post('/testfaelle', ['name' => 'Status', 'api' => 'escola', 'method' => 'GET', 'path' => '/status', 'expect_status' => 200])->assertSessionHasNoErrors();
+        $this->post('/testfaelle', ['name' => 'Status', 'api' => 'escola', 'method' => 'GET', 'path' => '/api/v1/status', 'expect_status' => 200])->assertSessionHasNoErrors();
         $this->post('/testfaelle', ['name' => 'Fehlt', 'api' => 'escola', 'method' => 'GET', 'path' => '/gibtsnicht', 'expect_status' => 200]);
         $this->post('/testlaeufe/escola')->assertRedirect();
         $lauf = TestRun::query()->firstOrFail();

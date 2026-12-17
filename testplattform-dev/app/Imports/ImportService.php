@@ -17,10 +17,10 @@ use Illuminate\Validation\ValidationException;
  * laufen über CallService (Schreibschutz, Protokoll). Live geschrieben wird nur mit Freigabe und im Import-Modus.
  *
  * Escola, zwei Wege (E4, Entscheid 11.12.2026): «text» – den Massenimport macht Escola selbst (Text einfügen, WF-11);
- * «api» – der Assistent legt jede Schüler:in mit POST /schueler an und verknüpft die Eltern-Zeilen darunter mit
- * POST /schueler/{id}/bezugspersonen. Beide prüfen vorher mit POST /import/pruefen und setzen danach den Klassenbeginn
- * (POST /klassen/{id}/klassenbeginn), Kontrolle mit GET /schueler?klasse_id=.
- * CMI: POST /kontakte/sync, Kontrolle mit GET /kontakte?fremdkey=.
+ * «api» – der Assistent legt jede Schüler:in mit POST /api/v1/students an und verknüpft die Eltern-Zeilen darunter mit
+ * POST /api/v1/students/{id}/guardians. Beide prüfen vorher mit POST /api/v1/import/validate und setzen danach den Klassenbeginn
+ * (POST /api/v1/classes/{id}/class-start), Kontrolle mit GET /api/v1/students?klasse_id=.
+ * CMI: POST /api/v1/contacts/sync, Kontrolle mit GET /api/v1/contacts?fremdkey=.
  */
 class ImportService
 {
@@ -118,7 +118,7 @@ class ImportService
                 'art' => in_array(strtolower($r['art'] ?? ''), ['eltern', 'elternteil', 'bezugsperson'], true) ? 'eltern' : 'schueler',
                 'schulhaus' => ($r['schulhaus'] ?? '') !== '' ? $r['schulhaus'] : null,
             ], fn ($v) => $v !== null), $records);
-            $antwort = $this->expectOk($this->calls->call($user, 'escola', 'POST', '/import/pruefen', ['format' => 'json'], (string) json_encode(['personen' => $personen], JSON_UNESCAPED_UNICODE))['result'], 'Prüfung in Escola');
+            $antwort = $this->expectOk($this->calls->call($user, 'escola', 'POST', '/api/v1/import/validate', ['format' => 'json'], (string) json_encode(['personen' => $personen], JSON_UNESCAPED_UNICODE))['result'], 'Prüfung in Escola');
             $liste = is_array($antwort) ? (array_is_list($antwort) ? $antwort : (array) ($antwort['zeilen'] ?? $antwort['ergebnis'] ?? [])) : [];
             foreach ($records as $i => $r) {
                 $e = is_array($liste[$i] ?? null) ? $liste[$i] : [];
@@ -148,7 +148,7 @@ class ImportService
                 $gesehen[$key] = $i + 2;
                 $status = $fehler !== [] ? 'fehler' : 'neu';
                 if ($fehler === [] && $i < 200) {
-                    $treffer = $this->calls->call($user, 'cmi', 'GET', '/kontakte', ['fremdkey' => $key, 'format' => 'json'])['result'];
+                    $treffer = $this->calls->call($user, 'cmi', 'GET', '/api/v1/contacts', ['fremdkey' => $key, 'format' => 'json'])['result'];
                     $daten = $treffer->ok() ? $treffer->decoded() : null;
                     if (is_array($daten) && array_is_list($daten) && $daten !== [] && ! ($daten[0]['simulation'] ?? false)) {
                         $status = 'vorhanden';
@@ -182,10 +182,10 @@ class ImportService
                 unset($bericht['plan']);
             }
             if ($run->target_ref !== null && $run->target_ref !== '') {
-                $bericht['probelauf'] = $this->expectOk($this->calls->call($user, 'escola', 'POST', '/klassen/'.rawurlencode($run->target_ref).'/klassenbeginn', ['probelauf' => 'true'], '{"ab":"eintritt"}')['result'], 'Probelauf Klassenbeginn');
+                $bericht['probelauf'] = $this->expectOk($this->calls->call($user, 'escola', 'POST', '/api/v1/classes/'.rawurlencode($run->target_ref).'/class-start', ['probelauf' => 'true'], '{"ab":"eintritt"}')['result'], 'Probelauf Klassenbeginn');
             }
         } else {
-            $bericht['probelauf'] = $this->expectOk($this->calls->call($user, 'cmi', 'POST', '/kontakte/sync', ['probelauf' => 'true'], $this->cmiBody($run))['result'], 'Probelauf Kontakte-Sync');
+            $bericht['probelauf'] = $this->expectOk($this->calls->call($user, 'cmi', 'POST', '/api/v1/contacts/sync', ['probelauf' => 'true'], $this->cmiBody($run))['result'], 'Probelauf Kontakte-Sync');
         }
         $run->forceFill(['report' => $bericht, 'step' => 4])->save();
         $this->audit($run, $user, 'Probelauf');
@@ -230,14 +230,14 @@ class ImportService
                 $bericht['angelegt'] = $this->executeViaApi($run, $user);
             }
             if ($run->target_ref !== null && $run->target_ref !== '') {
-                $pfad = '/klassen/'.rawurlencode($run->target_ref).'/klassenbeginn';
+                $pfad = '/api/v1/classes/'.rawurlencode($run->target_ref).'/class-start';
                 $this->expectOk($this->calls->call($user, 'escola', 'POST', $pfad, ['probelauf' => 'true'], '{"ab":"eintritt"}')['result'], 'Probelauf Klassenbeginn');
                 $bericht['ausgefuehrt'] = $this->expectOk($this->calls->call($user, 'escola', 'POST', $pfad, [], '{"ab":"eintritt"}', true)['result'], 'Klassenbeginn setzen');
             }
         } else {
             $body = $this->cmiBody($run);
-            $this->expectOk($this->calls->call($user, 'cmi', 'POST', '/kontakte/sync', ['probelauf' => 'true'], $body)['result'], 'Probelauf Kontakte-Sync');
-            $bericht['ausgefuehrt'] = $this->expectOk($this->calls->call($user, 'cmi', 'POST', '/kontakte/sync', [], $body, true)['result'], 'Kontakte-Sync');
+            $this->expectOk($this->calls->call($user, 'cmi', 'POST', '/api/v1/contacts/sync', ['probelauf' => 'true'], $body)['result'], 'Probelauf Kontakte-Sync');
+            $bericht['ausgefuehrt'] = $this->expectOk($this->calls->call($user, 'cmi', 'POST', '/api/v1/contacts/sync', [], $body, true)['result'], 'Kontakte-Sync');
         }
         $run->forceFill(['report' => $bericht, 'executed_at' => now(), 'status' => 'ausgefuehrt'])->save();
         $this->audit($run, $user, 'ausgeführt');
@@ -256,7 +256,7 @@ class ImportService
             $soll = array_filter($records, fn ($r) => ! in_array(strtolower($r['art'] ?? ''), ['eltern', 'elternteil', 'bezugsperson'], true));
             $ist = [];
             if ($run->target_ref !== null && $run->target_ref !== '') {
-                $daten = $this->expectOk($this->calls->call($user, 'escola', 'GET', '/schueler', ['klasse_id' => (string) $run->target_ref, 'refresh' => 'true'])['result'], 'Kontrolle lesen');
+                $daten = $this->expectOk($this->calls->call($user, 'escola', 'GET', '/api/v1/students', ['klasse_id' => (string) $run->target_ref, 'refresh' => 'true'])['result'], 'Kontrolle lesen');
                 foreach (is_array($daten) && array_is_list($daten) ? $daten : [] as $s) {
                     if (is_array($s)) {
                         $ist[mb_strtolower(trim(($s['nachname'] ?? '').' '.($s['vorname'] ?? '')))] = true;
@@ -270,7 +270,7 @@ class ImportService
             $zaehler = ['Schüler:innen in der Datei' => count($soll), 'in der Klasse gefunden' => $gefunden, 'nicht gefunden' => count($fehlend)];
         } else {
             foreach (array_slice($records, 0, 200) as $r) {
-                $daten = $this->calls->call($user, 'cmi', 'GET', '/kontakte', ['fremdkey' => (string) ($r['fremdkey'] ?? ''), 'format' => 'json'])['result']->decoded();
+                $daten = $this->calls->call($user, 'cmi', 'GET', '/api/v1/contacts', ['fremdkey' => (string) ($r['fremdkey'] ?? ''), 'format' => 'json'])['result']->decoded();
                 is_array($daten) && $daten !== [] ? $gefunden++ : $fehlend[] = (string) ($r['fremdkey'] ?? '');
             }
             $zaehler = ['Kontakte in der Datei' => count($records), 'in CMI gefunden' => $gefunden, 'nicht gefunden' => count($fehlend)];
@@ -353,7 +353,7 @@ class ImportService
                 'geschlecht' => strtolower(substr(trim($d['geschlecht'] ?? ''), 0, 1)),
                 'schulhaus' => trim($d['schulhaus'] ?? ''), 'klasse_id' => $klasse,
             ], fn ($v) => $v !== null);
-            $res = $this->calls->call($user, 'escola', 'POST', '/schueler', [], (string) json_encode($body, JSON_UNESCAPED_UNICODE), true)['result'];
+            $res = $this->calls->call($user, 'escola', 'POST', '/api/v1/students', [], (string) json_encode($body, JSON_UNESCAPED_UNICODE), true)['result'];
             $antwort = $res->decoded();
             $id = is_array($antwort) ? ($antwort['id'] ?? null) : null;
             if ($res->status === 409) {
@@ -374,7 +374,7 @@ class ImportService
                     'geschlecht' => strtolower(substr(trim($ed['geschlecht'] ?? ''), 0, 1)),
                     'funktion' => trim($ed['funktion'] ?? '') !== '' ? trim($ed['funktion']) : null,
                 ], fn ($v) => $v !== null);
-                $r = $this->calls->call($user, 'escola', 'POST', '/schueler/'.rawurlencode((string) $id).'/bezugspersonen', [], (string) json_encode($eb, JSON_UNESCAPED_UNICODE), true)['result'];
+                $r = $this->calls->call($user, 'escola', 'POST', '/api/v1/students/'.rawurlencode((string) $id).'/guardians', [], (string) json_encode($eb, JSON_UNESCAPED_UNICODE), true)['result'];
                 if ($r->ok()) {
                     $aus['bezugspersonen']++;
                 } elseif ($r->status === 409) {
