@@ -32,6 +32,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   englisch, PHP-Client als eigenes Paket). Kein Code.
 
 ### Geändert
+- **`eduksx/core` kommt von Packagist (EduKSX-Core #166):** `testplattform-dev/composer.json` bezieht das Paket nicht mehr über eine Git-Quelle;
+  der Eintrag `repositories` entfällt, `composer.lock` ist nachgeführt. Version unverändert (0.8.0).
 - **Bruch – alle Pfade englisch unter `/api/v1/` (#250, Vertrag 2.0):** Alle 372 fachlichen Endpunkte der zehn APIs
   heissen englisch (kebab-case) und liegen unter `/api/v1/…` (z. B. `GET /klassen/{klasse_id}/absenzen` →
   `GET /api/v1/classes/{class_id}/absences`). Alte Pfade liefern `404`, es gibt keinen Alias und keine Weiterleitung.
