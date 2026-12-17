@@ -37,7 +37,7 @@ from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, P
     UploadFile
 from fastapi.responses import JSONResponse, Response
 
-from shared.vertrag import einrichten as vertrag_einrichten
+from shared.vertrag import aktuelle_id, einrichten as vertrag_einrichten
 from shared.zugang import FEHLERTEXT, schluessel_stimmt
 
 METHODEN = ("GET", "POST", "PUT", "PATCH", "DELETE")
@@ -162,7 +162,7 @@ class FremdClient:
         url = a.token_url if a.token_url.startswith("http") \
             else self.v.base_url.rstrip("/") + "/" + a.token_url.lstrip("/")
         r = self._http.post(url, data=daten, headers={"Accept": "application/json"})
-        self.log.info("Anmeldung → %s", r.status_code)
+        self.log.info("%s Anmeldung → %s", aktuelle_id(), r.status_code)
         try:
             token = r.json().get("access_token") if r.status_code == 200 else None
         except ValueError:
@@ -196,7 +196,7 @@ class FremdClient:
             self.zaehler.lesen += 1
         else:
             self.zaehler.schreiben += 1
-        self.log.info("%s %s → %s", methode, muster, r.status_code)  # nur Muster, keine eingesetzten Werte
+        self.log.info("%s %s %s → %s", aktuelle_id(), methode, muster, r.status_code)  # nur Muster, keine eingesetzten Werte
         if r.status_code == 401 and erneut and self.v.anmeldung.art in ("client_credentials", "passwort"):
             self.abmelden()
             return self.aufruf(methode, pfad, muster, host, query, json_body, dateien, daten, erneut=False)

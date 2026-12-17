@@ -26,7 +26,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 1. Konto auf `test.klara-epost.tech` registrieren und das Widget «eLetter: Versand» aktivieren.
 2. `.env.example` nach `.env` kopieren, `EPOST_BENUTZER`, `EPOST_PASSWORT`, `EPOST_MANDANT`, `EPOST_FIRMA` (oder
    `EPOST_API_SCHLUESSEL`) und `EPOST_API_KEY` setzen.
-3. `uvicorn epost_api.app:app --port 8088`, dann `GET /api/v1/status` und `GET /api/v1/letters/inbox/count`.
+3. `uvicorn epost_api.app:app --port 8088 --no-access-log`, dann `GET /api/v1/status` und `GET /api/v1/letters/inbox/count`.
 
 ## Endpunkte
 

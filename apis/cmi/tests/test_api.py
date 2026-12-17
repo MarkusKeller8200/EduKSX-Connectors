@@ -799,10 +799,11 @@ def test_zeugnisse_titel_ohne_schluessel_409(fake, api):
     assert r.status_code == 400 and "schon ein Dokument" in r.json()["detail"]["betroffene"][0]["fehler"]
 
 
-def test_texte_aus_cmi_bleiben_im_protokoll(caplog):
+def test_texte_aus_cmi_bleiben_im_protokoll(caplog, monkeypatch):
     """#264–#278: Die Antwort ist allgemein, der Text des Fremdsystems steht nur im Protokoll."""
     from cmi_api.client import CMIFehler, NichtGefunden
 
+    monkeypatch.setenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", "1")  # #259: Text nur mit Schalter
     with caplog.at_level("WARNING"):
         r = A._cmi_fehler(None, CMIFehler(500, "Muster intern"))
         s = A._schritt_fehler(NichtGefunden("Muster fehlt"), "beteiligung")

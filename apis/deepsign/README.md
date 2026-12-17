@@ -214,7 +214,7 @@ API-Key fehlt, 404 bei Deepsign nicht gefunden, 409 falscher Status bzw. Kontrol
 cd apis/deepsign
 pip install -r requirements.txt
 cp .env.example .env        # Werte eintragen, DEEPSIGN_SCHREIBEN=0 lassen
-uvicorn deepsign_api.app:app --port 8083
+uvicorn deepsign_api.app:app --port 8083 --no-access-log
 python3 -m pytest -q        # bzw. aus dem Repo: python3 pruefen.py deepsign
 ```
 

@@ -57,7 +57,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Sitzungen bei Escola | Arbeitsspeicher | bis 8 Stunden Leerlauf, endet mit dem Neustart | Im Test |
 | Status und Webhook-Ereignisse Deepsign | Arbeitsspeicher | höchstens 1000 Ereignisse, endet mit dem Neustart | Im Test |
 | Aufrufzähler unter `/api/v1/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
-| Protokolle des Servers; seit #264–#278 mit Warnmeldungen zu Fehlern der Fremdsysteme (Art der Ausnahme und bis 200 Zeichen Text, maskiert; Namen nicht ausgeschlossen) | Docker-Protokoll des Hosts | nicht festgelegt | Offen |
+| Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Docker-Protokoll des Hosts | 30 Tage (Entscheid 17.12.2026; Umsetzung am Server offen, rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
 | Testplattform DEV: Prüfspur, Testszenarien und Testläufe | eigene Datenbank der Testplattform | nicht festgelegt | Offen |
 | Testplattform DEV: Importe | eigene Datenbank, verschlüsselt | Zeilen bis nach der Kontrolle; der Bericht eines ausgeführten Imports bleibt | Im Test |
@@ -66,7 +66,7 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 
 | Punkt | Status |
 | --- | --- |
-| Frist und Rotation der Server-Protokolle festlegen | Offen |
+| Frist der Server-Protokolle: 30 Tage festgelegt (17.12.2026); Löschung am Server einrichten (Issue im Betriebs-Repository) und Frist mit der Schule bestätigen | In Arbeit |
 | Fristen für Prüfspur, Testszenarien und Testläufe der Testplattform DEV festlegen | Offen |
 | Testdaten: nur erfundene bzw. pseudonymisierte Daten; Wortlaut in `docs/konventionen.md` («Tests») damit abgleichen | Offen |
 
@@ -79,9 +79,9 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Zugangsdaten der Fremdsysteme | nur in `.env` auf dem Server (Rechte 600), nie im Repository; werden nicht gespeichert und nicht protokolliert | Im Test |
 | Schalter für heikle Bereiche | Schreiben, Löschen, Gesundheit, Zeugnisse, Dokumente, schützenswerte Felder, Personaldossier, Versand: Vorgabe aus | Im Test |
 | Abruflimit | 120 Anfragen je Minute (`CONNECTORS_LIMIT_PRO_MINUTE`) | Im Test |
-| Protokoll der Zugriffe | je Anfrage Kennung (`X-Request-Id`), Methode, Pfad ohne Abfrageteil und Status; Durchreiche-APIs nur mit Pfad-Muster | Im Test |
-| Warnmeldungen `connectors.anfrage` zu Fehlern der Fremdsysteme | Text maskiert (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen) und auf 200 Zeichen gekürzt; Personendaten nicht ausgeschlossen. Frist, Zugriff und weitere Maskierung festlegen (#259) | Offen |
-| Inhalt der Protokolle einheitlich: überall nur Pfad-Muster, keine Kennungen von Personen, kein zweites Zugriffsprotokoll | prüfen und angleichen (#259) | Offen |
+| Protokoll der Zugriffe | je Anfrage Kennung (`X-Request-Id`), Methode, Pfad-Muster der Route und Status; Aufrufe an Fremdsysteme ebenfalls nur mit Muster; Zugriff: Betrieb und Entwicklung (Entscheid 17.12.2026) | Im Test |
+| Warnmeldungen `connectors.anfrage` zu Fehlern der Fremdsysteme | Vorgabe ohne Text (nur Ort und Art der Ausnahme); maskierter Text (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen ersetzt, 200 Zeichen) nur mit `CONNECTORS_FEHLERTEXT_PROTOKOLL=1`, vorübergehend für die Fehlersuche (#259) | Im Test |
+| Inhalt der Protokolle einheitlich: überall nur Pfad-Muster, keine Kennungen von Personen, kein zweites Zugriffsprotokoll (uvicorn mit `--no-access-log`) | umgesetzt für Server, `shared/`, Escola und Deepsign (#259) | Im Test |
 | Testplattform DEV | Anmeldung mit zweitem Faktor; Prüfspur mit Person, Pfad-Vorlage und Status, ohne Inhalte | Im Test |
 | Administratorzugänge zum Server und Notfallzugriff | festhalten, wer Zugriff hat | Offen |
 

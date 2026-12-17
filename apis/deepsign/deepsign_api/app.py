@@ -354,7 +354,7 @@ def dokument_anlegen(datei: UploadFile = File(..., description="PDF, höchstens 
         schritte.append(_schritt("kontrolle", ok, status=z["status"]))
     antwort.update(status=_status_cache[dok_id][1]["status"], schritte=schritte,
                    vollstaendig=all(s["ok"] for s in schritte))
-    log.info("Dokument %s angelegt (%d Unterzeichnende, gestartet: %s)", dok_id, len(ergebnis), a.starten)
+    log.info("Dokument angelegt (%d Unterzeichnende, gestartet: %s)", len(ergebnis), a.starten)  # ohne Kennung (#259)
     return JSONResponse(antwort, status_code=201 if antwort["vollstaendig"] else 409)
 
 

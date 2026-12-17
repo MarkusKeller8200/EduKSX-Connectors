@@ -5,6 +5,20 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 (9) – Protokolle einheitlich (#259)
+
+- Entscheide der projektverantwortlichen Person (17.12.2026): Fehlertext nur mit Schalter; Aufbewahrung der
+  Server-Protokolle 30 Tage; Zugriff Betrieb und Entwicklung. Status: 🟢 Erledigt.
+- Umsetzung: `shared/vertrag.py` (`muster`, `ohne_werte`, `einzelheiten`, Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL`),
+  `shared/fremd_api.py`, Escola `auth.py`/`app.py`, Deepsign `client.py`/`app.py`, uvicorn ohne Zugriffsprotokoll.
+  Regel in `docs/konventionen.md`. Status: Im Test.
+- Ersetzt im Nachtrag (8) die Punkte «Maskierung … Im Test» und «Protokoll kann Personendaten enthalten»: Das gilt nur
+  noch bei gesetztem Schalter. Status: Im Test.
+- Löschung nach 30 Tagen am Server einrichten (Issue im Betriebs-Repository) und Frist mit der Schule bestätigen.
+  Status: Offen.
+- CMI, SLplaner und die Testplattform DEV (Laravel) sind auf eigene Protokollzeilen nicht eigens geprüft worden; die
+  Python-APIs haben laut Erhebung keine weiteren Zeilen. Status: Offen (Testplattform DEV).
+
 ## Nachtrag 2026-12-17 (8) – Fehlertexte des Fremdsystems (#264–#278)
 
 - Entscheid der projektverantwortlichen Person (17.12.2026): Eigene Eingabemeldungen (400, 404) bleiben lesbar; Texte

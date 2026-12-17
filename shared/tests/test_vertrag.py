@@ -93,8 +93,14 @@ def test_eingebundene_api_uebernimmt_die_request_id_und_protokoll_ohne_schluesse
     assert r.status_code == 401 and r.json()["request_id"] == r.headers["x-request-id"]
     zeilen = [z.getMessage() for z in caplog.records]
     assert len(zeilen) == 1, "nur die äusserste Schicht protokolliert"
-    assert r.headers["x-request-id"] in zeilen[0] and "/probe/dinge/1" in zeilen[0] and "401" in zeilen[0]
+    # #259: Pfad-Muster der Route samt Einbindepfad, nie der eingesetzte Wert oder der Abfrageteil
+    assert zeilen[0] == f"{r.headers['x-request-id']} GET /probe/dinge/{{nr}} 401"
     assert "geheim" not in zeilen[0]
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="connectors.anfrage"):
+        client.get("/probe/gibt-es-nicht/4711")
+        client.get("/probe/up")
+    assert [z.getMessage().split(" ", 1)[1] for z in caplog.records] == [f"GET {vertrag.OHNE_ROUTE} 404", "GET /probe/up 200"]
     assert client.get("/probe/health").json()["name"] == "probe"
     assert client.get("/probe/up").json() == {"status": "ok"}
     assert client.get("/up").json() == {"status": "ok"}
@@ -210,8 +216,28 @@ def test_allgemeine_meldung_nach_aussen_einzelheiten_nur_im_protokoll(caplog) ->
     assert r.json()["detail"].startswith(vertrag.ALLGEMEIN[409])
     assert r.json()["request_id"] == "abcdef123456"
     zeile = next(m for m in caplog.messages if "Fehler 409" in m)
-    assert zeile.startswith("abcdef123456 Fehler 409 transfer RuntimeError: Transfer fehlgeschlagen: Muster Beispiel, intern-7")
+    assert zeile == "abcdef123456 Fehler 409 transfer RuntimeError"  # #259: Vorgabe ohne Text
     assert vertrag.allgemein(418, "x").startswith(vertrag.ALLGEMEIN[500])
+
+
+def test_fehlertext_nur_mit_schalter(monkeypatch, caplog) -> None:
+    """#259: Der maskierte Text steht nur mit ``CONNECTORS_FEHLERTEXT_PROTOKOLL=1`` im Protokoll."""
+    fehler = RuntimeError("HTTP 500: Muster Beispiel 4711123")
+    with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
+        monkeypatch.delenv(vertrag.SCHALTER_FEHLERTEXT, raising=False)
+        vertrag.allgemein(502, fehler, "probe")
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, "1")
+        vertrag.allgemein(502, fehler, "probe")
+    aus, an = caplog.messages[-2:]
+    assert aus.endswith("Fehler 502 probe RuntimeError") and "Muster" not in aus
+    assert an.endswith("RuntimeError: HTTP 500: Muster Beispiel ‹zahl›")
+
+
+def test_pfad_an_das_fremdsystem_als_muster() -> None:
+    assert vertrag.ohne_werte("documents/0f8fad5b-d9cb-469f-a165-70867728950e/signees/42?x=1") == \
+        "documents/{id}/signees/{id}"
+    assert vertrag.ohne_werte("users/AbCdEf0123456789xyz/status") == "users/{id}/status"
+    assert vertrag.ohne_werte("api/v1/documents") == "api/v1/documents"
 
 
 def test_protokolltext_ist_maskiert_und_gekuerzt() -> None:

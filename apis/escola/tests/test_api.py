@@ -175,3 +175,20 @@ def test_session_abgelaufen():
     assert r.status_code == 503 and r.json()["fehler"] == "escola_session_abgelaufen"
     with pytest.raises(SessionAbgelaufen):
         c.status()
+
+
+def test_anmeldeprotokoll_ohne_adressen_und_meldungen(caplog, monkeypatch):
+    """#259: Login-Schritte stehen nur mit Methode und Status im Protokoll; die Meldung von Escola nur mit Schalter."""
+    from escola_api import auth as A
+    req = httpx.Request("POST", "https://schule.test/login.php?u=max.muster", headers={"cookie": "sid=geheim"})
+    r = httpx.Response(401, json={"errorMessage": "Benutzer max.muster gesperrt"}, request=req,
+                       headers={"location": "https://schule.test/weiter?token=abc"})
+    monkeypatch.delenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", raising=False)
+    with caplog.at_level("INFO", logger="escola_api.auth"):
+        A._log("login.php", r)
+    assert caplog.messages[-1] == "login.php: POST -> HTTP 401"
+    monkeypatch.setenv("CONNECTORS_FEHLERTEXT_PROTOKOLL", "1")
+    with caplog.at_level("INFO", logger="escola_api.auth"):
+        A._log("login.php", r)
+    letzte = caplog.messages[-1]
+    assert "gesperrt" in letzte and "schule.test" not in letzte and "geheim" not in letzte and "token" not in letzte

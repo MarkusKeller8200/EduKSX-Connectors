@@ -24,7 +24,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
    APPROVALS_READ; zum Schreiben die passenden `…_WRITE`.
 2. `.env.example` nach `.env` kopieren und `CLICKTIME_KUNDE`, `CLICKTIME_CLIENT_ID`, `CLICKTIME_CLIENT_SECRET`,
    `CLICKTIME_API_KEY` setzen (auf dem Connector-Server in `connectors.env`).
-3. `uvicorn clicktime_api.app:app --port 8084`, dann `GET /api/v1/status` → `konfiguriert: true`.
+3. `uvicorn clicktime_api.app:app --port 8084 --no-access-log`, dann `GET /api/v1/status` → `konfiguriert: true`.
 
 ## Endpunkte
 

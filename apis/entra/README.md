@@ -23,7 +23,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
    User.Read.All, GroupMember.Read.All; zum Hinzufügen GroupMember.ReadWrite.All.
 2. `.env.example` nach `.env` kopieren, `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_API_KEY`
    setzen (auf dem Connector-Server in `connectors.env`).
-3. `uvicorn entra_api.app:app --port 8085`, dann `GET /api/v1/status` → `konfiguriert: true`.
+3. `uvicorn entra_api.app:app --port 8085 --no-access-log`, dann `GET /api/v1/status` → `konfiguriert: true`.
 
 ## Endpunkte
 

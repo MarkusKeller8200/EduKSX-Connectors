@@ -6,6 +6,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Geändert
+- **Protokolle einheitlich nach der Regel «nur Pfad-Muster» (#259):** Das Zugriffsprotokoll (`connectors.anfrage`)
+  schreibt das Muster der Route (`/escola/api/v1/persons/{pid}`) statt des konkreten Pfads; ohne getroffene Route
+  steht `(keine Route)`. Fehler der Fremdsysteme stehen nur noch mit Ort und Art der Ausnahme da; der maskierte Text
+  kommt nur mit dem neuen Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` dazu (Fehlersuche, vorübergehend). Die
+  Escola-Anmeldung protokolliert keinen Benutzernamen, keine Adressen, Cookies und Meldungen mehr, Deepsign keine
+  Dokument-Kennungen; Aufrufe an Fremdsysteme tragen die `request_id`. uvicorn läuft ohne eigenes Zugriffsprotokoll
+  (`--no-access-log` in beiden Dockerfiles und den Startskripten). **Übernahme nötig:** Wer das Protokoll auswertet,
+  findet dort Muster statt Pfaden; eigene Startbefehle um `--no-access-log` ergänzen. Aufbewahrung der
+  Server-Protokolle: 30 Tage, Zugriff Betrieb und Entwicklung (`docs/DATENSCHUTZ.md`).
+
 ### Sicherheit
 - **Fehlertexte des Fremdsystems bleiben im Protokoll (#264–#278):** Escola- und CMI-API geben bei Antworten des
   Fremdsystems (409, 502, Schrittlisten der Abläufe) und bei unerwarteten Fehlern nur noch eine allgemeine Meldung

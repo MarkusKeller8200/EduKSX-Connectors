@@ -11,7 +11,7 @@ Umgebungsvariablen (<PRÄFIX>API_KEY, <PRÄFIX>SCHREIBEN …), nie aus dem Repos
 Eine API ohne <PRÄFIX>API_KEY wird nicht eingebunden (404 unter ihrem Pfad, /health nennt sie unter
 ``ohne_schluessel``). Nur für lokale Versuche abschaltbar mit CONNECTORS_KEY_PFLICHT=0 (#239).
 
-    uvicorn connectors_server:app --host 0.0.0.0 --port 8080 --workers 1
+    uvicorn connectors_server:app --host 0.0.0.0 --port 8080 --workers 1 --no-access-log
 """
 from __future__ import annotations
 

@@ -271,8 +271,9 @@ wie 1Password füllen sie aus (im Eintrag die URL `http://127.0.0.1:8080` ergän
 `redirectUrl` (`admin.php?page_request=5&fromLogin=1`). Vor dem Code weder `admin.php` noch
 `…/two-factor/login-infos` aufrufen – beides beendet die halbe Anmeldung.
 
-**Protokoll:** Jeder Login-Schritt erscheint im Startfenster (Status, Cookie-Namen, Escola-Meldung) –
-Passwort und Code nie, nur ihre Länge. Abgelehnte API-Keys werden mit Grund protokolliert.
+**Protokoll:** Jeder Login-Schritt erscheint im Startfenster mit Methode und Status – nie Benutzername, Passwort,
+Code, Adressen oder Cookies (#259). Die Meldung von Escola kommt maskiert dazu, wenn `CONNECTORS_FEHLERTEXT_PROTOKOLL=1`
+gesetzt ist (nur für die Fehlersuche). Abgelehnte API-Keys werden mit Grund protokolliert.
 
 ### Endpunkte
 
@@ -836,7 +837,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 cp .env.example .env    # Werte eintragen
 set -a && source .env && set +a                         # Windows: Variablen manuell setzen
-uvicorn escola_api.app:app --host 127.0.0.1 --port 8080
+uvicorn escola_api.app:app --host 127.0.0.1 --port 8080 --no-access-log
 ```
 
 Dann `http://127.0.0.1:8080/login` öffnen oder direkt `/docs` (interaktive Doku).
