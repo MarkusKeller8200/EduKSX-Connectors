@@ -141,7 +141,7 @@ class WriteGuardTest extends TestCase
         config(['testplattform.targets.escola.sim_url' => 'https://escola-sim.test.example']);
         Http::fake([
             'escola-sim.test.example/plugin.json' => Http::response([], 404),
-            'escola-sim.test.example/auth/login' => Http::response(['status' => 'angemeldet', 'session' => 'geheimer-sitzungsschluessel']),
+            'escola-sim.test.example/api/v1/auth/login' => Http::response(['status' => 'angemeldet', 'session' => 'geheimer-sitzungsschluessel']),
             'escola-sim.test.example/*' => Http::response(['ok' => true]),
         ]);
         $r = $this->aufruf('POST', '/api/v1/auth/login', ['body' => '{"benutzername":"x","passwort":"y"}']);

@@ -26,11 +26,11 @@ class PagesTest extends TestCase
         $this->signIn('editor');
         $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('uebersicht')
-            ->where('platform.apis.0.name', 'cmi')
-            ->where('platform.apis.0.mode', 'simulation')
-            ->where('platform.apis.2.name', 'escola')
-            ->has('platform.apis.2.groups', 6)
-            ->where('platform.apis.2.needsSession', true));
+            ->where('platform.apis.1.name', 'cmi')
+            ->where('platform.apis.1.mode', 'simulation')
+            ->where('platform.apis.5.name', 'escola')
+            ->has('platform.apis.5.groups', 6)
+            ->where('platform.apis.5.needsSession', true));
     }
 
     public function test_testfall_speichern_und_testlauf(): void
