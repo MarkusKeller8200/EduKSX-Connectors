@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- **Testplattform DEV protokolliert nach derselben Regel (#288):** Zeilen zu Ausnahmen tragen nur Art und Stelle im
+  Code, nicht mehr den Text der Ausnahme und nicht die Benutzer-ID (`App\Logging\LogRule`); der Text bleibt nur mit
+  `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` stehen. Der Kanal `stderr` des Containers nutzt neu Format und Maskierung aus
+  `eduksx/core`, der Webserver im Image schreibt kein Zugriffsprotokoll mehr, der Dateikanal `daily` behält 30 Tage.
 - **Protokolle einheitlich nach der Regel «nur Pfad-Muster» (#259):** Das Zugriffsprotokoll (`connectors.anfrage`)
   schreibt das Muster der Route (`/escola/api/v1/persons/{pid}`) statt des konkreten Pfads; ohne getroffene Route
   steht `(keine Route)`. Fehler der Fremdsysteme stehen nur noch mit Ort und Art der Ausnahme da; der maskierte Text

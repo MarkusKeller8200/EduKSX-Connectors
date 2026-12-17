@@ -5,6 +5,17 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-18 (10) – Protokolle der Testplattform DEV (#288)
+
+- `testplattform-dev/app/Logging/LogRule.php` als «tap» auf allen Kanälen (`config/logging.php`), Schalter
+  `logging.fehlertext` (`CONNECTORS_FEHLERTEXT_PROTOKOLL`), Kanal `stderr` mit `UseEduksxFormat`, `daily` 30 Tage,
+  Apache ohne Zugriffsprotokoll (`Dockerfile`). Test `tests/Feature/LogRuleTest.php`. Status: Im Test.
+- Das Image wurde in der Sitzung nicht gebaut (kein Docker): Nach dem nächsten Ausrollen am Server prüfen, dass keine
+  Zugriffszeilen mehr erscheinen und die Zeilen als JSON kommen. Status: Offen.
+- `request_id` in den Zeilen der Testplattform, Feld `endpoint` und Frist der Prüfspur. Status: Offen.
+- Befristung des Schalters und Rollen für den Zugriff auf Protokolle: Entscheid der projektverantwortlichen Person
+  ausstehend. Status: Offen.
+
 ## Nachtrag 2026-12-17 (9) – Protokolle einheitlich (#259)
 
 - Entscheide der projektverantwortlichen Person (17.12.2026): Fehlertext nur mit Schalter; Aufbewahrung der

@@ -40,6 +40,9 @@ RUN apt-get update \
     && docker-php-ext-install zip \
     && a2enmod rewrite headers \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
+    # kein Zugriffsprotokoll des Webservers: es trüge Pfad samt Abfrageteil und Absenderadresse (#288)
+    && sed -ri '/^\s*CustomLog\s/d' /etc/apache2/sites-available/000-default.conf \
+    && (a2disconf -q other-vhosts-access-log || true) \
     && printf '%s\n' 'ServerName localhost' 'ServerTokens Prod' 'ServerSignature Off' \
         '<Directory /var/www/html/public>' '    AllowOverride All' '</Directory>' \
         > /etc/apache2/conf-enabled/zz-testplattform.conf \
