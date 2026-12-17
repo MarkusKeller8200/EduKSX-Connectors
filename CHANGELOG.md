@@ -6,6 +6,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- **Gemeinsamer Vertrag für alle APIs und den Server (#247):** `shared/vertrag.py` liefert `X-Request-Id` in jeder
+  Antwort und im Protokoll, Fehler als `application/problem+json` mit `request_id` (bisherige Felder wie `detail`
+  bleiben) sowie `GET /up` und `GET /health` ohne Schlüssel. Abwärtskompatibel; beschrieben in `docs/konventionen.md`.
+
 ### Doku
 - Plan «Vertrag der Connectors nach Plattform-Standard» (#242): `docs/PLAN-VERTRAG-2026-12.md` mit Abgleich gegen den
   API-Standard, Vorschlag je Regel (angleichen oder Ausnahme), Reihenfolge und den fünf Entscheiden von Markus vom 17.12.2026 (unter anderem: eigener Vertrag, Pfade künftig

@@ -5,6 +5,13 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 (3) – Gemeinsamer Vertrag (#247)
+
+- `shared/vertrag.py` liegt als ASGI-Schicht um jede App (`einrichten(app, name, version)`): `X-Request-Id`, Fehler als
+  `application/problem+json`, `/up` und `/health` ohne Schlüssel. Neue APIs rufen `einrichten` nach dem Anlegen der App
+  auf (siehe `apis/_vorlage`). `/up` und `/health` stehen nicht in `/plugin.json`, weil sie vor der App beantwortet werden.
+- Als Nächstes: Schlüsselwechsel mit zwei Schlüsseln, `Authorization: Bearer`, Abruflimit (#248).
+
 ## Nachtrag 2026-12-17 (2) – Plan zum Vertrag (#242)
 
 - Markus: hohe Priorität, die Module brauchen die Connectors bald.

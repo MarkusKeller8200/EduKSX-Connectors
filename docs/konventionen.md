@@ -37,6 +37,18 @@ CONNECT und weitere Module alle Schnittstellen gleich ansprechen können.
 | 422 | einzelne Felder ungültig (Liste) |
 | 501 | vorbereitet, noch nicht aktiviert |
 
+Fehler kommen als `application/problem+json` (RFC 9457, `shared/vertrag.py`, #247) mit `type`, `title`, `status`
+und `request_id`. Die bisherigen Felder bleiben, insbesondere `detail` (Text, bei 422 die Liste der Felder).
+
+## Nachverfolgung und Zustand (alle APIs und der Server)
+
+- Jede Antwort trägt `X-Request-Id`. Ein mitgeschickter Wert wird übernommen (8–64 Zeichen aus Buchstaben, Ziffern,
+  `.`, `_`, `-`), sonst entsteht ein neuer. Derselbe Wert steht im Protokoll (Logger `connectors.anfrage`: Methode,
+  Pfad ohne Abfrageteil, Status) und in jedem Fehler als `request_id`.
+- `GET /up`: lebt der Prozess? Ohne Schlüssel, ohne Zugriff auf das Fremdsystem: `{"status": "ok"}`.
+- `GET /health`: Zustand ohne Zugangsdaten und ohne Schlüssel: `{"status": "ok", "name": …, "version": …}`. Der
+  Server führt unter `/health` zusätzlich die eingebundenen APIs. Einzelheiten bleiben hinter dem Schlüssel (`/status`).
+
 ## Dokumentation je API
 - `README.md`: Endpunkt-Übersicht (Tabelle mit Zugriff 🔓/🔑/✏️/⏳), Beispiele, Besonderheiten des Fremdsystems,
   Tabelle „Verwendete Aufrufe des Fremdsystems“.

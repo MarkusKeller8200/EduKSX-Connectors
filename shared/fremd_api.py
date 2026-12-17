@@ -37,6 +37,7 @@ from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, P
     UploadFile
 from fastapi.responses import JSONResponse, Response
 
+from shared.vertrag import einrichten as vertrag_einrichten
 from shared.zugang import FEHLERTEXT, schluessel_stimmt
 
 METHODEN = ("GET", "POST", "PUT", "PATCH", "DELETE")
@@ -474,4 +475,5 @@ def app_bauen(fa: FremdApi, endpunkte: list[dict], titel: str, version: str, bes
     async def _fremdfehler(_: Request, f: FremdFehler):
         return JSONResponse({"detail": str(f)}, status_code=f.status)
 
+    vertrag_einrichten(app, fa.praefix.rstrip("_").lower(), version)
     return app

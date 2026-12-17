@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-17 (3): Gemeinsamer Vertrag `shared/vertrag.py` (#247, im PR): `X-Request-Id`, Fehler als
+> `application/problem+json`, `/up` und `/health` für alle APIs und den Server.
+>
 > Stand 2026-12-17 (2): Plan zum Vertrag nach Plattform-Standard (#242, `docs/PLAN-VERTRAG-2026-12.md`, im PR). Die fünf
 > Entscheide von Markus liegen vor (Abschnitt 6), es folgt die Umsetzung in Schritten; Meilenstein «Vertrag nach Plattform-Standard» (#242–#245).
 >

@@ -32,6 +32,10 @@ import sys as _sys_zugang  # noqa: E402
 if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
     _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
 try:
+    from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
+except ImportError:  # pragma: no cover – nur im Einzel-Image ohne shared/
+    vertrag_einrichten = None
+try:
     from shared.zugang import schluessel_stimmt  # noqa: E402
 except ImportError:  # pragma: no cover – nur im Einzel-Image
     import hmac as _hmac
@@ -1271,6 +1275,9 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     from .themen import anwenden as _themen_anwenden
     _themen_anwenden(app)
     _plugin_json_einbinden(app)
+    # Gemeinsamer Vertrag (#247): X-Request-Id, Fehler als problem+json, /up und /health ohne Schlüssel
+    if vertrag_einrichten is not None:
+        vertrag_einrichten(app, "escola", API_VERSION)
     return app
 
 
