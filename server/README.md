@@ -18,6 +18,20 @@ Protokoll beim Start ebenfalls. Vor einem Update prüfen, dass alle zehn Schlüs
 fehlende; denselben Wert als `<NAME>_LIVE_API_KEY` in `testplattform.env`). `CONNECTORS_KEY_PFLICHT=0` schaltet die
 Pflicht ab und ist nur für lokale Versuche gedacht.
 
+**Schlüsselwechsel ohne Unterbruch (#248):**
+
+1. Neuen Schlüssel erzeugen (`openssl rand -base64 24`).
+2. In `connectors.env` den bisherigen Wert nach `<NAME>_API_KEY_VORHER` verschieben, den neuen in `<NAME>_API_KEY`
+   setzen, Server neu starten. Ab jetzt gelten beide.
+3. Den neuen Schlüssel bei allen Abnehmern eintragen (Testplattform: `<NAME>_LIVE_API_KEY`).
+4. Im Protokoll prüfen, dass die Meldung «Vorgänger-Schlüssel von <name> verwendet» nicht mehr erscheint.
+5. `<NAME>_API_KEY_VORHER` entfernen, Server neu starten. Der alte Schlüssel liefert danach 401.
+
+Abnehmer dürfen den Schlüssel als `X-API-Key` oder als `Authorization: Bearer <Schlüssel>` senden.
+
+**Abruflimit (#248):** `CONNECTORS_LIMIT_PRO_MINUTE` (Vorgabe 120, `0` = aus) gilt je API für den gültigen
+Schlüssel, sonst je Absender. Darüber antwortet der Server mit 429 und `Retry-After`. Der Zähler lebt im Prozess.
+
 ## Dateien
 
 | Datei | Zweck |

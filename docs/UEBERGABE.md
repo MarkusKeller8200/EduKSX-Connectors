@@ -5,6 +5,14 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 (4) – Schlüsselwechsel, Bearer, Abruflimit (#248)
+
+- Alles in `shared/vertrag.py`: Die Schicht übersetzt `Authorization: Bearer` und den Vorgänger-Schlüssel
+  (`<NAME>_API_KEY_VORHER`) in `X-API-Key` mit dem aktuellen Schlüssel; geprüft wird weiter in der API selbst.
+- Abruflimit nur am Connector-Server (`CONNECTORS_LIMIT_PRO_MINUTE`), Zähler im Prozess. Auf dem Server nach dem
+  Update `connectors.env` um die Zeile ergänzen, wenn ein anderer Wert als 120 gelten soll.
+- Als Nächstes laut Plan: Schema in Architektur #188, dann Vergleich in der CI (#249) und englische Pfade (#250).
+
 ## Nachtrag 2026-12-17 (3) – Gemeinsamer Vertrag (#247)
 
 - `shared/vertrag.py` liegt als ASGI-Schicht um jede App (`einrichten(app, name, version)`): `X-Request-Id`, Fehler als

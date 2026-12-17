@@ -45,6 +45,10 @@ und `request_id`. Die bisherigen Felder bleiben, insbesondere `detail` (Text, be
 - Jede Antwort trägt `X-Request-Id`. Ein mitgeschickter Wert wird übernommen (8–64 Zeichen aus Buchstaben, Ziffern,
   `.`, `_`, `-`), sonst entsteht ein neuer. Derselbe Wert steht im Protokoll (Logger `connectors.anfrage`: Methode,
   Pfad ohne Abfrageteil, Status) und in jedem Fehler als `request_id`.
+- Schlüssel: `X-API-Key` oder `Authorization: Bearer <Schlüssel>`. Für den Wechsel gelten `<SYSTEM>_API_KEY` und
+  `<SYSTEM>_API_KEY_VORHER` gleichzeitig (#248, Ablauf in `server/README.md`).
+- Abruflimit am Connector-Server je API für den gültigen Schlüssel, sonst je Absender (`CONNECTORS_LIMIT_PRO_MINUTE`, Vorgabe 120): darüber `429` mit
+  `Retry-After`.
 - `GET /up`: lebt der Prozess? Ohne Schlüssel, ohne Zugriff auf das Fremdsystem: `{"status": "ok"}`.
 - `GET /health`: Zustand ohne Zugangsdaten und ohne Schlüssel: `{"status": "ok", "name": …, "version": …}`. Der
   Server führt unter `/health` zusätzlich die eingebundenen APIs. Einzelheiten bleiben hinter dem Schlüssel (`/status`).
