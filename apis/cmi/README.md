@@ -195,7 +195,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env    # Mandant, Anmeldung und Einstellungen eintragen
 set -a; source .env; set +a
-uvicorn cmi_api.app:app --port 8082
+uvicorn cmi_api.app:app --port 8082 --no-access-log
 pytest -q
 ```
 

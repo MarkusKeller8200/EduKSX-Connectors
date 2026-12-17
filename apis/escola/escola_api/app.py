@@ -35,7 +35,7 @@ try:
     from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
 except ImportError:  # pragma: no cover – nur im Einzel-Image ohne shared/
     vertrag_einrichten = None
-from .meldung import allgemein as _allgemein  # noqa: E402
+from .meldung import allgemein as _allgemein, einzelheiten as _einzelheiten  # noqa: E402
 try:
     from shared.zugang import schluessel_stimmt  # noqa: E402
 except ImportError:  # pragma: no cover – nur im Einzel-Image
@@ -306,7 +306,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         if token and not behalten:
             sessions.entfernen(token)
         if isinstance(e, A.LoginFehler):  # eigener Text für die Person am Anmeldeformular
-            A.log.warning("Anmeldung fehlgeschlagen: %s: %s", type(e).__name__, e)
+            A.log.warning("Anmeldung fehlgeschlagen: %s%s", type(e).__name__, _einzelheiten(e))
             meldung = str(e)
         else:  # Netzwerkfehler tragen Adressen und Antworten des Fremdsystems: nur ins Protokoll
             meldung = _allgemein(401, e, "anmeldung")

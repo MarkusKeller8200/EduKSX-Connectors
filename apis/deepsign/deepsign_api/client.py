@@ -33,6 +33,13 @@ from typing import Any
 
 import httpx
 
+import sys as _sys
+from pathlib import Path as _Path
+
+if str(_Path(__file__).resolve().parents[3]) not in _sys.path:
+    _sys.path.append(str(_Path(__file__).resolve().parents[3]))
+from shared.vertrag import aktuelle_id, ohne_werte  # noqa: E402
+
 log = logging.getLogger("deepsign_api")
 # httpx/httpcore protokollieren sonst jede URL – auch die documentUrl mit ihrem Zugriffsschlüssel → nur Warnungen
 for _name in ("httpx", "httpcore"):
@@ -120,7 +127,7 @@ class DeepsignClient:
         r = self._frei.post(self.cfg.token_url, data={
             "grant_type": "password", "client_id": self.cfg.client_id, "client_secret": self.cfg.client_secret,
             "username": self.cfg.benutzer, "password": self.cfg.passwort})
-        log.info("Anmeldung DeepCloud → %s", r.status_code)
+        log.info("%s Anmeldung DeepCloud → %s", aktuelle_id(), r.status_code)
         if r.status_code != 200:
             raise AnmeldungFehlt(f"Anmeldung bei DeepCloud fehlgeschlagen ({r.status_code})")
         d = r.json()
@@ -134,7 +141,7 @@ class DeepsignClient:
     def _senden(self, methode: str, pfad: str, erneut: bool = True, **kw) -> httpx.Response:
         kw.setdefault("headers", {})["Authorization"] = f"Bearer {self._zugriffstoken()}"
         r = self._http.request(methode, pfad.lstrip("/"), **kw)
-        log.info("%s /%s → %s", methode, pfad.lstrip("/"), r.status_code)
+        log.info("%s %s /%s → %s", aktuelle_id(), methode, ohne_werte(pfad.lstrip("/")), r.status_code)
         if r.status_code == 401 and erneut:  # Token abgelaufen → einmal neu anmelden
             self.abmelden()
             return self._senden(methode, pfad, erneut=False, **kw)
@@ -164,7 +171,7 @@ class DeepsignClient:
         if not url:
             raise DeepsignFehler(502, "Deepsign liefert keine documentUrl")
         r = self._frei.get(url)  # ohne Authorization (laut Doku)
-        log.info("GET documentUrl → %s", r.status_code)
+        log.info("%s GET documentUrl → %s", aktuelle_id(), r.status_code)
         if r.status_code == 403:
             raise DeepsignFehler(409, "PDF-Link von Deepsign abgelaufen – erneut abrufen")
         if r.status_code != 200:

@@ -121,4 +121,5 @@ def test_arbeitsgruppen_ohne_kontext_klare_meldung(monkeypatch, caplog):
         r = api.get("/api/v1/students/652/working-groups")
     # #264–#278: Texte aus dem Fremdsystem stehen nur im Protokoll, die Antwort bleibt allgemein
     assert r.status_code == 502 and "nicht geliefert" not in r.text and "request_id" in r.text
-    assert any("nicht geliefert" in m for m in caplog.messages)
+    # #259: ohne Schalter steht auch im Protokoll nur die Art der Ausnahme
+    assert any("Fehler 502" in m for m in caplog.messages) and not any("nicht geliefert" in m for m in caplog.messages)

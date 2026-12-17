@@ -11,9 +11,13 @@ from pathlib import Path
 if str(Path(__file__).resolve().parents[3]) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parents[3]))
 try:
-    from shared.vertrag import allgemein  # noqa: E402
+    from shared.vertrag import allgemein, einzelheiten  # noqa: E402
 except ImportError:  # pragma: no cover – nur im Einzel-Image ohne shared/
     _log = logging.getLogger("escola_api.meldung")
+
+    def einzelheiten(text: object) -> str:
+        """Im Einzel-Image nie Text im Protokoll."""
+        return ""
 
     def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
         """Wie ``shared.vertrag.allgemein``, aber ohne Text und ohne ``request_id``."""

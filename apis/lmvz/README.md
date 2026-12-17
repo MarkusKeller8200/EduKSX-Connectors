@@ -24,7 +24,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 1. In LMVZ Digital mit dem Schulkonto anmelden, in den Entwicklertools › Netzwerk die Kopfzeile «Authorization»
    einer Anfrage an `/rest/…` kopieren (läuft nach kurzer Zeit ab).
 2. `.env.example` nach `.env` kopieren, `LMVZ_DIGITAL_TOKEN` und `LMVZ_API_KEY` setzen. Ohne Token nur der Shop.
-3. `uvicorn lmvz_api.app:app --port 8089`, dann `GET /api/v1/shop`.
+3. `uvicorn lmvz_api.app:app --port 8089 --no-access-log`, dann `GET /api/v1/shop`.
 
 ## Endpunkte
 

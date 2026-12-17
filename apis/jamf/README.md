@@ -22,7 +22,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 1. Jamf Pro › Einstellungen › API-Rollen und -Clients: Client mit «Read Mobile Devices», «Read Computers»; zum
    Schreiben «Update Mobile Devices» und die MDM-Berechtigung.
 2. `.env.example` nach `.env` kopieren, `JAMF_BASE_URL`, `JAMF_CLIENT_ID`, `JAMF_CLIENT_SECRET`, `JAMF_API_KEY` setzen.
-3. `uvicorn jamf_api.app:app --port 8086`, dann `GET /api/v1/status`.
+3. `uvicorn jamf_api.app:app --port 8086 --no-access-log`, dann `GET /api/v1/status`.
 
 ## Endpunkte
 

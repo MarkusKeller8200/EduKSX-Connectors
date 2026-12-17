@@ -20,7 +20,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 
 1. In Inventory360 unter Admin › API › «Hinzufügen» einen Zugang anlegen (nur Lesen genügt).
 2. `.env.example` nach `.env` kopieren, `INVENTORY360_BASE_URL`, `INVENTORY360_TOKEN`, `INVENTORY360_API_KEY` setzen.
-3. `uvicorn inventory360_api.app:app --port 8087`, dann `GET /api/v1/status` und `POST /api/v1/access` (Rechte des Tokens).
+3. `uvicorn inventory360_api.app:app --port 8087 --no-access-log`, dann `GET /api/v1/status` und `POST /api/v1/access` (Rechte des Tokens).
 
 ## Endpunkte
 

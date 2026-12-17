@@ -5,7 +5,8 @@ legt eine schlanke ASGI-Schicht um die App:
 
 - **request_id:** Jede Antwort trägt ``X-Request-Id``. Ein mitgeschickter Wert wird übernommen, wenn er unbedenklich ist
   (8–64 Zeichen aus Buchstaben, Ziffern, ``.``, ``_``, ``-``), sonst entsteht ein neuer. Der Wert steht im Protokoll
-  (Logger ``connectors.anfrage``: Methode, Pfad ohne Abfrageteil, Status) – nie Schlüssel, Kopfzeilen oder Inhalte.
+  (Logger ``connectors.anfrage``: Methode, Pfad-Muster der Route, Status) – nie Schlüssel, Kopfzeilen, Inhalte oder
+  eingesetzte Werte wie Kennungen (#259). Texte von Fehlern stehen nur mit ``CONNECTORS_FEHLERTEXT_PROTOKOLL=1`` da.
 - **Fehlerformat:** JSON-Fehler (Status ab 400) kommen als ``application/problem+json`` (RFC 9457) mit ``type``,
   ``title``, ``status`` und ``request_id``. Alle bisherigen Felder bleiben erhalten, insbesondere ``detail``; bestehende
   Abnehmer lesen weiter wie bisher.
@@ -32,6 +33,7 @@ import logging
 import os
 import re
 import time
+import traceback
 import uuid
 from http import HTTPStatus
 
@@ -83,13 +85,57 @@ def maskiert(text: str) -> str:
     return aus[:PROTOKOLL_LAENGE]
 
 
+SCHALTER_FEHLERTEXT = "CONNECTORS_FEHLERTEXT_PROTOKOLL"
+OHNE_ROUTE = "(keine Route)"
+
+
+def fehlertext_an() -> bool:
+    """Schalter für die Fehlersuche (#259): nur dann steht der maskierte Text eines Fehlers im Protokoll."""
+    return os.environ.get(SCHALTER_FEHLERTEXT, "").strip().lower() in ("1", "true", "ja", "yes", "on")
+
+
+def einzelheiten(text: object) -> str:
+    """Anhang für eine Protokollzeile: leer, solange der Schalter aus ist, sonst ``": <maskierter Text>"``."""
+    return ": " + maskiert(str(text)) if fehlertext_an() else ""
+
+
+def aktuelle_id() -> str:
+    """``request_id`` der laufenden Anfrage, ausserhalb einer Anfrage ein Strich."""
+    return _AKTUELL.get()
+
+
+def muster(scope) -> str:
+    """Pfad-Muster der getroffenen Route samt Einbindepfad, z. B. ``/escola/api/v1/persons/{pid}``; nie der
+    konkrete Pfad. Ohne Route (404, abgewiesen vor der Zuordnung) steht ``OHNE_ROUTE``."""
+    route = scope.get("route")
+    vorlage = getattr(route, "path", None)
+    if not isinstance(vorlage, str):
+        # /up und /health beantwortet die Schicht selbst (auch die einer eingebundenen API): feste Pfade ohne Werte
+        pfad, wurzel = scope.get("path", ""), scope.get("root_path", "") or ""
+        return pfad if pfad in (wurzel + "/up", wurzel + "/health") else OHNE_ROUTE
+    # eingesetzte Werte im Einbindepfad gibt es nicht: er ist fest; die Vorlage der Route trägt die Platzhalter
+    return (scope.get("root_path", "") or "") + vorlage
+
+
+_FEST = re.compile(r"^(?:v\d+|[A-Za-z][A-Za-z_-]*)$")  # Versionsabschnitt oder reines Wort
+
+
+def ohne_werte(pfad: str) -> str:
+    """Konkreter Pfad eines Aufrufs an ein Fremdsystem als Muster: Nur Abschnitte aus Buchstaben, ``_`` und ``-``
+    sowie Versionsabschnitte (``v1``) bleiben stehen; alles andere (Ziffern, GUID, ``.``, ``@``, ``%`` …) wird zu
+    ``{id}``, der Abfrageteil fällt weg. Grenze: Ein Wert, der nur aus Buchstaben besteht (z. B. ein Name als
+    Pfadabschnitt), bleibt stehen – solche Aufrufe mit dem Muster der Endpunkt-Tabelle protokollieren."""
+    teile = pfad.split("?", 1)[0].split("/")
+    return "/".join(t if not t or _FEST.match(t) else "{id}" for t in teile)
+
+
 def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
-    """Allgemeine Meldung für die Antwort; die Einzelheiten stehen nur im Protokoll, unter der ``request_id`` der
-    Anfrage (die Antwort trägt dieselbe Nummer). Verwendung: ``raise HTTPException(409, allgemein(409, e))``.
-    Ins Protokoll geht der Text nur maskiert und gekürzt (``maskiert``). Ausserhalb einer Anfrage (eigener
+    """Allgemeine Meldung für die Antwort. Ins Protokoll gehen ``request_id``, Status, Ort und Art der Ausnahme; der
+    Text nur maskiert und gekürzt (``maskiert``) und nur mit ``CONNECTORS_FEHLERTEXT_PROTOKOLL=1`` (#259).
+    Verwendung: ``raise HTTPException(409, allgemein(409, e))``. Ausserhalb einer Anfrage (eigener
     Hintergrund-Thread) steht statt der Nummer ein Strich."""
     art = type(fehler).__name__ if isinstance(fehler, BaseException) else "Meldung"
-    log.warning("%s Fehler %s%s %s: %s", _AKTUELL.get(), status, f" {wo}" if wo else "", art, maskiert(str(fehler)))
+    log.warning("%s Fehler %s%s %s%s", _AKTUELL.get(), status, f" {wo}" if wo else "", art, einzelheiten(fehler))
     return ALLGEMEIN.get(status, ALLGEMEIN[500]) + " Einzelheiten stehen im Protokoll unter der request_id."
 
 
@@ -206,7 +252,7 @@ class Vertrag:
             inhalt = {"status": "ok"} if lokal == "/up" else {"status": "ok", "name": self.name, "version": self.version}
             await self._json(send, 200, inhalt, rid, "application/json", scope.get("method") == "HEAD")
             if aussen:
-                log.info("%s %s %s %s", rid, scope.get("method"), pfad, 200)
+                log.info("%s %s %s %s", rid, scope.get("method"), wurzel + lokal, 200)  # fester Pfad
             return
 
         if self.limit is not None:
@@ -215,7 +261,7 @@ class Vertrag:
                 inhalt = problem(429, {"detail": "Zu viele Anfragen; bitte später erneut versuchen."}, rid)
                 await self._json(send, 429, inhalt, rid, FEHLERTYP, kopf_dazu=[(b"retry-after", str(warten).encode())])
                 if aussen:
-                    log.info("%s %s %s %s", rid, scope.get("method"), pfad, 429)
+                    log.info("%s %s %s %s", rid, scope.get("method"), muster(scope), 429)
                 return
         self._schluessel(scope)
 
@@ -244,9 +290,19 @@ class Vertrag:
 
         try:
             await self.app(scope, receive, senden)
+        except Exception as e:
+            if not aussen:
+                raise  # die äusserste Schicht protokolliert
+            # Unerwarteter Fehler (#259): Stellen im Code ja, Text der Ausnahme nur mit Schalter. Ohne diesen Zweig
+            # schriebe uvicorn die Ausnahme samt Text (bei httpx mit Adresse) ins Protokoll.
+            stellen = "".join(traceback.format_tb(e.__traceback__)[-6:]).rstrip()
+            log.error("%s Fehler 500 %s %s%s\n%s", rid, muster(scope), type(e).__name__, einzelheiten(e), stellen)
+            if not zustand["status"]:
+                zustand["status"] = 500
+                await self._json(send, 500, problem(500, {"detail": ALLGEMEIN[500]}, rid), rid, FEHLERTYP)
         finally:
             if aussen:
-                log.info("%s %s %s %s", rid, scope.get("method"), pfad, zustand["status"])
+                log.info("%s %s %s %s", rid, scope.get("method"), muster(scope), zustand["status"])
 
     async def _fehler_senden(self, send, zustand: dict, rid: str) -> None:
         roh = b"".join(zustand["teile"])
@@ -282,4 +338,7 @@ def einrichten(app, name: str, version: str = "", health: bool = True, limit: in
     """Legt den Vertrag um eine FastAPI-App. ``health=False`` für Apps mit eigenem ``/health`` (Connector-Server);
     ``limit`` (Abrufe je Minute) setzt nur der Connector-Server."""
     app.add_middleware(Vertrag, name=name, version=version, health=health, limit=limit)
+    if fehlertext_an():
+        log.warning("%s: %s ist gesetzt – Fehlertexte der Fremdsysteme stehen im Protokoll (nur für die Fehlersuche, "
+                    "danach wieder entfernen)", name, SCHALTER_FEHLERTEXT)
     return app

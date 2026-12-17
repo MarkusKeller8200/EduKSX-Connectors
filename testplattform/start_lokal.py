@@ -115,7 +115,7 @@ def api_starten(ordner: Path, info: dict) -> subprocess.Popen | None:
     env = {**werte, **os.environ}  # Umgebung geht vor .env
     env.setdefault("PYTHONUNBUFFERED", "1")
     paket = f"{name.lstrip('_')}_api"
-    p = subprocess.Popen([sys.executable, "-m", "uvicorn", f"{paket}.app:app", "--host", "127.0.0.1", "--port", str(port)],
+    p = subprocess.Popen([sys.executable, "-m", "uvicorn", f"{paket}.app:app", "--host", "127.0.0.1", "--port", str(port), "--no-access-log"],
                          cwd=ordner, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                          encoding="utf-8", errors="replace")
     threading.Thread(target=weiterleiten, args=(name, p.stdout), daemon=True).start()
@@ -151,7 +151,7 @@ def main() -> None:
         threading.Thread(target=lambda: (time.sleep(2), webbrowser.open(basis)), daemon=True).start()
     import uvicorn
     try:
-        uvicorn.run("testplattform.app:app", host="127.0.0.1", port=port, log_level="info")
+        uvicorn.run("testplattform.app:app", host="127.0.0.1", port=port, log_level="info", access_log=False)
     finally:
         for p in prozesse:
             p.terminate()

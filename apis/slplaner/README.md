@@ -84,7 +84,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env    # Basis-URL und Token eintragen
 set -a; source .env; set +a
-uvicorn slplaner_api.app:app --port 8081
+uvicorn slplaner_api.app:app --port 8081 --no-access-log
 pytest -q
 ```
 
