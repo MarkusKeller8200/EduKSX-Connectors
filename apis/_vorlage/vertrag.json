@@ -1,0 +1,6 @@
+{
+  "vertrag": "1.0",
+  "endpunkte": {
+    "status": "GET /status"
+  }
+}

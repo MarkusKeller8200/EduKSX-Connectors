@@ -82,6 +82,24 @@ Entscheid #42 (27.11.2026): Jede API beschreibt sich **im Code**; daraus entsteh
   `https://markuskeller8200.github.io`, die Testplattform auf GitHub Pages), inkl. Freigabe fürs lokale Netz. Auf einem
   Server die Liste bewusst setzen (leer = keine).
 
+## Vertragsversion (#249)
+
+`/plugin.json` jeder API nennt unter `x-eduksx.vertrag` die Version des Vertrags (heute `1.0`, Konstante `VERTRAG` in
+`shared/plugin_export.py`; Schema: EduKSX-Architektur `spec/v1/connector.schema.json`). Jede API führt dazu in
+`apis/<name>/vertrag.json` den Stand, den Abnehmer kennen: Version und je Endpunkt ID, Methode und Pfad.
+`python3 pruefen.py` vergleicht die erzeugte Beschreibung mit diesem Stand:
+
+| Änderung | Folge |
+|---|---|
+| Endpunkt entfernt, Methode oder Pfad geändert (**Bruch**) | Fehler, solange `VERTRAG` nicht erhöht ist |
+| neuer Endpunkt | `vertrag.json` ist veraltet: neu ablegen |
+| Bruch mit erhöhter `VERTRAG` | `vertrag.json` ist veraltet: neu ablegen |
+
+Gewollte Änderung: bei einem Bruch zuerst `VERTRAG` erhöhen und im `CHANGELOG.md` nennen, was Abnehmer anpassen
+müssen; dann `python3 pruefen.py --stand-schreiben` ausführen und die geänderten `vertrag.json` mit in den Pull Request
+nehmen. Die ID eines Endpunkts bleibt beim Umbenennen des Pfads gleich. Eine neue API aus `apis/_vorlage`: die kopierte
+`vertrag.json` löschen und mit `--stand-schreiben` neu erzeugen.
+
 ## Durchreiche-APIs (Fremdsysteme mit vielen gleichartigen Endpunkten)
 
 Für Fremdsysteme, deren Endpunkte nur weitergereicht werden (z. B. die aus dem Intranet übernommenen Plugins

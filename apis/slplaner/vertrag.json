@@ -1,0 +1,23 @@
+{
+  "vertrag": "1.0",
+  "endpunkte": {
+    "dokumente-dokument_id": "GET /dokumente/{dokument_id}",
+    "dokumente-dokument_id-pdf": "GET /dokumente/{dokument_id}/pdf",
+    "einheiten": "GET /einheiten",
+    "einheiten-id": "GET /einheiten/{id}",
+    "mab": "GET /mab",
+    "mab-mab_id": "GET /mab/{mab_id}",
+    "mab-mab_id-pdf": "GET /mab/{mab_id}/pdf",
+    "pensen": "GET /pensen",
+    "pensen-id": "GET /pensen/{id}",
+    "personen": "GET /personen",
+    "personen-id": "GET /personen/{id}",
+    "personen-person_id-dokumente": "GET /personen/{person_id}/dokumente",
+    "personen-person_id-mab": "GET /personen/{person_id}/mab",
+    "planung-bereich": "GET /planung/{bereich}",
+    "planung-bereich-id": "GET /planung/{bereich}/{id}",
+    "ressourcentypen": "GET /ressourcentypen",
+    "ressourcentypen-id": "GET /ressourcentypen/{id}",
+    "status": "GET /status"
+  }
+}

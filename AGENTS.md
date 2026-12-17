@@ -8,6 +8,8 @@ CONNECT. Steckbrief: `docs/PROJEKTSTART.md`. Antworten und Doku auf Deutsch (de-
 - **Aufbau:** jede API in `apis/<name>/` mit eigenem Paket, `requirements.txt`, Tests, README, `api.json` (Version des
   Moduls). Neue APIs aus `apis/_vorlage`. Gemeinsame Regeln: `docs/konventionen.md`, Workflows: `docs/workflows.md`.
 - **Prüfen:** `python3 pruefen.py` (alle APIs) bzw. `python3 pruefen.py escola`. Tests laufen ohne Netzwerk.
+  Ändert sich ein Endpunkt, verlangt die Prüfung den neuen Stand in `apis/<name>/vertrag.json` und bei einem Bruch
+  eine höhere Vertragsversion (`docs/konventionen.md` «Vertragsversion»).
 - **Plugin-Beschreibung (#42):** jeder Endpunkt mit `summary` bzw. Docstring, `tags` und Beispielen; Besonderes in
   `openapi_extra={"x-eduksx": {...}}`, API-weit in `api.json` → `plugin`. Daraus entstehen `GET /plugin.json`, die
   Testseite in `testplattform/` und das Intranet-Plugin. `pruefen.py` prüft das (Regeln: `docs/konventionen.md`).

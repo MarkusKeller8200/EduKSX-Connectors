@@ -20,6 +20,7 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
+from shared import vertragsstand  # noqa: E402
 from shared.plugin_export import manifest, pruefen as manifest_pruefen  # noqa: E402
 
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
@@ -30,8 +31,9 @@ def apis(auswahl: list[str]) -> list[Path]:
     return [p for p in alle if not auswahl or p.name in auswahl]
 
 
-def plugin_pruefen(api: Path, info: dict) -> list[str]:
-    """OpenAPI der API erzeugen (ohne Netzwerk), daraus das Plugin-Manifest, dann prüfen."""
+def plugin_pruefen(api: Path, info: dict, stand_schreiben: bool = False) -> list[str]:
+    """OpenAPI der API erzeugen (ohne Netzwerk), daraus das Plugin-Manifest, dann prüfen und mit dem abgelegten
+    Stand des Vertrags vergleichen (``apis/<name>/vertrag.json``, #249)."""
     paket = f"{info.get('name', api.name).lstrip('_')}_api"
     code = f"import json; from {paket}.app import app; print(json.dumps(app.openapi()))"
     r = subprocess.run([sys.executable, "-c", code], cwd=api, capture_output=True, text=True)
@@ -39,6 +41,11 @@ def plugin_pruefen(api: Path, info: dict) -> list[str]:
         return [f"{api.name}: OpenAPI nicht erzeugbar: {r.stderr.strip().splitlines()[-1] if r.stderr else '?'}"]
     m = manifest(json.loads(r.stdout), info)
     probleme = manifest_pruefen(m, info)
+    neu = vertragsstand.stand(m)
+    if stand_schreiben:
+        probleme += vertragsstand.schreiben(api, neu)
+    else:
+        probleme += vertragsstand.vergleichen(vertragsstand.lesen(api), neu)
     print(f"Plugin-Beschreibung: {len(m['service']['endpoints'])} Endpunkte, "
           f"{'in Ordnung' if not probleme else f'{len(probleme)} Probleme'}")
     return [f"{api.name}: {p}" for p in probleme]
@@ -69,7 +76,8 @@ def testplattform_dev(auswahl: list[str]) -> list[str]:
 
 def main() -> int:
     fehler = []
-    auswahl = sys.argv[1:]
+    stand_schreiben = "--stand-schreiben" in sys.argv[1:]
+    auswahl = [a for a in sys.argv[1:] if not a.startswith("--")]
     liste = apis(auswahl)
     if not liste and not weitere(auswahl) and auswahl != ["testplattform-dev"]:
         print("Keine API gefunden (apis/<name>/api.json).")
@@ -87,7 +95,7 @@ def main() -> int:
             version = ""
             print(f"api.json ungültig: {e}")
         else:
-            fehler += plugin_pruefen(api, json.loads((api / "api.json").read_text(encoding="utf-8")))
+            fehler += plugin_pruefen(api, json.loads((api / "api.json").read_text(encoding="utf-8")), stand_schreiben)
         if not SEMVER.match(str(version)):
             fehler.append(f"{api.name}: api.json ohne gültige Version (z. B. 1.2.0)")
         if (api / "tests").is_dir():
