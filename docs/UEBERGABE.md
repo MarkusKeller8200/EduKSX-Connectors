@@ -5,6 +5,14 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-17 (7) – Reihenfolge der Prüfung am echten System (#245)
+
+- Entscheid Markus: zuerst Escola (#279), dann Deepsign (#280), dann CMI (#281); Entra und die übrigen nach Bedarf.
+  Status: 🟢 Erledigt.
+- Die drei Folge-Issues stehen auf `triage`; je mit Testliste, nur lesend beginnen, keine Personendaten in Issues,
+  Protokollen oder im Repository. Status: Offen.
+- Echtbetrieb bleibt gesperrt, bis DSFA bzw. Vorabkontrolle und Verträge vorliegen (`DATENSCHUTZ.md`). Status: Offen.
+
 ## Nachtrag 2026-12-17 (6) – Pfade englisch, Vertrag 2.0 (#250)
 
 - Status: **Im Test** (Branch `claude/project-thread-jsfdtn`, noch kein PR). Entscheid Markus: alle fachlichen Pfade
