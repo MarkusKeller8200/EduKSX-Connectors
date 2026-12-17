@@ -6,10 +6,6 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
-### Doku
-- **`docs/DATENSCHUTZ.md` ausgefüllt (#244):** Datenflüsse je API, Speicherung (nur Arbeitsspeicher), Protokolle,
-  Zugriff, Drittanbieter und Sicherung, je Punkt mit Status; offene Punkte sind benannt.
-
 ### Hinzugefügt
 - **Schlüsselwechsel, Bearer und Abruflimit (#248):** `<NAME>_API_KEY_VORHER` gilt neben `<NAME>_API_KEY`, bis er
   entfernt wird; `Authorization: Bearer` wird zusätzlich zu `X-API-Key` angenommen; der Connector-Server begrenzt die
@@ -20,6 +16,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   bleiben) sowie `GET /up` und `GET /health` ohne Schlüssel. Abwärtskompatibel; beschrieben in `docs/konventionen.md`.
 
 ### Doku
+- **`docs/DATENSCHUTZ.md` ausgefüllt (#244):** Datenflüsse je API, Speicherung (nur Arbeitsspeicher), Protokolle,
+  Zugriff, Drittanbieter und Sicherung, je Punkt mit Status; offene Punkte sind benannt.
 - `CLAUDE.md` mit Abschnitt «Arbeitsweise»: Grundsätze (Konzepte, Datenschutz, Bedienbarkeit, Geschwindigkeit,
   Wartbarkeit), Tokenkosten, Fragen und Entscheide als Kachel mit Empfehlung und «Eigener Text»
   (my-github-blueprint #176).
