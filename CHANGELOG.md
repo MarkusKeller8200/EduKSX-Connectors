@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Vertragsversion und Vergleich in der CI (#249):** `/plugin.json` jeder API nennt `x-eduksx.vertrag` (`1.0`).
+  `python3 pruefen.py` vergleicht die Beschreibung mit dem abgelegten Stand `apis/<name>/vertrag.json`; ein entfernter
+  Endpunkt oder ein geänderter Pfad ohne höhere Vertragsversion lässt die Prüfung scheitern. Neuer Stand mit
+  `python3 pruefen.py --stand-schreiben`; Ablauf in `docs/konventionen.md` «Vertragsversion».
 - **Schlüsselwechsel, Bearer und Abruflimit (#248):** `<NAME>_API_KEY_VORHER` gilt neben `<NAME>_API_KEY`, bis er
   entfernt wird; `Authorization: Bearer` wird zusätzlich zu `X-API-Key` angenommen; der Connector-Server begrenzt die
   Abrufe je API für den gültigen Schlüssel, sonst je Absender (`CONNECTORS_LIMIT_PRO_MINUTE`, Vorgabe 120) und antwortet darüber mit 429 und

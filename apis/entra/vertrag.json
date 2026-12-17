@@ -1,0 +1,13 @@
+{
+  "vertrag": "1.0",
+  "endpunkte": {
+    "group-add-member": "POST /gruppen/{id}/mitglieder",
+    "group-members": "GET /gruppen/{id}/mitglieder",
+    "groups": "GET /gruppen",
+    "organization": "GET /organisation",
+    "status": "GET /status",
+    "user": "GET /benutzer/{id}",
+    "user-groups": "GET /benutzer/{id}/gruppen",
+    "users": "GET /benutzer"
+  }
+}

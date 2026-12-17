@@ -1,0 +1,27 @@
+{
+  "vertrag": "1.0",
+  "endpunkte": {
+    "basket": "GET /shop/warenkorb",
+    "d-avatar-reset": "GET /digital/personen/{personId}/avatar-zuruecksetzen",
+    "d-group-save": "PUT /digital/schule/{orgId}/gruppen",
+    "d-groups": "POST /digital/gruppen",
+    "d-join-codes": "POST /digital/schule/{orgId}/beitrittscodes",
+    "d-licenses": "POST /digital/schule/{orgId}/lizenzen/{view}",
+    "d-org": "GET /digital/schule/{orgId}",
+    "d-org-default": "PATCH /digital/standard-organisation",
+    "d-person-licenses": "POST /digital/schule/{orgId}/personen/{personId}/lizenzen",
+    "d-qr-codes": "GET /digital/schule/{orgId}/qr-codes/{studentIds}/datei",
+    "d-qr-codes-show": "GET /digital/schule/{orgId}/qr-codes/{studentIds}",
+    "d-roles-edit": "GET /digital/schule/{orgId}/rollen/bearbeiten",
+    "d-roles-new": "GET /digital/schule/{orgId}/rollen/neu",
+    "d-user": "GET /digital/schule/{orgId}/personen/{personId}",
+    "d-user-create": "POST /digital/schule/{orgId}/benutzer",
+    "d-user-groups": "GET /digital/personen/{personId}/gruppen",
+    "d-user-info": "GET /digital/schule/{orgId}/personen/{personId}/infos",
+    "d-users": "GET /digital/schule/{orgId}/benutzer",
+    "d-users-export": "POST /digital/benutzer/export",
+    "home": "GET /shop",
+    "product": "GET /shop/artikel/{reihe}/{artikel}",
+    "status": "GET /status"
+  }
+}
