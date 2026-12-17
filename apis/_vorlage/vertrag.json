@@ -1,6 +1,6 @@
 {
-  "vertrag": "1.0",
+  "vertrag": "2.0",
   "endpunkte": {
-    "status": "GET /status"
+    "api-v1-status": "GET /api/v1/status"
   }
 }

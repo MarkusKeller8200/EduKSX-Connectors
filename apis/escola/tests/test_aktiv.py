@@ -42,15 +42,15 @@ def make(monkeypatch, schreiben=True):
 
 def test_deaktivieren_aktivieren(monkeypatch):
     fake, api = make(monkeypatch)
-    r = api.post("/personen/649/deaktivieren")
+    r = api.post("/api/v1/persons/649/deactivate")
     assert r.status_code == 200 and r.json()["aktiv"] is False and fake.aktiv[649] is False
     assert "erfolgreich deaktiviert" in r.json()["meldung"] and "WIDERRUFEN" not in r.json()["meldung"]
-    r = api.post("/personen/649/aktivieren")
+    r = api.post("/api/v1/persons/649/activate")
     assert r.status_code == 200 and r.json()["aktiv"] is True and fake.aktiv[649] is True
     assert fake.modes == [("17", "1"), ("36", None), ("17", "2"), ("36", None)]
 
 
 def test_gesperrt_ohne_schreibrecht(monkeypatch):
     fake, api = make(monkeypatch, schreiben=False)
-    assert api.post("/personen/649/deaktivieren").status_code == 403
+    assert api.post("/api/v1/persons/649/deactivate").status_code == 403
     assert fake.modes == []

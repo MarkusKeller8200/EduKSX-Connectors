@@ -46,13 +46,13 @@ class EscolaClient:
         self.cfg = cfg
         self._lock = threading.RLock()
         self._cache: dict[str, tuple[float, object]] = {}
-        # Zähler aller Anfragen an Escola (für Fortschrittsanzeige: GET /fortschritt)
+        # Zähler aller Anfragen an Escola (für Fortschrittsanzeige: GET /api/v1/progress)
         self.zaehler = 0
         self.zuletzt = ""
         self._http = httpx.Client(
             event_hooks={"request": [self._zaehlen]},
             base_url=cfg.base_url,
-            # Mit ESCOLA_COOKIE: fester Cookie-Header. Ohne: Cookies aus dem Login (/auth/login)
+            # Mit ESCOLA_COOKIE: fester Cookie-Header. Ohne: Cookies aus dem Login (/api/v1/auth/login)
             # landen im Cookie-Speicher dieses Clients – nur im Arbeitsspeicher, nie auf Disk.
             headers={k: v for k, v in {
                 "Cookie": cfg.cookie,
@@ -609,7 +609,7 @@ class EscolaClient:
             return {"klasse_geprueft": True}
         return {"klasse_geprueft": False, "klasse_ist": titel,
                 "warnung": f"Person wurde angelegt, steht aber nicht in {ziel['name']} (Schullaufbahn: {', '.join(titel) or 'keine Klasse'}). "
-                           f"Mit POST /schueler/{pid}/klasse umteilen."}
+                           f"Mit POST /api/v1/students/{pid}/class umteilen."}
 
     def schueler_ohne_klasse(self, refresh: bool = False) -> list[dict]:
         from . import personen as PP
@@ -1269,7 +1269,7 @@ class EscolaClient:
         if aktuell.get("klassenlehrperson"):
             if soll.get("klr") is False:
                 raise ValueError("Die Person ist Klassenlehrperson dieser Klasse; KLR hängt daran. "
-                                 "Zuerst über PUT /klassen/{id}/klassenlehrpersonen austragen.")
+                                 "Zuerst über PUT /api/v1/classes/{id}/class-teachers austragen.")
             soll.pop("klr", None)
         klr_end = soll.get("klr", aktuell["klr"])
         if soll.get("abs") and not klr_end:

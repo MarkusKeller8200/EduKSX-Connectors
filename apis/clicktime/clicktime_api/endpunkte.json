@@ -2,7 +2,7 @@
  {
   "id": "departments",
   "methode": "GET",
-  "pfad": "/abteilungen",
+  "pfad": "/api/v1/departments",
   "fremd": "/departments",
   "label": "Abteilungen",
   "gruppe": "Organisation",
@@ -13,7 +13,7 @@
  {
   "id": "department-managers",
   "methode": "GET",
-  "pfad": "/abteilungen/{department}/vorgesetzte",
+  "pfad": "/api/v1/departments/{department}/supervisors",
   "fremd": "/departments/{department}/managers",
   "label": "Vorgesetzte einer Abteilung",
   "gruppe": "Organisation",
@@ -33,7 +33,7 @@
  {
   "id": "public-holidays",
   "methode": "GET",
-  "pfad": "/feiertagskalender",
+  "pfad": "/api/v1/holiday-calendar",
   "fremd": "/public-holiday-calendars",
   "label": "Feiertagskalender",
   "gruppe": "Organisation",
@@ -52,7 +52,7 @@
  {
   "id": "employees",
   "methode": "GET",
-  "pfad": "/mitarbeitende",
+  "pfad": "/api/v1/employees",
   "fremd": "/employees",
   "label": "Mitarbeitende",
   "gruppe": "Mitarbeitende",
@@ -73,7 +73,7 @@
  {
   "id": "employee",
   "methode": "GET",
-  "pfad": "/mitarbeitende/{employee_no}",
+  "pfad": "/api/v1/employees/{employee_no}",
   "fremd": "/employees/{employee_no}",
   "label": "Mitarbeitende Person",
   "gruppe": "Mitarbeitende",
@@ -93,7 +93,7 @@
  {
   "id": "employee-employments",
   "methode": "GET",
-  "pfad": "/mitarbeitende/{employee_no}/anstellungen",
+  "pfad": "/api/v1/employees/{employee_no}/employments",
   "fremd": "/employees/{employee_no}/employments",
   "label": "Anstellungen einer Person",
   "gruppe": "Mitarbeitende",
@@ -113,7 +113,7 @@
  {
   "id": "employee-permission-groups",
   "methode": "GET",
-  "pfad": "/mitarbeitende/{employee_no}/berechtigungsgruppen",
+  "pfad": "/api/v1/employees/{employee_no}/permission-groups",
   "fremd": "/employees/{employee_no}/permission-groups",
   "label": "Berechtigungsgruppen einer Person",
   "gruppe": "Mitarbeitende",
@@ -132,7 +132,7 @@
  {
   "id": "employee-roles",
   "methode": "GET",
-  "pfad": "/mitarbeitende/{employee_no}/rollen",
+  "pfad": "/api/v1/employees/{employee_no}/roles",
   "fremd": "/employees/{employee_no}/roles",
   "label": "Rollen einer Person",
   "gruppe": "Mitarbeitende",
@@ -151,7 +151,7 @@
  {
   "id": "entries",
   "methode": "GET",
-  "pfad": "/buchungen",
+  "pfad": "/api/v1/bookings",
   "fremd": "/entries",
   "label": "Buchungen (Zeiteinträge)",
   "gruppe": "Zeiten",
@@ -172,7 +172,7 @@
  {
   "id": "approvals",
   "methode": "GET",
-  "pfad": "/genehmigungen",
+  "pfad": "/api/v1/approvals",
   "fremd": "/approvals",
   "label": "Genehmigungen der Buchungen",
   "gruppe": "Zeiten",
@@ -193,7 +193,7 @@
  {
   "id": "cumulatives",
   "methode": "GET",
-  "pfad": "/kumulative",
+  "pfad": "/api/v1/cumulatives",
   "fremd": "/cumulatives",
   "label": "Kumulative (Summen je Buchungsart)",
   "gruppe": "Zeiten",
@@ -214,7 +214,7 @@
  {
   "id": "balances",
   "methode": "GET",
-  "pfad": "/salden",
+  "pfad": "/api/v1/balances",
   "fremd": "/balances",
   "label": "Salden an einem Stichtag",
   "gruppe": "Zeiten",
@@ -235,7 +235,7 @@
  {
   "id": "expenses",
   "methode": "GET",
-  "pfad": "/spesen",
+  "pfad": "/api/v1/expenses",
   "fremd": "/expenses",
   "label": "Spesen",
   "gruppe": "Zeiten",
@@ -255,7 +255,7 @@
  {
   "id": "entities",
   "methode": "GET",
-  "pfad": "/projekte",
+  "pfad": "/api/v1/projects",
   "fremd": "/entities",
   "label": "Projekte/Objekte (entities)",
   "gruppe": "Projekte und Aufträge",
@@ -265,7 +265,7 @@
  {
   "id": "entity",
   "methode": "GET",
-  "pfad": "/projekte/{entity}",
+  "pfad": "/api/v1/projects/{entity}",
   "fremd": "/entities/{entity}",
   "label": "Projekt/Objekt",
   "gruppe": "Projekte und Aufträge",
@@ -283,7 +283,7 @@
  {
   "id": "entity-activities",
   "methode": "GET",
-  "pfad": "/projekte/{entity}/taetigkeiten",
+  "pfad": "/api/v1/projects/{entity}/activities",
   "fremd": "/entities/{entity}/activities",
   "label": "Tätigkeiten eines Projekts",
   "gruppe": "Projekte und Aufträge",
@@ -301,7 +301,7 @@
  {
   "id": "entity-categories",
   "methode": "GET",
-  "pfad": "/projekte/{entity}/kategorien",
+  "pfad": "/api/v1/projects/{entity}/categories",
   "fremd": "/entities/{entity}/categories",
   "label": "Kategorien eines Projekts",
   "gruppe": "Projekte und Aufträge",
@@ -319,7 +319,7 @@
  {
   "id": "clients",
   "methode": "GET",
-  "pfad": "/kunden",
+  "pfad": "/api/v1/customers",
   "fremd": "/clients",
   "label": "Kunden (clients)",
   "gruppe": "Projekte und Aufträge",
@@ -338,7 +338,7 @@
  {
   "id": "addresses",
   "methode": "GET",
-  "pfad": "/adressen",
+  "pfad": "/api/v1/addresses",
   "fremd": "/addresses",
   "label": "Adressen",
   "gruppe": "Projekte und Aufträge",
@@ -358,7 +358,7 @@
  {
   "id": "address",
   "methode": "GET",
-  "pfad": "/adressen/{address}",
+  "pfad": "/api/v1/addresses/{address}",
   "fremd": "/addresses/{address}",
   "label": "Adresse",
   "gruppe": "Projekte und Aufträge",
@@ -377,7 +377,7 @@
  {
   "id": "orders",
   "methode": "GET",
-  "pfad": "/auftraege",
+  "pfad": "/api/v1/orders",
   "fremd": "/orders",
   "label": "Aufträge",
   "gruppe": "Projekte und Aufträge",
@@ -397,7 +397,7 @@
  {
   "id": "order",
   "methode": "GET",
-  "pfad": "/auftraege/{order}",
+  "pfad": "/api/v1/orders/{order}",
   "fremd": "/orders/{order}",
   "label": "Auftrag",
   "gruppe": "Projekte und Aufträge",
@@ -416,7 +416,7 @@
  {
   "id": "order-date-groups",
   "methode": "GET",
-  "pfad": "/auftraege/{order}/terminserien",
+  "pfad": "/api/v1/orders/{order}/appointment-series",
   "fremd": "/orders/{order}/order-date-groups",
   "label": "Terminserien eines Auftrags",
   "gruppe": "Projekte und Aufträge",
@@ -435,7 +435,7 @@
  {
   "id": "order-date-group",
   "methode": "GET",
-  "pfad": "/auftraege/{order}/terminserien/{group}",
+  "pfad": "/api/v1/orders/{order}/appointment-series/{group}",
   "fremd": "/orders/{order}/order-date-groups/{group}",
   "label": "Terminserie",
   "gruppe": "Projekte und Aufträge",
@@ -460,7 +460,7 @@
  {
   "id": "order-dates",
   "methode": "GET",
-  "pfad": "/auftraege/{order}/termine",
+  "pfad": "/api/v1/orders/{order}/appointments",
   "fremd": "/orders/{order}/order-dates",
   "label": "Termine eines Auftrags",
   "gruppe": "Projekte und Aufträge",
@@ -479,7 +479,7 @@
  {
   "id": "order-date",
   "methode": "GET",
-  "pfad": "/auftraege/{order}/termine/{date}",
+  "pfad": "/api/v1/orders/{order}/appointments/{date}",
   "fremd": "/orders/{order}/order-dates/{date}",
   "label": "Termin",
   "gruppe": "Projekte und Aufträge",
@@ -504,7 +504,7 @@
  {
   "id": "employees-create",
   "methode": "POST",
-  "pfad": "/mitarbeitende",
+  "pfad": "/api/v1/employees",
   "fremd": "/employees",
   "label": "Mitarbeitende anlegen",
   "gruppe": "Mitarbeitende",
@@ -527,7 +527,7 @@
  {
   "id": "employees-update",
   "methode": "PUT",
-  "pfad": "/mitarbeitende",
+  "pfad": "/api/v1/employees",
   "fremd": "/employees",
   "label": "Mitarbeitende ändern (Liste)",
   "gruppe": "Mitarbeitende",
@@ -549,7 +549,7 @@
  {
   "id": "employee-update",
   "methode": "PUT",
-  "pfad": "/mitarbeitende/{employee_no}",
+  "pfad": "/api/v1/employees/{employee_no}",
   "fremd": "/employees/{employee_no}",
   "label": "Mitarbeitende Person ändern",
   "gruppe": "Mitarbeitende",
@@ -575,7 +575,7 @@
  {
   "id": "employee-employments-update",
   "methode": "PUT",
-  "pfad": "/mitarbeitende/{employee_no}/anstellungen",
+  "pfad": "/api/v1/employees/{employee_no}/employments",
   "fremd": "/employees/{employee_no}/employments",
   "label": "Anstellungen zuweisen (Arbeitsplan)",
   "gruppe": "Mitarbeitende",
@@ -603,7 +603,7 @@
  {
   "id": "employee-permission-groups-update",
   "methode": "PUT",
-  "pfad": "/mitarbeitende/{employee_no}/berechtigungsgruppen",
+  "pfad": "/api/v1/employees/{employee_no}/permission-groups",
   "fremd": "/employees/{employee_no}/permission-groups",
   "label": "Berechtigungsgruppen zuweisen",
   "gruppe": "Mitarbeitende",
@@ -629,7 +629,7 @@
  {
   "id": "employee-roles-update",
   "methode": "PUT",
-  "pfad": "/mitarbeitende/{employee_no}/rollen",
+  "pfad": "/api/v1/employees/{employee_no}/roles",
   "fremd": "/employees/{employee_no}/roles",
   "label": "Rollen zuweisen",
   "gruppe": "Mitarbeitende",
@@ -655,7 +655,7 @@
  {
   "id": "entries-create",
   "methode": "POST",
-  "pfad": "/buchungen",
+  "pfad": "/api/v1/bookings",
   "fremd": "/entries",
   "label": "Buchungen erfassen",
   "gruppe": "Zeiten",
@@ -716,7 +716,7 @@
  {
   "id": "entries-update",
   "methode": "PUT",
-  "pfad": "/buchungen",
+  "pfad": "/api/v1/bookings",
   "fremd": "/entries",
   "label": "Buchungen ändern",
   "gruppe": "Zeiten",
@@ -778,7 +778,7 @@
  {
   "id": "entry-delete",
   "methode": "DELETE",
-  "pfad": "/buchungen/{entry}",
+  "pfad": "/api/v1/bookings/{entry}",
   "fremd": "/entries/{entry}",
   "label": "Buchung löschen",
   "gruppe": "Zeiten",
@@ -799,7 +799,7 @@
  {
   "id": "entities-update",
   "methode": "PUT",
-  "pfad": "/projekte",
+  "pfad": "/api/v1/projects",
   "fremd": "/entities",
   "label": "Projekte anlegen/ändern",
   "gruppe": "Projekte und Aufträge",
@@ -835,7 +835,7 @@
  {
   "id": "entity-activities-update",
   "methode": "PUT",
-  "pfad": "/projekte/{entity}/taetigkeiten",
+  "pfad": "/api/v1/projects/{entity}/activities",
   "fremd": "/entities/{entity}/activities",
   "label": "Tätigkeiten eines Projekts setzen",
   "gruppe": "Projekte und Aufträge",
@@ -861,7 +861,7 @@
  {
   "id": "entity-categories-update",
   "methode": "PUT",
-  "pfad": "/projekte/{entity}/kategorien",
+  "pfad": "/api/v1/projects/{entity}/categories",
   "fremd": "/entities/{entity}/categories",
   "label": "Kategorien eines Projekts setzen",
   "gruppe": "Projekte und Aufträge",
@@ -888,7 +888,7 @@
  {
   "id": "clients-create",
   "methode": "POST",
-  "pfad": "/kunden",
+  "pfad": "/api/v1/customers",
   "fremd": "/clients",
   "label": "Kunden anlegen",
   "gruppe": "Projekte und Aufträge",
@@ -917,7 +917,7 @@
  {
   "id": "clients-update",
   "methode": "PUT",
-  "pfad": "/kunden",
+  "pfad": "/api/v1/customers",
   "fremd": "/clients",
   "label": "Kunden ändern",
   "gruppe": "Projekte und Aufträge",
@@ -946,7 +946,7 @@
  {
   "id": "client-delete",
   "methode": "DELETE",
-  "pfad": "/kunden/{client}",
+  "pfad": "/api/v1/customers/{client}",
   "fremd": "/clients/{client}",
   "label": "Kunde löschen",
   "gruppe": "Projekte und Aufträge",
@@ -966,7 +966,7 @@
  {
   "id": "addresses-update",
   "methode": "PUT",
-  "pfad": "/adressen",
+  "pfad": "/api/v1/addresses",
   "fremd": "/addresses",
   "label": "Adressen anlegen/ändern",
   "gruppe": "Projekte und Aufträge",
@@ -1001,7 +1001,7 @@
  {
   "id": "orders-create",
   "methode": "POST",
-  "pfad": "/auftraege",
+  "pfad": "/api/v1/orders",
   "fremd": "/orders",
   "label": "Aufträge anlegen",
   "gruppe": "Projekte und Aufträge",
@@ -1053,7 +1053,7 @@
  {
   "id": "orders-update",
   "methode": "PUT",
-  "pfad": "/auftraege",
+  "pfad": "/api/v1/orders",
   "fremd": "/orders",
   "label": "Aufträge ändern",
   "gruppe": "Projekte und Aufträge",
@@ -1106,7 +1106,7 @@
  {
   "id": "order-delete",
   "methode": "DELETE",
-  "pfad": "/auftraege/{order}",
+  "pfad": "/api/v1/orders/{order}",
   "fremd": "/orders/{order}",
   "label": "Auftrag löschen",
   "gruppe": "Projekte und Aufträge",
@@ -1126,7 +1126,7 @@
  {
   "id": "order-date-groups-create",
   "methode": "POST",
-  "pfad": "/auftraege/{order}/terminserien",
+  "pfad": "/api/v1/orders/{order}/appointment-series",
   "fremd": "/orders/{order}/order-date-groups",
   "label": "Terminserien anlegen",
   "gruppe": "Projekte und Aufträge",
@@ -1169,7 +1169,7 @@
  {
   "id": "order-date-group-delete",
   "methode": "DELETE",
-  "pfad": "/auftraege/{order}/terminserien/{group}",
+  "pfad": "/api/v1/orders/{order}/appointment-series/{group}",
   "fremd": "/orders/{order}/order-date-groups/{group}",
   "label": "Terminserie löschen",
   "gruppe": "Projekte und Aufträge",
@@ -1195,7 +1195,7 @@
  {
   "id": "order-dates-create",
   "methode": "POST",
-  "pfad": "/auftraege/{order}/termine",
+  "pfad": "/api/v1/orders/{order}/appointments",
   "fremd": "/orders/{order}/order-dates",
   "label": "Termine anlegen",
   "gruppe": "Projekte und Aufträge",
@@ -1230,7 +1230,7 @@
  {
   "id": "order-date-update",
   "methode": "PATCH",
-  "pfad": "/auftraege/{order}/termine/{date}",
+  "pfad": "/api/v1/orders/{order}/appointments/{date}",
   "fremd": "/orders/{order}/order-dates/{date}",
   "label": "Termin ändern",
   "gruppe": "Projekte und Aufträge",
@@ -1263,7 +1263,7 @@
  {
   "id": "order-date-employees",
   "methode": "PATCH",
-  "pfad": "/auftraege/{order}/termine/{date}/mitarbeitende",
+  "pfad": "/api/v1/orders/{order}/appointments/{date}/employees",
   "fremd": "/orders/{order}/order-dates/{date}/employees",
   "label": "Mitarbeitende eines Termins",
   "gruppe": "Projekte und Aufträge",
@@ -1297,7 +1297,7 @@
  {
   "id": "order-date-resources",
   "methode": "PATCH",
-  "pfad": "/auftraege/{order}/termine/{date}/ressourcen",
+  "pfad": "/api/v1/orders/{order}/appointments/{date}/resources",
   "fremd": "/orders/{order}/order-dates/{date}/resources",
   "label": "Ressourcen eines Termins",
   "gruppe": "Projekte und Aufträge",
@@ -1331,7 +1331,7 @@
  {
   "id": "order-date-delete",
   "methode": "DELETE",
-  "pfad": "/auftraege/{order}/termine/{date}",
+  "pfad": "/api/v1/orders/{order}/appointments/{date}",
   "fremd": "/orders/{order}/order-dates/{date}",
   "label": "Termin löschen",
   "gruppe": "Projekte und Aufträge",

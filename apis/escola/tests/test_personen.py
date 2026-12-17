@@ -149,38 +149,38 @@ def make(monkeypatch, fake, schreiben=True, key="geheim"):
 
 def test_listen(monkeypatch):
     api = make(monkeypatch, FakePersonen())
-    s = api.get("/schueler").json()
+    s = api.get("/api/v1/students").json()
     assert s == [{"id": 650, "nachname": "sus", "vorname": "sus", "klasse_id": 92, "klasse": "H_A1a", "schulhaus": "Hinterbirch"}]
-    p = api.get("/personen").json()
+    p = api.get("/api/v1/persons").json()
     assert [x["id"] for x in p] == [135, 649] and p[0]["schulhaeuser"] == ["Hinterbirch"]
-    assert api.get("/personen", params={"rolle": "gibtsnicht"}).status_code == 400
-    assert any(k["rolle"] == "lehrperson" for k in api.get("/personen/rollen").json())
-    assert api.get("/personen", params={"rolle": "lehrperson"}).status_code == 200
-    csv = api.get("/schueler", params={"format": "csv"}).text.lstrip("﻿").splitlines()
+    assert api.get("/api/v1/persons", params={"rolle": "gibtsnicht"}).status_code == 400
+    assert any(k["rolle"] == "lehrperson" for k in api.get("/api/v1/persons/roles").json())
+    assert api.get("/api/v1/persons", params={"rolle": "lehrperson"}).status_code == 200
+    csv = api.get("/api/v1/students", params={"format": "csv"}).text.lstrip("﻿").splitlines()
     assert csv[0] == "id;nachname;vorname;klasse_id;klasse;schulhaus" and csv[1].startswith("650;sus;sus;92")
 
 
 def test_detail(monkeypatch):
     fake = FakePersonen(edit_mode=False)
     api = make(monkeypatch, fake)
-    d = api.get("/schueler/650").json()
+    d = api.get("/api/v1/students/650").json()
     assert d["felder"]["geburtstag"] == "01.01.2013" and d["felder"]["geschlecht"] == "weiblich"
     assert d["felder"]["ahv"] == "***"
     assert set(d["abschnitte"]) == {"name", "personalien", "additional_fields_2"}
     assert fake.edit_toggles == ["1", "0"]  # Bearbeitungsmodus wieder zurückgesetzt
     gs = lambda dd: next(x for x in dd["abschnitte"]["name"]["felder"] if x["name"] == "geschlecht")
     assert "optionen" not in gs(d)
-    assert len(gs(api.get("/schueler/650", params={"optionen": True, "abschnitte": "name"}).json())["optionen"]) == 2
+    assert len(gs(api.get("/api/v1/students/650", params={"optionen": True, "abschnitte": "name"}).json())["optionen"]) == 2
     assert "health" not in str(d["abschnitte"].keys())  # Gesundheit nur mit ESCOLA_GESUNDHEIT=1
-    assert api.get("/schueler/9999").status_code == 404
-    csv = api.get("/personen/649", params={"format": "csv"}).text
+    assert api.get("/api/v1/students/9999").status_code == 404
+    csv = api.get("/api/v1/persons/649", params={"format": "csv"}).text
     assert "geburtstag" in csv and "756.0000" not in csv
 
 
 def test_schreiben(monkeypatch):
     fake = FakePersonen()
     api = make(monkeypatch, fake)
-    r = api.patch("/schueler/650", json={"felder": {"heimatort": "Zürich", "geburtstag": "2013-02-03", "bista_plan_stat": "20"}})
+    r = api.patch("/api/v1/students/650", json={"felder": {"heimatort": "Zürich", "geburtstag": "2013-02-03", "bista_plan_stat": "20"}})
     assert r.status_code == 200, r.text
     res = r.json()
     assert res["geschrieben"] is True
@@ -193,24 +193,24 @@ def test_schreiben(monkeypatch):
 def test_schreiben_sperren_und_probelauf(monkeypatch):
     fake = FakePersonen()
     api = make(monkeypatch, fake)
-    r = api.patch("/schueler/650", json={"felder": {"ahv": "756.1", "heimatort": "Zürich", "unbekannt": 1}})
+    r = api.patch("/api/v1/students/650", json={"felder": {"ahv": "756.1", "heimatort": "Zürich", "unbekannt": 1}})
     assert r.status_code == 422 and {e["feld"] for e in r.json()["fehler"]} == {"ahv", "unbekannt"}
     assert fake.writes == []  # alles oder nichts
-    p = api.patch("/schueler/650", params={"probelauf": True}, json={"felder": {"heimatort": "Zürich"}}).json()
+    p = api.patch("/api/v1/students/650", params={"probelauf": True}, json={"felder": {"heimatort": "Zürich"}}).json()
     assert p["probelauf"] is True and p["aenderungen"][0]["neu"] == "Zürich" and fake.writes == []
 
 
 def test_schreiben_deaktiviert(monkeypatch):
     api = make(monkeypatch, FakePersonen(), schreiben=False)
-    assert api.patch("/personen/649", json={"felder": {"heimatort": "X"}}).status_code == 403
-    assert api.patch("/personen/649", params={"probelauf": True}, json={"felder": {"heimatort": "X"}}).status_code == 200
+    assert api.patch("/api/v1/persons/649", json={"felder": {"heimatort": "X"}}).status_code == 403
+    assert api.patch("/api/v1/persons/649", params={"probelauf": True}, json={"felder": {"heimatort": "X"}}).status_code == 200
     api2 = make(monkeypatch, FakePersonen(), schreiben=True, key="")
-    assert api2.patch("/personen/649", json={"felder": {"heimatort": "X"}}).status_code == 403
+    assert api2.patch("/api/v1/persons/649", json={"felder": {"heimatort": "X"}}).status_code == 403
 
 
 def test_inaktive_personen(monkeypatch):
     fake = FakePersonen()
     api = make(monkeypatch, fake)
-    r = api.get("/personen", params={"rolle": "allInactive"}).json()
+    r = api.get("/api/v1/persons", params={"rolle": "allInactive"}).json()
     assert [p["id"] for p in r] == [9]
     assert fake.zeige_inaktive is False  # Anzeige wieder wie vorher

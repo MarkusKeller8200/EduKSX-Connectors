@@ -2,7 +2,7 @@
  {
   "id": "hardware",
   "methode": "GET",
-  "pfad": "/hardware",
+  "pfad": "/api/v1/hardware",
   "fremd": "/api/2.0/assets/hardware",
   "label": "Hardware-Inventar",
   "gruppe": "Hardware",
@@ -45,7 +45,7 @@
  {
   "id": "hardware-get",
   "methode": "GET",
-  "pfad": "/hardware/{inventorynumber}",
+  "pfad": "/api/v1/hardware/{inventorynumber}",
   "fremd": "/api/2.0/assets/hardware/{inventorynumber}",
   "label": "Gerät nach Inventarnummer",
   "gruppe": "Hardware",
@@ -66,7 +66,7 @@
  {
   "id": "hardware-discovery",
   "methode": "GET",
-  "pfad": "/hardware/{inventorynumber}/discovery",
+  "pfad": "/api/v1/hardware/{inventorynumber}/discovery",
   "fremd": "/api/2.0/assets/hardware/{inventorynumber}/discovery",
   "label": "Discovery-Daten eines Geräts",
   "gruppe": "Hardware",
@@ -81,7 +81,7 @@
  {
   "id": "hardware-files",
   "methode": "GET",
-  "pfad": "/hardware/{inventorynumber}/dateien",
+  "pfad": "/api/v1/hardware/{inventorynumber}/files",
   "fremd": "/api/2.0/assets/hardware/{inventorynumber}/files",
   "label": "Dateien eines Geräts",
   "gruppe": "Hardware",
@@ -96,7 +96,7 @@
  {
   "id": "hardwarecategories",
   "methode": "GET",
-  "pfad": "/hardware-kategorien",
+  "pfad": "/api/v1/hardware-categories",
   "fremd": "/api/2.0/base/hardwarecategories",
   "label": "Hardware-Kategorien",
   "gruppe": "Stammdaten",
@@ -106,7 +106,7 @@
  {
   "id": "hardwaretypes",
   "methode": "GET",
-  "pfad": "/hardware-typen",
+  "pfad": "/api/v1/hardware-types",
   "fremd": "/api/2.0/base/hardwaretypes",
   "label": "Hardware-Typen",
   "gruppe": "Stammdaten",
@@ -115,7 +115,7 @@
  {
   "id": "assettypes",
   "methode": "GET",
-  "pfad": "/asset-typen",
+  "pfad": "/api/v1/asset-types",
   "fremd": "/api/2.0/base/assetTypes",
   "label": "Asset-Typen",
   "gruppe": "Stammdaten",
@@ -124,7 +124,7 @@
  {
   "id": "basemodels",
   "methode": "GET",
-  "pfad": "/basismodelle",
+  "pfad": "/api/v1/base-models",
   "fremd": "/api/2.0/base/basemodels",
   "label": "Basismodelle",
   "gruppe": "Stammdaten",
@@ -133,7 +133,7 @@
  {
   "id": "software",
   "methode": "GET",
-  "pfad": "/software",
+  "pfad": "/api/v1/software",
   "fremd": "/api/2.0/assets/software",
   "label": "Software",
   "gruppe": "Software und Lizenzen",
@@ -149,7 +149,7 @@
  {
   "id": "software-get",
   "methode": "GET",
-  "pfad": "/software/{id}",
+  "pfad": "/api/v1/software/{id}",
   "fremd": "/api/2.0/assets/software/{id}",
   "label": "Software (einzeln)",
   "gruppe": "Software und Lizenzen",
@@ -164,7 +164,7 @@
  {
   "id": "licenses",
   "methode": "GET",
-  "pfad": "/lizenzen",
+  "pfad": "/api/v1/licenses",
   "fremd": "/api/2.0/assets/licenses",
   "label": "Lizenzen",
   "gruppe": "Software und Lizenzen",
@@ -181,7 +181,7 @@
  {
   "id": "license-get",
   "methode": "GET",
-  "pfad": "/lizenzen/{id}",
+  "pfad": "/api/v1/licenses/{id}",
   "fremd": "/api/2.0/assets/licenses/{id}",
   "label": "Lizenz (einzeln)",
   "gruppe": "Software und Lizenzen",
@@ -196,7 +196,7 @@
  {
   "id": "contracts",
   "methode": "GET",
-  "pfad": "/vertraege",
+  "pfad": "/api/v1/contracts",
   "fremd": "/api/2.0/assets/contracts",
   "label": "Verträge",
   "gruppe": "Verträge und Material",
@@ -205,7 +205,7 @@
  {
   "id": "leasing",
   "methode": "GET",
-  "pfad": "/leasing",
+  "pfad": "/api/v1/leasing",
   "fremd": "/api/2.0/assets/leasing",
   "label": "Leasing",
   "gruppe": "Verträge und Material",
@@ -214,7 +214,7 @@
  {
   "id": "orders",
   "methode": "GET",
-  "pfad": "/bestellungen",
+  "pfad": "/api/v1/purchase-orders",
   "fremd": "/api/2.0/assets/orders",
   "label": "Bestellungen",
   "gruppe": "Verträge und Material",
@@ -223,7 +223,7 @@
  {
   "id": "supplies",
   "methode": "GET",
-  "pfad": "/verbrauchsmaterial",
+  "pfad": "/api/v1/consumables",
   "fremd": "/api/2.0/assets/supplies",
   "label": "Verbrauchsmaterial",
   "gruppe": "Verträge und Material",
@@ -232,7 +232,7 @@
  {
   "id": "printersupplies",
   "methode": "GET",
-  "pfad": "/druckerzubehoer",
+  "pfad": "/api/v1/printer-supplies",
   "fremd": "/api/2.0/assets/printersupplies",
   "label": "Druckerzubehör",
   "gruppe": "Verträge und Material",
@@ -241,7 +241,7 @@
  {
   "id": "phonecontracts",
   "methode": "GET",
-  "pfad": "/telefonvertraege",
+  "pfad": "/api/v1/phone-contracts",
   "fremd": "/api/2.0/assets/phonecontracts",
   "label": "Telefonverträge",
   "gruppe": "Verträge und Material",
@@ -250,7 +250,7 @@
  {
   "id": "simcards",
   "methode": "GET",
-  "pfad": "/sim-karten",
+  "pfad": "/api/v1/sim-cards",
   "fremd": "/api/2.0/assets/simcards",
   "label": "SIM-Karten",
   "gruppe": "Verträge und Material",
@@ -259,7 +259,7 @@
  {
   "id": "maintenances",
   "methode": "GET",
-  "pfad": "/wartungen",
+  "pfad": "/api/v1/maintenances",
   "fremd": "/api/2.0/maintenances",
   "label": "Wartungen",
   "gruppe": "Verträge und Material",
@@ -268,7 +268,7 @@
  {
   "id": "inventories",
   "methode": "GET",
-  "pfad": "/inventuren",
+  "pfad": "/api/v1/stocktakings",
   "fremd": "/api/2.0/inventories",
   "label": "Inventuren",
   "gruppe": "Verträge und Material",
@@ -277,7 +277,7 @@
  {
   "id": "locations",
   "methode": "GET",
-  "pfad": "/standorte",
+  "pfad": "/api/v1/sites",
   "fremd": "/api/2.0/base/locations",
   "label": "Standorte",
   "gruppe": "Standorte und Organisation",
@@ -286,7 +286,7 @@
  {
   "id": "buildings",
   "methode": "GET",
-  "pfad": "/gebaeude",
+  "pfad": "/api/v1/buildings",
   "fremd": "/api/2.0/base/buildings",
   "label": "Gebäude",
   "gruppe": "Standorte und Organisation",
@@ -295,7 +295,7 @@
  {
   "id": "floors",
   "methode": "GET",
-  "pfad": "/stockwerke",
+  "pfad": "/api/v1/floors",
   "fremd": "/api/2.0/base/floors",
   "label": "Stockwerke",
   "gruppe": "Standorte und Organisation",
@@ -304,7 +304,7 @@
  {
   "id": "rooms",
   "methode": "GET",
-  "pfad": "/raeume",
+  "pfad": "/api/v1/rooms",
   "fremd": "/api/2.0/base/rooms",
   "label": "Räume",
   "gruppe": "Standorte und Organisation",
@@ -320,7 +320,7 @@
  {
   "id": "branches",
   "methode": "GET",
-  "pfad": "/niederlassungen",
+  "pfad": "/api/v1/branches",
   "fremd": "/api/2.0/base/branches",
   "label": "Niederlassungen",
   "gruppe": "Standorte und Organisation",
@@ -329,7 +329,7 @@
  {
   "id": "organizations",
   "methode": "GET",
-  "pfad": "/organisationen",
+  "pfad": "/api/v1/organizations",
   "fremd": "/api/2.0/base/organizations",
   "label": "Organisationen",
   "gruppe": "Standorte und Organisation",
@@ -338,7 +338,7 @@
  {
   "id": "departments",
   "methode": "GET",
-  "pfad": "/abteilungen",
+  "pfad": "/api/v1/departments",
   "fremd": "/api/2.0/base/departments",
   "label": "Abteilungen",
   "gruppe": "Standorte und Organisation",
@@ -347,7 +347,7 @@
  {
   "id": "costcenters",
   "methode": "GET",
-  "pfad": "/kostenstellen",
+  "pfad": "/api/v1/cost-centers",
   "fremd": "/api/2.0/base/costcenters",
   "label": "Kostenstellen",
   "gruppe": "Standorte und Organisation",
@@ -356,7 +356,7 @@
  {
   "id": "users",
   "methode": "GET",
-  "pfad": "/benutzer",
+  "pfad": "/api/v1/users",
   "fremd": "/api/2.0/users",
   "label": "Benutzer (Personen)",
   "gruppe": "Personen",
@@ -374,7 +374,7 @@
  {
   "id": "user-get",
   "methode": "GET",
-  "pfad": "/benutzer/{id}",
+  "pfad": "/api/v1/users/{id}",
   "fremd": "/api/2.0/users/{id}",
   "label": "Benutzer (einzeln)",
   "gruppe": "Personen",
@@ -390,7 +390,7 @@
  {
   "id": "user-by-email",
   "methode": "GET",
-  "pfad": "/benutzer/nach-email/{email}",
+  "pfad": "/api/v1/users/by-email/{email}",
   "fremd": "/api/2.0/users/byEmail/{email}",
   "label": "Benutzer nach E-Mail",
   "gruppe": "Personen",
@@ -408,7 +408,7 @@
  {
   "id": "user-by-username",
   "methode": "GET",
-  "pfad": "/benutzer/nach-benutzername/{username}",
+  "pfad": "/api/v1/users/by-username/{username}",
   "fremd": "/api/2.0/users/byUsername/{username}",
   "label": "Benutzer nach Benutzername",
   "gruppe": "Personen",
@@ -425,7 +425,7 @@
  {
   "id": "employees",
   "methode": "GET",
-  "pfad": "/mitarbeitende",
+  "pfad": "/api/v1/employees",
   "fremd": "/api/2.0/employees",
   "label": "Mitarbeitende",
   "gruppe": "Personen",
@@ -442,7 +442,7 @@
  {
   "id": "customizing-fields",
   "methode": "GET",
-  "pfad": "/eigene-felder",
+  "pfad": "/api/v1/custom-fields",
   "fremd": "/api/2.0/customizing/fields",
   "label": "Eigene Felder",
   "gruppe": "Instanz",
@@ -451,7 +451,7 @@
  {
   "id": "zustand",
   "methode": "GET",
-  "pfad": "/zustand",
+  "pfad": "/api/v1/state",
   "fremd": "/api/2.0/status",
   "label": "Zustand und Kennzahlen",
   "gruppe": "Instanz",
@@ -460,7 +460,7 @@
  {
   "id": "settings",
   "methode": "GET",
-  "pfad": "/einstellungen",
+  "pfad": "/api/v1/settings",
   "fremd": "/api/2.0/settings",
   "label": "Einstellungen der Instanz",
   "gruppe": "Instanz",
@@ -469,7 +469,7 @@
  {
   "id": "me",
   "methode": "POST",
-  "pfad": "/zugang",
+  "pfad": "/api/v1/access",
   "fremd": "/api/2.0/me",
   "label": "Eigener API-Zugang und Rechte",
   "gruppe": "Instanz",
@@ -480,7 +480,7 @@
  {
   "id": "version",
   "methode": "POST",
-  "pfad": "/version",
+  "pfad": "/api/v1/version",
   "fremd": "/api/2.0/version",
   "label": "Version der Instanz",
   "gruppe": "Instanz",
@@ -490,7 +490,7 @@
  {
   "id": "hardware-update",
   "methode": "PUT",
-  "pfad": "/hardware/{inventorynumber}",
+  "pfad": "/api/v1/hardware/{inventorynumber}",
   "fremd": "/api/2.0/assets/hardware/{inventorynumber}",
   "label": "Hardware ändern",
   "gruppe": "Hardware",
@@ -515,7 +515,7 @@
  {
   "id": "software-update",
   "methode": "PUT",
-  "pfad": "/software/{id}",
+  "pfad": "/api/v1/software/{id}",
   "fremd": "/api/2.0/assets/software/{id}",
   "label": "Software ändern (z. B. Zuweisung)",
   "gruppe": "Software und Lizenzen",

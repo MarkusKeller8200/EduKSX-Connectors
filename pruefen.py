@@ -24,6 +24,7 @@ from shared import vertragsstand  # noqa: E402
 from shared.plugin_export import manifest, pruefen as manifest_pruefen  # noqa: E402
 
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+PFAD_PRAEFIX = "/api/v1"  # alle fachlichen Endpunkte (technische wie /up, /health, /plugin.json bleiben an der Wurzel)
 
 
 def apis(auswahl: list[str]) -> list[Path]:
@@ -41,6 +42,9 @@ def plugin_pruefen(api: Path, info: dict, stand_schreiben: bool = False) -> list
         return [f"{api.name}: OpenAPI nicht erzeugbar: {r.stderr.strip().splitlines()[-1] if r.stderr else '?'}"]
     m = manifest(json.loads(r.stdout), info)
     probleme = manifest_pruefen(m, info)
+    probleme += [f"{e.get('method')} {e.get('path')}: fachliche Pfade beginnen mit {PFAD_PRAEFIX} (Vertrag 2.0, #250)"
+                 for e in (m.get("service") or {}).get("endpoints") or []
+                 if not str(e.get("path")).startswith(PFAD_PRAEFIX + "/")]
     neu = vertragsstand.stand(m)
     if stand_schreiben:
         probleme += vertragsstand.schreiben(api, neu)

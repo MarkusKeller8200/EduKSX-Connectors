@@ -34,42 +34,42 @@ def _z(thema: str, *eintraege: str) -> None:
         ZUORDNUNG[(m, pfad)] = thema
 
 
-_z("Anmeldung und System", "POST /auth/login", "GET /auth/2fa/methoden", "POST /auth/2fa/methode", "POST /auth/2fa/erneut",
-   "POST /auth/2fa", "POST /auth/2fa/app", "GET /auth/2fa/app/{app_token}", "GET /fortschritt", "GET /auth/status",
-   "POST /auth/logout", "GET /status")
-_z("Stammdaten", "GET /klassen", "GET /faecher", "GET /lehrpersonen", "GET /raeume", "GET /ressourcen",
-   "GET /ressourcen/kategorien", "GET /ressourcen/zeiteinteilung", "GET /tage", "GET /lektionen")
-_z("Stundenplan", "GET /eintraege", "GET /klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}",
-   "POST /klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}",
-   "PATCH /klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}/{eintrag_id}",
-   "DELETE /klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}/{eintrag_id}",
-   "POST /klassen/{klasse_id}/stundenplan/abgleich", "POST /lehrpersonen/{lp_id}/ersetzen", "GET /export",
-   "GET /arbeitsgruppen/{ag_id}/stundenplan")
-_z("Lehrpersonen und Fächer", "GET /klassen/{klasse_id}/lehrpersonen", "GET /arbeitsgruppen/{ag_id}/lehrpersonen",
-   "GET /klassen/{klasse_id}/klassenlehrpersonen", "PUT /klassen/{klasse_id}/klassenlehrpersonen",
-   "GET /lehrpersonen/{lp_id}/faecher", "PATCH /lehrpersonen/{lp_id}/faecher", "GET /lehrpersonen/{lp_id}/einsatz")
-_z("Schüler:innen", "GET /schueler", "POST /schueler", "GET /schueler/{pid}", "PATCH /schueler/{pid}",
-   "POST /schueler/{pid}/austritt")
-_z("Klassen und Schullaufbahn", "POST /schueler/{pid}/klasse", "DELETE /schueler/{pid}/klasse",
-   "GET /schueler/{pid}/klasse/optionen", "GET /schueler/{pid}/schullaufbahn", "PUT /schueler/{pid}/klasse/beginn",
-   "POST /klassen/{klasse_id}/klassenbeginn")
-_z("Arbeitsgruppen", "GET /arbeitsgruppen", "GET /schueler/{pid}/arbeitsgruppen", "POST /schueler/{pid}/arbeitsgruppen",
-   "DELETE /schueler/{pid}/arbeitsgruppen/{wg_id}")
-_z("Bezugspersonen und Eltern-App", "GET /schueler/{pid}/bezugspersonen", "POST /schueler/{pid}/bezugspersonen",
-   "GET /personen/{pid}/kinder", "PATCH /schueler/{pid}/bezugspersonen/{beziehung_id}",
-   "DELETE /schueler/{pid}/bezugspersonen/{beziehung_id}", "POST /schueler/{pid}/eltern/deaktivieren",
-   "GET /klassen/{klasse_id}/eltern", "GET /personen/{pid}/app")
-_z("Schuljahr vorbereiten", "GET /klassenlisten", "GET /klassen/{klasse_id}/felder", "POST /import/pruefen")
-_z("Absenzen", "GET /klassen/{klasse_id}/absenzen/auswahl", "GET /klassen/{klasse_id}/absenzen", "GET /schueler/{pid}/absenzen")
-_z("Dokumente", "GET /schueler/{pid}/dokumente", "GET /schueler/{pid}/dokumente/{datei_id}",
-   "POST /schueler/{pid}/dokumente/{ordner_id}", "DELETE /schueler/{pid}/dokumente/{datei_id}")
-_z("Zeugnisse", "GET /schueler/{pid}/zeugnisse", "GET /schueler/{pid}/zeugnisse/{zeugnis_id}/pdf",
-   "GET /klassen/{klasse_id}/zeugnisse")
-_z("Mitarbeitende", "POST /mitarbeitende", "GET /suche/personen", "GET /hilfe/schulmail", "PUT /personen/{pid}/ahv",
-   "POST /personen/{pid}/schulmail", "POST /personen/{pid}/austritt", "POST /personen/{pid}/rollen/ausgetreten")
-_z("Personen und Rollen", "GET /personen/rollen", "GET /personen", "POST /personen", "POST /personen/{pid}/deaktivieren",
-   "POST /personen/{pid}/aktivieren", "GET /personen/{pid}", "PATCH /personen/{pid}", "GET /rollen",
-   "GET /personen/{pid}/rollen", "PATCH /personen/{pid}/rollen")
+_z("Anmeldung und System", "POST /api/v1/auth/login", "GET /api/v1/auth/2fa/methods", "POST /api/v1/auth/2fa/method", "POST /api/v1/auth/2fa/resend",
+   "POST /api/v1/auth/2fa", "POST /api/v1/auth/2fa/app", "GET /api/v1/auth/2fa/app/{app_token}", "GET /api/v1/progress", "GET /api/v1/auth/status",
+   "POST /api/v1/auth/logout", "GET /api/v1/status")
+_z("Stammdaten", "GET /api/v1/classes", "GET /api/v1/subjects", "GET /api/v1/teachers", "GET /api/v1/rooms", "GET /api/v1/resources",
+   "GET /api/v1/resources/categories", "GET /api/v1/resources/time-slots", "GET /api/v1/days", "GET /api/v1/lessons")
+_z("Stundenplan", "GET /api/v1/entries", "GET /api/v1/classes/{class_id}/timetable/{day}/{lesson_id}",
+   "POST /api/v1/classes/{class_id}/timetable/{day}/{lesson_id}",
+   "PATCH /api/v1/classes/{class_id}/timetable/{day}/{lesson_id}/{entry_id}",
+   "DELETE /api/v1/classes/{class_id}/timetable/{day}/{lesson_id}/{entry_id}",
+   "POST /api/v1/classes/{class_id}/timetable/matching", "POST /api/v1/teachers/{teacher_id}/replace", "GET /api/v1/export",
+   "GET /api/v1/working-groups/{working_group_id}/timetable")
+_z("Lehrpersonen und Fächer", "GET /api/v1/classes/{class_id}/teachers", "GET /api/v1/working-groups/{working_group_id}/teachers",
+   "GET /api/v1/classes/{class_id}/class-teachers", "PUT /api/v1/classes/{class_id}/class-teachers",
+   "GET /api/v1/teachers/{teacher_id}/subjects", "PATCH /api/v1/teachers/{teacher_id}/subjects", "GET /api/v1/teachers/{teacher_id}/assignment")
+_z("Schüler:innen", "GET /api/v1/students", "POST /api/v1/students", "GET /api/v1/students/{pid}", "PATCH /api/v1/students/{pid}",
+   "POST /api/v1/students/{pid}/departure")
+_z("Klassen und Schullaufbahn", "POST /api/v1/students/{pid}/class", "DELETE /api/v1/students/{pid}/class",
+   "GET /api/v1/students/{pid}/class/options", "GET /api/v1/students/{pid}/school-career", "PUT /api/v1/students/{pid}/class/start",
+   "POST /api/v1/classes/{class_id}/class-start")
+_z("Arbeitsgruppen", "GET /api/v1/working-groups", "GET /api/v1/students/{pid}/working-groups", "POST /api/v1/students/{pid}/working-groups",
+   "DELETE /api/v1/students/{pid}/working-groups/{membership_id}")
+_z("Bezugspersonen und Eltern-App", "GET /api/v1/students/{pid}/guardians", "POST /api/v1/students/{pid}/guardians",
+   "GET /api/v1/persons/{pid}/children", "PATCH /api/v1/students/{pid}/guardians/{relation_id}",
+   "DELETE /api/v1/students/{pid}/guardians/{relation_id}", "POST /api/v1/students/{pid}/parents/deactivate",
+   "GET /api/v1/classes/{class_id}/parents", "GET /api/v1/persons/{pid}/app")
+_z("Schuljahr vorbereiten", "GET /api/v1/class-lists", "GET /api/v1/classes/{class_id}/fields", "POST /api/v1/import/validate")
+_z("Absenzen", "GET /api/v1/classes/{class_id}/absences/selection", "GET /api/v1/classes/{class_id}/absences", "GET /api/v1/students/{pid}/absences")
+_z("Dokumente", "GET /api/v1/students/{pid}/documents", "GET /api/v1/students/{pid}/documents/{file_id}",
+   "POST /api/v1/students/{pid}/documents/{folder_id}", "DELETE /api/v1/students/{pid}/documents/{file_id}")
+_z("Zeugnisse", "GET /api/v1/students/{pid}/report-cards", "GET /api/v1/students/{pid}/report-cards/{report_card_id}/pdf",
+   "GET /api/v1/classes/{class_id}/report-cards")
+_z("Mitarbeitende", "POST /api/v1/employees", "GET /api/v1/search/persons", "GET /api/v1/help/school-mail", "PUT /api/v1/persons/{pid}/ahv",
+   "POST /api/v1/persons/{pid}/school-mail", "POST /api/v1/persons/{pid}/departure", "POST /api/v1/persons/{pid}/roles/departed")
+_z("Personen und Rollen", "GET /api/v1/persons/roles", "GET /api/v1/persons", "POST /api/v1/persons", "POST /api/v1/persons/{pid}/deactivate",
+   "POST /api/v1/persons/{pid}/activate", "GET /api/v1/persons/{pid}", "PATCH /api/v1/persons/{pid}", "GET /api/v1/roles",
+   "GET /api/v1/persons/{pid}/roles", "PATCH /api/v1/persons/{pid}/roles")
 
 
 def anwenden(app) -> list[str]:

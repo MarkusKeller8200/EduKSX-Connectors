@@ -1,7 +1,7 @@
 {
   "name": "escola",
   "titel": "Escola-API",
-  "version": "1.19.11",
+  "version": "2.0.0",
   "plugin": {
     "port": 8080,
     "status": "full",
@@ -11,8 +11,8 @@
     "sitzung": {
       "header": "X-Escola-Session",
       "feld": "session",
-      "anmeldung": "/auth/login",
-      "status": "/auth/status",
+      "anmeldung": "/api/v1/auth/login",
+      "status": "/api/v1/auth/status",
       "hinweis": "Anmeldung mit Benutzername, Passwort und 2FA-Code; die Sitzung lebt nur im Arbeitsspeicher der API."
     }
   }

@@ -165,33 +165,33 @@ def api():
 # ================================================================ Grundlagen
 
 def test_ohne_api_key_401(fake):
-    assert TestClient(A.app).get("/status").status_code == 401
+    assert TestClient(A.app).get("/api/v1/status").status_code == 401
 
 
 def test_status_und_tenants(fake, api):
-    s = api.get("/status").json()
+    s = api.get("/api/v1/status").json()
     assert s["konfiguriert"] and s["schreiben"] and s["eingerichtet"]["klassenzuteilung"]
-    assert api.get("/tenants").json()[0]["tenantName"] == "sekbuelach"
+    assert api.get("/api/v1/tenants").json()[0]["tenantName"] == "sekbuelach"
     assert fake.token_abrufe == 1  # Token wird zwischengespeichert
 
 
 def test_nicht_eingerichtet_501(monkeypatch, api):
     monkeypatch.setattr(A, "_client", CMIClient(CMIConfig()))
-    assert api.get("/kontakte?fremdkey=1").status_code == 501
+    assert api.get("/api/v1/contacts?fremdkey=1").status_code == 501
 
 
 def test_schreiben_aus_403_probelauf_erlaubt(fake, api, monkeypatch):
     monkeypatch.setattr(A, "SCHREIBEN", False)
     body = {"kontakte": [{"fremdkey": "E1", "name": "Muster", "vorname": "Lea"}]}
-    assert api.post("/kontakte/sync", json=body).status_code == 403
-    assert api.post("/kontakte/sync?probelauf=true", json=body).status_code == 200
+    assert api.post("/api/v1/contacts/sync", json=body).status_code == 403
+    assert api.post("/api/v1/contacts/sync?probelauf=true", json=body).status_code == 200
     assert fake.schreibaufrufe() == []
 
 
 def test_freie_suche_nur_erlaubte_entitaeten(fake, api):
     fake.neu("Kontakt", fremdkey="E1", name="Muster")
-    assert len(api.get("/suche/Kontakt", params={"tentaql": 'name = "Muster"'}).json()) == 1
-    assert api.get("/suche/Benutzer", params={"tentaql": "x"}).status_code == 400
+    assert len(api.get("/api/v1/search/Kontakt", params={"tentaql": 'name = "Muster"'}).json()) == 1
+    assert api.get("/api/v1/search/Benutzer", params={"tentaql": "x"}).status_code == 400
 
 
 def test_client_loescht_nie(fake):
@@ -212,7 +212,7 @@ LEA = {"fremdkey": "E1", "name": "Muster", "vorname": "Lea", "email": "lea@examp
 
 
 def test_kontakt_anlegen_mit_adresse_und_kontrolle(fake, api):
-    r = api.post("/kontakte/sync", json={"kontakte": [LEA]})
+    r = api.post("/api/v1/contacts/sync", json={"kontakte": [LEA]})
     assert r.status_code == 200, r.text
     d = r.json()
     assert d["vollstaendig"] and d["zusammenfassung"]["anlegen"] == 1
@@ -224,23 +224,23 @@ def test_kontakt_anlegen_mit_adresse_und_kontrolle(fake, api):
 
 
 def test_kontakt_zweimal_unveraendert(fake, api):
-    api.post("/kontakte/sync", json={"kontakte": [LEA]})
+    api.post("/api/v1/contacts/sync", json={"kontakte": [LEA]})
     vorher = len(fake.schreibaufrufe())
     # CMI liefert Datum mit Uhrzeit zurück – darf nicht als Änderung gelten
     k = next(iter(fake.daten["Kontakt"].values()))
     k["geburtsdatum"] = "2012-03-04T00:00:00"
-    d = api.post("/kontakte/sync", json={"kontakte": [LEA]}).json()
+    d = api.post("/api/v1/contacts/sync", json={"kontakte": [LEA]}).json()
     assert d["kontakte"][0]["aktion"] == "unveraendert"
     assert len(fake.schreibaufrufe()) == vorher
 
 
 def test_kontakt_nur_geaenderte_felder(fake, api):
-    api.post("/kontakte/sync", json={"kontakte": [LEA]})
+    api.post("/api/v1/contacts/sync", json={"kontakte": [LEA]})
     neu = {**LEA, "email": "lea.muster@example.org", "adresse": {**LEA["adresse"], "strasse": "Neuweg 2"}}
-    p = api.post("/kontakte/sync?probelauf=true", json={"kontakte": [neu]}).json()["kontakte"][0]
+    p = api.post("/api/v1/contacts/sync?probelauf=true", json={"kontakte": [neu]}).json()["kontakte"][0]
     assert p["aktion"] == "aendern" and list(p["aenderungen"]) == ["email"]
     assert p["adressen"][0]["aenderungen"] == {"strasse": ["Testweg 1", "Neuweg 2"]}
-    d = api.post("/kontakte/sync", json={"kontakte": [neu]}).json()
+    d = api.post("/api/v1/contacts/sync", json={"kontakte": [neu]}).json()
     assert d["vollstaendig"]
     k = next(iter(fake.daten["Kontakt"].values()))
     assert k["email"] == "lea.muster@example.org" and k["vorname"] == "Lea" and k["adressen"]
@@ -261,7 +261,7 @@ ALLES = {"fremdkey": "T1", "anrede": "Herr", "briefanrede": "Sehr geehrter Herr 
 
 def test_kontakt_alle_felder_schreiben_und_leeren(fake, api):
     # Felder wie am Testkontakt _TEST in der CMI-Oberfläche am 25.11.2026 beschrieben (erfundene Werte)
-    d = api.post("/kontakte/sync", json={"kontakte": [ALLES]}).json()
+    d = api.post("/api/v1/contacts/sync", json={"kontakte": [ALLES]}).json()
     assert d["vollstaendig"], d
     k = next(iter(fake.daten["Kontakt"].values()))
     for f in ("titel", "funktion", "faxPrivat", "faxGeschaeft", "homepage", "unternehmensId", "briefanrede"):
@@ -271,14 +271,14 @@ def test_kontakt_alle_felder_schreiben_und_leeren(fake, api):
     assert adr["Testweg 99"]["adressart"] == {"guid": PRIVAT} and adr["Testweg 99"]["gueltigVonBis"] == "01.01.2026 -"
     assert adr["Schulweg 1"]["adressart"] == {"guid": GESCHAEFT}
     # zweiter Lauf: unverändert
-    assert api.post("/kontakte/sync", json={"kontakte": [ALLES]}).json()["kontakte"][0]["aktion"] == "unveraendert"
+    assert api.post("/api/v1/contacts/sync", json={"kontakte": [ALLES]}).json()["kontakte"][0]["aktion"] == "unveraendert"
     # Kategorie wechseln, Geschäftsadresse gezielt ändern, Felder leeren
     neu = {"fremdkey": "T1", "kategorien": [KAT2], "leeren": ["titel", "funktion", "homepage", "subjektart"],
            "adressen": [{"adressart": GESCHAEFT, "strasse": "Schulweg 2", "gueltig_bis": "2026-12-31"}]}
-    p = api.post("/kontakte/sync?probelauf=true", json={"kontakte": [neu]}).json()["kontakte"][0]
+    p = api.post("/api/v1/contacts/sync?probelauf=true", json={"kontakte": [neu]}).json()["kontakte"][0]
     assert set(p["aenderungen"]) == {"kategorie", "titel", "funktion", "homepage", "subjektart"}
     assert p["adressen"][0]["aenderungen"]["strasse"] == ["Schulweg 1", "Schulweg 2"]
-    d = api.post("/kontakte/sync", json={"kontakte": [neu]}).json()
+    d = api.post("/api/v1/contacts/sync", json={"kontakte": [neu]}).json()
     assert d["vollstaendig"], d
     k = next(iter(fake.daten["Kontakt"].values()))
     assert k["titel"] is None and k["homepage"] is None and k["subjektart"] is None and k["kategorie"] == [{"guid": KAT2}]
@@ -288,16 +288,16 @@ def test_kontakt_alle_felder_schreiben_und_leeren(fake, api):
 
 
 def test_kontakt_leeren_unbekanntes_feld_400(fake, api):
-    r = api.post("/kontakte/sync", json={"kontakte": [{"fremdkey": "T1", "name": "X", "leeren": ["fremdkey"]}]})
+    r = api.post("/api/v1/contacts/sync", json={"kontakte": [{"fremdkey": "T1", "name": "X", "leeren": ["fremdkey"]}]})
     assert r.status_code == 400
     zwei = [{"strasse": "A"}, {"strasse": "B"}]
-    assert api.post("/kontakte/sync", json={"kontakte": [{"fremdkey": "T1", "name": "X", "adressen": zwei}]}).status_code == 400
+    assert api.post("/api/v1/contacts/sync", json={"kontakte": [{"fremdkey": "T1", "name": "X", "adressen": zwei}]}).status_code == 400
 
 
 def test_kontakt_cmi_uebernimmt_nicht_409(fake, api):
-    api.post("/kontakte/sync", json={"kontakte": [LEA]})
+    api.post("/api/v1/contacts/sync", json={"kontakte": [LEA]})
     fake.ignoriere_put = True
-    r = api.post("/kontakte/sync", json={"kontakte": [{**LEA, "natel": "079 000 00 00"}]})
+    r = api.post("/api/v1/contacts/sync", json={"kontakte": [{**LEA, "natel": "079 000 00 00"}]})
     assert r.status_code == 409
     assert r.json()["kontakte"][0]["schritte"][-1]["schritt"] == "kontrolle"
 
@@ -305,20 +305,20 @@ def test_kontakt_cmi_uebernimmt_nicht_409(fake, api):
 def test_kontakt_doppelt_in_cmi_409_ohne_schreiben(fake, api):
     fake.neu("Kontakt", fremdkey="E1", name="A")
     fake.neu("Kontakt", fremdkey="E1", name="B")
-    r = api.post("/kontakte/sync", json={"kontakte": [LEA]})
+    r = api.post("/api/v1/contacts/sync", json={"kontakte": [LEA]})
     assert r.status_code == 409 and r.json()["detail"]["betroffene"][0]["fremdkey"] == "E1"
     assert fake.schreibaufrufe() == []
 
 
 def test_kontakt_eingabe_pruefen(fake, api):
-    assert api.post("/kontakte/sync", json={"kontakte": [LEA, LEA]}).status_code == 400
-    assert api.post("/kontakte/sync", json={"kontakte": [{"fremdkey": "X"}]}).status_code == 400
+    assert api.post("/api/v1/contacts/sync", json={"kontakte": [LEA, LEA]}).status_code == 400
+    assert api.post("/api/v1/contacts/sync", json={"kontakte": [{"fremdkey": "X"}]}).status_code == 400
     assert fake.schreibaufrufe() == []
 
 
 def test_kontakte_csv(fake, api):
     fake.neu("Kontakt", fremdkey="E1", name="Muster", vorname="Lea", geschlecht={"guid": "g", "displayName": "w"})
-    r = api.get("/kontakte?name=Muster&format=csv")
+    r = api.get("/api/v1/contacts?name=Muster&format=csv")
     assert r.headers["content-type"].startswith("text/csv") and "Muster" in r.text and ";w" in r.text
 
 
@@ -330,10 +330,10 @@ def _kontakt(fake, fremdkey="E1", name="Muster", vorname="Lea", geburtsdatum="20
 
 def test_schuelerdossier_anlegen(fake, api):
     k = _kontakt(fake)
-    p = api.post("/dossiers/schueler?probelauf=true", json={"fremdkey": "E1", "beginn": "2026-08-17"}).json()
+    p = api.post("/api/v1/dossiers/students?probelauf=true", json={"fremdkey": "E1", "beginn": "2026-08-17"}).json()
     assert p["dossier"]["titel"] == "Muster Lea (2012)" and p["vorlage"] == "Vorlagen/Schuelerdossier"
     assert fake.schreibaufrufe() == []
-    d = api.post("/dossiers/schueler", json={"fremdkey": "E1", "beginn": "2026-08-17"}).json()
+    d = api.post("/api/v1/dossiers/students", json={"fremdkey": "E1", "beginn": "2026-08-17"}).json()
     assert d["vollstaendig"], d
     g = fake.daten["Geschaeft"][d["guid"]]
     assert g["typeName"] == "Schuelerdossier" and g["schluesselFremdsystem"] == "E1"
@@ -345,20 +345,20 @@ def test_schuelerdossier_anlegen(fake, api):
 
 def test_dossier_zweimal_409(fake, api):
     _kontakt(fake)
-    api.post("/dossiers/schueler", json={"fremdkey": "E1"})
-    r = api.post("/dossiers/schueler", json={"fremdkey": "E1"})
+    api.post("/api/v1/dossiers/students", json={"fremdkey": "E1"})
+    r = api.post("/api/v1/dossiers/students", json={"fremdkey": "E1"})
     assert r.status_code == 409 and r.json()["detail"]["betroffene"][0]["titel"].startswith("Muster Lea")
 
 
 def test_dossier_ohne_kontakt_400(fake, api):
-    assert api.post("/dossiers/personal", json={"fremdkey": "LP9"}).status_code == 400
+    assert api.post("/api/v1/dossiers/staff", json={"fremdkey": "LP9"}).status_code == 400
 
 
 def test_personaldossier_mit_beteiligung(fake, api, monkeypatch):
     k = _kontakt(fake, fremdkey="LP1", name="Beispiel", vorname="Tom", geburtsdatum=None)
     monkeypatch.setattr(A.E, "beteiligung_entitaet", "Beteiligung")
     monkeypatch.setattr(A.E, "beteiligung_rolle", "Mitarbeitende:r")
-    d = api.post("/dossiers/personal", json={"fremdkey": "LP1"}).json()
+    d = api.post("/api/v1/dossiers/staff", json={"fremdkey": "LP1"}).json()
     assert d["vollstaendig"] and d["titel"] == "Beispiel Tom"
     b = next(iter(fake.daten["Beteiligung"].values()))
     assert b["kontakt"]["guid"] == k and b["geschaeft"]["guid"] == d["guid"] and b["rolle"] == "Mitarbeitende:r"
@@ -367,7 +367,7 @@ def test_personaldossier_mit_beteiligung(fake, api, monkeypatch):
 def test_dossier_nicht_eingerichtet_501(fake, api, monkeypatch):
     monkeypatch.setattr(A, "E", A.Einstellungen())
     _kontakt(fake)
-    assert api.post("/dossiers/schueler", json={"fremdkey": "E1"}).status_code == 501
+    assert api.post("/api/v1/dossiers/students", json={"fremdkey": "E1"}).status_code == 501
 
 
 # ================================================================ Erstellen wie bei Escola (POST /kontakte, /schueler, /mitarbeitende)
@@ -380,23 +380,23 @@ def test_kontakt_anlegen_und_doppelt_409(fake, api):
     body = {"fremdkey": "T2", "anrede": "Herr", "name": "_TEST2", "vorname": "_TEST2", "geburtsdatum": "2000-01-01",
             "geschlecht": MAENNLICH, "email2": "test2.privat@example.org",
             "adresse": {"strasse": "Testweg 2", "plz": "9999", "ort": "Testdorf"}}
-    assert api.post("/kontakte?probelauf=true", json=body).json()["aktion"] == "anlegen"
+    assert api.post("/api/v1/contacts?probelauf=true", json=body).json()["aktion"] == "anlegen"
     assert fake.schreibaufrufe() == []
-    r = api.post("/kontakte", json=body)
+    r = api.post("/api/v1/contacts", json=body)
     assert r.status_code == 201 and r.json()["vollstaendig"], r.text
     k = fake.daten["Kontakt"][r.json()["guid"]]
     assert k["geschlecht"] == {"guid": MAENNLICH} and k["fremdkey"] == "T2"
-    assert api.post("/kontakte", json=body).status_code == 409
+    assert api.post("/api/v1/contacts", json=body).status_code == 409
 
 
 def test_kontakt_patch_per_guid(fake, api):
     g = fake.neu("Kontakt", name="_TEST", vorname="_TEST", anrede="Herr", titel="Dr.", fremdkey=None)
-    r = api.patch(f"/kontakte/{g}", json={"funktion": "TEST Funktion", "leeren": ["titel"], "fremdkey": "T9"})
+    r = api.patch(f"/api/v1/contacts/{g}", json={"funktion": "TEST Funktion", "leeren": ["titel"], "fremdkey": "T9"})
     assert r.status_code == 200 and r.json()["vollstaendig"], r.text
     k = fake.daten["Kontakt"][g]
     assert k["funktion"] == "TEST Funktion" and k["titel"] is None and k["fremdkey"] == "T9" and k["name"] == "_TEST"
     vorher = len(fake.schreibaufrufe())
-    assert api.patch(f"/kontakte/{g}", json={"funktion": "TEST Funktion"}).json()["aktion"] == "unveraendert"
+    assert api.patch(f"/api/v1/contacts/{g}", json={"funktion": "TEST Funktion"}).json()["aktion"] == "unveraendert"
     assert len(fake.schreibaufrufe()) == vorher
 
 
@@ -404,31 +404,31 @@ def test_schueler_anlegen_kontakt_und_dossier(fake, api):
     body = {"fremdkey": "escola-650", "name": "_TEST_Schueler", "vorname": "_TEST_Schueler",
             "geburtsdatum": "2012-01-01", "geschlecht": WEIBLICH, "beginn": "2026-11-25",
             "bemerkung": "TEST Schnittstelle EduKSX"}
-    p = api.post("/schueler?probelauf=true", json=body).json()
+    p = api.post("/api/v1/students?probelauf=true", json=body).json()
     assert p["kontakt"]["aktion"] == "anlegen" and p["dossier"]["vorlage"] == "Vorlagen/Schuelerdossier"
-    r = api.post("/schueler", json=body)
+    r = api.post("/api/v1/students", json=body)
     assert r.status_code == 201, r.text
     d = r.json()
     g = fake.daten["Geschaeft"][d["dossier_guid"]]
     assert g["person"] == {"guid": d["kontakt_guid"]} and g["bemerkung"] == "TEST Schnittstelle EduKSX"
     assert g["typeName"] == "Schuelerdossier" and g["beginn"] == "2026-11-25"
     assert [s["teil"] for s in d["schritte"]].count("kontakt") >= 2
-    assert api.post("/schueler", json=body).status_code == 409  # Dossier gibt es schon
+    assert api.post("/api/v1/students", json=body).status_code == 409  # Dossier gibt es schon
 
 
 def test_mitarbeitende_mit_standort_vorlage(fake, api, monkeypatch):
     monkeypatch.setattr(A.E, "personal_vorlagen", {"hinterbirch": "Vorlagen/Personal HB", "mettmenriet": "Vorlagen/Personal MR"})
     _kontakt(fake, fremdkey="LP7", name="_TEST_Mitarbeiter", vorname="_TEST_Mitarbeiter", geburtsdatum="1990-01-01")
     body = {"fremdkey": "LP7", "standort": "Hinterbirch"}
-    assert api.post("/mitarbeitende", json={**body, "standort": "Zürich"}).status_code == 400
-    r = api.post("/mitarbeitende", json=body)
+    assert api.post("/api/v1/employees", json={**body, "standort": "Zürich"}).status_code == 400
+    r = api.post("/api/v1/employees", json=body)
     assert r.status_code == 201 and r.json()["kontakt_aktion"] == "unveraendert", r.text
     assert fake.schreibaufrufe()[0].url.params["Vorlage"] == "Vorlagen/Personal HB"
 
 
 def test_schueler_ohne_einrichtung_501_ohne_schreiben(fake, api, monkeypatch):
     monkeypatch.setattr(A, "E", A.Einstellungen())
-    r = api.post("/schueler", json={"fremdkey": "X1", "name": "_TEST"})
+    r = api.post("/api/v1/students", json={"fremdkey": "X1", "name": "_TEST"})
     assert r.status_code == 501 and fake.schreibaufrufe() == []
 
 
@@ -448,34 +448,34 @@ def _klassen_setup(fake):
 
 def test_einteilen_umteilen(fake, api):
     a, b, sa, sb, d = _klassen_setup(fake)
-    p = api.post("/klassen/einteilen?probelauf=true",
+    p = api.post("/api/v1/classes/assign?probelauf=true",
                  json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a"}]}).json()
     assert p["zuteilungen"][0]["aktion"] == "einteilen" and p["zuteilungen"][0]["eintrittsgrund"] == "schuleintritt"
     assert p["zuteilungen"][0]["bis"] == "2027-07-31" and fake.schreibaufrufe() == []
-    r = api.post("/klassen/einteilen", json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a"}]})
+    r = api.post("/api/v1/classes/assign", json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a"}]})
     assert r.status_code == 200 and r.json()["vollstaendig"], r.text
     lb = next(iter(fake.daten["Schullaufbahn"].values()))
     assert lb["lernendedossier"] == {"guid": d} and lb["vonBis"] == "01.08.2026 - 31.07.2027"
     assert lb["eintrittsgrund"] == "schuleintritt" and lb["schuljahr"] == {"guid": "sj"}
     kz = next(iter(fake.daten["KlassenzuteilungLernende"].values()))
     assert kz["teilklasse"] == {"guid": sa}
-    assert [x["lernendendossier"] for x in api.get(f"/klassen/{a}/schueler?stichtag=2026-09-01").json()] == [d]
+    assert [x["lernendendossier"] for x in api.get(f"/api/v1/classes/{a}/students?stichtag=2026-09-01").json()] == [d]
     assert kz["vonBis"] == "01.08.2026 - 31.07.2027"
     # Klassenwechsel ab 1.2.2027 wie «Klassenumteilung» in CMI (aufgezeichnet 25.11.2026):
     # Schullaufbahn bleibt, bisherige Zuteilung endet am Vortag, neue Zuteilung in derselben Schullaufbahn
-    r = api.post("/klassen/einteilen", json={"ab": "2027-02-01", "zuteilungen": [{"fremdkey": "E1", "klasse": b}]}).json()
+    r = api.post("/api/v1/classes/assign", json={"ab": "2027-02-01", "zuteilungen": [{"fremdkey": "E1", "klasse": b}]}).json()
     assert r["vollstaendig"] and r["zuteilungen"][0]["aktion"] == "umteilen", r
     assert [s["schritt"] for s in r["zuteilungen"][0]["schritte"]] == [
         "bisherige_zuteilung_beenden", "zuteilung_anlegen", "kontrolle"]
     assert len(fake.daten["Schullaufbahn"]) == 1 and lb["vonBis"] == "01.08.2026 - 31.07.2027"
-    laufbahn = api.get("/schueler/E1/klassen").json()
+    laufbahn = api.get("/api/v1/students/E1/classes").json()
     assert [(x["klasse_titel"], x["von"], x["bis"], x["schullaufbahn"]) for x in laufbahn] == [
         ("TEST_A1a 2026/27", "2026-08-01", "2027-01-31", lb["guid"]),
         ("TEST_A1b 2026/27", "2027-02-01", "2027-07-31", lb["guid"])]
-    assert api.get(f"/klassen/{a}/schueler?stichtag=2027-03-01").json() == []
-    assert [x["lernendendossier"] for x in api.get(f"/klassen/{b}/schueler?stichtag=2027-03-01").json()] == [d]
+    assert api.get(f"/api/v1/classes/{a}/students?stichtag=2027-03-01").json() == []
+    assert [x["lernendendossier"] for x in api.get(f"/api/v1/classes/{b}/students?stichtag=2027-03-01").json()] == [d]
     vorher = len(fake.schreibaufrufe())
-    r = api.post("/klassen/einteilen", json={"ab": "2027-03-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1b"}]}).json()
+    r = api.post("/api/v1/classes/assign", json={"ab": "2027-03-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1b"}]}).json()
     assert r["zuteilungen"][0]["aktion"] == "unveraendert" and len(fake.schreibaufrufe()) == vorher
 
 
@@ -485,14 +485,14 @@ def test_einteilen_neues_schuljahr(fake, api):
     c2 = fake.neu("Geschaeft", titel="TEST_A2a 2027/28", typeName="Klassendossier", schuljahr={"guid": "sj2"},
                   ende="2028-07-31")
     s2 = fake.neu("Teilklasse", titel="2. SST", schulklassendossier={"guid": c2})
-    api.post("/klassen/einteilen", json={"ab": "2026-08-01", "bis": "2027-07-31",
+    api.post("/api/v1/classes/assign", json={"ab": "2026-08-01", "bis": "2027-07-31",
                                          "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a"}]})
-    r = api.post("/klassen/einteilen", json={"ab": "2027-06-01", "zuteilungen": [{"fremdkey": "E1", "klasse": c2}]}).json()
+    r = api.post("/api/v1/classes/assign", json={"ab": "2027-06-01", "zuteilungen": [{"fremdkey": "E1", "klasse": c2}]}).json()
     assert r["vollstaendig"], r
     assert [s["schritt"] for s in r["zuteilungen"][0]["schritte"]] == [
         "bisherige_zuteilung_beenden", "bisherige_schullaufbahn_beenden", "schullaufbahn_anlegen",
         "zuteilung_anlegen", "kontrolle"]
-    laufbahn = api.get("/schueler/E1/klassen").json()
+    laufbahn = api.get("/api/v1/students/E1/classes").json()
     assert [(x["klassenstufe"], x["von"], x["bis"]) for x in laufbahn] == [
         (sa, "2026-08-01", "2027-05-31"), (s2, "2027-06-01", "2028-07-31")]
     assert len({x["schullaufbahn"] for x in laufbahn}) == 2
@@ -500,8 +500,8 @@ def test_einteilen_neues_schuljahr(fake, api):
 
 def test_einteilen_am_selben_tag_korrigiert(fake, api):
     a, b, sa, sb, d = _klassen_setup(fake)
-    api.post("/klassen/einteilen", json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a"}]})
-    r = api.post("/klassen/einteilen", json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1b",
+    api.post("/api/v1/classes/assign", json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a"}]})
+    r = api.post("/api/v1/classes/assign", json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1b",
                                                                                    "eintrittsgrund": "umteilung"}]}).json()
     assert r["vollstaendig"] and r["zuteilungen"][0]["aktion"] == "korrigieren"
     assert len(fake.daten["Schullaufbahn"]) == 1
@@ -511,32 +511,32 @@ def test_einteilen_am_selben_tag_korrigiert(fake, api):
 def test_einteilen_prueft_vorher(fake, api):
     a, b, sa, sb, d = _klassen_setup(fake)
     ohne_stufe = fake.neu("Geschaeft", titel="TEST_C1 2026/27", typeName="Klassendossier")
-    r = api.post("/klassen/einteilen", json={"zuteilungen": [{"fremdkey": "E1", "klasse": "9z"},
+    r = api.post("/api/v1/classes/assign", json={"zuteilungen": [{"fremdkey": "E1", "klasse": "9z"},
                                                              {"fremdkey": "E404", "klasse": "TEST_A1a"},
                                                              {"fremdkey": "E1", "klasse": ohne_stufe}]})
     assert r.status_code == 400 and len(r.json()["detail"]["betroffene"]) == 3
     assert "Klassenstufe" in r.json()["detail"]["betroffene"][2]["fehler"]
-    assert api.post("/klassen/einteilen", json={"zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a",
+    assert api.post("/api/v1/classes/assign", json={"zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a",
                                                                   "eintrittsgrund": "ferien"}]}).status_code == 422
     assert fake.schreibaufrufe() == []
 
 
 def test_einteilen_kontrolle_409(fake, api):
     a, b, sa, sb, d = _klassen_setup(fake)
-    api.post("/klassen/einteilen", json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a"}]})
+    api.post("/api/v1/classes/assign", json={"ab": "2026-08-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1a"}]})
     fake.ignoriere_put = True
-    r = api.post("/klassen/einteilen", json={"ab": "2027-02-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1b"}]})
+    r = api.post("/api/v1/classes/assign", json={"ab": "2027-02-01", "zuteilungen": [{"fremdkey": "E1", "klasse": "TEST_A1b"}]})
     assert r.status_code == 409  # alter Eintrag nicht beendet → zwei aktive
 
 
 def test_klasse_mit_klassenstufe_anlegen(fake, api, monkeypatch):
     monkeypatch.setattr(A.E, "klasse_vorlagen", {"hinterbirch": "Vorlagen/Klasse HB"})
-    r = api.post("/klassen", json={"titel": "TEST_A2a", "schuljahr": "sj", "beginn": "2026-08-01",
+    r = api.post("/api/v1/classes", json={"titel": "TEST_A2a", "schuljahr": "sj", "beginn": "2026-08-01",
                                    "standort": "Hinterbirch", "klassenlehrplan": "lp-1-sek"})
     assert r.status_code == 201, r.text
     st = next(iter(fake.daten["Teilklasse"].values()))
     assert st["schulklassendossier"]["guid"] == r.json()["guid"] and st["klassenlehrplan"] == {"guid": "lp-1-sek"}
-    assert api.get(f"/klassen/{r.json()['guid']}/stufen").json()[0]["guid"] == st["guid"]
+    assert api.get(f"/api/v1/classes/{r.json()['guid']}/levels").json()[0]["guid"] == st["guid"]
 
 
 SJ = "schuljahr-2026-27"
@@ -546,16 +546,16 @@ def test_klasse_anlegen_mit_standort_und_doppelt(fake, api, monkeypatch):
     # wie TEST_A1a in der CMI-Oberfläche am 25.11.2026 (Vorlage Hinterbirch)
     monkeypatch.setattr(A.E, "klasse_vorlagen", {"hinterbirch": "Vorlagen/Klasse HB", "mettmenriet": "Vorlagen/Klasse MR"})
     body = {"titel": "TEST_A1a", "schuljahr": SJ, "beginn": "2026-08-01", "ende": "2027-07-31", "standort": "Hinterbirch"}
-    assert api.post("/klassen", json={**body, "standort": None}).status_code == 400
-    p = api.post("/klassen?probelauf=true", json=body).json()
+    assert api.post("/api/v1/classes", json={**body, "standort": None}).status_code == 400
+    p = api.post("/api/v1/classes?probelauf=true", json=body).json()
     assert p["vorlage"] == "Vorlagen/Klasse HB" and fake.schreibaufrufe() == []
-    r = api.post("/klassen", json=body)
+    r = api.post("/api/v1/classes", json=body)
     assert r.status_code == 201, r.text
     k = fake.daten["Geschaeft"][r.json()["guid"]]
     assert k["typeName"] == "Klassendossier" and k["schuljahr"] == {"guid": SJ} and k["ende"] == "2027-07-31"
     assert fake.schreibaufrufe()[0].url.params["Vorlage"] == "Vorlagen/Klasse HB"
     k["titel"] = "TEST_A1a 2026/27"  # CMI hängt das Schuljahr an
-    assert api.post("/klassen", json=body).status_code == 409
+    assert api.post("/api/v1/classes", json=body).status_code == 409
 
 
 def test_externe_klasse(fake, api, monkeypatch):
@@ -563,8 +563,8 @@ def test_externe_klasse(fake, api, monkeypatch):
     monkeypatch.setattr(A.E, "klasse_extern_vorlage", "Vorlagen/Externe Klasse")
     body = {"titel": "TEST_Extern", "schuljahr": SJ, "beginn": "2026-08-01", "extern": True,
             "geschaeftseigner": "klassen-weitere"}
-    assert api.post("/klassen", json=body).status_code == 400  # externe_schule fehlt
-    r = api.post("/klassen", json={**body, "externe_schule": "schule-extern"})
+    assert api.post("/api/v1/classes", json=body).status_code == 400  # externe_schule fehlt
+    r = api.post("/api/v1/classes", json={**body, "externe_schule": "schule-extern"})
     assert r.status_code == 201, r.text
     k = fake.daten["Geschaeft"][r.json()["guid"]]
     assert k["typeName"] == "ExternesSchulklassendossier" and k["externeSchule"] == {"guid": "schule-extern"}
@@ -573,7 +573,7 @@ def test_externe_klasse(fake, api, monkeypatch):
 
 def test_klassenzuteilung_nicht_eingerichtet_501(fake, api, monkeypatch):
     monkeypatch.setattr(A.E, "klasse_typ", "")
-    assert api.post("/klassen/einteilen", json={"zuteilungen": [{"fremdkey": "E1", "klasse": "1a"}]}).status_code == 501
+    assert api.post("/api/v1/classes/assign", json={"zuteilungen": [{"fremdkey": "E1", "klasse": "1a"}]}).status_code == 501
 
 
 # ================================================================ Dokumente
@@ -592,9 +592,9 @@ def test_dokument_hochladen_mit_ordnerpfad(fake, api):
     files = {"datei": ("zeugnis.pdf", PDF, "application/pdf")}
     form = {"ordner": "Zeugnisse/2025-26", "ordner_anlegen": "true", "dokumentdatum": "2026-07-03",
             "schluessel": "zeugnis-E1-2026-S2"}
-    p = api.post(f"/dossiers/{g}/dokumente?probelauf=true", files=files, data=form).json()
+    p = api.post(f"/api/v1/dossiers/{g}/documents?probelauf=true", files=files, data=form).json()
     assert p["ordner_anlegen"] == ["2025-26"] and p["titel"] == "zeugnis" and fake.schreibaufrufe() == []
-    r = api.post(f"/dossiers/{g}/dokumente", files=files, data=form)
+    r = api.post(f"/api/v1/dossiers/{g}/documents", files=files, data=form)
     assert r.status_code == 200, r.text
     d = r.json()
     assert d["vollstaendig"] and fake.dateien[d["guid"]] == PDF
@@ -602,11 +602,11 @@ def test_dokument_hochladen_mit_ordnerpfad(fake, api):
     assert unter["parent"]["guid"] == oben
     dok = fake.daten["Dokument"][d["guid"]]
     assert dok["ordner"]["guid"] == unter["guid"] and dok["schluesselFremdsystem"] == "zeugnis-E1-2026-S2"
-    pfade = {o["pfad"] for o in api.get(f"/dossiers/{g}/ordner").json()}
+    pfade = {o["pfad"] for o in api.get(f"/api/v1/dossiers/{g}/folders").json()}
     assert pfade == {"Zeugnisse", "Zeugnisse/2025-26"}
-    assert api.get(f"/dokumente/{d['guid']}/inhalt").content == PDF
+    assert api.get(f"/api/v1/documents/{d['guid']}/content").content == PDF
     # gleicher Schlüssel nochmals → 409
-    r2 = api.post(f"/dossiers/{g}/dokumente", files=files, data={**form, "titel": "anders"})
+    r2 = api.post(f"/api/v1/dossiers/{g}/documents", files=files, data={**form, "titel": "anders"})
     assert r2.status_code == 409
 
 
@@ -617,42 +617,42 @@ def test_dokument_in_vorhandenen_unterordner(fake, api):
     beurteilung = fake.neu("Ordner", titel="08_Beurteilung", parent={"guid": b}, geschaeft={"guid": g})
     files = {"datei": ("TEST_Zeugnis.pdf", PDF, "application/pdf")}
     # fehlender Ordner ohne ordner_anlegen → 400, nichts geschrieben
-    r = api.post(f"/dossiers/{g}/dokumente", files=files, data={"ordner": "b_Dossier Schule/99_Neu"})
+    r = api.post(f"/api/v1/dossiers/{g}/documents", files=files, data={"ordner": "b_Dossier Schule/99_Neu"})
     assert r.status_code == 400 and r.json()["detail"]["fehlend"] == ["99_Neu"] and fake.schreibaufrufe() == []
-    d = api.post(f"/dossiers/{g}/dokumente", files=files,
+    d = api.post(f"/api/v1/dossiers/{g}/documents", files=files,
                  data={"ordner": "b_dossier schule/08_Beurteilung", "autor": "TEST Autor", "thema": "Zeugnis"}).json()
     assert d["vollstaendig"], d
     dok = fake.daten["Dokument"][d["guid"]]
     assert dok["ordner"] == {"guid": beurteilung} and dok["autor"] == "TEST Autor" and dok["titel"] == "TEST_Zeugnis"
     # direkt per ordner_guid; fremde GUID → 400
-    assert api.post(f"/dossiers/{g}/dokumente", files={"datei": ("b.pdf", PDF)}, data={"ordner_guid": "fremd"}).status_code == 400
-    d2 = api.post(f"/dossiers/{g}/dokumente", files={"datei": ("b.pdf", PDF)}, data={"ordner_guid": b}).json()
+    assert api.post(f"/api/v1/dossiers/{g}/documents", files={"datei": ("b.pdf", PDF)}, data={"ordner_guid": "fremd"}).status_code == 400
+    d2 = api.post(f"/api/v1/dossiers/{g}/documents", files={"datei": ("b.pdf", PDF)}, data={"ordner_guid": b}).json()
     assert fake.daten["Dokument"][d2["guid"]]["ordner"] == {"guid": b}
 
 
 def test_dokument_gleicher_titel_409(fake, api):
     g = _dossier(fake)
-    api.post(f"/dossiers/{g}/dokumente", files={"datei": ("a.pdf", PDF)})
-    assert api.post(f"/dossiers/{g}/dokumente", files={"datei": ("a.pdf", PDF)}).status_code == 409
+    api.post(f"/api/v1/dossiers/{g}/documents", files={"datei": ("a.pdf", PDF)})
+    assert api.post(f"/api/v1/dossiers/{g}/documents", files={"datei": ("a.pdf", PDF)}).status_code == 409
 
 
 def test_dokument_leer_oder_dossier_fehlt(fake, api):
     g = _dossier(fake)
-    assert api.post(f"/dossiers/{g}/dokumente", files={"datei": ("a.pdf", b"")}).status_code == 400
-    assert api.post("/dossiers/unbekannt/dokumente", files={"datei": ("a.pdf", PDF)}).status_code == 404
+    assert api.post(f"/api/v1/dossiers/{g}/documents", files={"datei": ("a.pdf", b"")}).status_code == 400
+    assert api.post("/api/v1/dossiers/unbekannt/documents", files={"datei": ("a.pdf", PDF)}).status_code == 404
 
 
 def test_dokument_inhalt_nicht_uebernommen_409(fake, api, monkeypatch):
     g = _dossier(fake)
     monkeypatch.setattr(fake, "_verknuepfen", lambda e, guid: None)  # CMI verwirft die Datei
-    r = api.post(f"/dossiers/{g}/dokumente", files={"datei": ("a.pdf", PDF)})
+    r = api.post(f"/api/v1/dossiers/{g}/documents", files={"datei": ("a.pdf", PDF)})
     assert r.status_code == 409 and r.json()["schritte"][-1]["schritt"] == "kontrolle"
 
 
 def test_dokument_hochladen_per_checkin(fake, api, monkeypatch):
     monkeypatch.setattr(A.E, "upload_art", "checkin")
     g = _dossier(fake)
-    d = api.post(f"/dossiers/{g}/dokumente", files={"datei": ("brief.pdf", PDF)}, data={"titel": "Brief"}).json()
+    d = api.post(f"/api/v1/dossiers/{g}/documents", files={"datei": ("brief.pdf", PDF)}, data={"titel": "Brief"}).json()
     assert d["vollstaendig"], d
     assert [s["schritt"] for s in d["schritte"]] == ["dokument_anlegen", "datei_einchecken", "kontrolle"]
     assert fake.dateien[d["guid"]] == PDF
@@ -685,7 +685,7 @@ def _kontakt_mit_allem(fake):
 
 def test_kontakt_vollstaendig(fake, api):
     k = _kontakt_mit_allem(fake)
-    d = api.get(f"/kontakte/{k}/vollstaendig").json()
+    d = api.get(f"/api/v1/contacts/{k}/complete").json()
     assert d["kontakt"]["name"] == "Muster" and d["kontakt"]["kategorie"] == "Fachstelle Test"
     assert [(a["strasse"], a["plz"], a["adressart"], a["gueltig_von"], a["gueltig_bis"]) for a in d["adressen"]] == [
         ("Testweg 1", "8180", "Privatadresse", "2024-10-21", None),
@@ -705,27 +705,27 @@ def test_kontakt_vollstaendig(fake, api):
 def test_kontakt_vollstaendig_schuetzenswert(fake, api, monkeypatch):
     k = _kontakt_mit_allem(fake)
     monkeypatch.setattr(A, "SCHUETZENSWERT", True)
-    d = api.get(f"/kontakte/{k}/vollstaendig").json()
+    d = api.get(f"/api/v1/contacts/{k}/complete").json()
     assert d["geschuetzt"]["zahlungsinformationen"]["eintraege"][0]["iban"].startswith("CH00")
     monkeypatch.setattr(A, "API_KEY", "")  # ohne API-Key nie
-    d = TestClient(A.app).get(f"/kontakte/{k}/vollstaendig").json()
+    d = TestClient(A.app).get(f"/api/v1/contacts/{k}/complete").json()
     assert "eintraege" not in d["geschuetzt"]["zahlungsinformationen"]
 
 
 def test_kontakt_adressen_und_dossiers(fake, api):
     k = _kontakt_mit_allem(fake)
-    assert [a["strasse"] for a in api.get(f"/kontakte/{k}/adressen?nur_aktive=true").json()] == ["Testweg 1"]
-    assert api.get(f"/kontakte/{k}/dossiers").json()[0]["dossiertyp"] == "Personaldossier"
-    assert "Testweg 1" in api.get(f"/kontakte/{k}/adressen?format=csv").text
+    assert [a["strasse"] for a in api.get(f"/api/v1/contacts/{k}/addresses?nur_aktive=true").json()] == ["Testweg 1"]
+    assert api.get(f"/api/v1/contacts/{k}/dossiers").json()[0]["dossiertyp"] == "Personaldossier"
+    assert "Testweg 1" in api.get(f"/api/v1/contacts/{k}/addresses?format=csv").text
 
 
 # ================================================================ Lesen schreibt nie
 
 def test_lesen_loest_keine_schreibaufrufe_aus(fake, api):
     a, b, sa, sb, g = _klassen_setup(fake)
-    for pfad in ("/status", "/tenants", "/kontakte?fremdkey=E1", "/klassen", f"/klassen/{a}/schueler",
-                 "/schueler/E1/klassen", "/dossiers?art=schueler&fremdkey=E1", f"/dossiers/{g}",
-                 f"/dossiers/{g}/ordner", f"/dossiers/{g}/dokumente"):
+    for pfad in ("/api/v1/status", "/api/v1/tenants", "/api/v1/contacts?fremdkey=E1", "/api/v1/classes", f"/api/v1/classes/{a}/students",
+                 "/api/v1/students/E1/classes", "/api/v1/dossiers?art=schueler&fremdkey=E1", f"/api/v1/dossiers/{g}",
+                 f"/api/v1/dossiers/{g}/folders", f"/api/v1/dossiers/{g}/documents"):
         assert api.get(pfad).status_code == 200, pfad
     assert fake.schreibaufrufe() == []
     assert A._client.zaehler.schreiben == 0
@@ -746,7 +746,7 @@ def _zeugnis_dossiers(fake):
 
 def _zeugnis_post(api, dateien, zuordnung, probelauf=False, **form):
     files = [("dateien", (n, inhalt, "application/pdf")) for n, inhalt in dateien]
-    return api.post("/zeugnisse" + ("?probelauf=true" if probelauf else ""), files=files,
+    return api.post("/api/v1/report-cards" + ("?probelauf=true" if probelauf else ""), files=files,
                     data={"zuordnung": json.dumps(zuordnung), "schuljahr": "2026/27", "semester": "1", **form})
 
 
@@ -785,11 +785,11 @@ def test_zeugnisse_pruefen_alles_vorher(fake, api):
     assert fake.schreibaufrufe() == []
     # Schuljahr/Semester fehlen, Ordner fehlt
     g = fake.neu("Geschaeft", titel="Ohne Ordner", typeName="Schuelerdossier", schluesselFremdsystem="E3")
-    r = api.post("/zeugnisse", files=[("dateien", ("e.pdf", PDF, "application/pdf"))],
+    r = api.post("/api/v1/report-cards", files=[("dateien", ("e.pdf", PDF, "application/pdf"))],
                  data={"zuordnung": json.dumps([{"datei": "e.pdf", "fremdkey": "E3"}]), "schuljahr": "26/27"})
     texte = r.json()["detail"]["betroffene"][0]["fehler"]
     assert r.status_code == 400 and "Schuljahr" in texte and "semester" in texte and "Ordner fehlt" in texte
-    assert api.post("/zeugnisse", files=[("dateien", ("e.pdf", PDF))], data={"zuordnung": "kein json"}).status_code == 400
+    assert api.post("/api/v1/report-cards", files=[("dateien", ("e.pdf", PDF))], data={"zuordnung": "kein json"}).status_code == 400
 
 
 def test_zeugnisse_titel_ohne_schluessel_409(fake, api):

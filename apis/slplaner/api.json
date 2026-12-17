@@ -1,7 +1,7 @@
 {
   "name": "slplaner",
   "titel": "SL-Planer-API",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "plugin": {
     "port": 8081,
     "status": "partial",

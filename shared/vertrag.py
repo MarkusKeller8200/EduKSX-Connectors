@@ -11,7 +11,7 @@ legt eine schlanke ASGI-Schicht um die App:
   Abnehmer lesen weiter wie bisher.
 - **/up:** lebt der Prozess? Ohne Schlüssel, ohne Zugriff auf das Fremdsystem: ``{"status": "ok"}``.
 - **/health:** Zustand der API ohne Zugangsdaten: ``{"status": "ok", "name": …, "version": …}``. Ebenfalls ohne
-  Schlüssel; Einzelheiten (Schalter, Zähler) bleiben hinter dem Schlüssel unter ``/status``.
+  Schlüssel; Einzelheiten (Schalter, Zähler) bleiben hinter dem Schlüssel unter ``/api/v1/status``.
 
 - **Schlüssel (#248):** Neben ``X-API-Key`` gilt ``Authorization: Bearer <Schlüssel>``. Für den Wechsel sind zwei
   Schlüssel gleichzeitig gültig: ``<NAME>_API_KEY`` (aktuell) und ``<NAME>_API_KEY_VORHER`` (Vorgänger). Die Schicht

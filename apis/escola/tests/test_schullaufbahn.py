@@ -118,20 +118,20 @@ def test_endpunkte(monkeypatch):
     c._eintrittsdatum = lambda pid: None
     api = TestClient(create_app(client=c))
     h = {"X-API-Key": "k"}
-    assert api.get("/schueler/650/schullaufbahn", headers=h).json()[0]["von"] == "2026-11-24"
-    r = api.post("/klassen/120/klassenbeginn?probelauf=true", json={}, headers=h).json()
+    assert api.get("/api/v1/students/650/school-career", headers=h).json()[0]["von"] == "2026-11-24"
+    r = api.post("/api/v1/classes/120/class-start?probelauf=true", json={}, headers=h).json()
     assert r["anzahl"] == 1 and r["geaendert"] == 0 and r["schueler"][0]["von_neu"] == "2026-08-01" and not f.updates
-    r = api.put("/schueler/650/klasse/beginn", json={"ab": "schuljahresbeginn"}, headers=h)
+    r = api.put("/api/v1/students/650/class/start", json={"ab": "schuljahresbeginn"}, headers=h)
     assert r.status_code == 200 and r.json()["geaendert"] and len(f.updates) == 1
-    assert api.put("/schueler/650/klasse/beginn", json={"ab": "2025-01-01"}, headers=h).status_code == 400
+    assert api.put("/api/v1/students/650/class/start", json={"ab": "2025-01-01"}, headers=h).status_code == 400
 
 
 def test_schreiben_aus_nur_probelauf(monkeypatch):
     monkeypatch.delenv("ESCOLA_SCHREIBEN", raising=False)
     f = Fake()
     api = TestClient(create_app(client=client(f)))
-    assert api.put("/schueler/650/klasse/beginn", json={}).status_code == 403
-    assert api.put("/schueler/650/klasse/beginn?probelauf=true", json={}).status_code == 200 and not f.updates
+    assert api.put("/api/v1/students/650/class/start", json={}).status_code == 403
+    assert api.put("/api/v1/students/650/class/start?probelauf=true", json={}).status_code == 200 and not f.updates
 
 
 def test_sj_start():

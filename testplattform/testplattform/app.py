@@ -168,14 +168,14 @@ def create_app(plugins: list[Plugin] | None = None, transport: httpx.BaseTranspo
     def info():
         return {"version": VERSION, "token_noetig": bool(zugang)}
 
-    @app.get("/api/plugins", summary="Eingebundene APIs mit Version, Adresse und Status (GET /status)")
+    @app.get("/api/plugins", summary="Eingebundene APIs mit Version, Adresse und Status (GET /api/v1/status)")
     def plugins_liste(request: Request):
         pruefe_zugang(request)
         aus = []
         for p in liste:
             eintrag = p.oeffentlich()
             try:
-                r = client.get(p.base_url + "/status", headers=kopf(p), timeout=3.0)
+                r = client.get(p.base_url + "/api/v1/status", headers=kopf(p), timeout=3.0)
                 eintrag["erreichbar"] = True
                 eintrag["status_code"] = r.status_code
                 try:

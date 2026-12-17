@@ -4,7 +4,7 @@ Viele Fremdsysteme (ClickTime, Entra, Jamf, Inventory360, ePost, LMVZ, Teile von
 das Plugin-System generisch angesprochen: eine Endpunkt-Tabelle (``plugin.json``) und eine Anmeldung je Dienst. Dieses
 Modul macht dasselbe für EduKSX-Connectors – mit den Regeln aus ``docs/konventionen.md``:
 
-- jeder Endpunkt als eigene FastAPI-Route mit deutschem Pfad, Beschriftung, Gruppe, Beispielen und ``x-eduksx``
+- jeder Endpunkt als eigene FastAPI-Route mit englischem Pfad (``/api/v1/…``), Beschriftung, Gruppe, Beispielen und ``x-eduksx``
   (daraus ``/plugin.json`` für Testplattform und Intranet, #42),
 - Schutz über ``X-API-Key`` (``<PRÄFIX>API_KEY``), Schreiben nur mit ``<PRÄFIX>SCHREIBEN=1`` und gesetztem API-Key,
   Löschen zusätzlich mit ``<PRÄFIX>LOESCHEN=1``; jeder schreibende Endpunkt kennt ``?probelauf=true``,
@@ -13,7 +13,7 @@ Modul macht dasselbe für EduKSX-Connectors – mit den Regeln aus ``docs/konven
 
 Die Endpunkt-Tabelle liegt je API als ``<system>_api/endpunkte.json``::
 
-    {"id": "abteilungen", "methode": "GET", "pfad": "/abteilungen", "fremd": "/departments",
+    {"id": "abteilungen", "methode": "GET", "pfad": "/api/v1/departments", "fremd": "/departments",
      "label": "Abteilungen", "gruppe": "Organisation", "params": [{"name": "filters", "repeat": true, ...}],
      "body": {...}, "datei": {"feld": "file", "daten": "data"}, "host": "account", "danger": true,
      "effect": "read", "status": "partial", "note": "…", "use": "…", "personendaten": true}
@@ -465,7 +465,7 @@ def app_bauen(fa: FremdApi, endpunkte: list[dict], titel: str, version: str, bes
     app = FastAPI(title=titel, version=version, description=beschreibung, openapi_tags=themen,
                   dependencies=[Depends(fa.api_key_pruefen)])
 
-    @app.get("/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Aufrufzähler")
+    @app.get("/api/v1/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Aufrufzähler")
     def status() -> dict:
         return {**fa.status(), "version": version, "endpunkte": len(endpunkte)}
 

@@ -147,7 +147,7 @@ def test_schuljahr_als_query_parameter(monkeypatch):
     fake = Fake()
     c = EscolaClient(EscolaConfig(base_url="https://x/"), transport=httpx.MockTransport(fake))
     tc = TestClient(create_app(client=c))
-    for url in ("/lehrpersonen/649/faecher?klasse_id=120&schuljahr=0", "/lehrpersonen/649/faecher?klasse_id=120&schuljahr=1",
-                "/klassen/120/lehrpersonen?schuljahr=1", "/arbeitsgruppen/3/lehrpersonen?schuljahr=0"):
+    for url in ("/api/v1/teachers/649/subjects?klasse_id=120&schuljahr=0", "/api/v1/teachers/649/subjects?klasse_id=120&schuljahr=1",
+                "/api/v1/classes/120/teachers?schuljahr=1", "/api/v1/working-groups/3/teachers?schuljahr=0"):
         assert tc.get(url).status_code == 200, url
-    assert tc.get("/klassen/120/lehrpersonen?schuljahr=2").status_code == 422
+    assert tc.get("/api/v1/classes/120/teachers?schuljahr=2").status_code == 422

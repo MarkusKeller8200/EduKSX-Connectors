@@ -80,28 +80,28 @@ def setup(monkeypatch):
 
 def test_login_mit_2fa_und_logout(setup):
     fake, api = setup
-    assert api.get("/klassen").status_code == 401  # ohne Anmeldung
-    r = api.post("/auth/login", json={"benutzername": "max", "passwort": PW}).json()
+    assert api.get("/api/v1/classes").status_code == 401  # ohne Anmeldung
+    r = api.post("/api/v1/auth/login", json={"benutzername": "max", "passwort": PW}).json()
     assert r["status"] == "2fa_erforderlich" and [m["method"] for m in r["methoden"]] == ["totp", "sms"]
     tok = r["session"]
     h = {"X-Escola-Session": tok}
-    assert api.get("/klassen", headers=h).status_code == 401  # 2FA noch offen
-    assert api.post("/auth/2fa/methode", headers=h, json={"methode": "sms"}).json()["methode"] == "sms"
-    assert api.post("/auth/2fa/erneut", headers=h).json()["status"] == "gesendet"
-    bad = api.post("/auth/2fa", headers=h, json={"code": "000000"})
+    assert api.get("/api/v1/classes", headers=h).status_code == 401  # 2FA noch offen
+    assert api.post("/api/v1/auth/2fa/method", headers=h, json={"methode": "sms"}).json()["methode"] == "sms"
+    assert api.post("/api/v1/auth/2fa/resend", headers=h).json()["status"] == "gesendet"
+    bad = api.post("/api/v1/auth/2fa", headers=h, json={"code": "000000"})
     assert bad.status_code == 401 and "falsch" in bad.json()["meldung"]
-    ok = api.post("/auth/2fa", headers=h, json={"code": "123456"}).json()
+    ok = api.post("/api/v1/auth/2fa", headers=h, json={"code": "123456"}).json()
     assert ok["status"] == "angemeldet"
-    assert len(api.get("/klassen", headers=h).json()) == 8  # Daten mit der Session
-    assert api.get("/auth/status", headers=h).json()["status"] == "angemeldet"
-    assert api.post("/auth/logout", headers=h).json()["status"] == "abgemeldet"
-    assert api.get("/klassen", headers=h).status_code == 401
+    assert len(api.get("/api/v1/classes", headers=h).json()) == 8  # Daten mit der Session
+    assert api.get("/api/v1/auth/status", headers=h).json()["status"] == "angemeldet"
+    assert api.post("/api/v1/auth/logout", headers=h).json()["status"] == "abgemeldet"
+    assert api.get("/api/v1/classes", headers=h).status_code == 401
     assert "aus" in fake.sessions.values()
 
 
 def test_passwort_wird_nicht_gespeichert(setup):
     fake, api = setup
-    r = api.post("/auth/login", json={"benutzername": "max", "passwort": PW}).json()
+    r = api.post("/api/v1/auth/login", json={"benutzername": "max", "passwort": PW}).json()
     s = api.app.state.sessions.get(r["session"])
     blob = repr(vars(s)) + repr(vars(s.client)) + repr(vars(s.client.cfg)) + json.dumps(r)
     assert PW not in blob and "max" not in json.dumps(r)
@@ -109,7 +109,7 @@ def test_passwort_wird_nicht_gespeichert(setup):
 
 def test_falsches_passwort(setup):
     fake, api = setup
-    r = api.post("/auth/login", json={"benutzername": "max", "passwort": "falsch"})
+    r = api.post("/api/v1/auth/login", json={"benutzername": "max", "passwort": "falsch"})
     assert r.status_code == 401 and r.json()["meldung"] == "Benutzername oder Passwort falsch"
     assert api.app.state.sessions.anzahl() == 0
 
@@ -118,22 +118,22 @@ def test_login_ohne_2fa(monkeypatch):
     monkeypatch.delenv("ESCOLA_COOKIE", raising=False)
     monkeypatch.setenv("ESCOLA_BASE_URL", "https://x.test/")
     api = TestClient(create_app(transport=httpx.MockTransport(FakeLogin(zwei_faktor=False))))
-    r = api.post("/auth/login", json={"benutzername": "max", "passwort": PW}).json()
+    r = api.post("/api/v1/auth/login", json={"benutzername": "max", "passwort": PW}).json()
     assert r["status"] == "angemeldet"
-    assert len(api.get("/klassen", headers={"X-Escola-Session": r["session"]}).json()) == 8
+    assert len(api.get("/api/v1/classes", headers={"X-Escola-Session": r["session"]}).json()) == 8
 
 
 def test_zwei_sessions_getrennt(setup):
     fake, api = setup
-    a = api.post("/auth/login", json={"benutzername": "max", "passwort": PW}).json()["session"]
-    b = api.post("/auth/login", json={"benutzername": "max", "passwort": PW}).json()["session"]
-    api.post("/auth/2fa", headers={"X-Escola-Session": a}, json={"code": "123456"})
-    assert api.get("/klassen", headers={"X-Escola-Session": a}).status_code == 200
-    assert api.get("/klassen", headers={"X-Escola-Session": b}).status_code == 401
-    assert api.get("/klassen", headers={"X-Escola-Session": "erfunden"}).status_code == 401
+    a = api.post("/api/v1/auth/login", json={"benutzername": "max", "passwort": PW}).json()["session"]
+    b = api.post("/api/v1/auth/login", json={"benutzername": "max", "passwort": PW}).json()["session"]
+    api.post("/api/v1/auth/2fa", headers={"X-Escola-Session": a}, json={"code": "123456"})
+    assert api.get("/api/v1/classes", headers={"X-Escola-Session": a}).status_code == 200
+    assert api.get("/api/v1/classes", headers={"X-Escola-Session": b}).status_code == 401
+    assert api.get("/api/v1/classes", headers={"X-Escola-Session": "erfunden"}).status_code == 401
 
 
 def test_loginseite(setup):
     _, api = setup
     r = api.get("/login")
-    assert r.status_code == 200 and 'autocomplete="one-time-code"' in r.text and "/auth/2fa" in r.text
+    assert r.status_code == 200 and 'autocomplete="one-time-code"' in r.text and "/api/v1/auth/2fa" in r.text
