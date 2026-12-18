@@ -47,6 +47,7 @@ class LogChannelsTest extends TestCase
         $this->assertStringContainsString('RuntimeException', $line);
         $this->assertStringNotContainsString('Muster', $line);
         $this->assertStringNotContainsString('schule.example', $line);
+        $this->assertStringNotContainsString('maskiert', $line);
         $this->assertStringNotContainsString('userId', $line);
     }
 

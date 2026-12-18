@@ -7,8 +7,10 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 
 ## Nachtrag 2026-12-18 (11) – Rest der Protokollregel in der Testplattform DEV (#290)
 
-- Webserver `LogLevel crit` mit eigenem `ErrorLogFormat`, PHP `log_errors=Off` (`Dockerfile`); Kanäle ohne «tap»
-  entfernt; Test `tests/Feature/LogChannelsTest.php` (Regel auf jedem Kanal, echte Zeile mit `request_id`). Status: Im Test.
+- Webserver `LogLevel crit` mit eigenem `ErrorLogFormat`, PHP `log_errors=Off` (`Dockerfile`); Regel auf jedem
+  Kanal (`AppServiceProvider`), `LogRule` neu als Prozessor am Logger (läuft vor der Maskierung); Test `tests/Feature/LogChannelsTest.php` (Regel auf jedem Kanal, echte Zeile mit `request_id`). Status: Im Test.
+- Image setzt `MAIL_MAILER=array` (nie `log` auf einem Server); Start-Schritte im `entrypoint.sh` melden Fehler nach
+  stderr; `schedule:work` in einer Schleife mit Neustart. Status: Im Test.
 - Prüfspur: `testplattform:pruefspur-aufraeumen` täglich, Frist `testplattform.audit.retention_days` (90 Tage). Status: Im Test.
 - Zeitplan: `docker/entrypoint.sh` startet `schedule:work`. Vorher lief im Container kein Zeitplan, also auch keiner
   der Aufräumläufe von `eduksx/core`. Image in der Sitzung nicht gebaut: nach dem Ausrollen prüfen, dass der Prozess

@@ -49,9 +49,9 @@ return [
     | Available drivers: "single", "daily", "monthly", "slack", "syslog",
     |                    "errorlog", "monolog", "custom", "stack"
     |
-    | Testplattform DEV (#290): Es gibt nur Kanäle, die die Protokollregel tragen (App\Logging\LogRule) – die
-    | Vorlagen «monthly», «slack», «papertrail», «syslog» und «errorlog» sind entfernt, damit LOG_CHANNEL nicht
-    | auf einen Kanal ohne Regel zeigen kann (tests/Feature/LogChannelsTest.php).
+    | Testplattform DEV (#290): Hier stehen nur die Kanäle, die gebraucht werden. Laravel mischt seine Vorlagen
+    | («monthly», «slack», «papertrail», «syslog», «errorlog») dazu; App\Providers\AppServiceProvider hängt auch
+    | ihnen die Protokollregel an (App\Logging\LogRule, tests/Feature/LogChannelsTest.php).
     |
     */
 

@@ -44,9 +44,10 @@ RUN apt-get update \
     && sed -ri '/^\s*CustomLog\s/d' /etc/apache2/sites-available/000-default.conf \
     && (a2disconf -q other-vhosts-access-log || true) \
     # Fehlerprotokoll des Webservers (#290): nur schwere Störungen des Servers selbst, ohne Absenderadresse; Zeilen
-    # zu einzelnen Anfragen (sie trügen den Pfad samt Werten) fallen weg
+    # zu einzelnen Anfragen (sie trügen den Pfad samt Werten) fallen weg. Meldungen der Prozessverwaltung (Start,
+    # Überlast «MaxRequestWorkers») bleiben sichtbar – sie nennen keine Anfrage.
     && printf '%s\n' 'ServerName localhost' 'ServerTokens Prod' 'ServerSignature Off' \
-        'LogLevel crit' 'ErrorLogFormat "[%{cu}t] [%-m:%l] [pid %P] %M"' \
+        'LogLevel crit mpm_prefork:notice' 'ErrorLogFormat "[%{cu}t] [%-m:%l] [pid %P] %M"' \
         '<Directory /var/www/html/public>' '    AllowOverride All' '</Directory>' \
         > /etc/apache2/conf-enabled/zz-testplattform.conf \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
@@ -64,11 +65,14 @@ COPY --from=manifeste /out /opt/manifeste
 COPY testplattform-dev/docker/entrypoint.sh /usr/local/bin/testplattform-entrypoint
 RUN chmod +x /usr/local/bin/testplattform-entrypoint
 
+# MAIL_MAILER: Vorgabe «array» (verwirft), nie «log» – der schriebe ganze Mails samt Adresse ins Protokoll (#290);
+# der Server setzt smtp (server/testplattform.env.example).
 ARG TESTPLATTFORM_BUILD=""
 ENV TESTPLATTFORM_BUILD=$TESTPLATTFORM_BUILD \
     APP_ENV=staging \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
+    MAIL_MAILER=array \
     SESSION_DRIVER=database \
     SESSION_SECURE_COOKIE=true \
     CACHE_STORE=database \

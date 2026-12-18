@@ -8,7 +8,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Geändert
 - **Testplattform DEV, letzte Protokollzeilen (#290):** Fehlerprotokoll des Webservers nur noch für schwere Störungen
-  und ohne Absenderadresse, PHP schreibt selbst nichts ins Protokoll; Protokollkanäle ohne Regel entfernt; die Prüfspur
+  und ohne Absenderadresse, PHP schreibt selbst nichts ins Protokoll; jeder Protokollkanal trägt die Regel, und sie läuft vor der Maskierung (vorher blieb der
+  Text einer Ausnahme stehen, sobald die Maske ihn verändert hatte); das Image verwirft Mails ohne Mailserver, statt sie
+  ins Protokoll zu schreiben; die Prüfspur
   wird nach 90 Tagen gelöscht (`testplattform:pruefspur-aufraeumen`). Der Zeitplan läuft neu im Container mit – damit
   greifen auch die Fristen von Sicherheits- und Mailprotokoll erst jetzt.
 - **Schalter für Fehlertexte technisch befristet (#291):** `CONNECTORS_FEHLERTEXT_PROTOKOLL` nimmt neu ein Ablaufdatum
