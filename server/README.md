@@ -65,17 +65,23 @@ Schlüssel, sonst je Absender. Darüber antwortet der Server mit 429 und `Retry-
 
 Die drei Dienste schreiben ins Systemjournal (`logging: journald` in `compose.yaml`), das Zeilen nach 30 Tagen löscht.
 Die Grenze gilt für das ganze Journal des Servers, auch für Meldungen des Systems. Lesen wie bisher:
-`docker compose -f server/compose.yaml logs connectors` oder `journalctl CONTAINER_TAG=eduksx-connectors/<container>`.
+`docker compose -f server/compose.yaml logs connectors` oder als root `journalctl CONTAINER_TAG=eduksx-connectors/<container>`.
+Wird das Journal grösser als 1 GB, löscht es schon früher (`SystemMaxUse`). Das Journal lesen können root und die
+Gruppen `systemd-journal` und `adm`, über Docker auch die Gruppe `docker`; sie sehen das ganze Journal des Servers.
 
 Bestehender Server, einmalig (Status: Offen, bis am Server ausgeführt):
 
-1. Als root, ohne den laufenden Stand zu wechseln:
-   `cd /opt/eduksx-connectors && sudo -u deploy git fetch origin main && sudo -u deploy git show FETCH_HEAD:server/protokolle.sh | bash`.
-   Der Deploy verweigert den Start, solange dieser Schritt fehlt.
+1. Als root, ohne den laufenden Stand zu wechseln: Skript holen, durchlesen, ausführen.
+   `cd /opt/eduksx-connectors && sudo -u deploy git fetch origin main && sudo -u deploy git show FETCH_HEAD:server/protokolle.sh > /root/protokolle.sh`,
+   dann `less /root/protokolle.sh && bash /root/protokolle.sh`. Der Deploy verweigert den Start, solange dieser Schritt fehlt.
 2. Actions › «deploy-dev» › Run workflow. Die Container entstehen neu; ihre bisherigen Protokolldateien von Docker
    fallen mit den alten Containern weg.
 3. Prüfen: `journalctl --no-pager -q --until "-31d" -n 5` zeigt keine Zeile (das Journal löscht ganze Tagesdateien,
    darum ein Tag Spielraum), und `ls /var/lib/docker/containers/*/*-json.log` findet für die drei Dienste keine Datei mehr.
+
+Nicht erfasst: weitere Protokolldateien des Servers unter `/var/log` (z. B. `auth.log`, `syslog`, falls `rsyslog` läuft;
+das Skript meldet es) und der Dateikanal der Testplattform im Volume, falls er statt `stderr` gewählt wird (dort gelten
+30 Tagesdateien).
 
 Kopien: Legt der Anbieter oder ein eigener Lauf Sicherungen oder Schnappschüsse des Servers an, enthalten sie das
 Journal mit. Ihre Aufbewahrung zählt zur Frist dazu und ist in `docs/DATENSCHUTZ.md` als offener Punkt geführt.

@@ -3,7 +3,8 @@
 #   bash /opt/eduksx-connectors/server/protokolle.sh
 # Die Dienste in compose.yaml schreiben ins Systemjournal (Treiber journald). Docker allein begrenzt Protokolle nur
 # nach Grösse; das Journal löscht nach Alter. Die Grenze gilt für das ganze Journal des Servers, also auch für die
-# Meldungen des Systems (Anmeldungen per SSH, Firewall). Mehrfaches Ausführen schadet nicht.
+# Meldungen des Systems (Anmeldungen per SSH, Firewall). Über 1 GB löscht das Journal schon früher. Mehrfaches
+# Ausführen schadet nicht.
 set -euo pipefail
 
 TAGE=30
@@ -31,5 +32,9 @@ echo "Journal: höchstens ${TAGE} Tage ($DATEI)."
 # Kontrolle: Das Journal löscht ganze Tagesdateien, darum ein Tag Spielraum
 ALT=$(journalctl --no-pager -q --until "-$((TAGE + 1))d" -n 5 | wc -l)
 echo "Zeilen älter als $((TAGE + 1)) Tage: ${ALT} (erwartet 0)."
+if systemctl is-active --quiet rsyslog 2>/dev/null; then
+    echo "Hinweis: rsyslog läuft. Dateien unter /var/log (auth.log, syslog) folgen logrotate, nicht dieser Grenze"
+    echo "         (docs/DATENSCHUTZ.md, offener Punkt)."
+fi
 echo "Nächster Schritt: Deploy auslösen (Actions › deploy-dev). Dabei entstehen die Container neu, ihre bisherigen"
 echo "Protokolldateien von Docker fallen mit den alten Containern weg."
