@@ -59,7 +59,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Aufrufzähler unter `/api/v1/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
 | Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Docker-Protokoll des Hosts | 30 Tage (Entscheid 17.12.2026; Umsetzung am Server offen, rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
-| Testplattform DEV: Prüfspur (Konto, Zeit, API, Ziel, Methode, Pfad-Vorlage, Status; bei Konten und Importen eine Notiz mit Kontoname bzw. Titel des Imports) | eigene Datenbank der Testplattform | 90 Tage (#290; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
+| Testplattform DEV: Prüfspur (Konto, Zeit, API, Ziel, Methode, Pfad-Vorlage, Status; bei Konten und Importen eine Notiz mit Kontoname bzw. Titel des Imports) | eigene Datenbank der Testplattform | 90 Tage (Entscheid 18.12.2026, #290; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Testszenarien und Testläufe | eigene Datenbank der Testplattform | nicht festgelegt | Offen |
 | Testplattform DEV: Importe | eigene Datenbank, verschlüsselt | Zeilen bis nach der Kontrolle; der Bericht eines ausgeführten Imports bleibt | Im Test |
 
