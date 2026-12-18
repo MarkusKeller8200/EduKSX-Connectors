@@ -43,11 +43,16 @@ RUN apt-get update \
     # kein Zugriffsprotokoll des Webservers: es trüge Pfad samt Abfrageteil und Absenderadresse (#288)
     && sed -ri '/^\s*CustomLog\s/d' /etc/apache2/sites-available/000-default.conf \
     && (a2disconf -q other-vhosts-access-log || true) \
+    # Fehlerprotokoll des Webservers (#290): nur schwere Störungen des Servers selbst, ohne Absenderadresse; Zeilen
+    # zu einzelnen Anfragen (sie trügen den Pfad samt Werten) fallen weg
     && printf '%s\n' 'ServerName localhost' 'ServerTokens Prod' 'ServerSignature Off' \
+        'LogLevel crit' 'ErrorLogFormat "[%{cu}t] [%-m:%l] [pid %P] %M"' \
         '<Directory /var/www/html/public>' '    AllowOverride All' '</Directory>' \
         > /etc/apache2/conf-enabled/zz-testplattform.conf \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && printf '%s\n' 'expose_php=Off' 'upload_max_filesize=50M' 'post_max_size=55M' 'memory_limit=256M' \
+    # PHP schreibt selbst nichts ins Protokoll (#290): der Text eines Abbruchs kann Werte enthalten. Abbrüche meldet
+    # die Anwendung über ihren Kanal (Art und Stelle, App\Logging\LogRule).
+    && printf '%s\n' 'expose_php=Off' 'log_errors=Off' 'display_errors=Off' 'upload_max_filesize=50M' 'post_max_size=55M' 'memory_limit=256M' \
         > "$PHP_INI_DIR/conf.d/testplattform.ini"
 
 WORKDIR /var/www/html

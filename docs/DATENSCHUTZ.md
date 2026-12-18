@@ -59,6 +59,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Aufrufzähler unter `/api/v1/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
 | Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Docker-Protokoll des Hosts | 30 Tage (Entscheid 17.12.2026; Umsetzung am Server offen, rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
+| Testplattform DEV: Prüfspur (Konto, Zeit, API, Ziel, Methode, Pfad-Vorlage, Status; bei Konten und Importen eine Notiz mit Kontoname bzw. Titel des Imports) | eigene Datenbank der Testplattform | 90 Tage (#290; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Prüfspur, Testszenarien und Testläufe | eigene Datenbank der Testplattform | nicht festgelegt | Offen |
 | Testplattform DEV: Importe | eigene Datenbank, verschlüsselt | Zeilen bis nach der Kontrolle; der Bericht eines ausgeführten Imports bleibt | Im Test |
 
@@ -85,8 +86,10 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` | technisch befristet (#291, Entscheid 18.12.2026): Der Schalter trägt ein Ablaufdatum, höchstens 7 Tage voraus, und wirkt danach von selbst nicht mehr; `1` schaltet nichts ein. Warnung beim Start nennt das Datum. Gilt für die Python-APIs und die Testplattform DEV | Im Test |
 | Zugriff auf Protokolle «Betrieb und Entwicklung» | Entscheid 18.12.2026: die projektverantwortliche Person und von ihr benannte Entwickler:innen; die Namen werden ausserhalb dieses Repositorys geführt. Rechtsgrundlage mit der Schule bestätigen | In Arbeit |
 | Server-Protokoll der Testplattform DEV (#288) | Ausnahmen nur mit Art und Stelle im Code, ohne Text und ohne Benutzer-ID (`App\Logging\LogRule`); Text nur mit Schalter, dann maskiert und auf 200 Zeichen gekürzt; Kanal des Containers mit Format aus `eduksx/core`; kein Zugriffsprotokoll des Webservers; Dateikanal `daily` 30 Tage | Im Test |
-| Testplattform DEV: Fehlerprotokoll von Apache und PHP (stderr) kann Pfad, Absenderadresse und den Text eines PHP-Abbruchs enthalten | Stufe oder Format einschränken | Offen |
-| Testplattform DEV: `request_id` in den Protokollzeilen; Feld `endpoint` der Prüfspur auf eingesetzte Werte prüfen; Frist der Prüfspur | festlegen und umsetzen | Offen |
+| Testplattform DEV: Fehlerprotokoll von Apache und PHP (#290) | Webserver meldet nur schwere Störungen des Servers selbst, ohne Absenderadresse (`LogLevel crit`, eigenes `ErrorLogFormat`); PHP schreibt selbst nichts (`log_errors=Off`), Abbrüche meldet die Anwendung mit Art und Stelle. Am Server nach dem Ausrollen prüfen | Im Test |
+| Testplattform DEV: `request_id` und Kanäle (#290) | jede Protokollzeile trägt die `request_id` (aus `eduksx/core`); es gibt nur noch Kanäle mit der Protokollregel | Im Test |
+| Testplattform DEV: Prüfspur (#290) | Feld `endpoint` trägt nur die Pfad-Vorlage aus der Beschreibung der API (geprüft); tägliches Löschen nach Ablauf der Frist; der Zeitplan läuft neu im Container mit (vorher lief keiner der Aufräumläufe, auch nicht die von `eduksx/core`) | Im Test |
+| Testplattform DEV: Notizen der Prüfspur nennen bei Kontoänderungen den Kontonamen und bei Importen den frei gewählten Titel | bewusst so (Nachvollziehbarkeit); Titel ohne Namen von Personen wählen | Offen |
 | Inhalt der Protokolle einheitlich: überall nur Pfad-Muster, keine Kennungen von Personen, kein zweites Zugriffsprotokoll (uvicorn mit `--no-access-log`) | umgesetzt für Server, `shared/`, Escola und Deepsign (#259) | Im Test |
 | Testplattform DEV | Anmeldung mit zweitem Faktor; Prüfspur mit Person, Pfad-Vorlage und Status, ohne Inhalte | Im Test |
 | Administratorzugänge zum Server und Notfallzugriff | festhalten, wer Zugriff hat | Offen |

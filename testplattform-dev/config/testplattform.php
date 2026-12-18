@@ -9,6 +9,14 @@ $liste = static fn (?string $wert): array => array_values(array_filter(array_map
 
 return [
     /*
+    | Prüfspur (Tabelle audit_entries, #290): Einträge älter als so viele Tage löscht der tägliche Lauf
+    | `testplattform:pruefspur-aufraeumen`. Frist: docs/DATENSCHUTZ.md.
+    */
+    'audit' => [
+        'retention_days' => 90,
+    ],
+
+    /*
     | Ordner mit den APIs (apis/<name>/api.json). Vorgabe: Repository, in dem die Plattform liegt; im Docker-Image
     | wird er mitkopiert (TESTPLATTFORM_APIS_PATH).
     */

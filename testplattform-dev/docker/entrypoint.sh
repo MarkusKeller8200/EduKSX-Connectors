@@ -34,4 +34,10 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+# Zeitplan (#290): Aufräumen von Prüfspur, Sicherheits- und Mailprotokoll nach Ablauf der Fristen. Ohne diesen
+# Prozess liefe keiner der täglichen Läufe. Ausgabe verworfen (nur Namen der Läufe); Fehler meldet die Anwendung.
+if [ "${TESTPLATTFORM_ZEITPLAN:-1}" != "0" ]; then
+    runuser -u www-data -- php artisan schedule:work >/dev/null 2>&1 &
+fi
+
 exec "$@"
