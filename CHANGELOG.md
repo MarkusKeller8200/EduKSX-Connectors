@@ -7,6 +7,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- **Testplattform DEV, letzte Protokollzeilen (#290):** Fehlerprotokoll des Webservers nur noch für schwere Störungen
+  und ohne Absenderadresse, PHP schreibt selbst nichts ins Protokoll; jeder Protokollkanal trägt die Regel, und sie läuft vor der Maskierung (vorher blieb der
+  Text einer Ausnahme stehen, sobald die Maske ihn verändert hatte); das Image verwirft Mails ohne Mailserver, statt sie
+  ins Protokoll zu schreiben; die Prüfspur
+  wird nach 90 Tagen gelöscht (`testplattform:pruefspur-aufraeumen`). Der Zeitplan läuft neu im Container mit – damit
+  greifen auch die Fristen von Sicherheits- und Mailprotokoll erst jetzt.
 - **Schalter für Fehlertexte technisch befristet (#291):** `CONNECTORS_FEHLERTEXT_PROTOKOLL` nimmt neu ein Ablaufdatum
   (`JJJJ-MM-TT`, höchstens 7 Tage voraus) und wirkt bis und mit diesem Tag; danach steht von selbst kein Fehlertext
   mehr im Protokoll. Gilt für die Python-APIs (`shared/vertrag.py`, `fehlertext_bis`) und die Testplattform DEV

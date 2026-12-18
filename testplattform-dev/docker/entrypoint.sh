@@ -29,9 +29,19 @@ done
 [ -f "$DB_DATABASE" ] || touch "$DB_DATABASE"
 chown -R www-data:www-data storage
 
-php artisan migrate --force
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+# PHP schreibt im Betrieb selbst nichts ins Protokoll (Dockerfile, #290). Beim Start gibt es noch keine Anfrage und
+# keine Werte: Fehler dieser Schritte gehen nach stderr, sonst bliebe ein Abbruch des Starts ohne Hinweis.
+start() { php -d display_errors=stderr artisan "$@"; }
+start migrate --force
+start config:cache
+start route:cache
+start view:cache
+
+# Zeitplan (#290): Aufräumen von Prüfspur, Sicherheits- und Mailprotokoll nach Ablauf der Fristen. Ohne diesen
+# Prozess liefe keiner der täglichen Läufe. Ausgabe verworfen (nur Namen der Läufe); Fehler meldet die Anwendung.
+# Endet der Prozess, startet ihn die Schleife nach kurzer Pause neu.
+if [ "${TESTPLATTFORM_ZEITPLAN:-1}" != "0" ]; then
+    ( while :; do runuser -u www-data -- php artisan schedule:work >/dev/null 2>&1 || true; sleep 10; done ) &
+fi
 
 exec "$@"

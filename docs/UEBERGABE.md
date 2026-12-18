@@ -5,6 +5,17 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-18 (11) – Rest der Protokollregel in der Testplattform DEV (#290)
+
+- Webserver `LogLevel crit` mit eigenem `ErrorLogFormat`, PHP `log_errors=Off` (`Dockerfile`); Regel auf jedem
+  Kanal (`AppServiceProvider`), `LogRule` neu als Prozessor am Logger (läuft vor der Maskierung); Test `tests/Feature/LogChannelsTest.php` (Regel auf jedem Kanal, echte Zeile mit `request_id`). Status: Im Test.
+- Image setzt `MAIL_MAILER=array` (nie `log` auf einem Server); Start-Schritte im `entrypoint.sh` melden Fehler nach
+  stderr; `schedule:work` in einer Schleife mit Neustart. Status: Im Test.
+- Prüfspur: `testplattform:pruefspur-aufraeumen` täglich, Frist `testplattform.audit.retention_days` (90 Tage). Status: Im Test.
+- Zeitplan: `docker/entrypoint.sh` startet `schedule:work`. Vorher lief im Container kein Zeitplan, also auch keiner
+  der Aufräumläufe von `eduksx/core`. Image in der Sitzung nicht gebaut: nach dem Ausrollen prüfen, dass der Prozess
+  läuft (`docker exec <container> php artisan schedule:list`) und das Protokoll ruhig bleibt. Status: Offen.
+
 ## Nachtrag 2026-12-18 (10) – Protokolle der Testplattform DEV (#288)
 
 - `testplattform-dev/app/Logging/LogRule.php` als «tap» auf allen Kanälen (`config/logging.php`), Schalter

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Connectors\SessionStore;
+use App\Logging\LogRule;
 use App\Models\User;
 use App\Support\MailRedirect;
 use EduKSX\Core\Access\Abilities;
@@ -21,6 +22,15 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Protokollregel auf jedem Kanal (#290): Laravel mischt seine eigenen Vorlagen (monthly, slack, syslog …) in
+        // config/logging.php; auch sie bekommen die Regel, damit LOG_CHANNEL nie auf einen Kanal ohne sie zeigt.
+        foreach ((array) config('logging.channels') as $name => $channel) {
+            $tap = is_array($channel) ? (array) ($channel['tap'] ?? []) : [];
+            if ($name !== 'null' && is_array($channel) && ! in_array(LogRule::class, $tap, true)) {
+                config(['logging.channels.'.$name.'.tap' => [LogRule::class, ...$tap]]);
+            }
+        }
+
         // Sitzung der APIs (Escola) liegt in der Sitzung der Plattform; ausserhalb einer Anfrage eine leere Sitzung
         $this->app->bind(SessionStore::class, function ($app): SessionStore {
             $request = $app->make('request');

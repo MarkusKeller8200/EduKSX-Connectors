@@ -3,7 +3,6 @@
 namespace App\Logging;
 
 use Illuminate\Log\Logger;
-use Monolog\Handler\ProcessableHandlerInterface;
 use Monolog\LogRecord;
 use Throwable;
 
@@ -29,11 +28,9 @@ final class LogRule
         }
         // Datum je Zeile prüfen, nicht einmal beim Aufbau: auch ein lange laufender Prozess hält den Ablauf ein
         $value = config('logging.fehlertext');
-        foreach ($monolog->getHandlers() as $handler) {
-            if ($handler instanceof ProcessableHandlerInterface) {
-                $handler->pushProcessor(static fn (LogRecord $record): LogRecord => self::apply($record, self::enabled($value)));
-            }
-        }
+        // Am Logger selbst, nicht am Handler: läuft so vor den Prozessoren der Handler (Maskierung aus eduksx/core).
+        // Sonst verändert die Maske zuerst die Meldung, sie gilt nicht mehr als Text der Ausnahme und bliebe stehen (#290).
+        $monolog->pushProcessor(static fn (LogRecord $record): LogRecord => self::apply($record, self::enabled($value)));
     }
 
     /** Höchstens so viele Tage darf das Ablaufdatum voraus liegen (wie FEHLERTEXT_TAGE in shared/vertrag.py). */
