@@ -54,6 +54,10 @@ jobs:
           git checkout --quiet --detach FETCH_HEAD
           SHA=$(git rev-parse --short HEAD)
           echo "Stand: $SHA"
+          # Protokolle gehen ins Systemjournal (#295): ohne Altersgrenze dort nicht starten
+          if grep -q 'driver: journald' server/compose.yaml && [ ! -f /etc/systemd/journald.conf.d/30-eduksx-protokolle.conf ]; then
+            echo "Altersgrenze der Protokolle fehlt: zuerst als root 'bash /opt/eduksx-connectors/server/protokolle.sh' ausführen (server/README.md)." >&2; exit 1
+          fi
           TESTPLATTFORM_BUILD="$SHA" docker compose -f server/compose.yaml up -d --build --remove-orphans
           docker image prune -f >/dev/null
           for i in $(seq 1 30); do

@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Geändert
+- **Protokolle am Server höchstens 30 Tage (#295):** Die Dienste schreiben ins Systemjournal, `server/protokolle.sh`
+  begrenzt es auf 30 Tage; der Deploy startet nicht, solange die Grenze am Server fehlt.
 - **Testplattform DEV, letzte Protokollzeilen (#290):** Fehlerprotokoll des Webservers nur noch für schwere Störungen
   und ohne Absenderadresse, PHP schreibt selbst nichts ins Protokoll; jeder Protokollkanal trägt die Regel, und sie läuft vor der Maskierung (vorher blieb der
   Text einer Ausnahme stehen, sobald die Maske ihn verändert hatte); das Image verwirft Mails ohne Mailserver, statt sie

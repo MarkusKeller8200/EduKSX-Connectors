@@ -57,7 +57,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Sitzungen bei Escola | Arbeitsspeicher | bis 8 Stunden Leerlauf, endet mit dem Neustart | Im Test |
 | Status und Webhook-Ereignisse Deepsign | Arbeitsspeicher | höchstens 1000 Ereignisse, endet mit dem Neustart | Im Test |
 | Aufrufzähler unter `/api/v1/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
-| Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Docker-Protokoll des Hosts | 30 Tage (Entscheid 17.12.2026; Umsetzung am Server offen, rechtliche Bestätigung durch die Schule offen) | In Arbeit |
+| Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Systemjournal des Servers (#295) | 30 Tage (Entscheid 17.12.2026; technisch eingerichtet mit `server/protokolle.sh`, am Server noch auszuführen; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
 | Testplattform DEV: Prüfspur (Konto, Zeit, API, Ziel, Methode, Pfad-Vorlage, Status; bei Konten und Importen eine Notiz mit Kontoname bzw. Titel des Imports) | eigene Datenbank der Testplattform | 90 Tage (Entscheid 18.12.2026, #290; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Testszenarien und Testläufe | eigene Datenbank der Testplattform | nicht festgelegt | Offen |
@@ -67,7 +67,8 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 
 | Punkt | Status |
 | --- | --- |
-| Frist der Server-Protokolle: 30 Tage festgelegt (17.12.2026); Löschung am Server einrichten (Issue im Betriebs-Repository) und Frist mit der Schule bestätigen | In Arbeit |
+| Frist der Server-Protokolle: 30 Tage festgelegt (17.12.2026); Löschung über das Systemjournal (#295, `server/protokolle.sh`) am Server ausführen und prüfen; Frist mit der Schule bestätigen | In Arbeit |
+| Sicherungen oder Schnappschüsse des Servers (Anbieter oder eigene) enthalten das Journal mit: klären, ob es sie gibt und wie lange sie bleiben | Offen |
 | Fristen für Testszenarien und Testläufe der Testplattform DEV festlegen (Prüfspur: 90 Tage, #290) | Offen |
 | Testdaten: nur erfundene bzw. pseudonymisierte Daten; Wortlaut in `docs/konventionen.md` («Tests») damit abgleichen | Offen |
 
@@ -82,7 +83,7 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Abruflimit | 120 Anfragen je Minute (`CONNECTORS_LIMIT_PRO_MINUTE`) | Im Test |
 | Protokoll der Zugriffe | je Anfrage Kennung (`X-Request-Id`), Methode, Pfad-Muster der Route und Status; Aufrufe an Fremdsysteme ebenfalls nur mit Muster; Zugriff: Betrieb und Entwicklung (Entscheid 17.12.2026) | Im Test |
 | Warnmeldungen `connectors.anfrage` zu Fehlern der Fremdsysteme | Vorgabe ohne Text (nur Ort und Art der Ausnahme); maskierter Text (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen ersetzt, 200 Zeichen) nur solange `CONNECTORS_FEHLERTEXT_PROTOKOLL` ein gültiges Ablaufdatum trägt (#259, #291) | Im Test |
-| Zeilen mit Fehlertext (Schalter an) | können Namen enthalten (die Maske erkennt sie nicht) und bleiben nach Ablauf des Schalters bis zum Ende der Aufbewahrung von 30 Tagen im Protokoll (Docker-Protokoll des Hosts, Dateikanal `daily` der Testplattform DEV); die Löschung am Server ist noch nicht eingerichtet | Offen |
+| Zeilen mit Fehlertext (Schalter an) | können Namen enthalten (die Maske erkennt sie nicht) und bleiben nach Ablauf des Schalters bis zum Ende der Aufbewahrung von 30 Tagen im Protokoll (Systemjournal des Servers, Dateikanal `daily` der Testplattform DEV); die Löschung nach 30 Tagen ist mit #295 eingerichtet und am Server noch auszuführen | In Arbeit |
 | Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` | technisch befristet (#291, Entscheid 18.12.2026): Der Schalter trägt ein Ablaufdatum, höchstens 7 Tage voraus, und wirkt danach von selbst nicht mehr; `1` schaltet nichts ein. Warnung beim Start nennt das Datum. Gilt für die Python-APIs und die Testplattform DEV | Im Test |
 | Zugriff auf Protokolle «Betrieb und Entwicklung» | Entscheid 18.12.2026: die projektverantwortliche Person und von ihr benannte Entwickler:innen; die Namen werden ausserhalb dieses Repositorys geführt. Rechtsgrundlage mit der Schule bestätigen | In Arbeit |
 | Server-Protokoll der Testplattform DEV (#288) | Ausnahmen nur mit Art und Stelle im Code, ohne Text und ohne Benutzer-ID (`App\Logging\LogRule`); Text nur mit Schalter, dann maskiert und auf 200 Zeichen gekürzt; Kanal des Containers mit Format aus `eduksx/core`; kein Zugriffsprotokoll des Webservers; Dateikanal `daily` 30 Tage | Im Test |

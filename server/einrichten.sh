@@ -57,6 +57,9 @@ if [ ! -d "$ZIEL/.git" ]; then
 fi
 chown -R "$DEPLOY_USER:$DEPLOY_USER" "$ZIEL"
 
+echo "== Protokolle: höchstens 30 Tage im Systemjournal (#295)"
+bash "$ZIEL/server/protokolle.sh"
+
 echo "== Konfiguration (nur anlegen, wenn sie fehlt)"
 cd "$ZIEL/server"
 neu() { # Datei aus Vorlage anlegen, chmod 600
