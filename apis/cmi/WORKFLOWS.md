@@ -23,7 +23,7 @@ Titel mit «TEST» beginnen lassen. Die API löscht nicht – Testobjekte in CMI
 [Escola WF-20](../escola/WORKFLOWS.md#wf-20-überführung-nach-cmi)).
 
 **Schritte**
-1. Escola lesen (`apis/escola`: `/schueler`, `/klassenlisten`, `/schueler/{id}/bezugspersonen`).
+1. Escola lesen (`apis/escola`: `/api/v1/students`, `/api/v1/class-lists`, `/api/v1/students/{id}/guardians`).
 2. WF-23 Kontakte (SuS und Eltern) synchronisieren, `fremdkey` = Escola-ID.
 3. WF-24 fehlende Schülerdossiers eröffnen.
 4. WF-25 Klassenzuteilungen nachführen.
@@ -34,21 +34,21 @@ Beteiligte am Schülerdossier (Beteiligungsmodell ZU PRÜFEN).
 
 ## WF-23 Kontakte aus Escola nach CMI synchronisieren
 
-1. `POST /kontakte/sync?probelauf=true` mit den Personen (fremdkey = Escola-ID) – Plan ansehen.
+1. `POST /api/v1/contacts/sync?probelauf=true` mit den Personen (fremdkey = Escola-ID) – Plan ansehen.
 2. Ohne Probelauf ausführen; `vollstaendig: true` prüfen, bei `409` die `schritte` ansehen.
 3. Wiederholen ist gefahrlos: unveränderte Kontakte lösen keinen Schreibaufruf aus.
 
 ## WF-24 Schüler- bzw. Personaldossier eröffnen
 
 1. Kontakt muss bestehen (WF-23).
-2. `POST /dossiers/schueler?probelauf=true` bzw. `/dossiers/personal` mit `fremdkey` und `beginn`.
+2. `POST /api/v1/dossiers/students?probelauf=true` bzw. `/api/v1/dossiers/staff` mit `fremdkey` und `beginn`.
 3. Ausführen; ein zweiter Versuch meldet `409` mit dem bestehenden Dossier.
 
 ## WF-25 Klasseneinteilung und Klassenwechsel in CMI nachführen
 
-1. `GET /klassen` – Titel der Klassendossiers mit Escola vergleichen.
-2. `POST /klassen/einteilen?probelauf=true` mit `ab` und den Zuteilungen; Aktionen prüfen.
-3. Ausführen; Kontrolle über `GET /schueler/{fremdkey}/klassen`.
+1. `GET /api/v1/classes` – Titel der Klassendossiers mit Escola vergleichen.
+2. `POST /api/v1/classes/assign?probelauf=true` mit `ab` und den Zuteilungen; Aktionen prüfen.
+3. Ausführen; Kontrolle über `GET /api/v1/students/{foreign_key}/classes`.
 
 Ein Klassenwechsel im Schuljahr ändert nur die Klassenzuteilungen (wie «Klassenumteilung» in CMI); offene
 Zeugnisse überträgt die API nicht.
@@ -57,18 +57,18 @@ Zeugnisse überträgt die API nicht.
 
 ## WF-26 Dokumente ins Dossier ablegen
 
-1. Dossier finden: `GET /dossiers?art=schueler&fremdkey=…`.
-2. `POST /dossiers/{guid}/dokumente?probelauf=true` mit Datei, Ordnerpfad und Schlüssel.
+1. Dossier finden: `GET /api/v1/dossiers?art=schueler&fremdkey=…`.
+2. `POST /api/v1/dossiers/{guid}/documents?probelauf=true` mit Datei, Ordnerpfad und Schlüssel.
 3. Ausführen; `vollstaendig` heisst: Titel, Dossier und Inhalt (SHA-256) stimmen.
 
 ## WF-27 Zeugnisse aus Escola in die Lernendendossiers ablegen
 
 Zeitpunkt: Semesterende, nachdem die Lehrpersonen die Zeugnisse in Escola definitiv ausgedruckt haben.
 
-1. Escola-API: `GET /klassen/{id}/zeugnisse?schuljahr=2026/27&titel=Zeugnis 1. Semester&nur_definitiv=true`
+1. Escola-API: `GET /api/v1/classes/{id}/report-cards?schuljahr=2026/27&titel=Zeugnis 1. Semester&nur_definitiv=true`
    (je SuS das neueste definitive Zeugnis; Schalter `ESCOLA_ZEUGNISSE=1`).
-2. Je Zeile das PDF holen: `GET /schueler/{schueler_id}/zeugnisse/{id}/pdf`.
-3. CMI-API: `POST /zeugnisse?probelauf=true` mit allen PDFs und `zuordnung` (Datei → fremdkey = Escola-ID wie in
+2. Je Zeile das PDF holen: `GET /api/v1/students/{schueler_id}/report-cards/{id}/pdf`.
+3. CMI-API: `POST /api/v1/report-cards?probelauf=true` mit allen PDFs und `zuordnung` (Datei → fremdkey = Escola-ID wie in
    WF-23), `schuljahr`, `semester` (aus dem Titel «… 1. Semester»). Plan prüfen.
 4. Ausführen; bereits abgelegte Zeugnisse erscheinen als `vorhanden`, ein erneuter Lauf ist gefahrlos.
 

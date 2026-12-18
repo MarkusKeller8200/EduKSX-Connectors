@@ -41,7 +41,7 @@ import sys as _sys_zugang  # noqa: E402
 
 if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
     _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
-from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
+from shared.vertrag import allgemein as _allgemein, einrichten as vertrag_einrichten  # noqa: E402
 from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 SCHREIBEN = os.environ.get(PRAEFIX + "SCHREIBEN", "0") == "1"
 
@@ -164,20 +164,27 @@ app = FastAPI(title="CMI-API", version=VERSION, dependencies=[Depends(api_key_pr
 vertrag_einrichten(app, "cmi", VERSION)
 
 
+# Texte aus CMI bzw. Entra können interne Angaben oder Personendaten tragen (#264–#278): nach aussen geht eine
+# allgemeine Meldung, die Einzelheiten stehen unter der request_id im Protokoll.
 @app.exception_handler(SessionAbgelaufen)
 def _abgelaufen(_, e):
-    return JSONResponse({"detail": str(e)}, status_code=401)
+    return JSONResponse({"detail": _allgemein(401, e, "cmi")}, status_code=401)
 
 
 @app.exception_handler(NichtGefunden)
 def _fehlt(_, e):
-    return JSONResponse({"detail": f"In CMI nicht gefunden: {e}"}, status_code=404)
+    return JSONResponse({"detail": "In CMI nicht gefunden. " + _allgemein(404, e, "cmi")}, status_code=404)
 
 
 @app.exception_handler(CMIFehler)
 def _cmi_fehler(_, e: CMIFehler):
     status = 409 if e.status == 409 else 502 if e.status >= 500 else 400
-    return JSONResponse({"detail": f"CMI: {e}", "status_cmi": e.status}, status_code=status)
+    return JSONResponse({"detail": "CMI: " + _allgemein(status, e, "cmi"), "status_cmi": e.status}, status_code=status)
+
+
+def _schritt_fehler(e: Exception, schritt: str) -> str:
+    """Fehlertext für die Schrittlisten der Abläufe: allgemein, Einzelheiten im Protokoll."""
+    return _allgemein(404 if isinstance(e, NichtGefunden) else 409, e, schritt)
 
 
 # ================================================================ Hilfen
@@ -247,7 +254,7 @@ def _dossiers_per_fremdkey(c: CMIClient, art: str, fremdkey: str) -> list[dict]:
 
 # ================================================================ Status, Mandanten, freie Suche
 
-@app.get("/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe")
+@app.get("/api/v1/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe")
 def status():
     c = _client or CMIClient(config_aus_env())
     return {"ok": True, "version": VERSION, "konfiguriert": c.konfiguriert, "mandant": c.cfg.mandant or None,
@@ -258,17 +265,17 @@ def status():
                 "beteiligung": bool(E.beteiligung_entitaet), "upload_art": E.upload_art}}
 
 
-@app.get("/tenants", tags=["Status"], summary="CMI-Mandanten, auf die die Anmeldung Zugriff hat")
+@app.get("/api/v1/tenants", tags=["Status"], summary="CMI-Mandanten, auf die die Anmeldung Zugriff hat")
 def tenants():
     return client().mandanten()
 
 
-@app.get("/suche/{entitaet}", tags=["Status"],
+@app.get("/api/v1/search/{entity}", tags=["Status"],
          summary="Freie Suche mit TentaQl (nur lesen) – zum Erkunden des Mandanten")
-def suche(entitaet: str, tentaql: str = Query(..., min_length=1), format: Format = "json"):
-    if entitaet not in LESBAR:
+def suche(entity: str, tentaql: str = Query(..., min_length=1), format: Format = "json"):
+    if entity not in LESBAR:
         raise HTTPException(400, f"Entität nicht erlaubt; möglich: {', '.join(LESBAR)}")
-    return _antwort(client().suchen(entitaet, tentaql), format, entitaet.lower())
+    return _antwort(client().suchen(entity, tentaql), format, entity.lower())
 
 
 # ================================================================ Kontakte
@@ -335,7 +342,7 @@ class KontaktListe(BaseModel):
     kontakte: list[KontaktEingabe] = Field(..., min_length=1, max_length=500)
 
 
-@app.get("/kontakte", tags=["Kontakte"], summary="Kontakte suchen (fremdkey, name, email oder TentaQl)")
+@app.get("/api/v1/contacts", tags=["Kontakte"], summary="Kontakte suchen (fremdkey, name, email oder TentaQl)")
 def kontakte(fremdkey: str | None = None, name: str | None = None, vorname: str | None = None,
              email: str | None = None, tentaql: str | None = Query(None, examples=['name = "Muster"']),
              format: Format = "json"):
@@ -345,7 +352,7 @@ def kontakte(fremdkey: str | None = None, name: str | None = None, vorname: str 
     return _antwort(daten, format, "kontakte")
 
 
-@app.get("/kontakte/{guid}", tags=["Kontakte"], summary="Ein Kontakt")
+@app.get("/api/v1/contacts/{guid}", tags=["Kontakte"], summary="Ein Kontakt")
 def kontakt(guid: str):
     return client().lesen("Kontakt", guid)
 
@@ -464,7 +471,7 @@ def kontakt_vollstaendig_lesen(c: CMIClient, guid: str, schuetzenswert: bool) ->
                 try:
                     o = _verweis_lesen(c, entitaet, v)
                 except (CMIFehler, NichtGefunden) as e:
-                    aus["nicht_lesbar"].append({"beziehung": feld, "guid": guid_von(v) or v, "fehler": str(e)})
+                    aus["nicht_lesbar"].append({"beziehung": feld, "guid": guid_von(v) or v, "fehler": _schritt_fehler(e, "beziehung")})
                     continue
                 eintrag = (_adresse_aus(o) if bereich == "adressen" else
                            _dossier_aus(o) if bereich == "dossiers" else _bereinigt(o))
@@ -479,19 +486,19 @@ def kontakt_vollstaendig_lesen(c: CMIClient, guid: str, schuetzenswert: bool) ->
     return aus
 
 
-@app.get("/kontakte/{guid}/vollstaendig", tags=["Kontakte"],
+@app.get("/api/v1/contacts/{guid}/complete", tags=["Kontakte"],
          summary="Kontakt mit Adressen, Dossiers, Schule, Bezugspersonen, Notfallkontakten, Haushalt, techn. Details")
 def kontakt_vollstaendig(guid: str):
     return kontakt_vollstaendig_lesen(client(), guid, SCHUETZENSWERT and bool(API_KEY))
 
 
-@app.get("/kontakte/{guid}/adressen", tags=["Kontakte"], summary="Adressen eines Kontakts (aktive zuerst)")
+@app.get("/api/v1/contacts/{guid}/addresses", tags=["Kontakte"], summary="Adressen eines Kontakts (aktive zuerst)")
 def kontakt_adressen(guid: str, nur_aktive: bool = False, format: Format = "json"):
     adr = kontakt_vollstaendig_lesen(client(), guid, False)["adressen"]
     return _antwort([a for a in adr if not (nur_aktive and a["inaktiv"])], format, "adressen")
 
 
-@app.get("/kontakte/{guid}/dossiers", tags=["Kontakte"],
+@app.get("/api/v1/contacts/{guid}/dossiers", tags=["Kontakte"],
          summary="Dossiers, an denen der Kontakt beteiligt ist (Rolle, Dossiertyp, Status)")
 def kontakt_dossiers(guid: str, format: Format = "json"):
     return _antwort(kontakt_vollstaendig_lesen(client(), guid, False)["dossiers"], format, "dossiers")
@@ -606,7 +613,7 @@ def _kontakt_schreiben(c: CMIClient, k: KontaktEingabe, plan: dict, guid: str | 
             fn()
             schritte.append({"schritt": name, "ok": True})
         except (CMIFehler, NichtGefunden) as e:
-            schritte.append({"schritt": name, "ok": False, "fehler": str(e)})
+            schritte.append({"schritt": name, "ok": False, "fehler": _schritt_fehler(e, name)})
             raise
 
     neu_werte = _kontakt_werte({f: v[1] for f, v in plan["aenderungen"].items()})
@@ -658,7 +665,7 @@ def _sichtbar(plan: dict) -> dict:
     return aus
 
 
-@app.post("/kontakte/sync", tags=["Kontakte"],
+@app.post("/api/v1/contacts/sync", tags=["Kontakte"],
           summary="Kontakte abgleichen: fehlende anlegen, geänderte Felder nachführen (Schlüssel: fremdkey)")
 def kontakte_sync(body: KontaktListe, probelauf: bool = False, _=Depends(schreib_check)):
     c = client()
@@ -698,7 +705,7 @@ def _einzel_antwort(plan: dict, schritte: list[dict], status_ok: int = 200):
     return JSONResponse(antwort, status_code=status_ok if antwort["vollstaendig"] else 409)
 
 
-@app.post("/kontakte", tags=["Kontakte"], status_code=201,
+@app.post("/api/v1/contacts", tags=["Kontakte"], status_code=201,
           summary="Neuen Kontakt anlegen (mit Adressen); 409, wenn es den fremdkey schon gibt")
 def kontakt_anlegen(body: KontaktEingabe, probelauf: bool = False, _=Depends(schreib_check)):
     c = client()
@@ -709,7 +716,7 @@ def kontakt_anlegen(body: KontaktEingabe, probelauf: bool = False, _=Depends(sch
     if plan["aktion"] == "konflikt":
         raise _konflikt("Mehrere CMI-Kontakte mit diesem fremdkey", plan["guids"])
     if plan["aktion"] != "anlegen":
-        raise _konflikt("Kontakt mit diesem fremdkey gibt es schon – ändern mit PATCH /kontakte/{guid}",
+        raise _konflikt("Kontakt mit diesem fremdkey gibt es schon – ändern mit PATCH /api/v1/contacts/{guid}",
                         [plan["guid"]])
     if probelauf:
         return {"probelauf": True, **_sichtbar(plan)}
@@ -720,7 +727,7 @@ class KontaktAenderung(KontaktEingabe):
     fremdkey: str | None = Field(None, description="optional: fremdkey setzen bzw. ändern")
 
 
-@app.patch("/kontakte/{guid}", tags=["Kontakte"],
+@app.patch("/api/v1/contacts/{guid}", tags=["Kontakte"],
            summary="Felder eines Kontakts ändern bzw. leeren, Adressen nachführen (nur Genanntes)")
 def kontakt_aendern(guid: str, body: KontaktAenderung, probelauf: bool = False, _=Depends(schreib_check)):
     c = client()
@@ -749,7 +756,7 @@ class DossierEingabe(BaseModel):
     geschaeftseigner: str | None = Field(None, description="GUID, sonst setzt ihn die Vorlage")
 
 
-@app.get("/dossiers", tags=["Dossiers"], summary="Dossiers einer Art suchen (fremdkey oder TentaQl)")
+@app.get("/api/v1/dossiers", tags=["Dossiers"], summary="Dossiers einer Art suchen (fremdkey oder TentaQl)")
 def dossiers(art: DossierArt | None = None, fremdkey: str | None = None, titel: str | None = None,
              tentaql: str | None = None, format: Format = "json"):
     c = client()
@@ -764,7 +771,7 @@ def dossiers(art: DossierArt | None = None, fremdkey: str | None = None, titel: 
     return _antwort(daten, format, "dossiers")
 
 
-@app.get("/dossiers/{guid}", tags=["Dossiers"], summary="Ein Dossier")
+@app.get("/api/v1/dossiers/{guid}", tags=["Dossiers"], summary="Ein Dossier")
 def dossier(guid: str):
     return client().lesen("Geschaeft", guid)
 
@@ -775,7 +782,7 @@ def _ordnerbaum(c: CMIClient, dossier_guid: str) -> list[dict]:
     return list(alle.values())
 
 
-@app.get("/dossiers/{guid}/ordner", tags=["Dossiers"], summary="Ordner eines Dossiers mit Pfad")
+@app.get("/api/v1/dossiers/{guid}/folders", tags=["Dossiers"], summary="Ordner eines Dossiers mit Pfad")
 def dossier_ordner(guid: str):
     ordner = _ordnerbaum(client(), guid)
     nach_guid = {o["guid"]: o for o in ordner}
@@ -791,7 +798,7 @@ def dossier_ordner(guid: str):
     return [{"guid": o["guid"], "titel": o.get("titel"), "pfad": pfad(o)} for o in ordner]
 
 
-@app.get("/dossiers/{guid}/dokumente", tags=["Dossiers"], summary="Dokumente eines Dossiers")
+@app.get("/api/v1/dossiers/{guid}/documents", tags=["Dossiers"], summary="Dokumente eines Dossiers")
 def dossier_dokumente(guid: str):
     return client().lesen("Geschaeft", guid).get("dokumente") or []
 
@@ -817,7 +824,7 @@ def _dossier_anlegen(art: Literal["schueler", "personal"], body: DossierEingabe,
     else:
         treffer = _kontakt_per_fremdkey(c, body.fremdkey)
         if not treffer:
-            raise HTTPException(400, f"Kein CMI-Kontakt mit fremdkey {body.fremdkey} – zuerst /kontakte/sync")
+            raise HTTPException(400, f"Kein CMI-Kontakt mit fremdkey {body.fremdkey} – zuerst /api/v1/contacts/sync")
         if len(treffer) > 1:
             raise _konflikt("Mehrere Kontakte mit diesem fremdkey", [t.get("guid") for t in treffer])
         kontakt_daten = c.lesen("Kontakt", treffer[0]["guid"])
@@ -850,7 +857,7 @@ def _dossier_anlegen(art: Literal["schueler", "personal"], body: DossierEingabe,
         guid = c.anlegen("Geschaeft", daten, vorlage or None)
         schritte.append({"schritt": "dossier_anlegen", "ok": True, "guid": guid})
     except CMIFehler as e:
-        schritte.append({"schritt": "dossier_anlegen", "ok": False, "fehler": str(e)})
+        schritte.append({"schritt": "dossier_anlegen", "ok": False, "fehler": _schritt_fehler(e, "dossier_anlegen")})
         return JSONResponse({"probelauf": False, "vollstaendig": False, "schritte": schritte}, status_code=409)
     if E.beteiligung_entitaet:
         bet = {"kontakt": ref(kontakt_daten["guid"]), "geschaeft": ref(guid)}
@@ -860,7 +867,7 @@ def _dossier_anlegen(art: Literal["schueler", "personal"], body: DossierEingabe,
             schritte.append({"schritt": "beteiligung", "ok": True,
                              "guid": c.anlegen(E.beteiligung_entitaet, bet)})
         except (CMIFehler, NichtGefunden) as e:
-            schritte.append({"schritt": "beteiligung", "ok": False, "fehler": str(e)})
+            schritte.append({"schritt": "beteiligung", "ok": False, "fehler": _schritt_fehler(e, "beteiligung")})
     else:
         schritte.append({"schritt": "beteiligung", "ok": True, "uebersprungen": True,
                          "hinweis": "Person über das Feld «person» verknüpft"})
@@ -874,12 +881,12 @@ def _dossier_anlegen(art: Literal["schueler", "personal"], body: DossierEingabe,
     return antwort if antwort["vollstaendig"] else JSONResponse(antwort, status_code=409)
 
 
-@app.post("/dossiers/schueler", tags=["Dossiers"], summary="Schülerdossier für einen Kontakt erstellen")
+@app.post("/api/v1/dossiers/students", tags=["Dossiers"], summary="Schülerdossier für einen Kontakt erstellen")
 def schuelerdossier(body: DossierEingabe, probelauf: bool = False, _=Depends(schreib_check)):
     return _dossier_anlegen("schueler", body, probelauf)
 
 
-@app.post("/dossiers/personal", tags=["Dossiers"],
+@app.post("/api/v1/dossiers/staff", tags=["Dossiers"],
           summary="Personaldossier (Mitarbeitende/Lehrperson) für einen Kontakt erstellen")
 def personaldossier(body: DossierEingabe, probelauf: bool = False, _=Depends(schreib_check)):
     return _dossier_anlegen("personal", body, probelauf)
@@ -892,7 +899,7 @@ class PersonMitDossier(KontaktEingabe):
 
 
 def _person_mit_dossier(art: Literal["schueler", "personal"], body: PersonMitDossier, probelauf: bool):
-    """Wie Escola POST /schueler bzw. /mitarbeitende: Kontakt anlegen (oder vorhandenen nehmen) und Dossier dazu."""
+    """Wie Escola POST /api/v1/students bzw. /api/v1/employees: Kontakt anlegen (oder vorhandenen nehmen) und Dossier dazu."""
     c = client()
     k = KontaktEingabe(**body.model_dump(exclude={"beginn", "bemerkung", "standort"}))
     _kontakt_pruefen(k)
@@ -926,13 +933,13 @@ def _person_mit_dossier(art: Literal["schueler", "personal"], body: PersonMitDos
     return JSONResponse(antwort, status_code=201 if antwort["vollstaendig"] else 409)
 
 
-@app.post("/schueler", tags=["Dossiers"], status_code=201,
+@app.post("/api/v1/students", tags=["Dossiers"], status_code=201,
           summary="Schüler:in erfassen: Kontakt anlegen bzw. nachführen und Lernendendossier erstellen")
 def schueler_anlegen(body: PersonMitDossier, probelauf: bool = False, _=Depends(schreib_check)):
     return _person_mit_dossier("schueler", body, probelauf)
 
 
-@app.post("/mitarbeitende", tags=["Dossiers"], status_code=201,
+@app.post("/api/v1/employees", tags=["Dossiers"], status_code=201,
           summary="Mitarbeitende/Lehrperson erfassen: Kontakt anlegen bzw. nachführen und Personaldossier erstellen")
 def mitarbeitende_anlegen(body: PersonMitDossier, probelauf: bool = False, _=Depends(schreib_check)):
     return _person_mit_dossier("personal", body, probelauf)
@@ -966,7 +973,7 @@ class KlasseEingabe(BaseModel):
                                                           "legt die Klassenstufe an – ohne sie kann CMI nicht einteilen")
 
 
-@app.post("/klassen", tags=["Klassen"], status_code=201,
+@app.post("/api/v1/classes", tags=["Klassen"], status_code=201,
           summary="Schulklassendossier bzw. Externes Schulklassendossier anlegen")
 def klasse_anlegen(body: KlasseEingabe, probelauf: bool = False, _=Depends(schreib_check)):
     c = client()
@@ -1011,13 +1018,13 @@ def klasse_anlegen(body: KlasseEingabe, probelauf: bool = False, _=Depends(schre
     except CMIFehler as e:
         # z. B. SCV102: Geschäftseigner muss eine Schuleinheit sein
         return JSONResponse({"probelauf": False, "vollstaendig": False,
-                             "schritte": [{"schritt": "klasse_anlegen", "ok": False, "fehler": str(e)}]}, status_code=409)
+                             "schritte": [{"schritt": "klasse_anlegen", "ok": False, "fehler": _schritt_fehler(e, "klasse_anlegen")}]}, status_code=409)
     if body.klassenlehrplan:
         try:
             st = c.anlegen(E.stufe_entitaet, {"schulklassendossier": ref(guid), "klassenlehrplan": ref(body.klassenlehrplan)})
             schritte.append({"schritt": "klassenstufe_anlegen", "ok": True, "guid": st})
         except (CMIFehler, NichtGefunden) as e:
-            schritte.append({"schritt": "klassenstufe_anlegen", "ok": False, "fehler": str(e)})
+            schritte.append({"schritt": "klassenstufe_anlegen", "ok": False, "fehler": _schritt_fehler(e, "klassenstufe_anlegen")})
     neu = c.lesen("Geschaeft", guid)
     ok = (neu.get("titel") or "").lower().startswith(body.titel.lower())
     schritte.append({"schritt": "kontrolle", "ok": ok, **({} if ok else {"titel_cmi": neu.get("titel")})})
@@ -1026,7 +1033,7 @@ def klasse_anlegen(body: KlasseEingabe, probelauf: bool = False, _=Depends(schre
                          "schritte": schritte}, status_code=201 if ok else 409)
 
 
-@app.get("/klassen", tags=["Klassen"], summary="Klassen (Klassendossiers)")
+@app.get("/api/v1/classes", tags=["Klassen"], summary="Klassen (Klassendossiers)")
 def klassen(format: Format = "json"):
     return _antwort(_klassen(client()), format, "klassen")
 
@@ -1082,24 +1089,24 @@ def _ohne_intern(x: dict) -> dict:
     return {k: v for k, v in x.items() if not k.startswith("_")}
 
 
-@app.get("/schueler/{fremdkey}/klassen", tags=["Klassen"], dependencies=[Depends(_kz_check)],
+@app.get("/api/v1/students/{foreign_key}/classes", tags=["Klassen"], dependencies=[Depends(_kz_check)],
          summary="Schullaufbahn einer Schülerin / eines Schülers: Einträge mit Klasse und Klassenstufe")
-def schueler_klassen(fremdkey: str):
+def schueler_klassen(foreign_key: str):
     c = client()
     try:
-        d = _lernendendossier(c, fremdkey)
+        d = _lernendendossier(c, foreign_key)
     except LookupError as e:
-        raise HTTPException(404, f"Schüler:in {fremdkey}: {e}")
+        raise HTTPException(404, f"Schüler:in {foreign_key}: {e}")
     return [_ohne_intern(x) for x in _laufbahn(c, d["guid"])]
 
 
-@app.get("/klassen/{guid}/stufen", tags=["Klassen"], summary="Klassenstufen einer Klasse (CMI «Teilklasse»)")
+@app.get("/api/v1/classes/{guid}/levels", tags=["Klassen"], summary="Klassenstufen einer Klasse (CMI «Teilklasse»)")
 def klasse_stufen(guid: str):
     return [{"guid": s.get("guid"), "titel": s.get("titel"), "klassenlehrplan": _anzeige(s.get("klassenlehrplan"))}
             for s in _klassenstufen(client(), guid)]
 
 
-@app.get("/klassen/{guid}/schueler", tags=["Klassen"], dependencies=[Depends(_kz_check)],
+@app.get("/api/v1/classes/{guid}/students", tags=["Klassen"], dependencies=[Depends(_kz_check)],
          summary="Schüler:innen einer Klasse am Stichtag (Standard heute)")
 def klasse_schueler(guid: str, stichtag: date | None = None, alle: bool = False, format: Format = "json"):
     c = client()
@@ -1136,7 +1143,7 @@ def _ende_standard(klasse: dict, ab: date) -> str:
     return ende or date(ab.year + (1 if ab.month >= 8 else 0), 7, 31).isoformat()
 
 
-@app.post("/klassen/einteilen", tags=["Klassen"], dependencies=[Depends(_kz_check)],
+@app.post("/api/v1/classes/assign", tags=["Klassen"], dependencies=[Depends(_kz_check)],
           summary="SuS in die aktuelle Klasse einteilen bzw. umteilen (Schullaufbahn wie «Klasseneinteilung» in CMI)")
 def klassen_einteilen(body: EinteilungListe, probelauf: bool = False, _=Depends(schreib_check)):
     c = client()
@@ -1256,7 +1263,7 @@ def klassen_einteilen(body: EinteilungListe, probelauf: bool = False, _=Depends(
                                                     "vonBis": dauer(p["ab"], p["bis"])})
                 schritte.append({"schritt": "zuteilung_anlegen", "ok": True, "guid": kz_guid})
         except (CMIFehler, NichtGefunden) as ex:
-            schritte.append({"schritt": p["aktion"], "ok": False, "fehler": str(ex)})
+            schritte.append({"schritt": p["aktion"], "ok": False, "fehler": _schritt_fehler(ex, p["aktion"])})
         if p["aktion"] != "unveraendert" and all(s["ok"] for s in schritte):
             aktiv = _aktiv_am([x for x in _laufbahn(c, p["lernendendossier"]) if x["zuteilung"]], p["ab"])
             ok = len(aktiv) == 1 and aktiv[0]["klassenstufe"] == p["klassenstufe"]
@@ -1272,12 +1279,12 @@ def klassen_einteilen(body: EinteilungListe, probelauf: bool = False, _=Depends(
 
 # ================================================================ Dokumente
 
-@app.get("/dokumente/{guid}", tags=["Dokumente"], summary="Metadaten eines Dokuments")
+@app.get("/api/v1/documents/{guid}", tags=["Dokumente"], summary="Metadaten eines Dokuments")
 def dokument(guid: str):
     return client().lesen("Dokument", guid)
 
 
-@app.get("/dokumente/{guid}/inhalt", tags=["Dokumente"], summary="Datei herunterladen")
+@app.get("/api/v1/documents/{guid}/content", tags=["Dokumente"], summary="Datei herunterladen")
 def dokument_inhalt(guid: str, version: int | None = None):
     inhalt, typ = client().datei(guid, version)
     return Response(inhalt, media_type=typ, headers={"Content-Disposition": f'attachment; filename="{guid}"'})
@@ -1331,7 +1338,7 @@ def _dokument_ablegen(c: CMIClient, dossier: str, ordner_guid: str | None, fehle
             c.einchecken(dok_guid, name, inhalt, "Upload EduKSX")
             schritte.append({"schritt": "datei_einchecken", "ok": True})
     except (CMIFehler, NichtGefunden) as e:
-        schritte.append({"schritt": "hochladen", "ok": False, "fehler": str(e)})
+        schritte.append({"schritt": "hochladen", "ok": False, "fehler": _schritt_fehler(e, "hochladen")})
     if dok_guid and all(s["ok"] for s in schritte):
         try:
             d = c.lesen("Dokument", dok_guid)
@@ -1345,11 +1352,11 @@ def _dokument_ablegen(c: CMIClient, dossier: str, ordner_guid: str | None, fehle
                 abw.append("inhalt")
             schritte.append({"schritt": "kontrolle", "ok": not abw, **({"abweichungen": abw} if abw else {})})
         except (CMIFehler, NichtGefunden) as e:
-            schritte.append({"schritt": "kontrolle", "ok": False, "fehler": str(e)})
+            schritte.append({"schritt": "kontrolle", "ok": False, "fehler": _schritt_fehler(e, "kontrolle")})
     return dok_guid, schritte
 
 
-@app.post("/dossiers/{guid}/dokumente", tags=["Dokumente"],
+@app.post("/api/v1/dossiers/{guid}/documents", tags=["Dokumente"],
           summary="Datei als Dokument ins Dossier hochladen (Ordnerpfad wird bei Bedarf angelegt)")
 def dokument_hochladen(guid: str, datei: UploadFile = File(...), titel: str | None = Form(None),
                        ordner: str | None = Form(None, description="Pfad, z. B. «b_Dossier Schule/08_Beurteilung»",
@@ -1421,7 +1428,7 @@ def _schuljahr_norm(sj: str) -> str:
     return f"{m.group(1)}/{m.group(2)[-2:]}"
 
 
-@app.post("/zeugnisse", tags=["Dokumente"],
+@app.post("/api/v1/report-cards", tags=["Dokumente"],
           summary="Zeugnis-PDFs gesammelt in die Lernendendossiers ablegen (Ordner Beurteilung)")
 async def zeugnisse_ablegen(dateien: list[UploadFile] = File(..., description="PDF-Dateien"),
                             zuordnung: str = Form(..., description="JSON-Liste [{datei, fremdkey, schuljahr?, semester?, titel?}]",

@@ -6,7 +6,47 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Geändert
+- **Schalter für Fehlertexte technisch befristet (#291):** `CONNECTORS_FEHLERTEXT_PROTOKOLL` nimmt neu ein Ablaufdatum
+  (`JJJJ-MM-TT`, höchstens 7 Tage voraus) und wirkt bis und mit diesem Tag; danach steht von selbst kein Fehlertext
+  mehr im Protokoll. Gilt für die Python-APIs (`shared/vertrag.py`, `fehlertext_bis`) und die Testplattform DEV
+  (`LogRule::enabled`). Die Warnung beim Start nennt das Datum oder meldet, dass der Schalter nicht wirkt.
+  Ein Datum weiter voraus wirkt, sobald es innerhalb von 7 Tagen liegt. **Übernahme nötig:**
+  `CONNECTORS_FEHLERTEXT_PROTOKOLL=1` schaltet nichts mehr ein.
+- **Testplattform DEV protokolliert nach derselben Regel (#288):** Zeilen zu Ausnahmen tragen nur Art und Stelle im
+  Code, nicht mehr den Text der Ausnahme und nicht die Benutzer-ID (`App\Logging\LogRule`); der Text bleibt nur mit
+  `CONNECTORS_FEHLERTEXT_PROTOKOLL` (siehe oben) stehen. Der Kanal `stderr` des Containers nutzt neu Format und Maskierung aus
+  `eduksx/core`, der Webserver im Image schreibt kein Zugriffsprotokoll mehr, der Dateikanal `daily` behält 30 Tage.
+- **Protokolle einheitlich nach der Regel «nur Pfad-Muster» (#259):** Das Zugriffsprotokoll (`connectors.anfrage`)
+  schreibt das Muster der Route (`/escola/api/v1/persons/{pid}`) statt des konkreten Pfads; ohne getroffene Route
+  steht `(keine Route)`. Fehler der Fremdsysteme stehen nur noch mit Ort und Art der Ausnahme da; der maskierte Text
+  kommt nur mit dem neuen Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` dazu (Fehlersuche, vorübergehend). Die
+  Escola-Anmeldung protokolliert keinen Benutzernamen, keine Adressen, Cookies und Meldungen mehr, Deepsign keine
+  Dokument-Kennungen; Aufrufe an Fremdsysteme tragen die `request_id`. uvicorn läuft ohne eigenes Zugriffsprotokoll
+  (`--no-access-log` in beiden Dockerfiles und den Startskripten). **Übernahme nötig:** Wer das Protokoll auswertet,
+  findet dort Muster statt Pfaden; eigene Startbefehle um `--no-access-log` ergänzen. Unerwartete Fehler (500)
+  protokolliert die Schicht selbst mit Art und Stelle im Code und antwortet als `problem+json`; uvicorn schreibt dazu
+  nichts mehr. Ist der Schalter gesetzt, steht beim Start eine Warnung. Aufbewahrung der Server-Protokolle: 30 Tage
+  festgelegt, Zugriff Betrieb und Entwicklung; die Löschung am Server und die Bestätigung durch die Schule sind offen
+  (`docs/DATENSCHUTZ.md`).
+
+### Sicherheit
+- **Fehlertexte des Fremdsystems bleiben im Protokoll (#264–#278):** Escola- und CMI-API geben bei Antworten des
+  Fremdsystems (409, 502, Schrittlisten der Abläufe) und bei unerwarteten Fehlern nur noch eine allgemeine Meldung
+  zurück; die Einzelheiten stehen unter der `request_id` der Antwort im Protokoll (`shared/vertrag.py`, `allgemein`).
+  Eigene Eingabemeldungen (400, 404, z. B. «geschlecht muss w, m oder d sein») bleiben lesbar. **Übernahme nötig:**
+  Abnehmer, die bisher den Text von 409/502 oder `fehler` in Schrittlisten auswerten, lesen neu `request_id` und den
+  Statuscode; `status_cmi` bleibt. Auch die Schritt- und Ergebnislisten im Escola-Client und die Meldung von Escola
+  bei HTTP 422 (Absenzen) sind umgestellt. **Datenschutz:** Das Protokoll enthält damit neu Texte der Fremdsysteme;
+  sie können Personendaten enthalten (z. B. Namen). Der Text wird vor dem Schreiben maskiert (E-Mail-Adressen, GUIDs,
+  AHV-Nummern, Daten, längere Ziffernfolgen) und auf 200 Zeichen gekürzt; Namen erkennt die Maske nicht. Frist und
+  Zugriff auf das Protokoll sind offen (`docs/DATENSCHUTZ.md`, #259).
+
 ### Hinzugefügt
+- **Vertragsversion und Vergleich in der CI (#249):** `/plugin.json` jeder API nennt `x-eduksx.vertrag` (`1.0`).
+  `python3 pruefen.py` vergleicht die Beschreibung mit dem abgelegten Stand `apis/<name>/vertrag.json`; ein entfernter
+  Endpunkt oder ein geänderter Pfad ohne höhere Vertragsversion lässt die Prüfung scheitern. Neuer Stand mit
+  `python3 pruefen.py --stand-schreiben`; Ablauf in `docs/konventionen.md` «Vertragsversion».
 - **Schlüsselwechsel, Bearer und Abruflimit (#248):** `<NAME>_API_KEY_VORHER` gilt neben `<NAME>_API_KEY`, bis er
   entfernt wird; `Authorization: Bearer` wird zusätzlich zu `X-API-Key` angenommen; der Connector-Server begrenzt die
   Abrufe je API für den gültigen Schlüssel, sonst je Absender (`CONNECTORS_LIMIT_PRO_MINUTE`, Vorgabe 120) und antwortet darüber mit 429 und
@@ -16,6 +56,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   bleiben) sowie `GET /up` und `GET /health` ohne Schlüssel. Abwärtskompatibel; beschrieben in `docs/konventionen.md`.
 
 ### Doku
+- **Reihenfolge der Prüfung am echten System (#245):** zuerst Escola (#279), dann Deepsign (#280), dann CMI (#281);
+  je Folge-Issue eine Testliste, Beginn nur lesend.
+- **`docs/DATENSCHUTZ.md` ausgefüllt (#244):** Datenflüsse je API, Speicherung (nur Arbeitsspeicher), Protokolle,
+  Zugriff, Drittanbieter und Sicherung, je Punkt mit Status; offene Punkte sind benannt.
 - `CLAUDE.md` mit Abschnitt «Arbeitsweise»: Grundsätze (Konzepte, Datenschutz, Bedienbarkeit, Geschwindigkeit,
   Wartbarkeit), Tokenkosten, Fragen und Entscheide als Kachel mit Empfehlung und «Eigener Text»
   (my-github-blueprint #176).
@@ -24,6 +68,19 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   englisch, PHP-Client als eigenes Paket). Kein Code.
 
 ### Geändert
+- **`eduksx/core` kommt von Packagist (EduKSX-Core #166):** `testplattform-dev/composer.json` bezieht das Paket nicht mehr über eine Git-Quelle;
+  der Eintrag `repositories` entfällt, `composer.lock` ist nachgeführt. Version unverändert (0.8.0).
+- **Bruch – alle Pfade englisch unter `/api/v1/` (#250, Vertrag 2.0):** Alle 372 fachlichen Endpunkte der zehn APIs
+  heissen englisch (kebab-case) und liegen unter `/api/v1/…` (z. B. `GET /klassen/{klasse_id}/absenzen` →
+  `GET /api/v1/classes/{class_id}/absences`). Alte Pfade liefern `404`, es gibt keinen Alias und keine Weiterleitung.
+  Feldnamen (Request, Response, Query) bleiben unverändert; einzelne Pfadparameter heissen neu (`{klasse_id}` →
+  `{class_id}`, `{dokument_id}` → `{document_id}`, `{tag}` → `{day}` …). `/plugin.json`, `/up`, `/health`, `/openapi.json`,
+  `/docs` und die Seiten `/login`, `/testseite` bleiben an der Wurzel. Endpunkt-IDs aus dem Pfad ändern sich mit;
+  `x-eduksx.vertrag` steht auf `2.0`, die Module der APIs auf je eine neue Version (Escola 2.0.0). **Abnehmer müssen
+  alle Aufrufe umstellen** (Intranet-Plugin, Testplattform DEV, Registry), ausserdem bei Deepsign die Webhook-Adresse
+  `POST /api/v1/webhook`. Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`. `pruefen.py` verlangt das Präfix für
+  jeden Endpunkt; ein Test belegt je API, dass alte Pfade `404` liefern. Testplattform DEV: Testobjekt-Prüfung folgt den
+  neuen Pfadparametern (`class_id`, `membership_id`, `teacher_id`, `document_id`).
 - **Übernahme nötig – gemeinsame Prüfung des API-Keys (#239):** Alle APIs und der Baukasten prüfen `X-API-Key` über
   `shared/zugang.py`. Der Connector-Server bindet eine API nur noch ein, wenn ihr `<NAME>_API_KEY` gesetzt ist
   (`/health` nennt die übrigen unter `ohne_schluessel`). Vor dem nächsten Update des Servers in `connectors.env` alle

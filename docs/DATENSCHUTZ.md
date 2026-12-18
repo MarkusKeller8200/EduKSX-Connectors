@@ -2,8 +2,8 @@
 
 Arbeitsgrundlage für den Datenschutz in diesem Projekt (aus der Start-Checkliste des GitHub-Blueprints). Sie hält
 fest, was zu klären ist – sie ist **keine Aussage, dass das Projekt datenschutzkonform ist**. Jeder Punkt startet mit
-Status **OFFEN** und wird erst nach Klärung durch Projektverantwortliche:r auf **BESCHLOSSEN** gesetzt (mit Datum und
-Quelle bzw. Entscheid).
+Status **Offen**; «Erledigt» setzt erst Projektverantwortliche:r nach der Klärung (mit Datum und Quelle bzw.
+Entscheid in der Tabelle «Entscheide»).
 
 | Grundlage         | Wert                |
 | ----------------- | ------------------- |
@@ -15,55 +15,111 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 > **DSFA bzw. Vorabkontrolle:** Wegen der Bearbeitung durch ein öffentliches Organ ist zu klären, ob eine Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nötig ist – dazu gibt es das Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären».
 
+Stand der Abschnitte 1–6: 17.12.2026 (#244), erhoben aus dem Code und der Betriebsdoku. Jeder Punkt trägt einen Status:
+**Offen**, **In Arbeit**, **Im Test** (beschrieben, wartet auf die Bestätigung durch Projektverantwortliche:r) oder
+**Erledigt**.
+
 ## 1. Datenfluss
 
-**Status: OFFEN**
+Die Connectors sind eine Anpassungsschicht: Sie nehmen Anfragen der Abnehmer (Testplattform, Intranet, Registry)
+entgegen, rufen das Fremdsystem auf und geben die Antwort zurück. Es ist nicht vorgesehen, dass sie Personendaten
+dauerhaft speichern. Welche Endpunkte Personendaten berühren, führen die Durchreiche-APIs je Endpunkt im Feld
+`personendaten` (`<system>_api/endpunkte.json`); jede API nennt ihre Daten zudem in `api.json` (`data_notice`).
 
-- Welche Personendaten werden erhoben, von wem, zu welchem Zweck?
-- Wo werden sie gespeichert (Server, Region, Anbieter) und wohin fliessen sie (Schnittstellen, Exporte, E-Mail)?
-- Skizze oder Tabelle: Quelle → Verarbeitung → Ablage → Empfänger.
+| API | Fremdsystem | Personendaten (Kategorien) | Richtung | Besonderes | Status |
+| --- | --- | --- | --- | --- | --- |
+| `clicktime` | ClickTime (Zeiterfassung) | Arbeitszeiten, Salden, Angaben zu Mitarbeitenden | lesen und schreiben | – | Im Test |
+| `cmi` | CMI Schule | Kontakte, Schüler-, Personal- und Klassendossiers, Zeugnisse | lesen und schreiben | schützenswerte Felder nur mit `CMI_SCHUETZENSWERT=1` | Im Test |
+| `deepsign` | Deepsign (DeepCloud AG) | Dokumente zur Unterschrift, E-Mail-Adressen der Unterzeichnenden | senden und abholen | Titel ohne E-Mail-Adresse und ohne AHV-Nummer; Rückmeldungen per Webhook | Im Test |
+| `entra` | Microsoft Graph | Namen, E-Mail, Funktionen, Gruppen und Mitglieder | lesen; Gruppenmitglied hinzufügen | – | Im Test |
+| `epost` | ePost / KLARA | Namen, Adressen, E-Mail und Mobilnummern der Empfänger:innen | senden | Versand nur mit `EPOST_VERSAND` | Im Test |
+| `escola` | Escola-Schulverwaltung | Schüler:innen, Eltern, Mitarbeitende | lesen und schreiben | AHV, IBAN und BIC gelten als sensibel; Gesundheit, Zeugnisse und Dokumente je eigener Schalter | Im Test |
+| `inventory360` | Hardware-Inventar | Zuordnung von Geräten zu Personen | lesen | – | Im Test |
+| `jamf` | Jamf Pro | Seriennummern, zugewiesene Personen | lesen; Gerät zuweisen, Inventarbefehl | – | Im Test |
+| `lmvz` | LMVZ-Webshop und LMVZ Digital | Benutzer, Gruppen und Beitrittscodes von Schüler:innen und Lehrpersonen | lesen und schreiben | inoffizielle Schnittstelle | Im Test |
+| `slplaner` | SL-Planer | Personen- und Anstellungsdaten, Pensen | lesen | Personaldossier nur mit `SLPLANER_PERSONALDOSSIER` | Im Test |
+
+Weg der Daten: Abnehmer → Connector-Server (internes Netz, ohne veröffentlichte Ports) → Fremdsystem und zurück.
+Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt ist; Löschen braucht zusätzlich
+`<SYSTEM>_LOESCHEN=1`. Schreibende Endpunkte kennen den Probelauf (`?probelauf=true`).
+
+| Punkt | Status |
+| --- | --- |
+| Zweck und Rechtsgrundlage je Fremdsystem und Abnehmer festhalten | Offen |
+| Liste der Endpunkte mit Personendaten je API vollständig (Feld `personendaten`, auch bei `cmi`, `deepsign`, `escola`, `slplaner`) | Offen |
 
 ## 2. Aufbewahrung und Löschung
 
-**Status: OFFEN**
+| Datenart | Ort | Dauer | Status |
+| --- | --- | --- | --- |
+| Fachdaten der Fremdsysteme | keine Ablage auf Datenträger; der Dienst `connectors` hat kein Volume | nur während der Anfrage | Im Test |
+| Zwischenspeicher Escola (auch Personenlisten) | Arbeitsspeicher | Vorgabe 600 Sekunden, endet mit dem Neustart | Im Test |
+| Sitzungen bei Escola | Arbeitsspeicher | bis 8 Stunden Leerlauf, endet mit dem Neustart | Im Test |
+| Status und Webhook-Ereignisse Deepsign | Arbeitsspeicher | höchstens 1000 Ereignisse, endet mit dem Neustart | Im Test |
+| Aufrufzähler unter `/api/v1/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
+| Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Docker-Protokoll des Hosts | 30 Tage (Entscheid 17.12.2026; Umsetzung am Server offen, rechtliche Bestätigung durch die Schule offen) | In Arbeit |
+| Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
+| Testplattform DEV: Prüfspur, Testszenarien und Testläufe | eigene Datenbank der Testplattform | nicht festgelegt | Offen |
+| Testplattform DEV: Importe | eigene Datenbank, verschlüsselt | Zeilen bis nach der Kontrolle; der Bericht eines ausgeführten Imports bleibt | Im Test |
 
-- Aufbewahrungsfrist je Datenart (gesetzliche Grundlage bzw. Archivpflicht).
-- Wer löscht wann und wie (automatisch, von Hand)? Wie werden Löschungen nachgewiesen?
-- Umgang mit Daten ausgetretener Personen und mit Testdaten.
+Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsystem und dem Modul, das sie abruft.
+
+| Punkt | Status |
+| --- | --- |
+| Frist der Server-Protokolle: 30 Tage festgelegt (17.12.2026); Löschung am Server einrichten (Issue im Betriebs-Repository) und Frist mit der Schule bestätigen | In Arbeit |
+| Fristen für Prüfspur, Testszenarien und Testläufe der Testplattform DEV festlegen | Offen |
+| Testdaten: nur erfundene bzw. pseudonymisierte Daten; Wortlaut in `docs/konventionen.md` («Tests») damit abgleichen | Offen |
 
 ## 3. Zugriffskonzept
 
-**Status: OFFEN**
-
-- Rollen und Rechte: wer sieht und ändert welche Daten?
-- Anmeldung, Mehrfaktor, Protokollierung der Zugriffe.
-- Administratorzugänge und Notfallzugriff.
+| Punkt | Stand | Status |
+| --- | --- | --- |
+| Zugang zu den APIs | ein Schlüssel je API (`<NAME>_API_KEY`, Kopfzeile `X-API-Key` oder `Bearer`); ohne Schlüssel wird die API nicht eingebunden; Wechsel mit `<NAME>_API_KEY_VORHER` | Im Test |
+| Schlüssel je Abnehmer | heute ein Schlüssel je API für alle Abnehmer; eigene Schlüssel folgen nach dem Echtbetrieb der Registry (#251) | Offen |
+| Zugangsdaten der Fremdsysteme | nur in `.env` auf dem Server (Rechte 600), nie im Repository; werden nicht gespeichert und nicht protokolliert | Im Test |
+| Schalter für heikle Bereiche | Schreiben, Löschen, Gesundheit, Zeugnisse, Dokumente, schützenswerte Felder, Personaldossier, Versand: Vorgabe aus | Im Test |
+| Abruflimit | 120 Anfragen je Minute (`CONNECTORS_LIMIT_PRO_MINUTE`) | Im Test |
+| Protokoll der Zugriffe | je Anfrage Kennung (`X-Request-Id`), Methode, Pfad-Muster der Route und Status; Aufrufe an Fremdsysteme ebenfalls nur mit Muster; Zugriff: Betrieb und Entwicklung (Entscheid 17.12.2026) | Im Test |
+| Warnmeldungen `connectors.anfrage` zu Fehlern der Fremdsysteme | Vorgabe ohne Text (nur Ort und Art der Ausnahme); maskierter Text (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen ersetzt, 200 Zeichen) nur solange `CONNECTORS_FEHLERTEXT_PROTOKOLL` ein gültiges Ablaufdatum trägt (#259, #291) | Im Test |
+| Zeilen mit Fehlertext (Schalter an) | können Namen enthalten (die Maske erkennt sie nicht) und bleiben nach Ablauf des Schalters bis zum Ende der Aufbewahrung von 30 Tagen im Protokoll (Docker-Protokoll des Hosts, Dateikanal `daily` der Testplattform DEV); die Löschung am Server ist noch nicht eingerichtet | Offen |
+| Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` | technisch befristet (#291, Entscheid 18.12.2026): Der Schalter trägt ein Ablaufdatum, höchstens 7 Tage voraus, und wirkt danach von selbst nicht mehr; `1` schaltet nichts ein. Warnung beim Start nennt das Datum. Gilt für die Python-APIs und die Testplattform DEV | Im Test |
+| Zugriff auf Protokolle «Betrieb und Entwicklung» | Entscheid 18.12.2026: die projektverantwortliche Person und von ihr benannte Entwickler:innen; die Namen werden ausserhalb dieses Repositorys geführt. Rechtsgrundlage mit der Schule bestätigen | In Arbeit |
+| Server-Protokoll der Testplattform DEV (#288) | Ausnahmen nur mit Art und Stelle im Code, ohne Text und ohne Benutzer-ID (`App\Logging\LogRule`); Text nur mit Schalter, dann maskiert und auf 200 Zeichen gekürzt; Kanal des Containers mit Format aus `eduksx/core`; kein Zugriffsprotokoll des Webservers; Dateikanal `daily` 30 Tage | Im Test |
+| Testplattform DEV: Fehlerprotokoll von Apache und PHP (stderr) kann Pfad, Absenderadresse und den Text eines PHP-Abbruchs enthalten | Stufe oder Format einschränken | Offen |
+| Testplattform DEV: `request_id` in den Protokollzeilen; Feld `endpoint` der Prüfspur auf eingesetzte Werte prüfen; Frist der Prüfspur | festlegen und umsetzen | Offen |
+| Inhalt der Protokolle einheitlich: überall nur Pfad-Muster, keine Kennungen von Personen, kein zweites Zugriffsprotokoll (uvicorn mit `--no-access-log`) | umgesetzt für Server, `shared/`, Escola und Deepsign (#259) | Im Test |
+| Testplattform DEV | Anmeldung mit zweitem Faktor; Prüfspur mit Person, Pfad-Vorlage und Status, ohne Inhalte | Im Test |
+| Administratorzugänge zum Server und Notfallzugriff | festhalten, wer Zugriff hat | Offen |
 
 ## 4. Drittanbieter und KI-Dienste
 
-**Status: OFFEN**
-
-- Welche externen Dienste (Hosting, E-Mail, Analyse, Bibliotheken mit Netzwerkzugriff) erhalten Daten?
-- KI-Dienste: Werden Personendaten an KI-Dienste übermittelt? Wenn ja, mit welcher Rechtsgrundlage und welchem Vertrag
-  (Auftragsbearbeitung, Datenstandort, keine Nutzung zum Training)?
-- Verträge und Auftragsbearbeitungen sind festgehalten (Ablageort).
+| Punkt | Stand | Status |
+| --- | --- | --- |
+| Fremdsysteme | die zehn Systeme aus Abschnitt 1; sie erhalten nur, was der Abnehmer sendet | Im Test |
+| Verträge und Auftragsbearbeitungen je Fremdsystem | Ablageort festhalten; besonders Deepsign, ePost, Microsoft, LMVZ (inoffizielle Schnittstelle) | Offen |
+| Hosting | VPS bei Infomaniak in der Schweiz; TLS über Let's Encrypt; DNS über Cloudflare | Im Test |
+| GitHub | Quellcode, Actions und Pages; keine Personendaten in Repository, Issues und Protokollen der Actions | Im Test |
+| Telemetrie, Fehlerdienste, KI-Dienste | keine Aufrufe im Code gefunden; Personendaten gehen an keinen KI-Dienst | Im Test |
+| Mailversand der Testplattform DEV | Anbieter und Vertrag festhalten | Offen |
 
 ## 5. Backups und Wiederherstellung
 
-**Status: OFFEN**
-
-- Was wird wie oft gesichert, wo liegen die Sicherungen, wie lange werden sie aufbewahrt?
-- Sind Sicherungen verschlüsselt? Wann wurde die Wiederherstellung zuletzt getestet?
+| Punkt | Stand | Status |
+| --- | --- | --- |
+| Connectors | keine eigenen Daten, deshalb keine Sicherung von Fachdaten; `.env` mit den Schlüsseln getrennt sichern | Im Test |
+| Testplattform DEV | Sicherung der Datenbank (Umfang, Ort, Frist, Verschlüsselung) und Test der Wiederherstellung | Offen |
 
 ## 6. Rechte der betroffenen Personen
 
-**Status: OFFEN**
-
-- Auskunft, Berichtigung, Löschung: Ablauf und zuständige Stelle.
-- Information der betroffenen Personen (Datenschutzerklärung bzw. Hinweis in der Anwendung).
+| Punkt | Stand | Status |
+| --- | --- | --- |
+| Auskunft, Berichtigung, Löschung | zuständig ist die Stelle, die das Fremdsystem bzw. das abrufende Modul führt; die Connectors halten keine eigenen Bestände | Im Test |
+| Auskunft über Protokolle und über Einträge der Testplattform DEV | Ablauf und zuständige Stelle festlegen | Offen |
+| Information der betroffenen Personen | über die Datenschutzerklärung der Schule; Hinweis auf die Fremdsysteme prüfen | Offen |
 
 ## Entscheide
 
 | Datum | Punkt | Entscheid | Quelle |
 | ----- | ----- | --------- | ------ |
-|       |       |           |        |
+| 17.12.2026 | Vertrag | Eigener Vertrag `spec/v1/connector` mit benannten Ausnahmen im Architektur-Repo | `docs/PLAN-VERTRAG-2026-12.md` Abschnitt 6, EduKSX-Architektur #188 |
+| 17.12.2026 | Zugriff | Schlüssel je Abnehmer erst nach dem Echtbetrieb der Registry | `docs/PLAN-VERTRAG-2026-12.md` Abschnitt 6, #251 |

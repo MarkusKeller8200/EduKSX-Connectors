@@ -1,7 +1,7 @@
 {
   "name": "_vorlage",
   "titel": "Vorlage-API",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "plugin": {
     "port": 8099,
     "status": "planned",

@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-17 (5): Pfade aller APIs englisch unter `/api/v1/` (#250, Vertrag 2.0, Status: Im Test; Branch
+> `claude/project-thread-jsfdtn`). Alte Pfade liefern 404; Zuordnung in `docs/PFADE-ZUORDNUNG-2026-12.md`.
+>
 > Stand 2026-12-17 (4): Schlüsselwechsel mit zwei Schlüsseln, `Authorization: Bearer` und Abruflimit am Server (#248, im PR).
 >
 > Stand 2026-12-17 (3): Gemeinsamer Vertrag `shared/vertrag.py` (#247, im PR): `X-Request-Id`, Fehler als

@@ -34,7 +34,7 @@
   <p class="sub">Anmeldung mit deinem Escola-Konto. Benutzername und Passwort werden nur an Escola weitergegeben und nicht gespeichert.</p>
 
   <!-- Schritt 1 -->
-  <form id="f-login" action="/auth/login" method="post" autocomplete="on">
+  <form id="f-login" action="/api/v1/auth/login" method="post" autocomplete="on">
     <label for="username">Benutzername</label>
     <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
     <label for="password">Passwort</label>
@@ -47,7 +47,7 @@
   </form>
 
   <!-- Schritt 2: 2FA -->
-  <form id="f-2fa" action="/auth/2fa" method="post" hidden autocomplete="on">
+  <form id="f-2fa" action="/api/v1/auth/2fa" method="post" hidden autocomplete="on">
     <div id="methode-wrap" hidden>
       <label for="methode">Methode</label>
       <select id="methode"></select>
@@ -116,7 +116,7 @@ $('f-login').addEventListener('submit', async e => {
   busy(e.target, true);
   try {
     session = null;
-    const j = await call('POST', '/auth/login', { benutzername: $('username').value.trim(), passwort: $('password').value });
+    const j = await call('POST', '/api/v1/auth/login', { benutzername: $('username').value.trim(), passwort: $('password').value });
     session = j.session; store.set('escolaSession', session);
     $('password').value = '';
     if (j.status === 'angemeldet') return show('ok');
@@ -129,25 +129,25 @@ $('f-login').addEventListener('submit', async e => {
 });
 
 $('methode').addEventListener('change', async () => {
-  try { await call('POST', '/auth/2fa/methode', { methode: $('methode').value }); msg('Methode gewählt.', 'ok'); }
+  try { await call('POST', '/api/v1/auth/2fa/method', { methode: $('methode').value }); msg('Methode gewählt.', 'ok'); }
   catch (err) { msg(err.message); }
 });
 
 $('f-2fa').addEventListener('submit', async e => {
   e.preventDefault(); msg(''); busy(e.target, true);
-  try { await call('POST', '/auth/2fa', { code: $('code').value.trim() }); $('code').value = ''; show('ok'); }
+  try { await call('POST', '/api/v1/auth/2fa', { code: $('code').value.trim() }); $('code').value = ''; show('ok'); }
   catch (err) { msg(err.message); $('code').select(); }
   finally { busy(e.target, false); }
 });
 
-$('b-resend').onclick = async () => { try { await call('POST', '/auth/2fa/erneut'); msg('Neuer Code wurde gesendet.', 'ok'); } catch (err) { msg(err.message); } };
+$('b-resend').onclick = async () => { try { await call('POST', '/api/v1/auth/2fa/resend'); msg('Neuer Code wurde gesendet.', 'ok'); } catch (err) { msg(err.message); } };
 
 $('b-app').onclick = async () => {
   try {
-    const j = await call('POST', '/auth/2fa/app'); msg('Bitte die Anmeldung in der Escola-App bestätigen …', 'ok');
+    const j = await call('POST', '/api/v1/auth/2fa/app'); msg('Bitte die Anmeldung in der Escola-App bestätigen …', 'ok');
     for (let i = 0; i < 60; i++) {
       await new Promise(r => setTimeout(r, 2000));
-      const s = await call('GET', '/auth/2fa/app/' + encodeURIComponent(j.token));
+      const s = await call('GET', '/api/v1/auth/2fa/app/' + encodeURIComponent(j.token));
       if (s.status === 'angemeldet') { msg(''); return show('ok'); }
     }
     msg('Keine Bestätigung erhalten – bitte erneut versuchen.');
@@ -159,7 +159,7 @@ $('b-copy').onclick = async () => { try { await navigator.clipboard.writeText(se
 $('b-weiter').onclick = () => location.assign(weiter);
 $('b-docs').onclick = () => window.open('/docs', '_blank', 'noopener');
 $('b-logout').onclick = async () => {
-  try { await call('POST', '/auth/logout'); } catch {}
+  try { await call('POST', '/api/v1/auth/logout'); } catch {}
   session = null; store.set('escolaSession', null); msg('Abgemeldet.', 'ok'); show('login');
 };
 
@@ -167,7 +167,7 @@ if (apiKey) $('api-key').value = apiKey;
 
 (async () => {
   if (!session) return show('login');
-  try { const s = await call('GET', '/auth/status'); show(s.status === 'angemeldet' ? 'ok' : s.status === '2fa_erforderlich' ? '2fa' : 'login'); }
+  try { const s = await call('GET', '/api/v1/auth/status'); show(s.status === 'angemeldet' ? 'ok' : s.status === '2fa_erforderlich' ? '2fa' : 'login'); }
   catch { session = null; store.set('escolaSession', null); show('login'); }
 })();
 </script>

@@ -36,7 +36,7 @@ Eltern/Bezugspersonen, Lehrpersonen, Personen nach Rolle (inkl. inaktive), Rolle
 Fächer, Lektionen/Zeiten, Schultage, Räume, Ressourcen, Stundenpläne, Zuteilungen und Klassenlehrpersonen
 einer Klasse, Eltern einer Schülerin, Komplett-Export. Ergebnis als Tabelle mit Anzahl, Filter und
 „Als CSV herunterladen“. Während des Ladens zählt die Seite die Einzelabfragen an Escola mit
-(„läuft … 12 s · 37 Escola-Abfragen“, über `GET /fortschritt`).
+(„läuft … 12 s · 37 Escola-Abfragen“, über `GET /api/v1/progress`).
 
 **Schreib-Testfälle:**
 
@@ -47,15 +47,15 @@ Anfang“ erscheinen. Schritte einzeln oder „Alle Schritte nacheinander“; Sc
 
 | Testfall | Schreiben | Rückgängig |
 |---|---|---|
-| Feld einer Person / Schülerin | `PATCH /personen|schueler/{id}` Testwert | alten Wert zurückschreiben |
-| Rolle zuweisen | `PATCH /personen/{id}/rollen` hinzufügen | entfernen |
-| Austritt | `POST /schueler/{id}/austritt` Datum | Datum leeren |
-| Klassenwechsel | `POST /schueler/{id}/klasse` Zielklasse ab heute | zurück in die bisherige Klasse (Escola-Verlauf zeigt beide Transfers) |
-| Arbeitsgruppe | `POST /schueler/{id}/arbeitsgruppen` | `DELETE …/{ag}` |
-| Bezugsperson | `POST /schueler/{id}/bezugspersonen` bestehende Person | `DELETE …/{beziehung_id}` |
-| Klassenlehrperson | `PUT /klassen/{id}/klassenlehrpersonen` + Person | alte Belegung |
-| Fach zuteilen | `PATCH /lehrpersonen/{id}/faecher` hinzu (Klasse oder Arbeitsgruppe, SJ 0/1) | weg |
-| Lektion | `POST /klassen/{id}/stundenplan/{tag}/{lektion}` | `DELETE …/{eintrag_id}` |
+| Feld einer Person / Schülerin | `PATCH /api/v1/persons|schueler/{id}` Testwert | alten Wert zurückschreiben |
+| Rolle zuweisen | `PATCH /api/v1/persons/{id}/roles` hinzufügen | entfernen |
+| Austritt | `POST /api/v1/students/{id}/departure` Datum | Datum leeren |
+| Klassenwechsel | `POST /api/v1/students/{id}/class` Zielklasse ab heute | zurück in die bisherige Klasse (Escola-Verlauf zeigt beide Transfers) |
+| Arbeitsgruppe | `POST /api/v1/students/{id}/working-groups` | `DELETE …/{ag}` |
+| Bezugsperson | `POST /api/v1/students/{id}/guardians` bestehende Person | `DELETE …/{beziehung_id}` |
+| Klassenlehrperson | `PUT /api/v1/classes/{id}/class-teachers` + Person | alte Belegung |
+| Fach zuteilen | `PATCH /api/v1/teachers/{id}/subjects` hinzu (Klasse oder Arbeitsgruppe, SJ 0/1) | weg |
+| Lektion | `POST /api/v1/classes/{id}/timetable/{day}/{lektion}` | `DELETE …/{eintrag_id}` |
 | Mitarbeiter:in einstellen, Lehrperson ersetzen | nur Probelauf (Plan) | – |
 
 Voreingestellt sind die Testobjekte (TEST TEST 649, SuS SuS 650, TEST_A1a 120, Arbeitsgruppe TEST 3).
@@ -78,129 +78,129 @@ docker run -p 8080:8080 --env-file apis/escola/.env escola-api
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
 | GET | `/login` | 🔓 | Loginseite im Browser (Benutzername, Passwort, 2FA-Code, Abmelden) |
-| POST | `/auth/login` | 🔓 | Mit Benutzername und Passwort bei Escola anmelden, liefert das Session-Token |
-| GET | `/auth/2fa/methoden` | Session | Verfügbare Zwei-Faktor-Methoden anzeigen (App, SMS …) |
-| POST | `/auth/2fa/methode` | Session | Zwei-Faktor-Methode wählen |
-| POST | `/auth/2fa/erneut` | Session | Bestätigungscode erneut senden |
-| POST | `/auth/2fa` | Session | Bestätigungscode eingeben und Anmeldung abschliessen |
-| POST | `/auth/2fa/app` | Session | Alternative: Bestätigung in der Escola-App anfordern |
-| GET | `/auth/2fa/app/{app_token}` | Session | Abfragen, ob die Bestätigung in der Escola-App erfolgt ist |
-| GET | `/auth/status` | Session | Status der Session (angemeldet, 2FA offen, abgelaufen) |
-| POST | `/auth/logout` | Session | Bei Escola abmelden und Session löschen |
-| GET | `/status` | 🔑 | Prüfen, ob der Escola-Zugang funktioniert |
-| GET | `/fortschritt` | 🔑 | Anzahl bisheriger Escola-Abfragen dieser Session (für Fortschrittsanzeige bei langen Listen) |
+| POST | `/api/v1/auth/login` | 🔓 | Mit Benutzername und Passwort bei Escola anmelden, liefert das Session-Token |
+| GET | `/api/v1/auth/2fa/methods` | Session | Verfügbare Zwei-Faktor-Methoden anzeigen (App, SMS …) |
+| POST | `/api/v1/auth/2fa/method` | Session | Zwei-Faktor-Methode wählen |
+| POST | `/api/v1/auth/2fa/resend` | Session | Bestätigungscode erneut senden |
+| POST | `/api/v1/auth/2fa` | Session | Bestätigungscode eingeben und Anmeldung abschliessen |
+| POST | `/api/v1/auth/2fa/app` | Session | Alternative: Bestätigung in der Escola-App anfordern |
+| GET | `/api/v1/auth/2fa/app/{app_token}` | Session | Abfragen, ob die Bestätigung in der Escola-App erfolgt ist |
+| GET | `/api/v1/auth/status` | Session | Status der Session (angemeldet, 2FA offen, abgelaufen) |
+| POST | `/api/v1/auth/logout` | Session | Bei Escola abmelden und Session löschen |
+| GET | `/api/v1/status` | 🔑 | Prüfen, ob der Escola-Zugang funktioniert |
+| GET | `/api/v1/progress` | 🔑 | Anzahl bisheriger Escola-Abfragen dieser Session (für Fortschrittsanzeige bei langen Listen) |
 
 ### Stammdaten und Raster
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/klassen` | 🔑 | Alle Klassen und Arbeitsgruppen mit Schulhaus und Klassenlehrperson |
-| GET | `/faecher` | 🔑 | Alle Fächer mit ID, Kürzel und Namen |
-| GET | `/lehrpersonen` | 🔑 | Alle Lehrpersonen mit ID, Kürzel und Schulhaus |
-| GET | `/raeume` | 🔑 | Alle Räume beider Schulhäuser mit ID, Kürzel, Geschoss und Trakt (aus dem Modul Ressourcen) |
-| GET | `/ressourcen` | 🔑 | Alle Ressourcen aus dem Modul Ressourcen mit Kategorie, Zeitprofil, reservierbar, Schulhaus |
-| GET | `/ressourcen/kategorien` | 🔑 | Ressourcen-Kategorien (z. B. „Hibi – Trakt A“, „Mettmi – Trakt OST“) mit Anzahl |
-| GET | `/ressourcen/zeiteinteilung` | 🔑 | Zeiteinteilung des Moduls Ressourcen je Profil (HIBI / METTMI) |
-| GET | `/tage` | 🔑 | Wochentage mit Escola-Code (A–E) |
-| GET | `/lektionen` | 🔑 | Lektionen je Schulhaus mit Escola-ID und Zeiten |
+| GET | `/api/v1/classes` | 🔑 | Alle Klassen und Arbeitsgruppen mit Schulhaus und Klassenlehrperson |
+| GET | `/api/v1/subjects` | 🔑 | Alle Fächer mit ID, Kürzel und Namen |
+| GET | `/api/v1/teachers` | 🔑 | Alle Lehrpersonen mit ID, Kürzel und Schulhaus |
+| GET | `/api/v1/rooms` | 🔑 | Alle Räume beider Schulhäuser mit ID, Kürzel, Geschoss und Trakt (aus dem Modul Ressourcen) |
+| GET | `/api/v1/resources` | 🔑 | Alle Ressourcen aus dem Modul Ressourcen mit Kategorie, Zeitprofil, reservierbar, Schulhaus |
+| GET | `/api/v1/resources/categories` | 🔑 | Ressourcen-Kategorien (z. B. „Hibi – Trakt A“, „Mettmi – Trakt OST“) mit Anzahl |
+| GET | `/api/v1/resources/time-slots` | 🔑 | Zeiteinteilung des Moduls Ressourcen je Profil (HIBI / METTMI) |
+| GET | `/api/v1/days` | 🔑 | Wochentage mit Escola-Code (A–E) |
+| GET | `/api/v1/lessons` | 🔑 | Lektionen je Schulhaus mit Escola-ID und Zeiten |
 
 ### Stundenplan
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/eintraege` | 🔑 | Alle Stundenplan-Einträge als Tabelle (Klasse, Tag, Lektion, Fach, Lehrpersonen, Räume) |
-| GET | `/export` | 🔑 | Stammdaten, Raster und alle Einträge in einem JSON |
-| GET | `/klassen/{id}/stundenplan/{tag}/{lektion_id}` | 🔑 | Einträge einer Zelle mit IDs und was wählbar ist (Fächer, Räume, Lehrpersonen) |
-| POST | `/klassen/{id}/stundenplan/{tag}/{lektion_id}` | 🔑 ✏️ | Eintrag anlegen (`fach_id`, optional `raum_ids`, `lehrperson_ids`) |
-| PATCH | `/klassen/{id}/stundenplan/{tag}/{lektion_id}/{eintrag_id}` | 🔑 ✏️ | Fach, Räume, Lehrpersonen eines Eintrags ändern |
-| DELETE | `/klassen/{id}/stundenplan/{tag}/{lektion_id}/{eintrag_id}` | 🔑 ✏️ | Einen Eintrag löschen |
-| POST | `/klassen/{id}/stundenplan/abgleich` | 🔑 ✏️ | Soll-Stundenplan (z. B. aus dem Stundenplaner) abgleichen: Standard Probelauf mit Plan (neu/ändern/bleibt), dann anwenden; löschen nur mit `loeschen: true` (WF-16) |
-| POST | `/lehrpersonen/{id}/ersetzen` | 🔑 ✏️ | Nachfolge: Fächer, Klassenlehrperson-Plätze und Lektionen an eine andere Lehrperson übergeben |
+| GET | `/api/v1/entries` | 🔑 | Alle Stundenplan-Einträge als Tabelle (Klasse, Tag, Lektion, Fach, Lehrpersonen, Räume) |
+| GET | `/api/v1/export` | 🔑 | Stammdaten, Raster und alle Einträge in einem JSON |
+| GET | `/api/v1/classes/{id}/timetable/{day}/{lesson_id}` | 🔑 | Einträge einer Zelle mit IDs und was wählbar ist (Fächer, Räume, Lehrpersonen) |
+| POST | `/api/v1/classes/{id}/timetable/{day}/{lesson_id}` | 🔑 ✏️ | Eintrag anlegen (`fach_id`, optional `raum_ids`, `lehrperson_ids`) |
+| PATCH | `/api/v1/classes/{id}/timetable/{day}/{lesson_id}/{entry_id}` | 🔑 ✏️ | Fach, Räume, Lehrpersonen eines Eintrags ändern |
+| DELETE | `/api/v1/classes/{id}/timetable/{day}/{lesson_id}/{entry_id}` | 🔑 ✏️ | Einen Eintrag löschen |
+| POST | `/api/v1/classes/{id}/timetable/matching` | 🔑 ✏️ | Soll-Stundenplan (z. B. aus dem Stundenplaner) abgleichen: Standard Probelauf mit Plan (neu/ändern/bleibt), dann anwenden; löschen nur mit `loeschen: true` (WF-16) |
+| POST | `/api/v1/teachers/{id}/replace` | 🔑 ✏️ | Nachfolge: Fächer, Klassenlehrperson-Plätze und Lektionen an eine andere Lehrperson übergeben |
 
 ### Schüler:innen
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/schueler` | 🔑 | Alle Schüler:innen mit Klasse; mit `?ohne_klasse=true` die ohne Klasse |
-| POST | `/schueler` | 🔑 ✏️ | Schüler:in anlegen, mit Klasse oder ohne Klasse zum späteren Zuordnen |
-| GET | `/schueler/{id}` | 🔑 | Alle Felder einer Schülerin / eines Schülers, nach Reitern gruppiert |
-| PATCH | `/schueler/{id}` | 🔑 ✏️ | Felder einer Schülerin / eines Schülers ändern |
-| GET | `/schueler/{id}/klasse/optionen` | 🔑 | Wählbare Klassen für Ein-/Umteilung; `?schuljahr=1` mit den künftigen Klassennamen |
-| GET | `/schueler/{id}/schullaufbahn` | 🔑 | Schullaufbahn: Klassen je Schuljahr mit Von/Bis |
-| PUT | `/schueler/{id}/klasse/beginn` | 🔑 ✏️ | Beginn der Klassenzuteilung setzen, z. B. ab Schuljahresbeginn (nach Import/Transfer, die immer ab heute einteilen) |
-| POST | `/schueler/{id}/klasse` | 🔑 ✏️ | Klasseneinteilung und -umteilung (aktuelles SJ ab Stichtag oder kommendes SJ) |
-| DELETE | `/schueler/{id}/klasse` | 🔑 ✏️ | Schüler:in aus der Klasse nehmen (aktuelles oder kommendes SJ), danach „ohne Klasse“ |
-| POST | `/schueler/{id}/austritt` | 🔑 ✏️ | Austritt erfassen (Austrittsdatum, optional Wegzug; optional sofort deaktivieren) |
-| GET | `/schueler/{id}/bezugspersonen` | 🔑 | Eltern/Bezugspersonen mit Funktion, Sorgerecht, abholberechtigt, gleicher Adresse |
-| POST | `/schueler/{id}/bezugspersonen` | 🔑 ✏️ | Bestehende Person verknüpfen (`person_id`) oder neue Bezugsperson anlegen |
-| PATCH | `/schueler/{id}/bezugspersonen/{beziehung_id}` | 🔑 ✏️ | Sorgerecht ändern (sorgeberechtigt / informationsberechtigt / keine) |
-| DELETE | `/schueler/{id}/bezugspersonen/{beziehung_id}` | 🔑 ✏️ | Verknüpfung entfernen (`?deaktivieren=true`: Bezugsperson zusätzlich deaktivieren) |
-| POST | `/schueler/{id}/eltern/deaktivieren` | 🔑 ✏️ | Eltern ohne weitere aktive Kinder deaktivieren (Austritt) |
-| GET | `/personen/{id}/kinder` | 🔑 | Kinder, mit denen eine Bezugsperson verknüpft ist |
+| GET | `/api/v1/students` | 🔑 | Alle Schüler:innen mit Klasse; mit `?ohne_klasse=true` die ohne Klasse |
+| POST | `/api/v1/students` | 🔑 ✏️ | Schüler:in anlegen, mit Klasse oder ohne Klasse zum späteren Zuordnen |
+| GET | `/api/v1/students/{id}` | 🔑 | Alle Felder einer Schülerin / eines Schülers, nach Reitern gruppiert |
+| PATCH | `/api/v1/students/{id}` | 🔑 ✏️ | Felder einer Schülerin / eines Schülers ändern |
+| GET | `/api/v1/students/{id}/class/options` | 🔑 | Wählbare Klassen für Ein-/Umteilung; `?schuljahr=1` mit den künftigen Klassennamen |
+| GET | `/api/v1/students/{id}/school-career` | 🔑 | Schullaufbahn: Klassen je Schuljahr mit Von/Bis |
+| PUT | `/api/v1/students/{id}/class/start` | 🔑 ✏️ | Beginn der Klassenzuteilung setzen, z. B. ab Schuljahresbeginn (nach Import/Transfer, die immer ab heute einteilen) |
+| POST | `/api/v1/students/{id}/class` | 🔑 ✏️ | Klasseneinteilung und -umteilung (aktuelles SJ ab Stichtag oder kommendes SJ) |
+| DELETE | `/api/v1/students/{id}/class` | 🔑 ✏️ | Schüler:in aus der Klasse nehmen (aktuelles oder kommendes SJ), danach „ohne Klasse“ |
+| POST | `/api/v1/students/{id}/departure` | 🔑 ✏️ | Austritt erfassen (Austrittsdatum, optional Wegzug; optional sofort deaktivieren) |
+| GET | `/api/v1/students/{id}/guardians` | 🔑 | Eltern/Bezugspersonen mit Funktion, Sorgerecht, abholberechtigt, gleicher Adresse |
+| POST | `/api/v1/students/{id}/guardians` | 🔑 ✏️ | Bestehende Person verknüpfen (`person_id`) oder neue Bezugsperson anlegen |
+| PATCH | `/api/v1/students/{id}/guardians/{relation_id}` | 🔑 ✏️ | Sorgerecht ändern (sorgeberechtigt / informationsberechtigt / keine) |
+| DELETE | `/api/v1/students/{id}/guardians/{relation_id}` | 🔑 ✏️ | Verknüpfung entfernen (`?deaktivieren=true`: Bezugsperson zusätzlich deaktivieren) |
+| POST | `/api/v1/students/{id}/parents/deactivate` | 🔑 ✏️ | Eltern ohne weitere aktive Kinder deaktivieren (Austritt) |
+| GET | `/api/v1/persons/{id}/children` | 🔑 | Kinder, mit denen eine Bezugsperson verknüpft ist |
 
 ### Schuljahr vorbereiten
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/klassenlisten?schuljahr=0\|1&schulhaus=…` | 🔑 | Eine Zeile pro Schüler:in mit Klasse, Schulhaus und Klassenlehrperson(en) – für ICT-Zugänge, Drucklisten, Abgleich (WF-13, WF-17) |
-| GET | `/klassen/{id}/eltern` | 🔑 | Alle Bezugspersonen der Kinder einer Klasse, Kinder ohne Eltern mit leeren Feldern – für App-Onboarding und Zuteilungsbrief (WF-14, WF-15) |
-| GET | `/klassen/{id}/felder?namen=…&nur_leer=true` | 🔑 | Ausgewählte Felder aller SuS einer Klasse, z. B. Kontrollen Arzt/Zahnarzt; `nur_leer` = Liste der offenen (WF-18) |
-| POST | `/import/pruefen` | 🔑 | Importliste (Schüler:innen, Eltern) mit der Escola-Duplikatprüfung vorprüfen, legt nichts an (WF-11) |
-| POST | `/klassen/{id}/klassenbeginn` | 🔑 ✏️ | Klassenbeginn aller SuS einer Klasse setzen (Standard: 1.8. bzw. späteres Eintrittsdatum) – nach dem Import einer Klasse (WF-11) |
+| GET | `/api/v1/class-lists?schuljahr=0\|1&schulhaus=…` | 🔑 | Eine Zeile pro Schüler:in mit Klasse, Schulhaus und Klassenlehrperson(en) – für ICT-Zugänge, Drucklisten, Abgleich (WF-13, WF-17) |
+| GET | `/api/v1/classes/{id}/parents` | 🔑 | Alle Bezugspersonen der Kinder einer Klasse, Kinder ohne Eltern mit leeren Feldern – für App-Onboarding und Zuteilungsbrief (WF-14, WF-15) |
+| GET | `/api/v1/classes/{id}/fields?namen=…&nur_leer=true` | 🔑 | Ausgewählte Felder aller SuS einer Klasse, z. B. Kontrollen Arzt/Zahnarzt; `nur_leer` = Liste der offenen (WF-18) |
+| POST | `/api/v1/import/validate` | 🔑 | Importliste (Schüler:innen, Eltern) mit der Escola-Duplikatprüfung vorprüfen, legt nichts an (WF-11) |
+| POST | `/api/v1/classes/{id}/class-start` | 🔑 ✏️ | Klassenbeginn aller SuS einer Klasse setzen (Standard: 1.8. bzw. späteres Eintrittsdatum) – nach dem Import einer Klasse (WF-11) |
 
 ### Personen (Lehrpersonen, Mitarbeitende, weitere)
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/personen/rollen` | 🔑 | Alle Escola-Rollen live, inkl. eigener Rollen wie „_neu“ (Kennung `gruppe_<n>`) |
-| GET | `/personen` | 🔑 | Personen einer Rolle, z. B. `?rolle=lehrperson` (Standard: alle aktiven); `?rolle=allInactive` = deaktivierte |
-| POST | `/personen` | 🔑 ✏️ | Person mit einer Rolle anlegen, z. B. Lehrperson oder „_neu“ |
-| GET | `/personen/{id}` | 🔑 | Alle Felder einer Person, nach Reitern gruppiert |
-| PATCH | `/personen/{id}` | 🔑 ✏️ | Felder einer Person ändern |
-| POST | `/personen/{id}/deaktivieren` | 🔑 ✏️ | Person deaktivieren (z. B. Austritt Mitarbeitende), umkehrbar |
-| POST | `/personen/{id}/aktivieren` | 🔑 ✏️ | Deaktivierte Person wieder aktivieren |
+| GET | `/api/v1/persons/roles` | 🔑 | Alle Escola-Rollen live, inkl. eigener Rollen wie „_neu“ (Kennung `gruppe_<n>`) |
+| GET | `/api/v1/persons` | 🔑 | Personen einer Rolle, z. B. `?rolle=lehrperson` (Standard: alle aktiven); `?rolle=allInactive` = deaktivierte |
+| POST | `/api/v1/persons` | 🔑 ✏️ | Person mit einer Rolle anlegen, z. B. Lehrperson oder „_neu“ |
+| GET | `/api/v1/persons/{id}` | 🔑 | Alle Felder einer Person, nach Reitern gruppiert |
+| PATCH | `/api/v1/persons/{id}` | 🔑 ✏️ | Felder einer Person ändern |
+| POST | `/api/v1/persons/{id}/deactivate` | 🔑 ✏️ | Person deaktivieren (z. B. Austritt Mitarbeitende), umkehrbar |
+| POST | `/api/v1/persons/{id}/activate` | 🔑 ✏️ | Deaktivierte Person wieder aktivieren |
 
 ### Arbeitsgruppen
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/arbeitsgruppen` | 🔑 | Alle Arbeitsgruppen mit ID, Name, Schulhaus und Anzahl Schüler:innen |
-| GET | `/arbeitsgruppen/{id}/stundenplan` | 🔑 | Stundenplan-Einträge einer Arbeitsgruppe (L8, #13), CSV |
-| GET | `/schueler/{id}/arbeitsgruppen` | 🔑 | Arbeitsgruppen einer Schülerin / eines Schülers |
-| POST | `/schueler/{id}/arbeitsgruppen` | 🔑 ✏️ | In eine Arbeitsgruppe einteilen (`{"arbeitsgruppe_id": 3}`) |
-| DELETE | `/schueler/{id}/arbeitsgruppen/{ag_id}` | 🔑 ✏️ | Aus einer Arbeitsgruppe entfernen |
+| GET | `/api/v1/working-groups` | 🔑 | Alle Arbeitsgruppen mit ID, Name, Schulhaus und Anzahl Schüler:innen |
+| GET | `/api/v1/working-groups/{id}/timetable` | 🔑 | Stundenplan-Einträge einer Arbeitsgruppe (L8, #13), CSV |
+| GET | `/api/v1/students/{id}/working-groups` | 🔑 | Arbeitsgruppen einer Schülerin / eines Schülers |
+| POST | `/api/v1/students/{id}/working-groups` | 🔑 ✏️ | In eine Arbeitsgruppe einteilen (`{"arbeitsgruppe_id": 3}`) |
+| DELETE | `/api/v1/students/{id}/working-groups/{working_group_id}` | 🔑 ✏️ | Aus einer Arbeitsgruppe entfernen |
 
 ### Mitarbeitende (Einstellen, AHV, Schulmail, Austritt)
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| POST | `/mitarbeitende` | 🔑 ✏️ | Einstellen in einem Schritt: prüfen, anlegen, Rollen, Felder, AHV, Schulmail |
-| GET | `/suche/personen?ahv=…` / `?email=…` | 🔑 | Personen (aktiv + inaktiv) mit dieser AHV-Nummer bzw. E-Mail |
-| GET | `/hilfe/schulmail?vorname=…&nachname=…` | 🔑 | Schulmail nach Regel bilden (ohne Escola-Zugriff) |
-| PUT | `/personen/{id}/ahv` | 🔑 ✏️ | AHV-Nummer setzen (Prüfziffer, eindeutig) |
-| POST | `/personen/{id}/schulmail` | 🔑 ✏️ | Schulmail bilden, auf Doppelte prüfen, als E-Mail (Geschäft) setzen |
-| POST | `/personen/{id}/austritt` | 🔑 ✏️ | Austritt erfassen (Austrittsdatum, optional Wegzug / sofort deaktivieren) |
-| GET | `/lehrpersonen/{id}/einsatz` | 🔑 | Klassenlehrperson-Plätze, Fach-Zuteilungen, Stundenplan-Einträge einer Lehrperson |
-| POST | `/personen/{id}/rollen/ausgetreten` | 🔑 ✏️ | Alle zuordenbaren Rollen durch die Rolle „Ausgetreten“ ersetzen |
+| POST | `/api/v1/employees` | 🔑 ✏️ | Einstellen in einem Schritt: prüfen, anlegen, Rollen, Felder, AHV, Schulmail |
+| GET | `/api/v1/search/persons?ahv=…` / `?email=…` | 🔑 | Personen (aktiv + inaktiv) mit dieser AHV-Nummer bzw. E-Mail |
+| GET | `/api/v1/help/school-mail?vorname=…&nachname=…` | 🔑 | Schulmail nach Regel bilden (ohne Escola-Zugriff) |
+| PUT | `/api/v1/persons/{id}/ahv` | 🔑 ✏️ | AHV-Nummer setzen (Prüfziffer, eindeutig) |
+| POST | `/api/v1/persons/{id}/school-mail` | 🔑 ✏️ | Schulmail bilden, auf Doppelte prüfen, als E-Mail (Geschäft) setzen |
+| POST | `/api/v1/persons/{id}/departure` | 🔑 ✏️ | Austritt erfassen (Austrittsdatum, optional Wegzug / sofort deaktivieren) |
+| GET | `/api/v1/teachers/{id}/assignment` | 🔑 | Klassenlehrperson-Plätze, Fach-Zuteilungen, Stundenplan-Einträge einer Lehrperson |
+| POST | `/api/v1/persons/{id}/roles/departed` | 🔑 ✏️ | Alle zuordenbaren Rollen durch die Rolle „Ausgetreten“ ersetzen |
 
 ### Rollen
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/rollen` | 🔑 | Alle Escola-Rollen mit ID, Name, Schulhaus; `?nur_neue=true` zeigt neu dazugekommene |
-| GET | `/personen/{id}/rollen` | 🔑 | Zugewiesene Rollen einer Person (`?alle=true`: alle mit Häkchen-Status) |
-| PATCH | `/personen/{id}/rollen` | 🔑 ✏️ | Einer Person eine oder mehrere Rollen zuweisen bzw. entziehen (nur freigegebene Rollen) |
+| GET | `/api/v1/roles` | 🔑 | Alle Escola-Rollen mit ID, Name, Schulhaus; `?nur_neue=true` zeigt neu dazugekommene |
+| GET | `/api/v1/persons/{id}/roles` | 🔑 | Zugewiesene Rollen einer Person (`?alle=true`: alle mit Häkchen-Status) |
+| PATCH | `/api/v1/persons/{id}/roles` | 🔑 ✏️ | Einer Person eine oder mehrere Rollen zuweisen bzw. entziehen (nur freigegebene Rollen) |
 
 ### Fächer-Zuteilung (Lehrpersonen ↔ Klasse)
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/klassen/{id}/klassenlehrpersonen` | 🔑 | Klassenlehrpersonen A/B/C, aktuelles und kommendes Schuljahr (`?waehlbar=true`: alle wählbaren LP) |
-| PUT | `/klassen/{id}/klassenlehrpersonen` | 🔑 ✏️ | Klassenlehrpersonen setzen (max. 3, aktuelles und/oder kommendes Schuljahr) |
-| GET | `/klassen/{id}/lehrpersonen?schuljahr=0\|1` | 🔑 | Alle Lehrpersonen einer Klasse mit Fächern, Art und Rechten KLR/FP/SpM/Abs/Gesundheit |
-| GET | `/arbeitsgruppen/{id}/lehrpersonen?schuljahr=0\|1` | 🔑 | Alle Lehrpersonen einer Arbeitsgruppe (Fachklasse) mit Fächern |
-| GET | `/lehrpersonen/{id}/faecher?klasse_id=…` bzw. `?arbeitsgruppe_id=…` | 🔑 | Alle Fächer, welche die Lehrperson hat, und ihre Rechte |
-| PATCH | `/lehrpersonen/{id}/faecher` | 🔑 ✏️ | Fächer zuteilen/entfernen, Rechte setzen oder Vorlage anwenden (`klassenlehrperson`, `fachlehrperson`, `sopae`); Klasse oder Arbeitsgruppe, `schuljahr` 0/1 (Rechte im kommenden SJ seit 1.19) |
+| GET | `/api/v1/classes/{id}/class-teachers` | 🔑 | Klassenlehrpersonen A/B/C, aktuelles und kommendes Schuljahr (`?waehlbar=true`: alle wählbaren LP) |
+| PUT | `/api/v1/classes/{id}/class-teachers` | 🔑 ✏️ | Klassenlehrpersonen setzen (max. 3, aktuelles und/oder kommendes Schuljahr) |
+| GET | `/api/v1/classes/{id}/teachers?schuljahr=0\|1` | 🔑 | Alle Lehrpersonen einer Klasse mit Fächern, Art und Rechten KLR/FP/SpM/Abs/Gesundheit |
+| GET | `/api/v1/working-groups/{id}/teachers?schuljahr=0\|1` | 🔑 | Alle Lehrpersonen einer Arbeitsgruppe (Fachklasse) mit Fächern |
+| GET | `/api/v1/teachers/{id}/subjects?klasse_id=…` bzw. `?arbeitsgruppe_id=…` | 🔑 | Alle Fächer, welche die Lehrperson hat, und ihre Rechte |
+| PATCH | `/api/v1/teachers/{id}/subjects` | 🔑 ✏️ | Fächer zuteilen/entfernen, Rechte setzen oder Vorlage anwenden (`klassenlehrperson`, `fachlehrperson`, `sopae`); Klasse oder Arbeitsgruppe, `schuljahr` 0/1 (Rechte im kommenden SJ seit 1.19) |
 
 ### Zeugnisse
 
@@ -208,9 +208,9 @@ docker run -p 8080:8080 --env-file apis/escola/.env escola-api
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/schueler/{id}/zeugnisse` | 🔑 🔐 | Archivierte Zeugnisse (Titel, Schuljahr, `definitiv`, erstellt, ID); `?schuljahr=2026/27`, `?nur_definitiv=true`, CSV |
-| GET | `/schueler/{id}/zeugnisse/{zeugnis_id}/pdf` | 🔑 🔐 | Zeugnis als PDF herunterladen |
-| GET | `/klassen/{id}/zeugnisse` | 🔑 🔐 | Zeugnisse aller SuS einer Klasse (je SuS und Titel das neueste; `?schuljahr`, `?titel`, `?nur_definitiv`) – Grundlage für WF-27 |
+| GET | `/api/v1/students/{id}/report-cards` | 🔑 🔐 | Archivierte Zeugnisse (Titel, Schuljahr, `definitiv`, erstellt, ID); `?schuljahr=2026/27`, `?nur_definitiv=true`, CSV |
+| GET | `/api/v1/students/{id}/report-cards/{report_card_id}/pdf` | 🔑 🔐 | Zeugnis als PDF herunterladen |
+| GET | `/api/v1/classes/{id}/report-cards` | 🔑 🔐 | Zeugnisse aller SuS einer Klasse (je SuS und Titel das neueste; `?schuljahr`, `?titel`, `?nur_definitiv`) – Grundlage für WF-27 |
 
 ### Dokumente (L11, #3)
 
@@ -218,25 +218,25 @@ docker run -p 8080:8080 --env-file apis/escola/.env escola-api
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/schueler/{id}/dokumente` | 🔑 📁 | Wurzelordner bzw. `?ordner_id=` mit Unterordnern und Dateien; `?alle=true`: alle Dateien aller Ordner |
-| GET | `/schueler/{id}/dokumente/{datei_id}` | 🔑 📁 | Datei herunterladen |
-| POST | `/schueler/{id}/dokumente/{ordner_id}?dateiname=…` | 🔑 📁 ✏️ | Datei hochladen (Rohdaten im Body), Standard Probelauf |
-| DELETE | `/schueler/{id}/dokumente/{datei_id}` | 🔑 📁 ✏️ | Datei löschen (zum Rückgängigmachen eines Uploads), Standard Probelauf |
+| GET | `/api/v1/students/{id}/documents` | 🔑 📁 | Wurzelordner bzw. `?ordner_id=` mit Unterordnern und Dateien; `?alle=true`: alle Dateien aller Ordner |
+| GET | `/api/v1/students/{id}/documents/{file_id}` | 🔑 📁 | Datei herunterladen |
+| POST | `/api/v1/students/{id}/documents/{folder_id}?dateiname=…` | 🔑 📁 ✏️ | Datei hochladen (Rohdaten im Body), Standard Probelauf |
+| DELETE | `/api/v1/students/{id}/documents/{file_id}` | 🔑 📁 ✏️ | Datei löschen (zum Rückgängigmachen eines Uploads), Standard Probelauf |
 
 ### Absenzen (L17, #9)
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/klassen/{id}/absenzen/auswahl` | 🔑 | Absenzen-Semester (IDs), Schüler:innen und Absenzarten einer Klasse |
-| GET | `/klassen/{id}/absenzen?semester=…` | 🔑 | Absenz-Einträge einer Klasse (Datum, Schüler:in, Art, Dauer; `?roh=true` Escola-Felder), CSV |
-| GET | `/schueler/{id}/absenzen?semester=…` | 🔑 | Absenz-Einträge einer Schülerin / eines Schülers |
+| GET | `/api/v1/classes/{id}/absences/selection` | 🔑 | Absenzen-Semester (IDs), Schüler:innen und Absenzarten einer Klasse |
+| GET | `/api/v1/classes/{id}/absences?semester=…` | 🔑 | Absenz-Einträge einer Klasse (Datum, Schüler:in, Art, Dauer; `?roh=true` Escola-Felder), CSV |
+| GET | `/api/v1/students/{id}/absences?semester=…` | 🔑 | Absenz-Einträge einer Schülerin / eines Schülers |
 
 ### Escola-App (L12, #4)
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
-| GET | `/personen/{id}/app` | 🔑 | App freigeschaltet (`app_aktiviert`), Anzahl Logins, letzter Login |
-| GET | `/klassen/{id}/eltern?app=true` | 🔑 | Eltern einer Klasse mit App-Status; `?nur_ohne_app=true` = Liste zum Nachfassen |
+| GET | `/api/v1/persons/{id}/app` | 🔑 | App freigeschaltet (`app_aktiviert`), Anzahl Logins, letzter Login |
+| GET | `/api/v1/classes/{id}/parents?app=true` | 🔑 | Eltern einer Klasse mit App-Status; `?nur_ohne_app=true` = Liste zum Nachfassen |
 
 ### Dokumentation der API selbst
 
@@ -271,36 +271,37 @@ wie 1Password füllen sie aus (im Eintrag die URL `http://127.0.0.1:8080` ergän
 `redirectUrl` (`admin.php?page_request=5&fromLogin=1`). Vor dem Code weder `admin.php` noch
 `…/two-factor/login-infos` aufrufen – beides beendet die halbe Anmeldung.
 
-**Protokoll:** Jeder Login-Schritt erscheint im Startfenster (Status, Cookie-Namen, Escola-Meldung) –
-Passwort und Code nie, nur ihre Länge. Abgelehnte API-Keys werden mit Grund protokolliert.
+**Protokoll:** Jeder Login-Schritt erscheint im Startfenster mit Methode und Status – nie Benutzername, Passwort,
+Code, Adressen oder Cookies (#259). Die Meldung von Escola kommt maskiert dazu, solange `CONNECTORS_FEHLERTEXT_PROTOKOLL`
+ein gültiges Ablaufdatum trägt (nur für die Fehlersuche, höchstens 7 Tage). Abgelehnte API-Keys werden mit Grund protokolliert.
 
 ### Endpunkte
 
 | Endpunkt | Zweck |
 |---|---|
-| `POST /auth/login` `{benutzername, passwort, dauer_stunden?}` | Schritt 1 → `{status: "angemeldet" \| "2fa_erforderlich", session, methoden}` |
-| `GET /auth/2fa/methoden` | verfügbare 2FA-Methoden |
-| `POST /auth/2fa/methode` `{methode}` | Methode wählen (z. B. `totp`, `sms`) |
-| `POST /auth/2fa/erneut` | Code erneut senden |
-| `POST /auth/2fa` `{code}` | Schritt 2: Code bestätigen → `angemeldet` (bei falschem Code erneut versuchen) |
-| `POST /auth/2fa/app` → `GET /auth/2fa/app/{token}` | Alternative: Bestätigung in der Escola-App anfordern und abfragen |
-| `GET /auth/status` | `angemeldet`, `2fa_erforderlich` oder `abgelaufen` |
-| `POST /auth/logout` | bei Escola abmelden, Session löschen |
+| `POST /api/v1/auth/login` `{benutzername, passwort, dauer_stunden?}` | Schritt 1 → `{status: "angemeldet" \| "2fa_erforderlich", session, methoden}` |
+| `GET /api/v1/auth/2fa/methods` | verfügbare 2FA-Methoden |
+| `POST /api/v1/auth/2fa/method` `{methode}` | Methode wählen (z. B. `totp`, `sms`) |
+| `POST /api/v1/auth/2fa/resend` | Code erneut senden |
+| `POST /api/v1/auth/2fa` `{code}` | Schritt 2: Code bestätigen → `angemeldet` (bei falschem Code erneut versuchen) |
+| `POST /api/v1/auth/2fa/app` → `GET /api/v1/auth/2fa/app/{token}` | Alternative: Bestätigung in der Escola-App anfordern und abfragen |
+| `GET /api/v1/auth/status` | `angemeldet`, `2fa_erforderlich` oder `abgelaufen` |
+| `POST /api/v1/auth/logout` | bei Escola abmelden, Session löschen |
 
 ```bash
 # 1. Login
-curl -s -X POST localhost:8080/auth/login -H 'Content-Type: application/json' \
+curl -s -X POST localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
      -d '{"benutzername":"…","passwort":"…"}'
 # -> {"status":"2fa_erforderlich","session":"Xy…","methoden":[…]}
 
 # 2. 2FA-Code
-curl -s -X POST localhost:8080/auth/2fa -H 'X-Escola-Session: Xy…' -H 'Content-Type: application/json' -d '{"code":"123456"}'
+curl -s -X POST localhost:8080/api/v1/auth/2fa -H 'X-Escola-Session: Xy…' -H 'Content-Type: application/json' -d '{"code":"123456"}'
 
 # 3. Daten
-curl -s localhost:8080/klassen -H 'X-Escola-Session: Xy…'
+curl -s localhost:8080/api/v1/classes -H 'X-Escola-Session: Xy…'
 
 # 4. Logout
-curl -s -X POST localhost:8080/auth/logout -H 'X-Escola-Session: Xy…'
+curl -s -X POST localhost:8080/api/v1/auth/logout -H 'X-Escola-Session: Xy…'
 ```
 
 - Die API hält angemeldete Sessions mit dem Escola-Keep-alive aktiv (alle 2 min) und verwirft
@@ -315,42 +316,42 @@ curl -s -X POST localhost:8080/auth/logout -H 'X-Escola-Session: Xy…'
 
 | Endpunkt | Inhalt | Filter |
 |---|---|---|
-| `GET /klassen` | Klassen + Arbeitsgruppen (ID, Name, Bezeichnung, Klassenlehrperson, Schulhaus) | `schulhaus`, `typ` |
-| `GET /faecher` | Fächer (ID, Kürzel, voller Name) | – |
-| `GET /lehrpersonen` | Lehrpersonen (ID, Name, Kürzel, Schulhäuser) | `schulhaus` |
-| `GET /raeume` | Räume je Schulhaus (ID, Kürzel, Geschoss, Nummer, Bezeichnung, Trakt) | `schulhaus` |
-| `GET /tage` | Wochentage (Code A–E) | – |
-| `GET /lektionen` | Lektionen **je Schulhaus** (Escola-ID, Nr, von, bis) | `schulhaus` |
-| `GET /eintraege` | alle Stundenplan-Einträge, eine Zeile pro Eintrag | `klasse_id`, `schulhaus`, `genau` |
-| `GET /export` | alles in einem JSON | – |
+| `GET /api/v1/classes` | Klassen + Arbeitsgruppen (ID, Name, Bezeichnung, Klassenlehrperson, Schulhaus) | `schulhaus`, `typ` |
+| `GET /api/v1/subjects` | Fächer (ID, Kürzel, voller Name) | – |
+| `GET /api/v1/teachers` | Lehrpersonen (ID, Name, Kürzel, Schulhäuser) | `schulhaus` |
+| `GET /api/v1/rooms` | Räume je Schulhaus (ID, Kürzel, Geschoss, Nummer, Bezeichnung, Trakt) | `schulhaus` |
+| `GET /api/v1/days` | Wochentage (Code A–E) | – |
+| `GET /api/v1/lessons` | Lektionen **je Schulhaus** (Escola-ID, Nr, von, bis) | `schulhaus` |
+| `GET /api/v1/entries` | alle Stundenplan-Einträge, eine Zeile pro Eintrag | `klasse_id`, `schulhaus`, `genau` |
+| `GET /api/v1/export` | alles in einem JSON | – |
 
 ## Schüler:innen & Personen
 
 | Endpunkt | Inhalt |
 |---|---|
-| `GET /schueler` | alle Schüler:innen mit Klasse (Filter `klasse_id`, `schulhaus`, `schuljahr` 0/1) |
-| `GET /schueler?ohne_klasse=true` | Schüler:innen ohne Klasse und zukünftige Schüler:innen |
-| `POST /schueler` | Schüler:in anlegen – mit `klasse_id` oder ohne Klasse zum späteren Zuordnen |
-| `POST /schueler/{id}/klasse` | Schüler:in einer Klasse zuordnen (Transfer ab Stichtag) |
-| `GET /schueler/{id}` | alle Felder einer Schülerin / eines Schülers |
-| `PATCH /schueler/{id}` | Felder ändern |
-| `GET /personen/rollen` | Escola-Rollen live (inkl. eigener Rollen wie „_neu“) |
-| `GET /personen?rolle=…` | Personen einer Rolle (Standard: alle aktiven) |
-| `POST /personen` | Person anlegen (`rolle`, z. B. `lehrperson`, `gruppe_4` = Schulverwaltung) |
-| `GET /personen/{id}` | alle Felder einer Person |
-| `PATCH /personen/{id}` | Felder ändern |
+| `GET /api/v1/students` | alle Schüler:innen mit Klasse (Filter `klasse_id`, `schulhaus`, `schuljahr` 0/1) |
+| `GET /api/v1/students?ohne_klasse=true` | Schüler:innen ohne Klasse und zukünftige Schüler:innen |
+| `POST /api/v1/students` | Schüler:in anlegen – mit `klasse_id` oder ohne Klasse zum späteren Zuordnen |
+| `POST /api/v1/students/{id}/class` | Schüler:in einer Klasse zuordnen (Transfer ab Stichtag) |
+| `GET /api/v1/students/{id}` | alle Felder einer Schülerin / eines Schülers |
+| `PATCH /api/v1/students/{id}` | Felder ändern |
+| `GET /api/v1/persons/roles` | Escola-Rollen live (inkl. eigener Rollen wie „_neu“) |
+| `GET /api/v1/persons?rolle=…` | Personen einer Rolle (Standard: alle aktiven) |
+| `POST /api/v1/persons` | Person anlegen (`rolle`, z. B. `lehrperson`, `gruppe_4` = Schulverwaltung) |
+| `GET /api/v1/persons/{id}` | alle Felder einer Person |
+| `PATCH /api/v1/persons/{id}` | Felder ändern |
 
 ### Anlegen und später einer Klasse zuordnen
 
 ```bash
 # 1. Schüler:in ohne Klasse vorbereiten
-curl -X POST localhost:8080/schueler -H 'X-Escola-Session: …' -H 'X-API-Key: …' -H 'Content-Type: application/json' \
+curl -X POST localhost:8080/api/v1/students -H 'X-Escola-Session: …' -H 'X-API-Key: …' -H 'Content-Type: application/json' \
      -d '{"nachname":"Muster","vorname":"Lea","geschlecht":"w","schulhaus":"Hinterbirch",
           "felder":{"geburtstag":"01.01.2013","nationality_id":"Schweiz"}}'
 # -> 201 {"angelegt": true, "id": 653, ...}
 
 # 2. Später zuordnen
-curl -X POST localhost:8080/schueler/653/klasse -H 'X-Escola-Session: …' -H 'X-API-Key: …' -H 'Content-Type: application/json' \
+curl -X POST localhost:8080/api/v1/students/653/class -H 'X-Escola-Session: …' -H 'X-API-Key: …' -H 'Content-Type: application/json' \
      -d '{"klasse_id": 92, "stichtag": "2027-08-16", "schuljahr": 1}'
 ```
 - `geschlecht`: `w`, `m` oder `d`. `zukuenftig: true` legt die Person als „zukünftige:r Schüler:in“ an.
@@ -364,21 +365,21 @@ curl -X POST localhost:8080/schueler/653/klasse -H 'X-Escola-Session: …' -H 'X
 
 | Fall | Aufruf |
 |---|---|
-| Einteilung (ohne Klasse → Klasse) | `POST /schueler/{id}/klasse` `{"klasse_id": 92, "stichtag": "2026-11-14"}` |
+| Einteilung (ohne Klasse → Klasse) | `POST /api/v1/students/{id}/class` `{"klasse_id": 92, "stichtag": "2026-11-14"}` |
 | Umteilung (Klasse A → Klasse B) | gleicher Aufruf mit der neuen Klasse |
-| Einteilung fürs kommende Schuljahr | `POST /schueler/{id}/klasse` `{"klasse_id": 92, "schuljahr": 1}` |
-| Aus der Klasse nehmen | `DELETE /schueler/{id}/klasse` (`?schuljahr=1` fürs kommende SJ, `?klasse_id=` optional) |
-| Welche Klassen sind wählbar? | `GET /schueler/{id}/klasse/optionen?schuljahr=0\|1` |
+| Einteilung fürs kommende Schuljahr | `POST /api/v1/students/{id}/class` `{"klasse_id": 92, "schuljahr": 1}` |
+| Aus der Klasse nehmen | `DELETE /api/v1/students/{id}/class` (`?schuljahr=1` fürs kommende SJ, `?klasse_id=` optional) |
+| Welche Klassen sind wählbar? | `GET /api/v1/students/{id}/class/options?schuljahr=0\|1` |
 
 - Fürs **kommende Schuljahr** behalten die Klassen ihre ID, haben aber den künftigen Namen:
   92 (heute H_A1a) = „zukünftige H_A2a“. Abschliessende 3. Klassen sind dort nicht wählbar.
 - Die API prüft die Klasse gegen die Auswahl, die Escola für diese Person anbietet. Die aktuelle Klasse
   selbst ist z. B. nicht wählbar.
-- Nach dem Entfernen bleibt die Person bestehen und steht unter `GET /schueler?ohne_klasse=true`.
+- Nach dem Entfernen bleibt die Person bestehen und steht unter `GET /api/v1/students?ohne_klasse=true`.
 - Rückgängig machen (Escola „Vorgang widerrufen“) bietet die API nicht an – stattdessen erneut zuordnen.
 - **Stichtag nur ab heute:** Escola lehnt beim Transfer ein vergangenes Datum ab, auch serverseitig
   (`transferDate=2026-08-01` → „Ungültige Anfrage oder fehlende Eingaben.“, live geprüft 24.11.2026). Für einen
-  Beginn in der Vergangenheit danach `PUT /schueler/{id}/klasse/beginn` verwenden.
+  Beginn in der Vergangenheit danach `PUT /api/v1/students/{id}/class/start` verwenden.
 
 ### Klassenbeginn in der Schullaufbahn (L19)
 
@@ -388,16 +389,16 @@ gelten. Escola erlaubt das nur in der Schullaufbahn (Person → Schullaufbahn �
 Schuljahresbeginn“). Die API macht dasselbe:
 
 ```bash
-curl -X PUT 'localhost:8080/schueler/650/klasse/beginn?probelauf=true' … -d '{"ab": "schuljahresbeginn"}'
+curl -X PUT 'localhost:8080/api/v1/students/650/class/start?probelauf=true' … -d '{"ab": "schuljahresbeginn"}'
 # {"id": 650, "schuljahr": 2026, "klasse": "TEST_A1a", "von_alt": "2026-11-24", "von_neu": "2026-08-01", "bis": "2027-07-31", …}
-curl -X POST 'localhost:8080/klassen/120/klassenbeginn?probelauf=true' … -d '{"ab": "eintritt"}'
+curl -X POST 'localhost:8080/api/v1/classes/120/class-start?probelauf=true' … -d '{"ab": "eintritt"}'
 ```
 - `ab`: `schuljahresbeginn` (1.8.), `eintritt` (das spätere von 1.8. und dem Eintrittsdatum der Person) oder `JJJJ-MM-TT`.
   Das Datum muss im Schuljahr liegen (1.8.–31.7.) und vor dem Ende des Eintrags.
 - Nur bei genau einem Klasseneintrag im Schuljahr; sonst `409` mit der Liste und `edit_id` angeben (z. B. nach einem
   Klassenwechsel – dort den Beginn nicht vor den vorherigen Eintrag legen).
 - Die API liest danach die Schullaufbahn neu und prüft den Beginn. Escola vergibt dabei eine neue `edit_id`.
-- `POST /klassen/{id}/klassenbeginn` arbeitet alle SuS der Klasse ab; Fehler einzelner SuS stehen in der Liste
+- `POST /api/v1/classes/{id}/class-start` arbeitet alle SuS der Klasse ab; Fehler einzelner SuS stehen in der Liste
   (`fehler`), der Rest läuft weiter.
 - **Dauer** (gemessen 24.11.2026 mit SuS SuS 650, dieselben vier Escola-Aufrufe wie die API, 6 Durchläufe alle ok):
   lesen 0,18 s · Formular 0,16 s · speichern 0,22 s · prüfen 0,20 s = **Ø 0,76 s pro SuS** (0,65–0,92 s).
@@ -431,7 +432,7 @@ Die Datei dafür erzeugt der CMI-Converter (`cmi2escola.py`, Claude-Projekt ESCO
   informationsberechtigt · „keine Berechtigung“, „Keine“ → keine Berechtigung. Andere Werte („ja“) und leer: neue
   Vertreter:innen werden erziehungsberechtigt, bestehende bleiben unverändert. Bei schon verknüpften Vertreter:innen
   ändert sich der Wert nur mit **ÜBERSCHREIBEN** (ERGÄNZEN lässt ihn stehen). Das sind die Werte aus dem Export.
-  Der `PATCH /schueler/{id}/bezugspersonen/{beziehung_id}` nach dem Import ist damit nicht mehr nötig.
+  Der `PATCH /api/v1/students/{id}/guardians/{relation_id}` nach dem Import ist damit nicht mehr nötig.
 - **Vertreter-Geburtstag** wird umgewandelt wie bei den SuS: 01.04.1981, 1.4.1981, 01.04.81 → 1. April 1981.
 - **Ja/Nein-Felder** (Fluor, Jod-Tabletten, Lebensmittel-Allergien/-Intoleranzen …): „ja“/„nein“/„1“/„0“ in beliebiger
   Schreibweise; leer bleibt „nicht erfasst“. „Zustimmung Abgabe Jod-Tabletten“ wird jetzt gespeichert.
@@ -442,7 +443,7 @@ Die Datei dafür erzeugt der CMI-Converter (`cmi2escola.py`, Claude-Projekt ESCO
 - **Adresse neuer SuS:** andere Strasse als Vertreter 1 → „Eigene Adresse“; gleiche Strasse → mit Vertreter 1 verknüpft
   (zieht beim Umzug mit). Bis 26.11.2026 bekamen neue SuS immer die Adresse von Vertreter 1.
 - **ÜBERSCHREIBEN** ändert nur die Spalten der Datei; nicht enthaltene Felder (Gesundheit, Adresse, Geschäft) bleiben.
-- **Klassenbeginn = Importtag** (von Escola so gewollt) → danach `POST /klassen/{id}/klassenbeginn`; Escola bietet
+- **Klassenbeginn = Importtag** (von Escola so gewollt) → danach `POST /api/v1/classes/{id}/class-start`; Escola bietet
   alternativ an, die Schullaufbahnen nach dem Import per SQL gesammelt anzupassen.
 - **So gewollt** (Antwort Escola 27.11.2026): Wohnt die SuS bei Vertreter 1, zeigt Escola dessen ganzen Adressblock inkl.
   c/o → c/o in „Vertreter 1 c/o Adresszusatz“; der eigene c/o bleibt gespeichert und erscheint mit „Eigene Adresse“.
@@ -463,26 +464,26 @@ Rollen werden in Escola unter **Personen → Rollen-Konfiguration** verwaltet. I
 
 Für Mitarbeitende, deren Rolle noch offen ist:
 1. In der Rollen-Konfiguration eine Rolle „_neu“ (oder „_nicht zugeordnet“) anlegen.
-2. Ihre Kennung über `GET /personen/rollen` nachschlagen, z. B. `{"rolle": "gruppe_14", "name": "_neu", "typ": "rolle"}`.
-3. Anlegen mit `POST /personen` und `"rolle": "gruppe_14"`.
+2. Ihre Kennung über `GET /api/v1/persons/roles` nachschlagen, z. B. `{"rolle": "gruppe_14", "name": "_neu", "typ": "rolle"}`.
+3. Anlegen mit `POST /api/v1/persons` und `"rolle": "gruppe_14"`.
 4. Die endgültige Rolle danach in Escola im Reiter „Rollen“ der Person setzen (über die API nicht schreibbar).
 
-`GET /personen/rollen` liefert zusätzlich die Ansichten der Personenverwaltung (`typ: "ansicht"`, z. B.
+`GET /api/v1/persons/roles` liefert zusätzlich die Ansichten der Personenverwaltung (`typ: "ansicht"`, z. B.
 „alle aktiven Personen“, „Schüler:innen (ohne Klasse)“). Das sind Filter, keine Rollen – damit kann
-gelesen, aber keine Person angelegt werden. Der frühere Name `/personen/kategorien` bzw. das Feld
+gelesen, aber keine Person angelegt werden. Der frühere Name `/api/v1/persons/kategorien` bzw. das Feld
 `kategorie` funktionieren weiterhin.
 
 ### Austritt erfassen
 
 ```bash
-curl -X POST localhost:8080/schueler/652/austritt -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
+curl -X POST localhost:8080/api/v1/students/652/departure -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
      -H 'Content-Type: application/json' \
      -d '{"datum": "2027-07-09", "wegzugsdatum": "2027-07-31", "wegzugsgemeinde": "Winterthur"}'
 ```
 - Setzt das Austrittsdatum (und optional Wegzugsdatum/-gemeinde). Escola deaktiviert die Person danach
   selbst. Beim Speichern passiert das nicht sofort – im Test vom 14.11.2026 auch nicht bei Austritt am
   selben Tag. Mit `"sofort_deaktivieren": true` deaktiviert die API die Person zusätzlich sofort.
-- Die Austritts- und Wegzugsfelder sind nur über diesen Endpunkt schreibbar, nicht über `PATCH /schueler/{id}`.
+- Die Austritts- und Wegzugsfelder sind nur über diesen Endpunkt schreibbar, nicht über `PATCH /api/v1/students/{id}`.
 
 ### Arbeitsgruppen
 
@@ -491,25 +492,25 @@ curl -X POST localhost:8080/schueler/652/austritt -H 'X-Escola-Session: …' -H 
 
 ### Aktivieren / Deaktivieren
 
-`POST /personen/{id}/deaktivieren` bzw. `…/aktivieren` führt Escolas Aktion „Personen deaktivieren“ /
+`POST /api/v1/persons/{id}/deactivate` bzw. `…/aktivieren` führt Escolas Aktion „Personen deaktivieren“ /
 „Personen aktivieren“ aus, inklusive der Escola-Rückfrage („JA, durchführen“). Antwort z. B.
 `{"id": 649, "aktiv": false, "meldung": "Eine Person wurde erfolgreich deaktiviert."}`.
 Die API löst über diesen Escola-Aufruf ausschliesslich Aktivieren (2), Deaktivieren (1) und „SuS von der
 Klasse entfernen“ (1008/1009) aus – „Personen definitiv löschen“ und alle anderen Sammelaktionen sind
 nicht erreichbar.
 
-Deaktivierte Personen listet `GET /personen?rolle=allInactive` (die API blendet sie dafür kurz ein, wie
+Deaktivierte Personen listet `GET /api/v1/persons?rolle=allInactive` (die API blendet sie dafür kurz ein, wie
 der Escola-Schalter „inaktive Personen anzeigen“). Deaktivierte Schüler:innen erscheinen nicht mehr in
 ihrer Klassenliste, nach dem Aktivieren wieder.
 
 ### Rollen lesen und zuordnen
 
 ```bash
-curl localhost:8080/rollen -H 'X-Escola-Session: …'
+curl localhost:8080/api/v1/roles -H 'X-Escola-Session: …'
 # [{"id": 13, "name": "Lehrpersonen (Hinterbirch)", "typ": "lehrperson", "schulhaus": "Hinterbirch",
 #   "personengruppe": false, "neu": false, "zuordenbar": true}, …]
 
-curl -X PATCH localhost:8080/personen/649/rollen -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
+curl -X PATCH localhost:8080/api/v1/persons/649/roles -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
      -H 'Content-Type: application/json' -d '{"hinzufuegen": [25, 41], "entfernen": [13]}'
 ```
 - **Zuordenbar** sind nur:
@@ -530,11 +531,11 @@ Escola: Einstellungen → Klassen → „Ändern“. Pro Klasse gibt es die Plä
 aktuelle und fürs kommende Schuljahr.
 
 ```bash
-curl localhost:8080/klassen/120/klassenlehrpersonen -H 'X-Escola-Session: …'
+curl localhost:8080/api/v1/classes/120/class-teachers -H 'X-Escola-Session: …'
 # {"klasse_id": 120, "name": "TEST_A1a", "aktuell": [],
 #  "kommend": [{"slot": "A", "id": 576, "name": "Obereck Ursina"}], "wird_archiviert": false}
 
-curl -X PUT localhost:8080/klassen/120/klassenlehrpersonen -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
+curl -X PUT localhost:8080/api/v1/classes/120/class-teachers -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
      -H 'Content-Type: application/json' -d '{"aktuell": [649, 135]}'
 ```
 - Die Liste ist die Soll-Belegung von A, B, C in dieser Reihenfolge. `[]` = keine Klassenlehrperson,
@@ -551,7 +552,7 @@ curl -X PUT localhost:8080/klassen/120/klassenlehrpersonen -H 'X-Escola-Session:
 ### Mitarbeitende einstellen (WF-01)
 
 ```bash
-curl -X POST 'localhost:8080/mitarbeitende?probelauf=true' -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
+curl -X POST 'localhost:8080/api/v1/employees?probelauf=true' -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
      -H 'Content-Type: application/json' -d '{
   "nachname": "Muster", "vorname": "Max", "geschlecht": "m", "schulhaus": "Hinterbirch",
   "rolle": "gruppe_14", "rollen_ids": [13], "ahv": "756.1234.5678.97",
@@ -569,20 +570,20 @@ curl -X POST 'localhost:8080/mitarbeitende?probelauf=true' -H 'X-Escola-Session:
 - Das **Postfach** (M365) legt Escola nicht an – das übernimmt später IDA bzw. CONNECT.
 - **AHV-Nummer:** wie im Escola-Formular geprüft (13 Ziffern, 756…, EAN-13-Prüfziffer), gespeichert als
   `756.xxxx.xxxx.xx`. Sie ist Schlüssel in anderen Anwendungen und darf nur einer Person gehören. Eine vorhandene
-  andere Nummer wird nur mit `ueberschreiben: true` ersetzt. Über `PATCH /personen/{id}` bleibt das Feld gesperrt.
+  andere Nummer wird nur mit `ueberschreiben: true` ersetzt. Über `PATCH /api/v1/persons/{id}` bleibt das Feld gesperrt.
 - **Suche nach AHV/E-Mail:** Escola hat dafür keinen Aufruf. Die API liest dazu einmal alle aktiven und inaktiven
   Personen (Reiter Personalien + Geschäft) und hält das Ergebnis `ESCOLA_CACHE_SEKUNDEN` lang. Der erste Aufruf
   dauert entsprechend; nicht lesbare Personen stehen in `nicht_gelesen`.
 
 ### Austritt Mitarbeitende (WF-02/04)
 
-1. `GET /lehrpersonen/{id}/einsatz` – wo ist die Person Klassenlehrperson, welche Fächer, welche Lektionen?
-2. `POST /personen/{id}/austritt` `{"datum": "2027-07-31"}` – Escola deaktiviert die Person am Austrittsdatum selbst.
+1. `GET /api/v1/teachers/{id}/assignment` – wo ist die Person Klassenlehrperson, welche Fächer, welche Lektionen?
+2. `POST /api/v1/persons/{id}/departure` `{"datum": "2027-07-31"}` – Escola deaktiviert die Person am Austrittsdatum selbst.
    `{"datum": ""}` nimmt den Austritt zurück.
 3. Am Austrittstag (ausgelöst von IDA/CONNECT):
-   - `POST /lehrpersonen/{id}/ersetzen` `{"neu_id": …}` – Nachfolge übernimmt Fächer, Klassenlehrperson-Plätze und Lektionen,
+   - `POST /api/v1/teachers/{id}/replace` `{"neu_id": …}` – Nachfolge übernimmt Fächer, Klassenlehrperson-Plätze und Lektionen,
      die bisherige Lehrperson wird ausgetragen (oder einzeln über Fächer-Zuteilung und Klassenlehrpersonen).
-   - `POST /personen/{id}/rollen/ausgetreten` – alle zuordenbaren Rollen werden durch **„Ausgetreten“** ersetzt (F-03).
+   - `POST /api/v1/persons/{id}/roles/departed` – alle zuordenbaren Rollen werden durch **„Ausgetreten“** ersetzt (F-03).
      Fehlt die Rolle in Escola, kommt `409` – die Schule legt sie unter Personen → Personengruppen an.
      Eingerichtet 28.11.2026 (#71): Personengruppe «Ausgetreten» (ID 42), **nicht** nach Schulhaus aufgeteilt (die API
      sucht genau diesen Namen), keine Mitarbeitenden, im Messenger ausgeschlossen. Damit die Administrator:innen sie
@@ -590,23 +591,23 @@ curl -X POST 'localhost:8080/mitarbeitende?probelauf=true' -H 'X-Escola-Session:
      Rollen-Konfiguration (Administrator:innen Hinterbirch/Mettmenriet dürfen Personen zu «Ausgetreten» hinzufügen).
      Fehlt Letzteres, zeigt Escola «Ausgetreten (keine Berechtigung)» und die API meldet die Rolle als nicht änderbar.
      Eingebaute, nicht zuordenbare Rollen (z. B. Admin) bleiben und stehen in `nicht_entfernt`.
-   - Sofortiger Austritt: `POST /personen/{id}/austritt` mit `"rollen_ausgetreten": true, "sofort_deaktivieren": true`.
+   - Sofortiger Austritt: `POST /api/v1/persons/{id}/departure` mit `"rollen_ausgetreten": true, "sofort_deaktivieren": true`.
 
 ### Stundenplan schreiben
 
 ```bash
 # Zelle lesen: Einträge, wählbare Fächer/Räume/Lehrpersonen (Tag A = Montag, Lektion = Escola-ID je Schulhaus)
-curl localhost:8080/klassen/120/stundenplan/A/2 -H 'X-Escola-Session: …'
+curl localhost:8080/api/v1/classes/120/timetable/A/2 -H 'X-Escola-Session: …'
 
 # Eintrag anlegen (auch zusätzlich in einer belegten Zelle)
-curl -X POST localhost:8080/klassen/120/stundenplan/B/3 … -d '{"fach_id": 12, "raum_ids": [9]}'
+curl -X POST localhost:8080/api/v1/classes/120/timetable/B/3 … -d '{"fach_id": 12, "raum_ids": [9]}'
 
 # Räume/Lehrpersonen ändern, löschen
-curl -X PATCH localhost:8080/klassen/120/stundenplan/B/3/36 … -d '{"raum_ids": [9, 10], "lehrperson_ids": [649]}'
-curl -X DELETE localhost:8080/klassen/120/stundenplan/B/3/36 …
+curl -X PATCH localhost:8080/api/v1/classes/120/timetable/B/3/36 … -d '{"raum_ids": [9, 10], "lehrperson_ids": [649]}'
+curl -X DELETE localhost:8080/api/v1/classes/120/timetable/B/3/36 …
 
 # Nachfolge
-curl -X POST 'localhost:8080/lehrpersonen/135/ersetzen?probelauf=true' … -d '{"neu_id": 700}'
+curl -X POST 'localhost:8080/api/v1/teachers/135/replace?probelauf=true' … -d '{"neu_id": 700}'
 ```
 - **Wer unterrichtet, ergibt sich aus der Fächer-Zuteilung** (live geprüft 15.11.2026): Hat nur eine Lehrperson das Fach
   in der Klasse, trägt Escola sie automatisch ein (`schaltbar: false`). Haben mehrere das Fach, gibt es pro Eintrag
@@ -622,25 +623,25 @@ curl -X POST 'localhost:8080/lehrpersonen/135/ersetzen?probelauf=true' … -d '{
 ### Eltern / Bezugspersonen (WF-07/09/10)
 
 ```bash
-curl localhost:8080/schueler/650/bezugspersonen -H 'X-Escola-Session: …'
+curl localhost:8080/api/v1/students/650/guardians -H 'X-Escola-Session: …'
 # [{"beziehung_id": 2, "person_id": 649, "name": "TEST TEST", "funktion": "Mutter", "sorgerecht": "sorgeberechtigt",
 #   "abholberechtigt": true, "gleiche_adresse": true, "aktiv": true, "rollen": "Eltern/Bezugspersonen"}]
 
 # Neue Mutter (Escola-Duplikatprüfung: gibt es die Person schon -> 409 mit Liste -> mit person_id verknüpfen)
-curl -X POST localhost:8080/schueler/650/bezugspersonen … -d '{"nachname": "Muster", "vorname": "Anna", "geschlecht": "w",
+curl -X POST localhost:8080/api/v1/students/650/guardians … -d '{"nachname": "Muster", "vorname": "Anna", "geschlecht": "w",
      "sorgerecht": "sorgeberechtigt", "felder": {"natel": "079 000 00 00", "email_privat": "anna@example.com"}}'
 # Vater schon bekannt (Geschwister): verknüpfen
-curl -X POST localhost:8080/schueler/650/bezugspersonen … -d '{"person_id": 777, "sorgerecht": "informationsberechtigt"}'
+curl -X POST localhost:8080/api/v1/students/650/guardians … -d '{"person_id": 777, "sorgerecht": "informationsberechtigt"}'
 ```
 - `sorgerecht`: `sorgeberechtigt` (Escola „erziehungsberechtigt“ = gesetzliche Vertretung), `informationsberechtigt`
   (= Informationspflicht), `keine`.
 - `funktion`: Mutter, Vater, Vormund, Pflegemutter … oder ID; Standard nach Geschlecht (w = Mutter, sonst Vater).
 - Bestehende Bezugspersonen werden **verknüpft, nicht neu angelegt** (F-06). Die Escola-Duplikatprüfung prüft Name/Vorname.
 - Escola gibt verknüpften Personen automatisch die Rolle „Eltern/Bezugspersonen“ und nimmt sie beim Entfernen wieder weg.
-- Austritt (F-07): `POST /schueler/{id}/eltern/deaktivieren` deaktiviert Bezugspersonen ohne weitere aktive Kinder
+- Austritt (F-07): `POST /api/v1/students/{id}/parents/deactivate` deaktiviert Bezugspersonen ohne weitere aktive Kinder
   und ohne andere Rolle (Lehrpersonen als Eltern bleiben aktiv). `?probelauf=true` zeigt nur den Plan.
 - Umzug (F-08): `gleiche_adresse: true` heisst, das Kind hat die Adresse der Bezugsperson → Adresse dort mit
-  `PATCH /personen/{bezugsperson_id}` ändern, sonst bei der Schülerin / dem Schüler. Ab Datum: IDA/CONNECT löst aus.
+  `PATCH /api/v1/persons/{bezugsperson_id}` ändern, sonst bei der Schülerin / dem Schüler. Ab Datum: IDA/CONNECT löst aus.
 
 ### Fächer einer Lehrperson zuordnen
 
@@ -664,25 +665,25 @@ Regeln (wie mit der Schule vereinbart):
 - **Gesundheit** bleibt automatisch bei den Klassenlehrpersonen; die API setzt sie nie.
 - `art` in der Antwort: `Klassenlehrperson` (KLR), `SoPä` (SpM ohne KLR), sonst `Fachlehrperson`.
   `klassenlehrperson: true` heisst: Die Person ist auf Platz A/B/C eingetragen. Dann ist KLR gesperrt und lässt sich
-  nur über `PUT /klassen/{id}/klassenlehrpersonen` entfernen.
+  nur über `PUT /api/v1/classes/{id}/class-teachers` entfernen.
 - Lehrpersonen-Kategorien (z. B. „Sportlehrer:Innen“) werden aktuell nicht unterstützt.
 
 | Vorlage | Wirkung in der Klasse |
 |---|---|
-| `klassenlehrperson` | zusätzliche KLR-Rechte, ohne Klassenlehrperson-Platz (SpM, Abs, Gesundheit automatisch); Fächer optional über `faecher`. Für die echte Klassenlehrperson `PUT /klassen/{id}/klassenlehrpersonen` verwenden |
+| `klassenlehrperson` | zusätzliche KLR-Rechte, ohne Klassenlehrperson-Platz (SpM, Abs, Gesundheit automatisch); Fächer optional über `faecher`. Für die echte Klassenlehrperson `PUT /api/v1/classes/{id}/class-teachers` verwenden |
 | `fachlehrperson` | nur die Fächer aus `faecher`, alle Rechte aus |
 | `sopae` | alle Fächer der Klasse, SpM und FP an, KLR und Abs aus |
 
 ```bash
 # Fachlehrperson: Englisch und WAH in TEST_A1a (120)
-curl -X PATCH localhost:8080/lehrpersonen/649/faecher -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
+curl -X PATCH localhost:8080/api/v1/teachers/649/subjects -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
      -H 'Content-Type: application/json' -d '{"klasse_id": 120, "vorlage": "fachlehrperson", "faecher": [15, 25]}'
 
 # SoPä: alle Fächer + SpM + FP (vorher ansehen mit ?probelauf=true)
-curl -X PATCH 'localhost:8080/lehrpersonen/649/faecher?probelauf=true' … -d '{"klasse_id": 120, "vorlage": "sopae"}'
+curl -X PATCH 'localhost:8080/api/v1/teachers/649/subjects?probelauf=true' … -d '{"klasse_id": 120, "vorlage": "sopae"}'
 
 # Einzeln: Fach weg, FP an
-curl -X PATCH localhost:8080/lehrpersonen/649/faecher … -d '{"klasse_id": 120, "faecher_weg": [25], "rechte": {"fp": true}}'
+curl -X PATCH localhost:8080/api/v1/teachers/649/subjects … -d '{"klasse_id": 120, "faecher_weg": [25], "rechte": {"fp": true}}'
 ```
 
 - `faecher` ist die Soll-Liste (ersetzt die Zuteilung in dieser Klasse), `faecher_hinzu`/`faecher_weg` ändern einzeln.
@@ -754,7 +755,7 @@ H_A1a 92, Arbeitsgruppe TEST 3). Ins Repo kamen nur Aufrufe, Feldnamen und erfun
 
 ### Lesen
 
-`GET /schueler/650` liefert
+`GET /api/v1/students/650` liefert
 ```json
 {
   "id": 650,
@@ -777,7 +778,7 @@ H_A1a 92, Arbeitsgruppe TEST 3). Ins Repo kamen nur Aufrufe, Feldnamen und erfun
 ### Schreiben
 
 ```bash
-curl -X PATCH localhost:8080/schueler/650 -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
+curl -X PATCH localhost:8080/api/v1/students/650 -H 'X-Escola-Session: …' -H 'X-API-Key: …' \
      -H 'Content-Type: application/json' \
      -d '{"felder": {"natel": "079 000 00 01", "geburtstag": "01.01.2013", "nationality_id": "Schweiz", "bista_plan_stat": "10"}}'
 ```
@@ -793,9 +794,9 @@ curl -X PATCH localhost:8080/schueler/650 -H 'X-Escola-Session: …' -H 'X-API-K
 **Sicherheit beim Schreiben**
 - Schreiben ist standardmässig **aus** (`ESCOLA_SCHREIBEN=1` zum Aktivieren) und verlangt dann einen
   gesetzten `ESCOLA_API_KEY`.
-- Über `PATCH` nie schreibbar: AHV-Nummer (nur über `PUT /personen/{id}/ahv`), IBAN/BIC, Austritts- und Wegzugsdatum (nur über `…/austritt`), Reiter „Login“
+- Über `PATCH` nie schreibbar: AHV-Nummer (nur über `PUT /api/v1/persons/{id}/ahv`), IBAN/BIC, Austritts- und Wegzugsdatum (nur über `…/austritt`), Reiter „Login“
   (Benutzername, Passwort, Login-Einstellungen). Rollen und Bezugspersonen laufen über eigene Endpunkte
-  (`/personen/{id}/rollen`, `/schueler/{id}/bezugspersonen`).
+  (`/api/v1/persons/{id}/roles`, `/api/v1/students/{id}/guardians`).
 - AHV-Nummer, IBAN und BIC werden beim Lesen nur als `***` ausgegeben (`ESCOLA_SENSIBEL_ZEIGEN=1` für Klartext).
 - Der Reiter „Gesundheit & Ernährung“ (Krankenkasse, Allergien, Medikamente …) ist nur mit
   `ESCOLA_GESUNDHEIT=1` erreichbar.
@@ -806,10 +807,10 @@ curl -X PATCH localhost:8080/schueler/650 -H 'X-Escola-Session: …' -H 'X-API-K
   Nachmittagszeiten → immer `schulhaus` + `lektion_id` verwenden.
 - **Räume / Ressourcen** kommen aus dem Escola-Modul **Ressourcen** (`admin.php?page_request=160`):
   162 Ressourcen in 8 Kategorien (Stand 14.11.2026: Hinterbirch 96, Mettmenriet 66). Die IDs sind dieselben
-  wie die Raum-IDs im Stundenplan (z. B. 9 = A101). `/raeume` liefert die Kategorien vom Typ „Räume“,
-  `/ressourcen` alles inkl. Zeitprofil und „reservierbar“.
+  wie die Raum-IDs im Stundenplan (z. B. 9 = A101). `/api/v1/rooms` liefert die Kategorien vom Typ „Räume“,
+  `/api/v1/resources` alles inkl. Zeitprofil und „reservierbar“.
 - **Zeiteinteilung:** Das Modul Ressourcen hat eigene Zeitprofile („HIBI – Lektionen“, „METTMI – Lektionen“)
-  mit eigenen IDs. Für den Stundenplan gelten die Lektions-IDs aus `/lektionen`.
+  mit eigenen IDs. Für den Stundenplan gelten die Lektions-IDs aus `/api/v1/lessons`.
 - **Fächer** zeigt Escola nur, wenn sie der Klasse zugeteilt sind.
 - **Kürzel sind nicht eindeutig** (Raum A105, LP EgDo/PfTi) → immer IDs verwenden.
 - **Session-Zustand:** Escola merkt sich in der Sitzung die „aktive Klasse“ und die „aktive Person“.
@@ -836,7 +837,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 cp .env.example .env    # Werte eintragen
 set -a && source .env && set +a                         # Windows: Variablen manuell setzen
-uvicorn escola_api.app:app --host 127.0.0.1 --port 8080
+uvicorn escola_api.app:app --host 127.0.0.1 --port 8080 --no-access-log
 ```
 
 Dann `http://127.0.0.1:8080/login` öffnen oder direkt `/docs` (interaktive Doku).
@@ -919,3 +920,4 @@ Felder abgewiesen werden und dass das Passwort nirgends gespeichert wird.
 | 1.14.0 | 15.11.2026 | Schuljahr vorbereiten: `/klassenlisten`, `/klassen/{id}/eltern`, `/import/pruefen`; Workflows WF-11 bis WF-20 aufgenommen |
 | 1.13.0 | 15.11.2026 | Startdateien (`start-escola.bat`/`.command`), Login an Escola angepasst (Referer, 2FA-Ablauf wie Escola-Loginseite) und live bestätigt, Login-Protokoll, Loginseite für Passwort-Manager, Testseite: „Daten lesen“ mit Tabelle/Filter/CSV und Abfragezähler (`GET /fortschritt`), Menügruppen ein-/ausklappbar, alles im selben Tab |
 | 1.12.0 | 15.11.2026 | Testseite (lesen → schreiben → lesen → zurück → lesen), Repo EduKSX-Connectors |
+| 2.0.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 89 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |

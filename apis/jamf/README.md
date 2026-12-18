@@ -22,7 +22,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 1. Jamf Pro › Einstellungen › API-Rollen und -Clients: Client mit «Read Mobile Devices», «Read Computers»; zum
    Schreiben «Update Mobile Devices» und die MDM-Berechtigung.
 2. `.env.example` nach `.env` kopieren, `JAMF_BASE_URL`, `JAMF_CLIENT_ID`, `JAMF_CLIENT_SECRET`, `JAMF_API_KEY` setzen.
-3. `uvicorn jamf_api.app:app --port 8086`, dann `GET /status`.
+3. `uvicorn jamf_api.app:app --port 8086 --no-access-log`, dann `GET /api/v1/status`.
 
 ## Endpunkte
 
@@ -32,14 +32,14 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 
 | Methode | Pfad | Zugriff | Zweck | Aufruf im Fremdsystem |
 |---|---|---|---|---|
-| GET | `/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
-| GET | `/version` | 🔓 | Jamf-Pro-Version | `GET /api/v1/jamf-pro-version` |
-| GET | `/mobilgeraete` | 🔓 | Mobilgeräte (iPads) | `GET /api/v2/mobile-devices/detail` |
-| GET | `/mobilgeraete/{id}` | 🔓 | Ein Mobilgerät | `GET /api/v2/mobile-devices/{id}/detail` |
-| GET | `/computer` | 🔓 | Computer (Macs, v1) | `GET /api/v1/computers-inventory` |
-| GET | `/computer/v4` | ⏳ | Computer (v4) | `GET /api/v4/computers-inventory` |
-| PATCH | `/mobilgeraete/{id}` | ✏️ | Mobilgerät ändern (Zuweisung) | `PATCH /api/v2/mobile-devices/{id}` |
-| POST | `/mdm-befehle` | ✏️ | MDM-Befehl senden | `POST /api/v2/mdm/commands` |
+| GET | `/api/v1/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
+| GET | `/api/v1/version` | 🔓 | Jamf-Pro-Version | `GET /api/v1/jamf-pro-version` |
+| GET | `/api/v1/mobile-devices` | 🔓 | Mobilgeräte (iPads) | `GET /api/v2/mobile-devices/detail` |
+| GET | `/api/v1/mobile-devices/{id}` | 🔓 | Ein Mobilgerät | `GET /api/v2/mobile-devices/{id}/detail` |
+| GET | `/api/v1/computers` | 🔓 | Computer (Macs, v1) | `GET /api/v1/computers-inventory` |
+| GET | `/api/v1/computers/v4` | ⏳ | Computer (v4) | `GET /api/v4/computers-inventory` |
+| PATCH | `/api/v1/mobile-devices/{id}` | ✏️ | Mobilgerät ändern (Zuweisung) | `PATCH /api/v2/mobile-devices/{id}` |
+| POST | `/api/v1/mdm-commands` | ✏️ | MDM-Befehl senden | `POST /api/v2/mdm/commands` |
 
 ## Besonderheiten
 
@@ -53,3 +53,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | Version | Datum | Änderung |
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#226) |
+| 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 8 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |

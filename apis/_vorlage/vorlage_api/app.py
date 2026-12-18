@@ -40,7 +40,7 @@ app = FastAPI(title="Vorlage-API", version=json.loads((Path(__file__).resolve().
 vertrag_einrichten(app, "vorlage", app.version)
 
 
-@app.get("/status", tags=["Status"], summary="Version und Schalter")
+@app.get("/api/v1/status", tags=["Status"], summary="Version und Schalter")
 def status():
     return {"ok": True, "schreiben": SCHREIBEN}
 

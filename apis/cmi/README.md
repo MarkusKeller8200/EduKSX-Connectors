@@ -17,7 +17,7 @@ CM Informatik beschreibt (`microsoft/PowerPlatformConnectors`, Ordner `certified
 
 ## Stand
 
-Version 0.9.1 – Gerüst nach der Swagger-Beschreibung, ergänzt um die Erkundung im CMI der Sek Bülach vom 25.11.2026
+Version 0.10.0 – Gerüst nach der Swagger-Beschreibung, ergänzt um die Erkundung im CMI der Sek Bülach vom 25.11.2026
 ([ERKUNDUNG.md](ERKUNDUNG.md)). **Noch nicht live geprüft** (kein Zugang zur offiziellen Schnittstelle). Tests laufen gegen
 ein nachgebautes CMI mit erfundenen Personen.
 
@@ -27,7 +27,7 @@ ein nachgebautes CMI mit erfundenen Personen.
 |---|---|---|
 | Basis-URL / Proxy-Gruppe | `https://aadbridge.prod.cmicloud.ch/api/proxy` (der Connector nutzt `…/groups/cmi-powerplattform-customconnector`) | `CMI_BASE_URL` |
 | Anmeldung | Entra ID, Client-Credentials einer App-Registrierung der Schule, Scope `api://cmi-proxy-aadbridge-prod-…/.default`; der Connector meldet sich im Namen eines Benutzers an (`access_as_user`) – ob App-only erlaubt ist, klärt CMI | `CMI_ENTRA_TENANT_ID`, `CMI_CLIENT_ID`, `CMI_CLIENT_SECRET`, `CMI_SCOPE` oder `CMI_TOKEN` |
-| Mandant | Header `X-CMI-TENANT-NAME`; **bestätigt: `sekbuelach`** | `CMI_MANDANT` (`GET /tenants` zeigt sie) |
+| Mandant | Header `X-CMI-TENANT-NAME`; **bestätigt: `sekbuelach`** | `CMI_MANDANT` (`GET /api/v1/tenants` zeigt sie) |
 | TentaQl | `feld = "wert"`, verknüpft mit ` AND `; Suchtext als JSON-String | `CMI_TENTAQL_GLEICH`, `CMI_TENTAQL_UND`, `CMI_SUCHE_ALS_JSON` |
 | Dossiervorlagen und Typnamen | **Typen bestätigt:** `Lernendendossier`, `Personaldossier`, `Schulklassendossier`; Vorlagen offen. Schüler-, Personal- und Klassendossier über Vorlage (`?Vorlage=`) und `typeName`; Vorlage setzt Laufnummer, Registraturplan und Eigner | `CMI_DOSSIER_*` |
 | Verknüpfung Kontakt ↔ Dossier | über `schluesselFremdsystem` = `fremdkey`; optional zusätzlich eine Beteiligung | `CMI_BETEILIGUNG_ENTITAET`, `CMI_BETEILIGUNG_ROLLE` |
@@ -36,7 +36,7 @@ ein nachgebautes CMI mit erfundenen Personen.
 | Datei beim Anlegen | Base64 in `eDokument.renditions[]` (`fileName`, `file`); Alternative: anlegen, auschecken, einchecken (multipart, im Swagger belegt) | `CMI_UPLOAD_ART=rendition\|checkin` |
 | Rate-Limit | Connector: 100 Aufrufe pro Minute und Verbindung | – |
 
-Nicht jede Lizenz hat alle Endpunkte (Hinweis von CM Informatik). Mit `GET /suche/{entitaet}?tentaql=…` lässt sich
+Nicht jede Lizenz hat alle Endpunkte (Hinweis von CM Informatik). Mit `GET /api/v1/search/{entity}?tentaql=…` lässt sich
 der Mandant lesend erkunden.
 
 ## Endpunkte
@@ -46,42 +46,42 @@ Listen mit `?format=csv` (Semikolon, UTF-8 mit BOM).
 
 | Endpunkt | Zugriff | CMI | Inhalt |
 |---|---|---|---|
-| `GET /status` | 🔓 | – | Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe |
-| `GET /tenants` | 🔓 | `GET /cmiTenants` | Mandanten der Anmeldung |
-| `GET /suche/{entitaet}?tentaql=` | 🔓 | `POST /{E}/Search` | freie Suche (Kontakt, Adresse, Person, Geschaeft, Ordner, Dokument, Aktivitaet …) |
-| `GET /kontakte` | 🔓 | `POST /Kontakt/Search` | Suche nach `fremdkey`, `name`, `vorname`, `email` oder `tentaql` |
-| `GET /kontakte/{guid}` | 🔓 | `GET /Kontakt/{guid}` | ein Kontakt |
-| `GET /kontakte/{guid}/vollstaendig` | 🔓 🔑 | `GET /Kontakt/{guid}` + Verweise | alles zu einem Kontakt: Adressen, Dossiers (Dossierkontakte/Beteiligungen), Schule, Bezugspersonen, Notfallkontakte, Haushalt, Fremdkey-Mappings, externe Benutzer, Adressdatensperre; Zahlungs- und Gesundheitsdaten nur mit `CMI_SCHUETZENSWERT=1` und API-Key, sonst nur Anzahl |
-| `GET /kontakte/{guid}/adressen` | 🔓 | `GET /Adresse/{guid}` | Adressen mit Adressart und Gültigkeit (`?nur_aktive=true`, CSV) |
-| `GET /kontakte/{guid}/dossiers` | 🔓 | Dossierkontakt / Beteiligung | Dossiers mit Rolle, Typ, Laufnummer, Status (CSV) |
-| `POST /kontakte` | ✏️ | `POST /Kontakt`, `POST /Adresse` | neuen Kontakt anlegen (201); `409`, wenn der fremdkey schon existiert |
-| `PATCH /kontakte/{guid}` | ✏️ | `PUT /Kontakt/{guid}`, Adresse | nur genannte Felder ändern bzw. leeren, fremdkey setzen |
-| `POST /schueler` | ✏️ ⏳ | Kontakt + `POST /Geschaeft?Vorlage=` | wie Escola: Kontakt anlegen bzw. nachführen **und** Lernendendossier erstellen (201) |
-| `POST /mitarbeitende` | ✏️ ⏳ | Kontakt + `POST /Geschaeft?Vorlage=` | wie Escola: Kontakt **und** Personaldossier; `standort` wählt die Vorlage (Hinterbirch/Mettmenriet) |
-| `POST /kontakte/sync` | ✏️ | `Kontakt`, `Adresse` (Search, GET, POST, PUT) | bis 500 Kontakte abgleichen: anlegen, ändern, unverändert |
-| `GET /dossiers` | 🔓 | `POST /Geschaeft/Search` | `?art=schueler\|personal\|klasse`, `fremdkey`, `titel` oder `tentaql` |
-| `GET /dossiers/{guid}` | 🔓 | `GET /Geschaeft/{guid}` | ein Dossier |
-| `GET /dossiers/{guid}/ordner` | 🔓 | `GET /Ordner/{guid}` | Ordner mit Pfad |
-| `GET /dossiers/{guid}/dokumente` | 🔓 | `GET /Geschaeft/{guid}` | Dokumente des Dossiers |
-| `POST /dossiers/schueler` | ✏️ ⏳ | `POST /Geschaeft?Vorlage=` | Schülerdossier zu einem Kontakt |
-| `POST /dossiers/personal` | ✏️ ⏳ | `POST /Geschaeft?Vorlage=` | Personaldossier (Mitarbeitende, Lehrperson) |
-| `POST /klassen` | ✏️ ⏳ | `POST /Geschaeft?Vorlage=` | Schulklassendossier (Vorlage je `standort`) oder mit `extern: true` Externes Schulklassendossier (`externe_schule`, Eigner = Schuleinheit); `409` bei gleichem Titel im Schuljahr |
-| `GET /klassen` | 🔓 ⏳ | `POST /Geschaeft/Search` | Klassendossiers |
-| `GET /klassen/{guid}/stufen` | 🔓 | Teilklasse | Klassenstufen einer Klasse |
-| `GET /klassen/{guid}/schueler` | 🔓 ⏳ | Klassenstufe → Zuteilung → Schullaufbahn | Schüler:innen am Stichtag (`?stichtag=`, `?alle=true`) |
-| `GET /schueler/{fremdkey}/klassen` | 🔓 ⏳ | Schullaufbahn, Zuteilung | Schullaufbahn mit Klasse, Klassenstufe, Eintrittsgrund, von–bis |
-| `POST /klassen/einteilen` | ✏️ ⏳ | Schullaufbahn + Klassenzuteilung (POST, PUT) | in die aktuelle Klasse einteilen, umteilen, korrigieren ab Datum |
-| `POST /dossiers/{guid}/dokumente` | ✏️ | `Ordner`, `Dokument`, `FileContent` | Datei hochladen (multipart) |
-| `POST /zeugnisse` | ✏️ | `Dokument`, `FileContent` | Zeugnis-PDFs gesammelt in die Lernendendossiers (Ordner `CMI_ZEUGNIS_ORDNER`) |
-| `GET /dokumente/{guid}` | 🔓 | `GET /Dokument/{guid}` | Metadaten |
-| `GET /dokumente/{guid}/inhalt` | 🔓 | `GET /Dokument/FileContent/{guid}` | Datei herunterladen (`?version=`) |
+| `GET /api/v1/status` | 🔓 | – | Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe |
+| `GET /api/v1/tenants` | 🔓 | `GET /cmiTenants` | Mandanten der Anmeldung |
+| `GET /api/v1/search/{entity}?tentaql=` | 🔓 | `POST /{E}/Search` | freie Suche (Kontakt, Adresse, Person, Geschaeft, Ordner, Dokument, Aktivitaet …) |
+| `GET /api/v1/contacts` | 🔓 | `POST /Kontakt/Search` | Suche nach `fremdkey`, `name`, `vorname`, `email` oder `tentaql` |
+| `GET /api/v1/contacts/{guid}` | 🔓 | `GET /Kontakt/{guid}` | ein Kontakt |
+| `GET /api/v1/contacts/{guid}/complete` | 🔓 🔑 | `GET /Kontakt/{guid}` + Verweise | alles zu einem Kontakt: Adressen, Dossiers (Dossierkontakte/Beteiligungen), Schule, Bezugspersonen, Notfallkontakte, Haushalt, Fremdkey-Mappings, externe Benutzer, Adressdatensperre; Zahlungs- und Gesundheitsdaten nur mit `CMI_SCHUETZENSWERT=1` und API-Key, sonst nur Anzahl |
+| `GET /api/v1/contacts/{guid}/addresses` | 🔓 | `GET /Adresse/{guid}` | Adressen mit Adressart und Gültigkeit (`?nur_aktive=true`, CSV) |
+| `GET /api/v1/contacts/{guid}/dossiers` | 🔓 | Dossierkontakt / Beteiligung | Dossiers mit Rolle, Typ, Laufnummer, Status (CSV) |
+| `POST /api/v1/contacts` | ✏️ | `POST /Kontakt`, `POST /Adresse` | neuen Kontakt anlegen (201); `409`, wenn der fremdkey schon existiert |
+| `PATCH /api/v1/contacts/{guid}` | ✏️ | `PUT /Kontakt/{guid}`, Adresse | nur genannte Felder ändern bzw. leeren, fremdkey setzen |
+| `POST /api/v1/students` | ✏️ ⏳ | Kontakt + `POST /Geschaeft?Vorlage=` | wie Escola: Kontakt anlegen bzw. nachführen **und** Lernendendossier erstellen (201) |
+| `POST /api/v1/employees` | ✏️ ⏳ | Kontakt + `POST /Geschaeft?Vorlage=` | wie Escola: Kontakt **und** Personaldossier; `standort` wählt die Vorlage (Hinterbirch/Mettmenriet) |
+| `POST /api/v1/contacts/sync` | ✏️ | `Kontakt`, `Adresse` (Search, GET, POST, PUT) | bis 500 Kontakte abgleichen: anlegen, ändern, unverändert |
+| `GET /api/v1/dossiers` | 🔓 | `POST /Geschaeft/Search` | `?art=schueler\|personal\|klasse`, `fremdkey`, `titel` oder `tentaql` |
+| `GET /api/v1/dossiers/{guid}` | 🔓 | `GET /Geschaeft/{guid}` | ein Dossier |
+| `GET /api/v1/dossiers/{guid}/folders` | 🔓 | `GET /Ordner/{guid}` | Ordner mit Pfad |
+| `GET /api/v1/dossiers/{guid}/documents` | 🔓 | `GET /Geschaeft/{guid}` | Dokumente des Dossiers |
+| `POST /api/v1/dossiers/students` | ✏️ ⏳ | `POST /Geschaeft?Vorlage=` | Schülerdossier zu einem Kontakt |
+| `POST /api/v1/dossiers/staff` | ✏️ ⏳ | `POST /Geschaeft?Vorlage=` | Personaldossier (Mitarbeitende, Lehrperson) |
+| `POST /api/v1/classes` | ✏️ ⏳ | `POST /Geschaeft?Vorlage=` | Schulklassendossier (Vorlage je `standort`) oder mit `extern: true` Externes Schulklassendossier (`externe_schule`, Eigner = Schuleinheit); `409` bei gleichem Titel im Schuljahr |
+| `GET /api/v1/classes` | 🔓 ⏳ | `POST /Geschaeft/Search` | Klassendossiers |
+| `GET /api/v1/classes/{guid}/levels` | 🔓 | Teilklasse | Klassenstufen einer Klasse |
+| `GET /api/v1/classes/{guid}/students` | 🔓 ⏳ | Klassenstufe → Zuteilung → Schullaufbahn | Schüler:innen am Stichtag (`?stichtag=`, `?alle=true`) |
+| `GET /api/v1/students/{foreign_key}/classes` | 🔓 ⏳ | Schullaufbahn, Zuteilung | Schullaufbahn mit Klasse, Klassenstufe, Eintrittsgrund, von–bis |
+| `POST /api/v1/classes/assign` | ✏️ ⏳ | Schullaufbahn + Klassenzuteilung (POST, PUT) | in die aktuelle Klasse einteilen, umteilen, korrigieren ab Datum |
+| `POST /api/v1/dossiers/{guid}/documents` | ✏️ | `Ordner`, `Dokument`, `FileContent` | Datei hochladen (multipart) |
+| `POST /api/v1/report-cards` | ✏️ | `Dokument`, `FileContent` | Zeugnis-PDFs gesammelt in die Lernendendossiers (Ordner `CMI_ZEUGNIS_ORDNER`) |
+| `GET /api/v1/documents/{guid}` | 🔓 | `GET /Dokument/{guid}` | Metadaten |
+| `GET /api/v1/documents/{guid}/content` | 🔓 | `GET /Dokument/FileContent/{guid}` | Datei herunterladen (`?version=`) |
 
 Nicht angeboten: Löschen jeder Art (der Client verweigert `DELETE`), Aktivitäten, Check-out/-in von Hand.
 
 ### Kontakte synchronisieren
 
 ```json
-POST /kontakte/sync?probelauf=true
+POST /api/v1/contacts/sync?probelauf=true
 {"kontakte": [{"fremdkey": "escola-650", "name": "Muster", "vorname": "Lea", "geburtsdatum": "2012-03-04",
                "email": "lea@example.org", "adresse": {"strasse": "Testweg 1", "plz": "8180", "ort": "Bülach"}}]}
 ```
@@ -105,12 +105,12 @@ ohne Adressart die erste aktive), `strasse`, `plz`, `ort`, `land`, `adresskatego
 ### Dossier erstellen
 
 ```json
-POST /dossiers/schueler   {"fremdkey": "escola-650", "beginn": "2026-08-17"}
+POST /api/v1/dossiers/students   {"fremdkey": "escola-650", "beginn": "2026-08-17"}
 ```
 
 Body: `fremdkey`, optional `kontakt_guid`, `titel`, `beginn`, `bemerkung`, `standort` (Personaldossier),
 `geschaeftseigner`. Die Person wird wie in der CMI-Oberfläche über das Feld `person` verknüpft.
-In einem Schritt mit Kontakt: `POST /schueler` bzw. `POST /mitarbeitende` (Kontaktfelder + `beginn`, `bemerkung`,
+In einem Schritt mit Kontakt: `POST /api/v1/students` bzw. `POST /api/v1/employees` (Kontaktfelder + `beginn`, `bemerkung`,
 `standort`).
 
 Prüft vorher: Kontakt mit diesem fremdkey vorhanden und eindeutig (sonst `400`/`409`), noch kein Dossier derselben
@@ -120,7 +120,7 @@ Art mit diesem Schlüssel (sonst `409`). Titel «Name Vorname» (SuS mit Jahrgan
 ### Einteilen und umteilen
 
 ```json
-POST /klassen/einteilen?probelauf=true
+POST /api/v1/classes/assign?probelauf=true
 {"ab": "2027-02-01", "zuteilungen": [{"fremdkey": "escola-650", "klasse": "2b"}]}
 ```
 
@@ -129,16 +129,16 @@ Wie «Klasseneinteilung → Direkte Schulklasseneinteilung» in CMI: pro Schüle
 `klasse` = GUID oder Titel (mit oder ohne Schuljahr, z. B. «2b» oder «2b 2026/27»); `klassenstufe` nur nötig, wenn
 die Klasse mehrere hat; `eintrittsgrund` = `schuleintritt` (Standard beim Einteilen), `zuzug`, `klassenwechsel`
 (Standard beim Umteilen), `umteilung`, `kindergarteneintritt`, `primareintritt`, `sekundareintritt`; `bis` Standard
-Ende der Klasse bzw. 31.7. Voraussetzung: Lernendendossier mit `fremdkey` (`POST /schueler`).
+Ende der Klasse bzw. 31.7. Voraussetzung: Lernendendossier mit `fremdkey` (`POST /api/v1/students`).
 
 Aktionen: `einteilen` (keine aktive Zuteilung; Schullaufbahn des Schuljahrs wird verwendet oder angelegt),
 `umteilen` (wie «Klassenumteilung» in CMI: bisherige Klassenzuteilung endet am Vortag, neue Zuteilung ab Datum in
 derselben Schullaufbahn; nur beim Wechsel in ein anderes Schuljahr endet auch die Schullaufbahn),
 `korrigieren` (bisherige Zuteilung beginnt am selben Tag → Klassenstufe ersetzen), `unveraendert`.
-`GET /schueler/{fremdkey}/klassen` liefert eine Zeile pro Klassenzuteilung (mit `schullaufbahn`, `von`, `bis`).
+`GET /api/v1/students/{foreign_key}/classes` liefert eine Zeile pro Klassenzuteilung (mit `schullaufbahn`, `von`, `bis`).
 Nicht nachgebildet: Übertragung offener Zeugnisse («Bestehende Leistungen übertragen» im CMI-Assistenten). Unbekannte Klasse,
 Klasse ohne Klassenstufe oder fehlendes Lernendendossier → `400`, mehrere aktive Einträge → `409`, alles vor dem
-Schreiben. Klassen ohne Klassenstufe: beim Anlegen `klassenlehrplan` mitgeben (`POST /klassen`).
+Schreiben. Klassen ohne Klassenstufe: beim Anlegen `klassenlehrplan` mitgeben (`POST /api/v1/classes`).
 
 Noch nicht in der API: «In Planung für Schuljahreswechsel aufnehmen» (Sammelklassendossier).
 
@@ -146,12 +146,12 @@ Noch nicht in der API: «In Planung für Schuljahreswechsel aufnehmen» (Sammelk
 
 ```bash
 curl -H "X-API-Key: $KEY" -F datei=@zeugnis.pdf -F ordner="b_Dossier Schule/08_Beurteilung" \
-     -F dokumentdatum=2026-07-03 -F schluessel=zeugnis-650-2026-S2 "http://localhost:8082/dossiers/$GUID/dokumente?probelauf=true"
+     -F dokumentdatum=2026-07-03 -F schluessel=zeugnis-650-2026-S2 "http://localhost:8082/api/v1/dossiers/$GUID/documents?probelauf=true"
 ```
 
 Felder: `datei`, `titel` (Standard: Dateiname ohne Endung), Zielordner als Pfad `ordner` (z. B.
 `b_Dossier Schule/08_Beurteilung`, Gross-/Kleinschreibung egal) oder direkt `ordner_guid` (aus
-`GET /dossiers/{guid}/ordner`), `dokumentdatum`, `eingangsdatum`, `ausgangsdatum`, `bemerkung`, `autor`, `thema`,
+`GET /api/v1/dossiers/{guid}/folders`), `dokumentdatum`, `eingangsdatum`, `ausgangsdatum`, `bemerkung`, `autor`, `thema`,
 `schluessel`. Duplikat (gleicher `schluessel` irgendwo oder gleicher Titel im Dossier) → `409`. Fehlt ein Ordner,
 kommt `400` mit den fehlenden Teilen; anlegen nur mit `ordner_anlegen=true` (die Vorlagen geben die Ordner vor).
 Kontrolle: Titel, Dossier und SHA-256 des heruntergeladenen Inhalts. Grösse bis `CMI_MAX_MB` (Standard 50).
@@ -161,7 +161,7 @@ Kontrolle: Titel, Dossier und SHA-256 des heruntergeladenen Inhalts. Grösse bis
 ```bash
 curl -H "X-API-Key: $KEY" -F dateien=@lea.pdf -F dateien=@tim.pdf \
      -F 'zuordnung=[{"datei":"lea.pdf","fremdkey":"escola-650"},{"datei":"tim.pdf","fremdkey":"escola-651"}]' \
-     -F schuljahr=2026/27 -F semester=1 -F dokumentdatum=2027-01-29 "http://localhost:8082/zeugnisse?probelauf=true"
+     -F schuljahr=2026/27 -F semester=1 -F dokumentdatum=2027-01-29 "http://localhost:8082/api/v1/report-cards?probelauf=true"
 ```
 
 Je Datei: `datei` (Dateiname), `fremdkey` (Lernendendossier), optional `schuljahr`, `semester`, `titel`
@@ -178,7 +178,7 @@ Schlüssel) → `400`, nichts abgelegt. Nach dem Ablegen Kontrolle wie beim Einz
 - Schreiben nur mit `CMI_SCHREIBEN=1`; `?probelauf=true` geht immer und schreibt nie.
 - Personendossiers standardmässig mit Zugriffsteuerung «Restriktiv».
 - Zahlungsinformationen und medizinische Informationen nur mit `CMI_SCHUETZENSWERT=1` **und** API-Key; sonst
-  meldet `/kontakte/{guid}/vollstaendig` nur die Anzahl, CMI wird dafür gar nicht gefragt.
+  meldet `/api/v1/contacts/{guid}/complete` nur die Anzahl, CMI wird dafür gar nicht gefragt.
 - Geheimnisse nur in `.env`; Token nur im Arbeitsspeicher.
 
 ## Fehler
@@ -195,7 +195,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env    # Mandant, Anmeldung und Einstellungen eintragen
 set -a; source .env; set +a
-uvicorn cmi_api.app:app --port 8082
+uvicorn cmi_api.app:app --port 8082 --no-access-log
 pytest -q
 ```
 
@@ -210,6 +210,7 @@ Token: `POST https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`.
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.10.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 29 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
 | 0.9.1 | 2026-12-07 | Schuljahr-Prüfung mit einfacherem regulärem Ausdruck (CodeQL-Fund #93) |
 | 0.9.0 | 2026-11-27 | Plugin-Beschreibung für Testplattform und Intranet: `GET /plugin.json`, Beschriftungen und Beispiele für alle Endpunkte, `api.json` → `plugin` (#42, #45) |
 | 0.8.0 | 2026-11-25 | `POST /zeugnisse`: Zeugnis-PDFs gesammelt ins Lernendendossier (Ordner Beurteilung), Duplikate über Schlüssel, alles vor dem Schreiben geprüft (#38) |

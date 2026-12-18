@@ -1,0 +1,1884 @@
+{
+ "_vorlage": [
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  }
+ ],
+ "clicktime": [
+  {
+   "methode": "GET",
+   "alt": "/abteilungen",
+   "neu": "/api/v1/departments"
+  },
+  {
+   "methode": "GET",
+   "alt": "/abteilungen/{department}/vorgesetzte",
+   "neu": "/api/v1/departments/{department}/supervisors"
+  },
+  {
+   "methode": "GET",
+   "alt": "/adressen",
+   "neu": "/api/v1/addresses"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/adressen",
+   "neu": "/api/v1/addresses"
+  },
+  {
+   "methode": "GET",
+   "alt": "/adressen/{address}",
+   "neu": "/api/v1/addresses/{address}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auftraege",
+   "neu": "/api/v1/orders"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auftraege",
+   "neu": "/api/v1/orders"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/auftraege",
+   "neu": "/api/v1/orders"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/auftraege/{order}",
+   "neu": "/api/v1/orders/{order}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auftraege/{order}",
+   "neu": "/api/v1/orders/{order}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auftraege/{order}/termine",
+   "neu": "/api/v1/orders/{order}/appointments"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auftraege/{order}/termine",
+   "neu": "/api/v1/orders/{order}/appointments"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/auftraege/{order}/termine/{date}",
+   "neu": "/api/v1/orders/{order}/appointments/{date}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auftraege/{order}/termine/{date}",
+   "neu": "/api/v1/orders/{order}/appointments/{date}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/auftraege/{order}/termine/{date}",
+   "neu": "/api/v1/orders/{order}/appointments/{date}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/auftraege/{order}/termine/{date}/mitarbeitende",
+   "neu": "/api/v1/orders/{order}/appointments/{date}/employees"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/auftraege/{order}/termine/{date}/ressourcen",
+   "neu": "/api/v1/orders/{order}/appointments/{date}/resources"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auftraege/{order}/terminserien",
+   "neu": "/api/v1/orders/{order}/appointment-series"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auftraege/{order}/terminserien",
+   "neu": "/api/v1/orders/{order}/appointment-series"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/auftraege/{order}/terminserien/{group}",
+   "neu": "/api/v1/orders/{order}/appointment-series/{group}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auftraege/{order}/terminserien/{group}",
+   "neu": "/api/v1/orders/{order}/appointment-series/{group}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/buchungen",
+   "neu": "/api/v1/bookings"
+  },
+  {
+   "methode": "POST",
+   "alt": "/buchungen",
+   "neu": "/api/v1/bookings"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/buchungen",
+   "neu": "/api/v1/bookings"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/buchungen/{entry}",
+   "neu": "/api/v1/bookings/{entry}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/feiertagskalender",
+   "neu": "/api/v1/holiday-calendar"
+  },
+  {
+   "methode": "GET",
+   "alt": "/genehmigungen",
+   "neu": "/api/v1/approvals"
+  },
+  {
+   "methode": "GET",
+   "alt": "/kumulative",
+   "neu": "/api/v1/cumulatives"
+  },
+  {
+   "methode": "GET",
+   "alt": "/kunden",
+   "neu": "/api/v1/customers"
+  },
+  {
+   "methode": "POST",
+   "alt": "/kunden",
+   "neu": "/api/v1/customers"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/kunden",
+   "neu": "/api/v1/customers"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/kunden/{client}",
+   "neu": "/api/v1/customers/{client}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mitarbeitende",
+   "neu": "/api/v1/employees"
+  },
+  {
+   "methode": "POST",
+   "alt": "/mitarbeitende",
+   "neu": "/api/v1/employees"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/mitarbeitende",
+   "neu": "/api/v1/employees"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mitarbeitende/{employee_no}",
+   "neu": "/api/v1/employees/{employee_no}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/mitarbeitende/{employee_no}",
+   "neu": "/api/v1/employees/{employee_no}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mitarbeitende/{employee_no}/anstellungen",
+   "neu": "/api/v1/employees/{employee_no}/employments"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/mitarbeitende/{employee_no}/anstellungen",
+   "neu": "/api/v1/employees/{employee_no}/employments"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mitarbeitende/{employee_no}/berechtigungsgruppen",
+   "neu": "/api/v1/employees/{employee_no}/permission-groups"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/mitarbeitende/{employee_no}/berechtigungsgruppen",
+   "neu": "/api/v1/employees/{employee_no}/permission-groups"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mitarbeitende/{employee_no}/rollen",
+   "neu": "/api/v1/employees/{employee_no}/roles"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/mitarbeitende/{employee_no}/rollen",
+   "neu": "/api/v1/employees/{employee_no}/roles"
+  },
+  {
+   "methode": "GET",
+   "alt": "/projekte",
+   "neu": "/api/v1/projects"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/projekte",
+   "neu": "/api/v1/projects"
+  },
+  {
+   "methode": "GET",
+   "alt": "/projekte/{entity}",
+   "neu": "/api/v1/projects/{entity}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/projekte/{entity}/kategorien",
+   "neu": "/api/v1/projects/{entity}/categories"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/projekte/{entity}/kategorien",
+   "neu": "/api/v1/projects/{entity}/categories"
+  },
+  {
+   "methode": "GET",
+   "alt": "/projekte/{entity}/taetigkeiten",
+   "neu": "/api/v1/projects/{entity}/activities"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/projekte/{entity}/taetigkeiten",
+   "neu": "/api/v1/projects/{entity}/activities"
+  },
+  {
+   "methode": "GET",
+   "alt": "/salden",
+   "neu": "/api/v1/balances"
+  },
+  {
+   "methode": "GET",
+   "alt": "/spesen",
+   "neu": "/api/v1/expenses"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  }
+ ],
+ "cmi": [
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{guid}",
+   "neu": "/api/v1/documents/{guid}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{guid}/inhalt",
+   "neu": "/api/v1/documents/{guid}/content"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dossiers",
+   "neu": "/api/v1/dossiers"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dossiers/personal",
+   "neu": "/api/v1/dossiers/staff"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dossiers/schueler",
+   "neu": "/api/v1/dossiers/students"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dossiers/{guid}",
+   "neu": "/api/v1/dossiers/{guid}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dossiers/{guid}/dokumente",
+   "neu": "/api/v1/dossiers/{guid}/documents"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dossiers/{guid}/dokumente",
+   "neu": "/api/v1/dossiers/{guid}/documents"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dossiers/{guid}/ordner",
+   "neu": "/api/v1/dossiers/{guid}/folders"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen",
+   "neu": "/api/v1/classes"
+  },
+  {
+   "methode": "POST",
+   "alt": "/klassen",
+   "neu": "/api/v1/classes"
+  },
+  {
+   "methode": "POST",
+   "alt": "/klassen/einteilen",
+   "neu": "/api/v1/classes/assign"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{guid}/schueler",
+   "neu": "/api/v1/classes/{guid}/students"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{guid}/stufen",
+   "neu": "/api/v1/classes/{guid}/levels"
+  },
+  {
+   "methode": "GET",
+   "alt": "/kontakte",
+   "neu": "/api/v1/contacts"
+  },
+  {
+   "methode": "POST",
+   "alt": "/kontakte",
+   "neu": "/api/v1/contacts"
+  },
+  {
+   "methode": "POST",
+   "alt": "/kontakte/sync",
+   "neu": "/api/v1/contacts/sync"
+  },
+  {
+   "methode": "GET",
+   "alt": "/kontakte/{guid}",
+   "neu": "/api/v1/contacts/{guid}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/kontakte/{guid}",
+   "neu": "/api/v1/contacts/{guid}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/kontakte/{guid}/adressen",
+   "neu": "/api/v1/contacts/{guid}/addresses"
+  },
+  {
+   "methode": "GET",
+   "alt": "/kontakte/{guid}/dossiers",
+   "neu": "/api/v1/contacts/{guid}/dossiers"
+  },
+  {
+   "methode": "GET",
+   "alt": "/kontakte/{guid}/vollstaendig",
+   "neu": "/api/v1/contacts/{guid}/complete"
+  },
+  {
+   "methode": "POST",
+   "alt": "/mitarbeitende",
+   "neu": "/api/v1/employees"
+  },
+  {
+   "methode": "POST",
+   "alt": "/schueler",
+   "neu": "/api/v1/students"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{fremdkey}/klassen",
+   "neu": "/api/v1/students/{foreign_key}/classes"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  },
+  {
+   "methode": "GET",
+   "alt": "/suche/{entitaet}",
+   "neu": "/api/v1/search/{entity}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/tenants",
+   "neu": "/api/v1/tenants"
+  },
+  {
+   "methode": "POST",
+   "alt": "/zeugnisse",
+   "neu": "/api/v1/report-cards"
+  }
+ ],
+ "deepsign": [
+  {
+   "methode": "GET",
+   "alt": "/benutzer/ich",
+   "neu": "/api/v1/users/me"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/benutzer/ich",
+   "neu": "/api/v1/users/me"
+  },
+  {
+   "methode": "GET",
+   "alt": "/benutzer/ich/identifikation",
+   "neu": "/api/v1/users/me/identification"
+  },
+  {
+   "methode": "GET",
+   "alt": "/benutzer/ich/siegel",
+   "neu": "/api/v1/users/me/seal"
+  },
+  {
+   "methode": "POST",
+   "alt": "/benutzer/ich/unterschrift/vorschau",
+   "neu": "/api/v1/users/me/signature/preview"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/benutzer/ich/unterschriftsbild",
+   "neu": "/api/v1/users/me/signature-image"
+  },
+  {
+   "methode": "POST",
+   "alt": "/benutzer/ich/unterschriftsbild",
+   "neu": "/api/v1/users/me/signature-image"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente",
+   "neu": "/api/v1/documents"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente",
+   "neu": "/api/v1/documents"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/aus-deepbox",
+   "neu": "/api/v1/documents/from-deepbox"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/datei/felder-pruefen",
+   "neu": "/api/v1/documents/file/validate-fields"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/dokumente/{dokument_id}",
+   "neu": "/api/v1/documents/{document_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}",
+   "neu": "/api/v1/documents/{document_id}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}",
+   "neu": "/api/v1/documents/{document_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}/anhaenge",
+   "neu": "/api/v1/documents/{document_id}/attachments"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/{dokument_id}/anhaenge",
+   "neu": "/api/v1/documents/{document_id}/attachments"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/anhaenge/reihenfolge",
+   "neu": "/api/v1/documents/{document_id}/attachments/order"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/dokumente/{dokument_id}/anhaenge/{attachmentId}",
+   "neu": "/api/v1/documents/{document_id}/attachments/{attachmentId}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/anhaenge/{attachmentId}",
+   "neu": "/api/v1/documents/{document_id}/attachments/{attachmentId}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}/anhaenge/{attachmentId}/download-link",
+   "neu": "/api/v1/documents/{document_id}/attachments/{attachmentId}/download-link"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/{dokument_id}/bearbeiten-link",
+   "neu": "/api/v1/documents/{document_id}/edit-link"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/{dokument_id}/beobachtende",
+   "neu": "/api/v1/documents/{document_id}/observers"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/dokumente/{dokument_id}/beobachtende/{observerId}",
+   "neu": "/api/v1/documents/{document_id}/observers/{observerId}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/beobachtende/{observerId}",
+   "neu": "/api/v1/documents/{document_id}/observers/{observerId}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/{dokument_id}/dateien",
+   "neu": "/api/v1/documents/{document_id}/files"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/dateien/reihenfolge",
+   "neu": "/api/v1/documents/{document_id}/files/order"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/dokumente/{dokument_id}/dateien/{fileId}",
+   "neu": "/api/v1/documents/{document_id}/files/{fileId}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}/dateien/{fileId}",
+   "neu": "/api/v1/documents/{document_id}/files/{fileId}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/dateien/{fileId}",
+   "neu": "/api/v1/documents/{document_id}/files/{fileId}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/{dokument_id}/erinnern",
+   "neu": "/api/v1/documents/{document_id}/remind"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/gruppen/reihenfolge",
+   "neu": "/api/v1/documents/{document_id}/groups/order"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/gruppen/{signeeGroupId}",
+   "neu": "/api/v1/documents/{document_id}/groups/{signeeGroupId}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/gruppen/{signeeGroupId}/dateien/{fileId}/unterschriftsfelder/{signatureSlot}",
+   "neu": "/api/v1/documents/{document_id}/groups/{signeeGroupId}/files/{fileId}/signature-fields/{signatureSlot}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}/signiert",
+   "neu": "/api/v1/documents/{document_id}/signed"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/{dokument_id}/starten",
+   "neu": "/api/v1/documents/{document_id}/start"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
+   "neu": "/api/v1/documents/{document_id}/signing-order"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
+   "neu": "/api/v1/documents/{document_id}/signing-order"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
+   "neu": "/api/v1/documents/{document_id}/signing-order"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/unterschrift-reihenfolge/{signOrderType}",
+   "neu": "/api/v1/documents/{document_id}/signing-order/{signOrderType}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}/unterzeichnende",
+   "neu": "/api/v1/documents/{document_id}/signees"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/{dokument_id}/unterzeichnende",
+   "neu": "/api/v1/documents/{document_id}/signees"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
+   "neu": "/api/v1/documents/{document_id}/signees/{signeeId}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
+   "neu": "/api/v1/documents/{document_id}/signees/{signeeId}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
+   "neu": "/api/v1/documents/{document_id}/signees/{signeeId}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/dokumente/{dokument_id}/zurueckziehen",
+   "neu": "/api/v1/documents/{document_id}/withdraw"
+  },
+  {
+   "methode": "GET",
+   "alt": "/ereignisse",
+   "neu": "/api/v1/events"
+  },
+  {
+   "methode": "GET",
+   "alt": "/konto",
+   "neu": "/api/v1/account"
+  },
+  {
+   "methode": "POST",
+   "alt": "/service/datei/signieren",
+   "neu": "/api/v1/service/file/sign"
+  },
+  {
+   "methode": "POST",
+   "alt": "/service/datei/versiegeln",
+   "neu": "/api/v1/service/file/seal"
+  },
+  {
+   "methode": "POST",
+   "alt": "/service/datei/versiegeln/xml",
+   "neu": "/api/v1/service/file/seal/xml"
+  },
+  {
+   "methode": "GET",
+   "alt": "/service/datei/{fileKey}/herunterladen",
+   "neu": "/api/v1/service/file/{fileKey}/download"
+  },
+  {
+   "methode": "GET",
+   "alt": "/service/datei/{fileKey}/status",
+   "neu": "/api/v1/service/file/{fileKey}/status"
+  },
+  {
+   "methode": "POST",
+   "alt": "/service/hash/signieren",
+   "neu": "/api/v1/service/hash/sign"
+  },
+  {
+   "methode": "POST",
+   "alt": "/service/hash/versiegeln",
+   "neu": "/api/v1/service/hash/seal"
+  },
+  {
+   "methode": "GET",
+   "alt": "/service/hash/{hashKey}/status",
+   "neu": "/api/v1/service/hash/{hashKey}/status"
+  },
+  {
+   "methode": "GET",
+   "alt": "/signaturstufen",
+   "neu": "/api/v1/signature-levels"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  },
+  {
+   "methode": "POST",
+   "alt": "/webhook",
+   "neu": "/api/v1/webhook"
+  }
+ ],
+ "entra": [
+  {
+   "methode": "GET",
+   "alt": "/benutzer",
+   "neu": "/api/v1/users"
+  },
+  {
+   "methode": "GET",
+   "alt": "/benutzer/{id}",
+   "neu": "/api/v1/users/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/benutzer/{id}/gruppen",
+   "neu": "/api/v1/users/{id}/groups"
+  },
+  {
+   "methode": "GET",
+   "alt": "/gruppen",
+   "neu": "/api/v1/groups"
+  },
+  {
+   "methode": "GET",
+   "alt": "/gruppen/{id}/mitglieder",
+   "neu": "/api/v1/groups/{id}/members"
+  },
+  {
+   "methode": "POST",
+   "alt": "/gruppen/{id}/mitglieder",
+   "neu": "/api/v1/groups/{id}/members"
+  },
+  {
+   "methode": "GET",
+   "alt": "/organisation",
+   "neu": "/api/v1/organization"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  }
+ ],
+ "epost": [
+  {
+   "methode": "POST",
+   "alt": "/abgleich",
+   "neu": "/api/v1/matching"
+  },
+  {
+   "methode": "POST",
+   "alt": "/abgleich-laeufe",
+   "neu": "/api/v1/matching-runs"
+  },
+  {
+   "methode": "POST",
+   "alt": "/abgleich-laeufe-standard",
+   "neu": "/api/v1/default-matching-runs"
+  },
+  {
+   "methode": "GET",
+   "alt": "/abgleich-laeufe-standard/fortschritt/{matching_run_id}",
+   "neu": "/api/v1/default-matching-runs/progress/{matching_run_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/abgleich-laeufe-standard/{matching_run_id}",
+   "neu": "/api/v1/default-matching-runs/{matching_run_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/abgleich-laeufe/fortschritt/{matching_run_id}",
+   "neu": "/api/v1/matching-runs/progress/{matching_run_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/abgleich-laeufe/{matching_run_id}",
+   "neu": "/api/v1/matching-runs/{matching_run_id}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/abgleich-standard",
+   "neu": "/api/v1/default-matching"
+  },
+  {
+   "methode": "GET",
+   "alt": "/briefe",
+   "neu": "/api/v1/letters"
+  },
+  {
+   "methode": "POST",
+   "alt": "/briefe/gelesen",
+   "neu": "/api/v1/letters/read"
+  },
+  {
+   "methode": "GET",
+   "alt": "/briefe/geloescht",
+   "neu": "/api/v1/letters/deleted"
+  },
+  {
+   "methode": "GET",
+   "alt": "/briefe/posteingang/anzahl",
+   "neu": "/api/v1/letters/inbox/count"
+  },
+  {
+   "methode": "GET",
+   "alt": "/briefe/suche",
+   "neu": "/api/v1/letters/search"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/briefe/{letter_id}",
+   "neu": "/api/v1/letters/{letter_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/briefe/{letter_id}",
+   "neu": "/api/v1/letters/{letter_id}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/briefe/{letter_id}/ablehnen",
+   "neu": "/api/v1/letters/{letter_id}/reject"
+  },
+  {
+   "methode": "POST",
+   "alt": "/briefe/{letter_id}/annehmen",
+   "neu": "/api/v1/letters/{letter_id}/accept"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/briefe/{letter_id}/archivieren",
+   "neu": "/api/v1/letters/{letter_id}/archive"
+  },
+  {
+   "methode": "GET",
+   "alt": "/briefe/{letter_id}/inhalt",
+   "neu": "/api/v1/letters/{letter_id}/content"
+  },
+  {
+   "methode": "GET",
+   "alt": "/briefe/{letter_id}/vorschaubild",
+   "neu": "/api/v1/letters/{letter_id}/thumbnail"
+  },
+  {
+   "methode": "POST",
+   "alt": "/briefe/{letter_id}/wiederherstellen",
+   "neu": "/api/v1/letters/{letter_id}/restore"
+  },
+  {
+   "methode": "GET",
+   "alt": "/empfaenger",
+   "neu": "/api/v1/recipients"
+  },
+  {
+   "methode": "GET",
+   "alt": "/iletters/{iletter_id}/antwortdateien/{response_file_id}/inhalt",
+   "neu": "/api/v1/iletters/{iletter_id}/response-files/{response_file_id}/content"
+  },
+  {
+   "methode": "POST",
+   "alt": "/onboarding",
+   "neu": "/api/v1/onboarding"
+  },
+  {
+   "methode": "GET",
+   "alt": "/signatur/prozesse",
+   "neu": "/api/v1/signature/processes"
+  },
+  {
+   "methode": "POST",
+   "alt": "/signatur/prozesse",
+   "neu": "/api/v1/signature/processes"
+  },
+  {
+   "methode": "GET",
+   "alt": "/signatur/prozesse/{process_id}",
+   "neu": "/api/v1/signature/processes/{process_id}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/signatur/prozesse/{process_id}",
+   "neu": "/api/v1/signature/processes/{process_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/signatur/prozesse/{process_id}/dokument",
+   "neu": "/api/v1/signature/processes/{process_id}/document"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/signatur/prozesse/{process_id}/teilnehmende/{participant_id}",
+   "neu": "/api/v1/signature/processes/{process_id}/participants/{participant_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/signatur/verrechnung-firmen",
+   "neu": "/api/v1/signature/billing-companies"
+  },
+  {
+   "methode": "GET",
+   "alt": "/signatur/verrechnung-freigaben",
+   "neu": "/api/v1/signature/billing-approvals"
+  },
+  {
+   "methode": "POST",
+   "alt": "/signatur/verrechnung-freigaben",
+   "neu": "/api/v1/signature/billing-approvals"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/signatur/verrechnung-freigaben/{entry_id}",
+   "neu": "/api/v1/signature/billing-approvals/{entry_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  },
+  {
+   "methode": "POST",
+   "alt": "/versand",
+   "neu": "/api/v1/delivery"
+  },
+  {
+   "methode": "POST",
+   "alt": "/versand-einzeldokument",
+   "neu": "/api/v1/single-document-delivery"
+  },
+  {
+   "methode": "POST",
+   "alt": "/versand-synchron",
+   "neu": "/api/v1/synchronous-delivery"
+  },
+  {
+   "methode": "GET",
+   "alt": "/versand/monitoring",
+   "neu": "/api/v1/delivery/monitoring"
+  },
+  {
+   "methode": "GET",
+   "alt": "/versand/{delivery_id}/status",
+   "neu": "/api/v1/delivery/{delivery_id}/status"
+  },
+  {
+   "methode": "POST",
+   "alt": "/vorschau/preise",
+   "neu": "/api/v1/preview/prices"
+  },
+  {
+   "methode": "GET",
+   "alt": "/vorschau/preise/{preview_id}/status",
+   "neu": "/api/v1/preview/prices/{preview_id}/status"
+  },
+  {
+   "methode": "POST",
+   "alt": "/vorschau/versandkanaele",
+   "neu": "/api/v1/preview/delivery-channels"
+  },
+  {
+   "methode": "GET",
+   "alt": "/vorschau/versandkanaele/{preview_id}/status",
+   "neu": "/api/v1/preview/delivery-channels/{preview_id}/status"
+  }
+ ],
+ "escola": [
+  {
+   "methode": "GET",
+   "alt": "/arbeitsgruppen",
+   "neu": "/api/v1/working-groups"
+  },
+  {
+   "methode": "GET",
+   "alt": "/arbeitsgruppen/{ag_id}/lehrpersonen",
+   "neu": "/api/v1/working-groups/{working_group_id}/teachers"
+  },
+  {
+   "methode": "GET",
+   "alt": "/arbeitsgruppen/{ag_id}/stundenplan",
+   "neu": "/api/v1/working-groups/{working_group_id}/timetable"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auth/2fa",
+   "neu": "/api/v1/auth/2fa"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auth/2fa/app",
+   "neu": "/api/v1/auth/2fa/app"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auth/2fa/app/{app_token}",
+   "neu": "/api/v1/auth/2fa/app/{app_token}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auth/2fa/erneut",
+   "neu": "/api/v1/auth/2fa/resend"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auth/2fa/methode",
+   "neu": "/api/v1/auth/2fa/method"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auth/2fa/methoden",
+   "neu": "/api/v1/auth/2fa/methods"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auth/login",
+   "neu": "/api/v1/auth/login"
+  },
+  {
+   "methode": "POST",
+   "alt": "/auth/logout",
+   "neu": "/api/v1/auth/logout"
+  },
+  {
+   "methode": "GET",
+   "alt": "/auth/status",
+   "neu": "/api/v1/auth/status"
+  },
+  {
+   "methode": "GET",
+   "alt": "/eintraege",
+   "neu": "/api/v1/entries"
+  },
+  {
+   "methode": "GET",
+   "alt": "/export",
+   "neu": "/api/v1/export"
+  },
+  {
+   "methode": "GET",
+   "alt": "/faecher",
+   "neu": "/api/v1/subjects"
+  },
+  {
+   "methode": "GET",
+   "alt": "/fortschritt",
+   "neu": "/api/v1/progress"
+  },
+  {
+   "methode": "GET",
+   "alt": "/hilfe/schulmail",
+   "neu": "/api/v1/help/school-mail"
+  },
+  {
+   "methode": "POST",
+   "alt": "/import/pruefen",
+   "neu": "/api/v1/import/validate"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen",
+   "neu": "/api/v1/classes"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{klasse_id}/absenzen",
+   "neu": "/api/v1/classes/{class_id}/absences"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{klasse_id}/absenzen/auswahl",
+   "neu": "/api/v1/classes/{class_id}/absences/selection"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{klasse_id}/eltern",
+   "neu": "/api/v1/classes/{class_id}/parents"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{klasse_id}/felder",
+   "neu": "/api/v1/classes/{class_id}/fields"
+  },
+  {
+   "methode": "POST",
+   "alt": "/klassen/{klasse_id}/klassenbeginn",
+   "neu": "/api/v1/classes/{class_id}/class-start"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{klasse_id}/klassenlehrpersonen",
+   "neu": "/api/v1/classes/{class_id}/class-teachers"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/klassen/{klasse_id}/klassenlehrpersonen",
+   "neu": "/api/v1/classes/{class_id}/class-teachers"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{klasse_id}/lehrpersonen",
+   "neu": "/api/v1/classes/{class_id}/teachers"
+  },
+  {
+   "methode": "POST",
+   "alt": "/klassen/{klasse_id}/stundenplan/abgleich",
+   "neu": "/api/v1/classes/{class_id}/timetable/matching"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}",
+   "neu": "/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}",
+   "neu": "/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}/{eintrag_id}",
+   "neu": "/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}/{entry_id}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/klassen/{klasse_id}/stundenplan/{tag}/{lektion_id}/{eintrag_id}",
+   "neu": "/api/v1/classes/{class_id}/timetable/{day}/{lesson_id}/{entry_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassen/{klasse_id}/zeugnisse",
+   "neu": "/api/v1/classes/{class_id}/report-cards"
+  },
+  {
+   "methode": "GET",
+   "alt": "/klassenlisten",
+   "neu": "/api/v1/class-lists"
+  },
+  {
+   "methode": "GET",
+   "alt": "/lehrpersonen",
+   "neu": "/api/v1/teachers"
+  },
+  {
+   "methode": "GET",
+   "alt": "/lehrpersonen/{lp_id}/einsatz",
+   "neu": "/api/v1/teachers/{teacher_id}/assignment"
+  },
+  {
+   "methode": "POST",
+   "alt": "/lehrpersonen/{lp_id}/ersetzen",
+   "neu": "/api/v1/teachers/{teacher_id}/replace"
+  },
+  {
+   "methode": "GET",
+   "alt": "/lehrpersonen/{lp_id}/faecher",
+   "neu": "/api/v1/teachers/{teacher_id}/subjects"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/lehrpersonen/{lp_id}/faecher",
+   "neu": "/api/v1/teachers/{teacher_id}/subjects"
+  },
+  {
+   "methode": "GET",
+   "alt": "/lektionen",
+   "neu": "/api/v1/lessons"
+  },
+  {
+   "methode": "POST",
+   "alt": "/mitarbeitende",
+   "neu": "/api/v1/employees"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen",
+   "neu": "/api/v1/persons"
+  },
+  {
+   "methode": "POST",
+   "alt": "/personen",
+   "neu": "/api/v1/persons"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen/rollen",
+   "neu": "/api/v1/persons/roles"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen/{pid}",
+   "neu": "/api/v1/persons/{pid}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/personen/{pid}",
+   "neu": "/api/v1/persons/{pid}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/personen/{pid}/ahv",
+   "neu": "/api/v1/persons/{pid}/ahv"
+  },
+  {
+   "methode": "POST",
+   "alt": "/personen/{pid}/aktivieren",
+   "neu": "/api/v1/persons/{pid}/activate"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen/{pid}/app",
+   "neu": "/api/v1/persons/{pid}/app"
+  },
+  {
+   "methode": "POST",
+   "alt": "/personen/{pid}/austritt",
+   "neu": "/api/v1/persons/{pid}/departure"
+  },
+  {
+   "methode": "POST",
+   "alt": "/personen/{pid}/deaktivieren",
+   "neu": "/api/v1/persons/{pid}/deactivate"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen/{pid}/kinder",
+   "neu": "/api/v1/persons/{pid}/children"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen/{pid}/rollen",
+   "neu": "/api/v1/persons/{pid}/roles"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/personen/{pid}/rollen",
+   "neu": "/api/v1/persons/{pid}/roles"
+  },
+  {
+   "methode": "POST",
+   "alt": "/personen/{pid}/rollen/ausgetreten",
+   "neu": "/api/v1/persons/{pid}/roles/departed"
+  },
+  {
+   "methode": "POST",
+   "alt": "/personen/{pid}/schulmail",
+   "neu": "/api/v1/persons/{pid}/school-mail"
+  },
+  {
+   "methode": "GET",
+   "alt": "/raeume",
+   "neu": "/api/v1/rooms"
+  },
+  {
+   "methode": "GET",
+   "alt": "/ressourcen",
+   "neu": "/api/v1/resources"
+  },
+  {
+   "methode": "GET",
+   "alt": "/ressourcen/kategorien",
+   "neu": "/api/v1/resources/categories"
+  },
+  {
+   "methode": "GET",
+   "alt": "/ressourcen/zeiteinteilung",
+   "neu": "/api/v1/resources/time-slots"
+  },
+  {
+   "methode": "GET",
+   "alt": "/rollen",
+   "neu": "/api/v1/roles"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler",
+   "neu": "/api/v1/students"
+  },
+  {
+   "methode": "POST",
+   "alt": "/schueler",
+   "neu": "/api/v1/students"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}",
+   "neu": "/api/v1/students/{pid}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/schueler/{pid}",
+   "neu": "/api/v1/students/{pid}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/absenzen",
+   "neu": "/api/v1/students/{pid}/absences"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/arbeitsgruppen",
+   "neu": "/api/v1/students/{pid}/working-groups"
+  },
+  {
+   "methode": "POST",
+   "alt": "/schueler/{pid}/arbeitsgruppen",
+   "neu": "/api/v1/students/{pid}/working-groups"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/schueler/{pid}/arbeitsgruppen/{wg_id}",
+   "neu": "/api/v1/students/{pid}/working-groups/{membership_id}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/schueler/{pid}/austritt",
+   "neu": "/api/v1/students/{pid}/departure"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/bezugspersonen",
+   "neu": "/api/v1/students/{pid}/guardians"
+  },
+  {
+   "methode": "POST",
+   "alt": "/schueler/{pid}/bezugspersonen",
+   "neu": "/api/v1/students/{pid}/guardians"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/schueler/{pid}/bezugspersonen/{beziehung_id}",
+   "neu": "/api/v1/students/{pid}/guardians/{relation_id}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/schueler/{pid}/bezugspersonen/{beziehung_id}",
+   "neu": "/api/v1/students/{pid}/guardians/{relation_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/dokumente",
+   "neu": "/api/v1/students/{pid}/documents"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/schueler/{pid}/dokumente/{datei_id}",
+   "neu": "/api/v1/students/{pid}/documents/{file_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/dokumente/{datei_id}",
+   "neu": "/api/v1/students/{pid}/documents/{file_id}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/schueler/{pid}/dokumente/{ordner_id}",
+   "neu": "/api/v1/students/{pid}/documents/{folder_id}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/schueler/{pid}/eltern/deaktivieren",
+   "neu": "/api/v1/students/{pid}/parents/deactivate"
+  },
+  {
+   "methode": "DELETE",
+   "alt": "/schueler/{pid}/klasse",
+   "neu": "/api/v1/students/{pid}/class"
+  },
+  {
+   "methode": "POST",
+   "alt": "/schueler/{pid}/klasse",
+   "neu": "/api/v1/students/{pid}/class"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/schueler/{pid}/klasse/beginn",
+   "neu": "/api/v1/students/{pid}/class/start"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/klasse/optionen",
+   "neu": "/api/v1/students/{pid}/class/options"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/schullaufbahn",
+   "neu": "/api/v1/students/{pid}/school-career"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/zeugnisse",
+   "neu": "/api/v1/students/{pid}/report-cards"
+  },
+  {
+   "methode": "GET",
+   "alt": "/schueler/{pid}/zeugnisse/{zeugnis_id}/pdf",
+   "neu": "/api/v1/students/{pid}/report-cards/{report_card_id}/pdf"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  },
+  {
+   "methode": "GET",
+   "alt": "/suche/personen",
+   "neu": "/api/v1/search/persons"
+  },
+  {
+   "methode": "GET",
+   "alt": "/tage",
+   "neu": "/api/v1/days"
+  }
+ ],
+ "inventory360": [
+  {
+   "methode": "GET",
+   "alt": "/abteilungen",
+   "neu": "/api/v1/departments"
+  },
+  {
+   "methode": "GET",
+   "alt": "/asset-typen",
+   "neu": "/api/v1/asset-types"
+  },
+  {
+   "methode": "GET",
+   "alt": "/basismodelle",
+   "neu": "/api/v1/base-models"
+  },
+  {
+   "methode": "GET",
+   "alt": "/benutzer",
+   "neu": "/api/v1/users"
+  },
+  {
+   "methode": "GET",
+   "alt": "/benutzer/nach-benutzername/{username}",
+   "neu": "/api/v1/users/by-username/{username}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/benutzer/nach-email/{email}",
+   "neu": "/api/v1/users/by-email/{email}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/benutzer/{id}",
+   "neu": "/api/v1/users/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/bestellungen",
+   "neu": "/api/v1/purchase-orders"
+  },
+  {
+   "methode": "GET",
+   "alt": "/druckerzubehoer",
+   "neu": "/api/v1/printer-supplies"
+  },
+  {
+   "methode": "GET",
+   "alt": "/eigene-felder",
+   "neu": "/api/v1/custom-fields"
+  },
+  {
+   "methode": "GET",
+   "alt": "/einstellungen",
+   "neu": "/api/v1/settings"
+  },
+  {
+   "methode": "GET",
+   "alt": "/gebaeude",
+   "neu": "/api/v1/buildings"
+  },
+  {
+   "methode": "GET",
+   "alt": "/hardware",
+   "neu": "/api/v1/hardware"
+  },
+  {
+   "methode": "GET",
+   "alt": "/hardware-kategorien",
+   "neu": "/api/v1/hardware-categories"
+  },
+  {
+   "methode": "GET",
+   "alt": "/hardware-typen",
+   "neu": "/api/v1/hardware-types"
+  },
+  {
+   "methode": "GET",
+   "alt": "/hardware/{inventorynumber}",
+   "neu": "/api/v1/hardware/{inventorynumber}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/hardware/{inventorynumber}",
+   "neu": "/api/v1/hardware/{inventorynumber}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/hardware/{inventorynumber}/dateien",
+   "neu": "/api/v1/hardware/{inventorynumber}/files"
+  },
+  {
+   "methode": "GET",
+   "alt": "/hardware/{inventorynumber}/discovery",
+   "neu": "/api/v1/hardware/{inventorynumber}/discovery"
+  },
+  {
+   "methode": "GET",
+   "alt": "/inventuren",
+   "neu": "/api/v1/stocktakings"
+  },
+  {
+   "methode": "GET",
+   "alt": "/kostenstellen",
+   "neu": "/api/v1/cost-centers"
+  },
+  {
+   "methode": "GET",
+   "alt": "/leasing",
+   "neu": "/api/v1/leasing"
+  },
+  {
+   "methode": "GET",
+   "alt": "/lizenzen",
+   "neu": "/api/v1/licenses"
+  },
+  {
+   "methode": "GET",
+   "alt": "/lizenzen/{id}",
+   "neu": "/api/v1/licenses/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mitarbeitende",
+   "neu": "/api/v1/employees"
+  },
+  {
+   "methode": "GET",
+   "alt": "/niederlassungen",
+   "neu": "/api/v1/branches"
+  },
+  {
+   "methode": "GET",
+   "alt": "/organisationen",
+   "neu": "/api/v1/organizations"
+  },
+  {
+   "methode": "GET",
+   "alt": "/raeume",
+   "neu": "/api/v1/rooms"
+  },
+  {
+   "methode": "GET",
+   "alt": "/sim-karten",
+   "neu": "/api/v1/sim-cards"
+  },
+  {
+   "methode": "GET",
+   "alt": "/software",
+   "neu": "/api/v1/software"
+  },
+  {
+   "methode": "GET",
+   "alt": "/software/{id}",
+   "neu": "/api/v1/software/{id}"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/software/{id}",
+   "neu": "/api/v1/software/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/standorte",
+   "neu": "/api/v1/sites"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  },
+  {
+   "methode": "GET",
+   "alt": "/stockwerke",
+   "neu": "/api/v1/floors"
+  },
+  {
+   "methode": "GET",
+   "alt": "/telefonvertraege",
+   "neu": "/api/v1/phone-contracts"
+  },
+  {
+   "methode": "GET",
+   "alt": "/verbrauchsmaterial",
+   "neu": "/api/v1/consumables"
+  },
+  {
+   "methode": "POST",
+   "alt": "/version",
+   "neu": "/api/v1/version"
+  },
+  {
+   "methode": "GET",
+   "alt": "/vertraege",
+   "neu": "/api/v1/contracts"
+  },
+  {
+   "methode": "GET",
+   "alt": "/wartungen",
+   "neu": "/api/v1/maintenances"
+  },
+  {
+   "methode": "POST",
+   "alt": "/zugang",
+   "neu": "/api/v1/access"
+  },
+  {
+   "methode": "GET",
+   "alt": "/zustand",
+   "neu": "/api/v1/state"
+  }
+ ],
+ "jamf": [
+  {
+   "methode": "GET",
+   "alt": "/computer",
+   "neu": "/api/v1/computers"
+  },
+  {
+   "methode": "GET",
+   "alt": "/computer/v4",
+   "neu": "/api/v1/computers/v4"
+  },
+  {
+   "methode": "POST",
+   "alt": "/mdm-befehle",
+   "neu": "/api/v1/mdm-commands"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mobilgeraete",
+   "neu": "/api/v1/mobile-devices"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mobilgeraete/{id}",
+   "neu": "/api/v1/mobile-devices/{id}"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/mobilgeraete/{id}",
+   "neu": "/api/v1/mobile-devices/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  },
+  {
+   "methode": "GET",
+   "alt": "/version",
+   "neu": "/api/v1/version"
+  }
+ ],
+ "lmvz": [
+  {
+   "methode": "POST",
+   "alt": "/digital/benutzer/export",
+   "neu": "/api/v1/digital/users/export"
+  },
+  {
+   "methode": "POST",
+   "alt": "/digital/gruppen",
+   "neu": "/api/v1/digital/groups"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/personen/{personId}/avatar-zuruecksetzen",
+   "neu": "/api/v1/digital/persons/{personId}/reset-avatar"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/personen/{personId}/gruppen",
+   "neu": "/api/v1/digital/persons/{personId}/groups"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/schule/{orgId}",
+   "neu": "/api/v1/digital/school/{orgId}"
+  },
+  {
+   "methode": "POST",
+   "alt": "/digital/schule/{orgId}/beitrittscodes",
+   "neu": "/api/v1/digital/school/{orgId}/join-codes"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/schule/{orgId}/benutzer",
+   "neu": "/api/v1/digital/school/{orgId}/users"
+  },
+  {
+   "methode": "POST",
+   "alt": "/digital/schule/{orgId}/benutzer",
+   "neu": "/api/v1/digital/school/{orgId}/users"
+  },
+  {
+   "methode": "PUT",
+   "alt": "/digital/schule/{orgId}/gruppen",
+   "neu": "/api/v1/digital/school/{orgId}/groups"
+  },
+  {
+   "methode": "POST",
+   "alt": "/digital/schule/{orgId}/lizenzen/{view}",
+   "neu": "/api/v1/digital/school/{orgId}/licenses/{view}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/schule/{orgId}/personen/{personId}",
+   "neu": "/api/v1/digital/school/{orgId}/persons/{personId}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/schule/{orgId}/personen/{personId}/infos",
+   "neu": "/api/v1/digital/school/{orgId}/persons/{personId}/info"
+  },
+  {
+   "methode": "POST",
+   "alt": "/digital/schule/{orgId}/personen/{personId}/lizenzen",
+   "neu": "/api/v1/digital/school/{orgId}/persons/{personId}/licenses"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/schule/{orgId}/qr-codes/{studentIds}",
+   "neu": "/api/v1/digital/school/{orgId}/qr-codes/{studentIds}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/schule/{orgId}/qr-codes/{studentIds}/datei",
+   "neu": "/api/v1/digital/school/{orgId}/qr-codes/{studentIds}/file"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/schule/{orgId}/rollen/bearbeiten",
+   "neu": "/api/v1/digital/school/{orgId}/roles/edit"
+  },
+  {
+   "methode": "GET",
+   "alt": "/digital/schule/{orgId}/rollen/neu",
+   "neu": "/api/v1/digital/school/{orgId}/roles/new"
+  },
+  {
+   "methode": "PATCH",
+   "alt": "/digital/standard-organisation",
+   "neu": "/api/v1/digital/default-organization"
+  },
+  {
+   "methode": "GET",
+   "alt": "/shop",
+   "neu": "/api/v1/shop"
+  },
+  {
+   "methode": "GET",
+   "alt": "/shop/artikel/{reihe}/{artikel}",
+   "neu": "/api/v1/shop/articles/{series}/{article}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/shop/warenkorb",
+   "neu": "/api/v1/shop/cart"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  }
+ ],
+ "slplaner": [
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}",
+   "neu": "/api/v1/documents/{document_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/dokumente/{dokument_id}/pdf",
+   "neu": "/api/v1/documents/{document_id}/pdf"
+  },
+  {
+   "methode": "GET",
+   "alt": "/einheiten",
+   "neu": "/api/v1/units"
+  },
+  {
+   "methode": "GET",
+   "alt": "/einheiten/{id}",
+   "neu": "/api/v1/units/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mab",
+   "neu": "/api/v1/appraisals"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mab/{mab_id}",
+   "neu": "/api/v1/appraisals/{appraisal_id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/mab/{mab_id}/pdf",
+   "neu": "/api/v1/appraisals/{appraisal_id}/pdf"
+  },
+  {
+   "methode": "GET",
+   "alt": "/pensen",
+   "neu": "/api/v1/workloads"
+  },
+  {
+   "methode": "GET",
+   "alt": "/pensen/{id}",
+   "neu": "/api/v1/workloads/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen",
+   "neu": "/api/v1/persons"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen/{id}",
+   "neu": "/api/v1/persons/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen/{person_id}/dokumente",
+   "neu": "/api/v1/persons/{person_id}/documents"
+  },
+  {
+   "methode": "GET",
+   "alt": "/personen/{person_id}/mab",
+   "neu": "/api/v1/persons/{person_id}/appraisals"
+  },
+  {
+   "methode": "GET",
+   "alt": "/planung/{bereich}",
+   "neu": "/api/v1/planning/{area}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/planung/{bereich}/{id}",
+   "neu": "/api/v1/planning/{area}/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/ressourcentypen",
+   "neu": "/api/v1/resource-types"
+  },
+  {
+   "methode": "GET",
+   "alt": "/ressourcentypen/{id}",
+   "neu": "/api/v1/resource-types/{id}"
+  },
+  {
+   "methode": "GET",
+   "alt": "/status",
+   "neu": "/api/v1/status"
+  }
+ ]
+}

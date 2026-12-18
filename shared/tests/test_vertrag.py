@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import date, timedelta
 import sys
 from pathlib import Path
 
@@ -93,8 +94,17 @@ def test_eingebundene_api_uebernimmt_die_request_id_und_protokoll_ohne_schluesse
     assert r.status_code == 401 and r.json()["request_id"] == r.headers["x-request-id"]
     zeilen = [z.getMessage() for z in caplog.records]
     assert len(zeilen) == 1, "nur die äusserste Schicht protokolliert"
-    assert r.headers["x-request-id"] in zeilen[0] and "/probe/dinge/1" in zeilen[0] and "401" in zeilen[0]
+    # #259: Pfad-Muster der Route samt Einbindepfad, nie der eingesetzte Wert oder der Abfrageteil
+    assert zeilen[0] == f"{r.headers['x-request-id']} GET /probe/dinge/{{nr}} 401"
     assert "geheim" not in zeilen[0]
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="connectors.anfrage"):
+        client.get("/probe/gibt-es-nicht/4711")
+        client.get("/probe/up")
+        client.get("/4711/up")
+        client.get("/max.muster/health")
+    assert [z.getMessage().split(" ", 1)[1] for z in caplog.records] == [
+        f"GET {vertrag.OHNE_ROUTE} 404", "GET /probe/up 200", f"GET {vertrag.OHNE_ROUTE} 404", f"GET {vertrag.OHNE_ROUTE} 404"]
     assert client.get("/probe/health").json()["name"] == "probe"
     assert client.get("/probe/up").json() == {"status": "ok"}
     assert client.get("/up").json() == {"status": "ok"}
@@ -189,3 +199,92 @@ def test_abruflimit_begrenzt_die_zahl_der_kennungen() -> None:
     assert limit.pruefen("c") == 0, "erste weitere Kennung zählt im gemeinsamen Zähler"
     assert limit.pruefen("d") == 60, "weitere teilen sich den Zähler"
     assert len(limit.zaehler) == 3
+
+
+def test_allgemeine_meldung_nach_aussen_einzelheiten_nur_im_protokoll(caplog) -> None:
+    """#264–#278: Texte des Fremdsystems und unerwartete Fehler verlassen die API nicht."""
+    app = FastAPI()
+
+    @app.get("/x")
+    def x():  # synchron: läuft im Arbeits-Thread, die request_id muss dort ankommen
+        try:
+            raise RuntimeError("Transfer fehlgeschlagen:  Muster Beispiel,\n intern-7")
+        except RuntimeError as e:
+            raise HTTPException(409, vertrag.allgemein(409, e, "transfer"))
+
+    client = TestClient(vertrag.einrichten(app, "probe", "1.0.0"))
+    with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
+        r = client.get("/x", headers={"X-Request-Id": "abcdef123456"})
+    assert r.status_code == 409
+    assert "Muster" not in r.text and "intern-7" not in r.text
+    assert r.json()["detail"].startswith(vertrag.ALLGEMEIN[409])
+    assert r.json()["request_id"] == "abcdef123456"
+    zeile = next(m for m in caplog.messages if "Fehler 409" in m)
+    assert zeile == "abcdef123456 Fehler 409 transfer RuntimeError"  # #259: Vorgabe ohne Text
+    assert vertrag.allgemein(418, "x").startswith(vertrag.ALLGEMEIN[500])
+
+
+def test_fehlertext_nur_mit_schalter(monkeypatch, caplog) -> None:
+    """#259: Der maskierte Text steht nur mit gültigem Ablaufdatum im Schalter im Protokoll."""
+    fehler = RuntimeError("HTTP 500: Muster Beispiel 4711123")
+    with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
+        monkeypatch.delenv(vertrag.SCHALTER_FEHLERTEXT, raising=False)
+        vertrag.allgemein(502, fehler, "probe")
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, vertrag._heute().isoformat())
+        vertrag.allgemein(502, fehler, "probe")
+    aus, an = caplog.messages[-2:]
+    assert aus.endswith("Fehler 502 probe RuntimeError") and "Muster" not in aus
+    assert an.endswith("RuntimeError: HTTP 500: Muster Beispiel ‹zahl›")
+
+
+def test_schalter_ist_technisch_befristet(monkeypatch, caplog) -> None:
+    """#291: Der Schalter trägt ein Ablaufdatum, höchstens sieben Tage voraus; ``1`` schaltet nichts ein."""
+    heute = date(2026, 12, 18)
+    for wert, erwartet in (("2026-12-18", True), ("2026-12-25", True), ("2026-12-26", False), ("2026-12-17", False),
+                           ("1", False), ("true", False), ("2026-13-40", False), ("", False)):
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, wert)
+        assert (vertrag.fehlertext_bis(heute) is not None) is erwartet, wert
+    with caplog.at_level(logging.WARNING, logger="connectors.anfrage"):
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, "1")
+        vertrag.einrichten(FastAPI(), "probe")
+        monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, (vertrag._heute() + timedelta(days=2)).isoformat())
+        vertrag.einrichten(FastAPI(), "probe")
+    assert "wirkt nicht" in caplog.messages[-2] and "gilt bis und mit" in caplog.messages[-1]
+
+
+def test_pfad_an_das_fremdsystem_als_muster() -> None:
+    assert vertrag.ohne_werte("documents/0f8fad5b-d9cb-469f-a165-70867728950e/signees/42?x=1") == \
+        "documents/{id}/signees/{id}"
+    assert vertrag.ohne_werte("users/AbCdEf0123456789xyz/status") == "users/{id}/status"
+    assert vertrag.ohne_werte("api/v1/documents") == "api/v1/documents"
+    assert vertrag.ohne_werte("users/max.muster@schule.example/AB12/a%20b") == "users/{id}/{id}/{id}"
+
+
+def test_unerwarteter_fehler_ohne_text_im_protokoll(monkeypatch, caplog) -> None:
+    """#259: Eine unbehandelte Ausnahme erreicht uvicorn nicht; im Protokoll stehen Art und Stelle, kein Text."""
+    monkeypatch.delenv(vertrag.SCHALTER_FEHLERTEXT, raising=False)
+    app = FastAPI()
+
+    @app.get("/dinge/{nr}")
+    def ding(nr: int):
+        raise RuntimeError("https://fremd.example/personen/4711 Muster Beispiel")
+
+    client = TestClient(vertrag.einrichten(app, "probe", "1.0.0"), raise_server_exceptions=False)
+    with caplog.at_level(logging.INFO, logger="connectors.anfrage"):
+        r = client.get("/dinge/7")
+    assert r.status_code == 500 and "Muster" not in r.text
+    text = "\n".join(caplog.messages)
+    assert "Fehler 500 /dinge/{nr} RuntimeError" in text and "test_vertrag.py" in text
+    assert "fremd.example" not in text.replace('raise RuntimeError("https://fremd.example', "")
+    assert caplog.messages[-1].endswith("GET /dinge/{nr} 500")
+
+
+def test_protokolltext_ist_maskiert_und_gekuerzt() -> None:
+    """Auflage Datenschutz: Kennungen von Personen gehen nicht im Klartext ins Protokoll."""
+    roh = ("Person 4711123 max.muster@schule.example  geb. 01.02.2010 / 2010-02-01, AHV 756.1234.5678.97, "
+           "Objekt 0f8fad5b-d9cb-469f-a165-70867728950e " + "x" * 400)
+    aus = vertrag.maskiert(roh)
+    for wert in ("4711123", "max.muster", "01.02.2010", "2010-02-01", "756.1234", "0f8fad5b"):
+        assert wert not in aus
+    assert "‹email›" in aus and "‹ahv›" in aus and "‹guid›" in aus and "‹datum›" in aus and "‹zahl›" in aus
+    assert len(aus) == vertrag.PROTOKOLL_LAENGE

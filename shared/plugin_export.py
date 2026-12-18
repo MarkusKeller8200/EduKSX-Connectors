@@ -23,6 +23,9 @@ from pathlib import Path
 from typing import Any
 
 API = 1  # Manifest-Version des Intranets (PluginManifest::API_VERSION)
+# Version des Vertrags der Connectors (EduKSX-Architektur spec/v1/connector.schema.json, Feld x-eduksx.vertrag, #249).
+# Erhöhen, wenn sich ein Endpunkt für Abnehmer ändert oder wegfällt; Ablauf in docs/konventionen.md «Vertragsversion».
+VERTRAG = "2.0"
 METHODEN = ("get", "post", "put", "patch", "delete")
 STATUS = ("full", "partial", "planned")
 AUTH_TYPEN = ("none", "bearer", "header", "basic", "oauth2_client_credentials", "oauth2_password")
@@ -337,7 +340,7 @@ def manifest(openapi: dict, info: dict, base_url: str = "") -> dict:
             {"key": "api_key", "type": "password", "label": "API-Key (X-API-Key)", "required": True},
         ],
         "x-eduksx": {"quelle": "EduKSX-Connectors", "api": name, "port": plugin.get("port"),
-                     "sitzung": sitzung_cfg},
+                     "sitzung": sitzung_cfg, "vertrag": VERTRAG},
     }
     gruppen = [{"name": t.get("name"), "beschreibung": t.get("description", "")}
                for t in openapi.get("tags") or [] if t.get("name")]
@@ -366,6 +369,8 @@ def pruefen(m: dict, info: dict | None = None, streng: bool = True) -> list[str]
     keys = [s.get("key") for s in m.get("settings") or []]
     if len(keys) != len(set(keys)) or any(s.get("type") not in EINSTELLUNG_TYPEN for s in m.get("settings") or []):
         f.append("Einstellungen: Schlüssel doppelt oder Typ ungültig")
+    if (m.get("x-eduksx") or {}).get("vertrag") != VERTRAG:
+        f.append(f"«x-eduksx.vertrag» muss {VERTRAG} sein")
     if info is not None and str(m.get("version")) != str(info.get("version")):
         f.append(f"Version {m.get('version')} ≠ api.json {info.get('version')}")
     ids: set[str] = set()

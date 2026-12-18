@@ -18,15 +18,15 @@ class MockResponder
         $probelauf = in_array(strtolower($query['probelauf'] ?? ''), ['true', '1', 'ja'], true);
         $pfad = (string) $endpoint['path'];
 
-        if (str_ends_with($pfad, '/auth/login') || str_ends_with($pfad, '/auth/2fa')) {
+        if (str_ends_with($pfad, '/api/v1/auth/login') || str_ends_with($pfad, '/api/v1/auth/2fa')) {
             return CallResult::json(200, ['status' => 'angemeldet', 'session' => 'sim-'.bin2hex(random_bytes(8)), 'simulation' => true]);
         }
-        if ($pfad === '/status' || str_ends_with($pfad, '/auth/status')) {
+        if ($pfad === '/api/v1/status' || str_ends_with($pfad, '/api/v1/auth/status')) {
             return CallResult::json(200, ['status' => 'ok', 'angemeldet' => true, 'simulation' => true]);
         }
 
         // Vorprüfung einer Importliste (Escola): jede Zeile «neu», Pflichtfelder geprüft
-        if (str_ends_with($pfad, '/import/pruefen')) {
+        if (str_ends_with($pfad, '/api/v1/import/validate')) {
             $personen = is_array($eingabe) && is_array($eingabe['personen'] ?? null) ? $eingabe['personen'] : [];
 
             return CallResult::json(200, ['simulation' => true, 'zeilen' => array_map(function ($p): array {
@@ -43,10 +43,10 @@ class MockResponder
         }
 
         // Escola: Schüler:in bzw. Bezugsperson anlegen – mit erfundener ID, damit der Import «per API» weiterläuft
-        if (strtoupper($method) === 'POST' && $pfad === '/schueler') {
+        if (strtoupper($method) === 'POST' && $pfad === '/api/v1/students') {
             return CallResult::json(201, ['simulation' => true, 'angelegt' => true, 'id' => random_int(90000, 99999), 'eingabe' => $eingabe]);
         }
-        if (strtoupper($method) === 'POST' && str_ends_with($pfad, '/bezugspersonen')) {
+        if (strtoupper($method) === 'POST' && str_ends_with($pfad, '/guardians')) {
             return CallResult::json(201, ['simulation' => true, 'person_id' => random_int(90000, 99999), 'beziehung_id' => random_int(1000, 9999), 'eingabe' => $eingabe]);
         }
 

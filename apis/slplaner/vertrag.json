@@ -1,0 +1,23 @@
+{
+  "vertrag": "2.0",
+  "endpunkte": {
+    "api-v1-appraisals": "GET /api/v1/appraisals",
+    "api-v1-appraisals-appraisal_id": "GET /api/v1/appraisals/{appraisal_id}",
+    "api-v1-appraisals-appraisal_id-pdf": "GET /api/v1/appraisals/{appraisal_id}/pdf",
+    "api-v1-documents-document_id": "GET /api/v1/documents/{document_id}",
+    "api-v1-documents-document_id-pdf": "GET /api/v1/documents/{document_id}/pdf",
+    "api-v1-persons": "GET /api/v1/persons",
+    "api-v1-persons-id": "GET /api/v1/persons/{id}",
+    "api-v1-persons-person_id-appraisals": "GET /api/v1/persons/{person_id}/appraisals",
+    "api-v1-persons-person_id-documents": "GET /api/v1/persons/{person_id}/documents",
+    "api-v1-planning-area": "GET /api/v1/planning/{area}",
+    "api-v1-planning-area-id": "GET /api/v1/planning/{area}/{id}",
+    "api-v1-resource-types": "GET /api/v1/resource-types",
+    "api-v1-resource-types-id": "GET /api/v1/resource-types/{id}",
+    "api-v1-status": "GET /api/v1/status",
+    "api-v1-units": "GET /api/v1/units",
+    "api-v1-units-id": "GET /api/v1/units/{id}",
+    "api-v1-workloads": "GET /api/v1/workloads",
+    "api-v1-workloads-id": "GET /api/v1/workloads/{id}"
+  }
+}

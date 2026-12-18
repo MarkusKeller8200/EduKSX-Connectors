@@ -1,0 +1,27 @@
+{
+  "vertrag": "2.0",
+  "endpunkte": {
+    "api-v1-status": "GET /api/v1/status",
+    "basket": "GET /api/v1/shop/cart",
+    "d-avatar-reset": "GET /api/v1/digital/persons/{personId}/reset-avatar",
+    "d-group-save": "PUT /api/v1/digital/school/{orgId}/groups",
+    "d-groups": "POST /api/v1/digital/groups",
+    "d-join-codes": "POST /api/v1/digital/school/{orgId}/join-codes",
+    "d-licenses": "POST /api/v1/digital/school/{orgId}/licenses/{view}",
+    "d-org": "GET /api/v1/digital/school/{orgId}",
+    "d-org-default": "PATCH /api/v1/digital/default-organization",
+    "d-person-licenses": "POST /api/v1/digital/school/{orgId}/persons/{personId}/licenses",
+    "d-qr-codes": "GET /api/v1/digital/school/{orgId}/qr-codes/{studentIds}/file",
+    "d-qr-codes-show": "GET /api/v1/digital/school/{orgId}/qr-codes/{studentIds}",
+    "d-roles-edit": "GET /api/v1/digital/school/{orgId}/roles/edit",
+    "d-roles-new": "GET /api/v1/digital/school/{orgId}/roles/new",
+    "d-user": "GET /api/v1/digital/school/{orgId}/persons/{personId}",
+    "d-user-create": "POST /api/v1/digital/school/{orgId}/users",
+    "d-user-groups": "GET /api/v1/digital/persons/{personId}/groups",
+    "d-user-info": "GET /api/v1/digital/school/{orgId}/persons/{personId}/info",
+    "d-users": "GET /api/v1/digital/school/{orgId}/users",
+    "d-users-export": "POST /api/v1/digital/users/export",
+    "home": "GET /api/v1/shop",
+    "product": "GET /api/v1/shop/articles/{series}/{article}"
+  }
+}

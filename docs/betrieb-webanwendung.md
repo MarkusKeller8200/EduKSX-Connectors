@@ -27,7 +27,7 @@ Darum braucht es immer ein **Backend** zwischen Webanwendung und Escola – gena
 - Die Webanwendung ruft die API **von ihrem Server aus** auf (der API-Key gehört nicht in den Browser),
   oder die API liegt unter derselben Adresse wie die Webanwendung hinter einem Reverse Proxy mit Anmeldung.
 - Pro Escola-Sitzung laufen Aufrufe nacheinander. Für gleichzeitige Nutzung mehrere Sitzungen (Anmeldungen).
-- Personendaten: Standort Schweiz, Protokolle ohne Personendaten, Zugriff nur für berechtigte Mitarbeitende.
+- Personendaten: Standort Schweiz, Protokolle ohne Personendaten (Ausnahme nur mit dem Schalter für die Fehlersuche, siehe `docs/DATENSCHUTZ.md`), Aufbewahrung 30 Tage (festgelegt; Löschung am Server und Bestätigung durch die Schule offen), Zugriff nur für Betrieb und Entwicklung.
 
 ## Testseite
 Die Testseite (`/testseite`) wird von der API selbst ausgeliefert. Sie läuft also überall dort, wo die API

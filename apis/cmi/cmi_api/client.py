@@ -28,7 +28,7 @@ import httpx
 
 ENTRA_RESSOURCE = "api://cmi-proxy-aadbridge-prod-e780cbb4-ae62-8dc7-69cf-46374cd56a34"
 
-# Entitäten, die gelesen bzw. gesucht werden dürfen (Schutz für /suche/{entitaet})
+# Entitäten, die gelesen bzw. gesucht werden dürfen (Schutz für /api/v1/search/{entity})
 LESBAR = ("Kontakt", "Adresse", "Person", "Geschaeft", "AbstraktesGeschaeft", "Ordner", "Dokument",
           "Aktivitaet", "AbstrakteAktivitaet")
 

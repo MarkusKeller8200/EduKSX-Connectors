@@ -12,8 +12,8 @@ unverändert, bis diese auf DEV läuft; danach wird sie entfernt (E5).
 
 - **Text:** Der Assistent prüft die Datei und erzeugt den Text für das Escola-Importfeld (Personen › Import);
   Escola importiert selbst. Danach Klassenbeginn und Kontrolle.
-- **per API:** Der Assistent legt jede Schüler:in mit `POST /schueler` an (mit Klassen-ID direkt in die Klasse) und
-  verknüpft die Eltern-Zeilen direkt darunter mit `POST /schueler/{id}/bezugspersonen`. Spalten «Art» (schueler /
+- **per API:** Der Assistent legt jede Schüler:in mit `POST /api/v1/students` an (mit Klassen-ID direkt in die Klasse) und
+  verknüpft die Eltern-Zeilen direkt darunter mit `POST /api/v1/students/{id}/guardians`. Spalten «Art» (schueler /
   eltern) und «Schulhaus» sind nötig, «Funktion» (Mutter, Vater …) optional. Fehler, vorhandene und mögliche
   Duplikate werden übersprungen.
 
@@ -35,7 +35,11 @@ unverändert, bis diese auf DEV läuft; danach wird sie entfernt (E5).
 | Live schreiben | befristet (Standard 15, höchstens 30 Min.), mit Grund, 2FA-Code und Bestätigungswort; schreibt nur auf Testobjekte (`<API>_TEST_OBJECTS`, Escola 649, 650, 120, 3) und nur nach einem Probelauf desselben Aufrufs in den letzten 10 Minuten |
 | Import-Modus | nur für einen freigegebenen Import; Freigabe durch die Projektleitung (Vier-Augen nur mit `TESTPLATTFORM_IMPORT_FOUR_EYES=true`) |
 
-Jeder Aufruf steht im Protokoll (wer, wann, Zustand, Ergebnis; Zugangsdaten maskiert). Das Escola-Sitzungstoken
+Jeder Aufruf steht im Protokoll (wer, wann, Zustand, Ergebnis; Zugangsdaten maskiert). Im Server-Protokoll des
+Containers (stderr) stehen Ausnahmen der Anwendung nur mit Art und Stelle im Code, der Webserver schreibt kein
+Zugriffsprotokoll (#288; Text von Ausnahmen nur solange `CONNECTORS_FEHLERTEXT_PROTOKOLL` ein gültiges Ablaufdatum trägt, maskiert). Das
+Fehlerprotokoll von Apache und PHP bleibt an und kann Pfad, Absenderadresse und bei einem PHP-Abbruch dessen Text
+enthalten (offen, `docs/DATENSCHUTZ.md`). Das Escola-Sitzungstoken
 bleibt auf dem Server. Mails gehen auf DEV nur an `.example`-Adressen; alles andere wird an
 `TESTPLATTFORM_MAIL_REDIRECT` umgeleitet oder verworfen. `APP_ENV=production` verweigert den Start.
 

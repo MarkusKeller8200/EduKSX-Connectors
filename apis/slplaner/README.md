@@ -10,7 +10,7 @@ Der SL-Planer bietet nur lesende Endpunkte an; **diese API schreibt nie** (der C
 
 ## Stand
 
-Version 0.2.0 – Gerüst nach Dokumentation, **noch nicht live geprüft** (kein Zugang). Tests laufen gegen einen
+Version 0.3.0 – Gerüst nach Dokumentation, **noch nicht live geprüft** (kein Zugang). Tests laufen gegen einen
 nachgebauten SL-Planer mit den Beispielen aus der Doku (erfundene Personen).
 
 ### ZU PRÜFEN (mit Seabird bzw. Kapitel 1–5.1.2 der Doku)
@@ -33,21 +33,21 @@ Wo sinnvoll `?sj=2025/26`.
 
 | Endpunkt | Zugriff | SL-Planer | Inhalt |
 |---|---|---|---|
-| `GET /status` | 🔓 | – | Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe |
-| `GET /ressourcentypen` | 🔓 | `/ressourcentypen` | Ressourcen der Schule mit Soll/Ist und berechnetem `einh_rest` (Soll − Ist, negativ = überplant) |
-| `GET /ressourcentypen/{id}` | 🔓 | `/ressourcentypen/{id}` | einzelner Ressourcentyp |
-| `GET /einheiten`, `/einheiten/{id}` | 🔓 | `/einheiten` | Einheiten (VZE, WL, Stunden …) |
-| `GET /personen`, `/personen/{id}` | 🔓 | `/personen` | Personen |
-| `GET /planung/{bereich}` | 🔓 | `/{bereich}` | Aufgaben inkl. `zuweisung[]`; CSV: eine Zeile pro Zuweisung |
-| `GET /planung/{bereich}/{id}` | 🔓 | `/{bereich}/{id}` | einzelne Aufgabe |
-| `GET /pensen` | 🔓 | `/pensen` | Pensen ab Freigabe zur Anstellung; CSV: Übersicht pro Person (BG, WL, Arbeitszeit Soll/Ist, Stunden je Gruppe) |
-| `GET /pensen/{id}` | 🔓 | `/pensen/{id}` | Pensum einer Person |
-| `GET /mab` | 🔑 | `/pfiles/mab` | Mitarbeiterbeurteilungen eines Schuljahres (Übersicht) |
-| `GET /mab/{id}` | 🔑 | `/pfiles/mab/{id}` | eine Beurteilung, **ohne** PDF |
-| `GET /mab/{id}/pdf` | 🔑 | `/pfiles/mab/{id}` | PDF der Beurteilung |
-| `GET /personen/{id}/mab` | 🔑 | `/pfiles_by_person/mab/{id}` bzw. mit `alle_schuljahre=true` `/pfiles_by_local_user/mab/{id}` | Beurteilungen einer Person |
-| `GET /personen/{id}/dokumente` | 🔑 | `/pfiles_by_person/{id}` | freigegebene Dokumente einer Person |
-| `GET /dokumente/{id}`, `/dokumente/{id}/pdf` | 🔑 | `/pfiles/{id}` | einzelnes Dokument bzw. sein PDF |
+| `GET /api/v1/status` | 🔓 | – | Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe |
+| `GET /api/v1/resource-types` | 🔓 | `/ressourcentypen` | Ressourcen der Schule mit Soll/Ist und berechnetem `einh_rest` (Soll − Ist, negativ = überplant) |
+| `GET /api/v1/resource-types/{id}` | 🔓 | `/ressourcentypen/{id}` | einzelner Ressourcentyp |
+| `GET /api/v1/units`, `/api/v1/units/{id}` | 🔓 | `/einheiten` | Einheiten (VZE, WL, Stunden …) |
+| `GET /api/v1/persons`, `/api/v1/persons/{id}` | 🔓 | `/personen` | Personen |
+| `GET /api/v1/planning/{area}` | 🔓 | `/{bereich}` | Aufgaben inkl. `zuweisung[]`; CSV: eine Zeile pro Zuweisung |
+| `GET /api/v1/planning/{area}/{id}` | 🔓 | `/{bereich}/{id}` | einzelne Aufgabe |
+| `GET /api/v1/workloads` | 🔓 | `/pensen` | Pensen ab Freigabe zur Anstellung; CSV: Übersicht pro Person (BG, WL, Arbeitszeit Soll/Ist, Stunden je Gruppe) |
+| `GET /api/v1/workloads/{id}` | 🔓 | `/pensen/{id}` | Pensum einer Person |
+| `GET /api/v1/appraisals` | 🔑 | `/pfiles/mab` | Mitarbeiterbeurteilungen eines Schuljahres (Übersicht) |
+| `GET /api/v1/appraisals/{id}` | 🔑 | `/pfiles/mab/{id}` | eine Beurteilung, **ohne** PDF |
+| `GET /api/v1/appraisals/{id}/pdf` | 🔑 | `/pfiles/mab/{id}` | PDF der Beurteilung |
+| `GET /api/v1/persons/{id}/appraisals` | 🔑 | `/pfiles_by_person/mab/{id}` bzw. mit `alle_schuljahre=true` `/pfiles_by_local_user/mab/{id}` | Beurteilungen einer Person |
+| `GET /api/v1/persons/{id}/documents` | 🔑 | `/pfiles_by_person/{id}` | freigegebene Dokumente einer Person |
+| `GET /api/v1/documents/{id}`, `/api/v1/documents/{id}/pdf` | 🔑 | `/pfiles/{id}` | einzelnes Dokument bzw. sein PDF |
 
 Bereiche (`{bereich}`): `klassenlektionen`, `weitere_wl`, `sonderpaedagogik`, `klassenassistenz`, `betreuung`,
 `weitere_anstellungen`, `aufgaben_klp`, `aemter`, `weiterer_berufsauftrag`.
@@ -71,9 +71,9 @@ SL-Planer bei anderen Systemen abholt; eigenes Issue, falls gewünscht).
 ## Beispiele
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:8081/ressourcentypen?sj=2025/26"
-curl -H "X-API-Key: $KEY" "http://localhost:8081/planung/klassenlektionen?sj=2025/26&format=csv" -o klassenlektionen.csv
-curl -H "X-API-Key: $KEY" "http://localhost:8081/pensen?format=csv" -o pensen.csv
+curl -H "X-API-Key: $KEY" "http://localhost:8081/api/v1/resource-types?sj=2025/26"
+curl -H "X-API-Key: $KEY" "http://localhost:8081/api/v1/planning/klassenlektionen?sj=2025/26&format=csv" -o klassenlektionen.csv
+curl -H "X-API-Key: $KEY" "http://localhost:8081/api/v1/workloads?format=csv" -o pensen.csv
 ```
 
 ## Lokal starten
@@ -84,7 +84,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env    # Basis-URL und Token eintragen
 set -a; source .env; set +a
-uvicorn slplaner_api.app:app --port 8081
+uvicorn slplaner_api.app:app --port 8081 --no-access-log
 pytest -q
 ```
 
@@ -97,5 +97,6 @@ Nur `GET`: `/ressourcentypen`, `/einheiten`, `/personen`, `/{bereich}`, `/pensen
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.3.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 18 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
 | 0.2.0 | 2026-11-27 | Plugin-Beschreibung für Testplattform und Intranet: `GET /plugin.json`, Beschriftungen für alle Endpunkte, `api.json` → `plugin` (#42, #46) |
 | 0.1.0 | 2026-11-16 | Erste Fassung nach SL-Planer API-Dokumentation 18.2.2026: Ressourcen, Einheiten, Personen, Pensenplanung, Pensen, Personaldossier/MAB (geschützt); CSV-Ausgabe; Tests gegen nachgebauten SL-Planer |

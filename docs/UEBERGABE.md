@@ -5,6 +5,93 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-18 (10) – Protokolle der Testplattform DEV (#288)
+
+- `testplattform-dev/app/Logging/LogRule.php` als «tap» auf allen Kanälen (`config/logging.php`), Schalter
+  `logging.fehlertext` (`CONNECTORS_FEHLERTEXT_PROTOKOLL`), Kanal `stderr` mit `UseEduksxFormat`, `daily` 30 Tage,
+  Apache ohne Zugriffsprotokoll (`Dockerfile`). Test `tests/Feature/LogRuleTest.php`. Status: Im Test.
+- Das Image wurde in der Sitzung nicht gebaut (kein Docker): Nach dem nächsten Ausrollen am Server prüfen, dass keine
+  Zugriffszeilen mehr erscheinen und die Zeilen als JSON kommen. Status: Offen.
+- `request_id` in den Zeilen der Testplattform, Feld `endpoint` und Frist der Prüfspur. Status: Offen.
+- Befristung des Schalters: Entscheid 18.12.2026 «technisch befristen», höchstens 7 Tage. Umgesetzt (#291):
+  `fehlertext_bis` in `shared/vertrag.py`, `LogRule::enabled` in der Testplattform DEV; `1` schaltet nichts mehr ein.
+  Status: Im Test.
+- Zugriff auf Protokolle: Entscheid 18.12.2026: projektverantwortliche Person und von ihr benannte Entwickler:innen,
+  Namen ausserhalb des Repositorys. Status: 🟢 Erledigt (Bestätigung der Rechtsgrundlage durch die Schule: Offen).
+- Rest der Testplattform DEV (Fehlerprotokoll des Webservers, `request_id`, Prüfspur): #290 (`triage`). Status: Offen.
+
+## Nachtrag 2026-12-17 (9) – Protokolle einheitlich (#259)
+
+- Entscheide der projektverantwortlichen Person (17.12.2026): Fehlertext nur mit Schalter; Aufbewahrung der
+  Server-Protokolle 30 Tage; Zugriff Betrieb und Entwicklung. Status: Im Test (entschieden; Umsetzung siehe unten).
+- Umsetzung: `shared/vertrag.py` (`muster`, `ohne_werte`, `einzelheiten`, Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL`),
+  `shared/fremd_api.py`, Escola `auth.py`/`app.py`, Deepsign `client.py`/`app.py`, uvicorn ohne Zugriffsprotokoll.
+  Regel in `docs/konventionen.md`. Status: Im Test.
+- Ersetzt im Nachtrag (8) die Punkte «Maskierung … Im Test» und «Protokoll kann Personendaten enthalten»: Das gilt nur
+  noch bei gesetztem Schalter. Status: Im Test.
+- Datenschutzprüfung: «unbedenklich mit Auflagen»; umgesetzt sind Startwarnung bei gesetztem Schalter, strengeres
+  `ohne_werte`, eigener Zweig für unerwartete Fehler (kein Text über uvicorn). Status: Im Test.
+- Befristung des Schalters (wer schaltet ein, wie lange, wo vermerkt) und Rollen für den Zugriff «Betrieb und
+  Entwicklung» festlegen. Status: Offen.
+- Löschung nach 30 Tagen am Server einrichten (Issue im Betriebs-Repository) und Frist mit der Schule bestätigen.
+  Status: Offen.
+- CMI, SLplaner und die Testplattform DEV (Laravel) sind auf eigene Protokollzeilen nicht eigens geprüft worden; die
+  Python-APIs haben laut Erhebung keine weiteren Zeilen. Status: Offen (Testplattform DEV).
+
+## Nachtrag 2026-12-17 (8) – Fehlertexte des Fremdsystems (#264–#278)
+
+- Entscheid der projektverantwortlichen Person (17.12.2026): Eigene Eingabemeldungen (400, 404) bleiben lesbar; Texte
+  des Fremdsystems und unerwartete Fehler gehen nur ins Protokoll, nach aussen eine allgemeine Meldung mit
+  `request_id`. Status: Im Test.
+- Baustein `shared/vertrag.py` → `allgemein(status, fehler, wo)`; verwendet in Escola (`app.py`) und CMI (`app.py`,
+  `_schritt_fehler`). Neue Stellen mit Fremdsystem-Text immer darüber führen, nie `str(e)` zurückgeben. Status: Im Test.
+- CodeQL kann die verbleibenden Eingabemeldungen weiter melden; solche Issues werden begründet als «Nicht geplant»
+  geschlossen (nur nach Rückfrage). Status: Offen.
+- Übrige APIs (Deepsign, SLplaner usw.) sind nicht umgestellt. Status: Offen.
+- Schritt- und Ergebnislisten im Escola-Client: `escola_api/meldung.py` → `schritt_fehler` (Eingabemeldungen bleiben,
+  alles andere allgemein); im Einzel-Image ohne `shared/` protokolliert der Rückfall nur die Art der Ausnahme, ohne
+  Text und ohne `request_id`. Status: Im Test.
+- Datenschutzprüfung: «unbedenklich mit Auflagen». Umgesetzt: Maskierung und Kürzung auf 200 Zeichen
+  (`vertrag.maskiert`), Vermerk in `docs/DATENSCHUTZ.md` und `docs/betrieb-webanwendung.md`. Status: Im Test.
+- Das Protokoll kann trotz Maske Personendaten enthalten (Namen in Texten der Fremdsysteme). Frist, Rotation und
+  Zugriffskreis des Protokolls festlegen (#259; Fristen und Rechtsgrundlage klärt die projektverantwortliche Person
+  mit der Schule). Status: Offen.
+- Pfade und Kennungen in eigenen Meldungen (`NichtGefunden`, `KeyError`) als Muster statt als Wert führen (#259).
+  Status: Offen.
+
+## Nachtrag 2026-12-17 (7) – Reihenfolge der Prüfung am echten System (#245)
+
+- Entscheid Markus: zuerst Escola (#279), dann Deepsign (#280), dann CMI (#281); Entra und die übrigen nach Bedarf.
+  Status: 🟢 Erledigt.
+- Die drei Folge-Issues stehen auf `triage`; je mit Testliste, nur lesend beginnen, keine Personendaten in Issues,
+  Protokollen oder im Repository. Status: Offen.
+- Echtbetrieb bleibt gesperrt, bis DSFA bzw. Vorabkontrolle und Verträge vorliegen (`DATENSCHUTZ.md`). Status: Offen.
+
+## Nachtrag 2026-12-17 (6) – Pfade englisch, Vertrag 2.0 (#250)
+
+- Status: **Im Test** (Branch `claude/project-thread-jsfdtn`, noch kein PR). Entscheid Markus: alle fachlichen Pfade
+  englisch unter `/api/v1/`, Feldnamen unverändert, Vertrag 1.0 → 2.0, alles in einem Schritt, alte Pfade 404.
+- 372 Endpunkte in zehn APIs umgestellt; Zuordnung in `docs/PFADE-ZUORDNUNG-2026-12.md` (maschinenlesbar
+  `docs/pfade-2026-12.json`, Grundlage des Tests `shared/tests/test_pfade_2026_12.py`). `pruefen.py` verlangt `/api/v1`.
+- Auch umgestellt: `testplattform/`, `testplattform-dev/` (nur Textersetzung und `php -l`, PHP-Tests nicht gelaufen),
+  `apis/escola/api.json` (Sitzungspfade), Testseite und Login-Seite von Escola, Doku je API.
+- Abnehmer (Intranet, Registry, Testplattform DEV) müssen auf die neuen Pfade und die Deepsign-Webhook-Adresse
+  `/api/v1/webhook` umstellen. In Testplattform DEV gelten die neuen Pfadparameter in `config/testplattform.php`
+  (`id_params`) – bei einem Merge prüfen, dass die Testobjekt-Prüfung greift.
+- Offen: Testliste abhaken (Projektverantwortliche:r), PHP-Tests von Testplattform DEV mit PHP 8.5 laufen lassen.
+
+## Nachtrag 2026-12-17 (5) – Blueprint 0.13.0 (#256)
+
+- Blueprint 0.11.0 → 0.13.0 übernommen (PR #256, Squash). «Einstellungen anwenden» grün, 0 Änderungen;
+  Konformität im Workflow 33 bestanden, 0 nicht bestanden, gemeldet.
+- Konflikte nach Entscheid an die Vorlage angeglichen: PR-Vorlage (Architektur-Zeile), `docs/GITHUB-ABLAUF.md`
+  (projekteigene Teile behalten), `installer.yml` (Herkunftsnachweis), `SECURITY.md`, `ISSUE_TEMPLATE/config.yml`.
+- Entscheid: Sponsorships als bewusste Abweichung (`[konformitaet] abweichungen`, proprietäre Lizenz).
+- Neue Einstellungen mit Vorgabe: `workflows_als = "kopie"`, `[test_ausrollen]` und `[container]` aus (Werte für
+  Komodo bzw. Images fehlen noch). Veralteter PR #237 (0.11.1) geschlossen.
+- Offen: Branch `blueprint/0.11.1` von Hand löschen. Hinweis: Die Skills in EduKSX-Registry heissen gleich wie die
+  Blueprint-Skills und werden über `skills_quelle` deshalb übersprungen.
+
 ## Nachtrag 2026-12-17 (4) – Schlüsselwechsel, Bearer, Abruflimit (#248)
 
 - Alles in `shared/vertrag.py`: Die Schicht übersetzt `Authorization: Bearer` und den Vorgänger-Schlüssel

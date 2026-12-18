@@ -33,37 +33,35 @@ from dataclasses import dataclass, field
 import httpx
 
 from .client import EscolaClient, EscolaConfig
+from .meldung import einzelheiten as _einzelheiten
 
 API = "escola/api/"
 log = logging.getLogger("escola_api.auth")
 
 
+def _hinweis(r: httpx.Response) -> str:
+    """Meldung von Escola in der Antwort (JSON-Felder mit Meldung oder Seitentitel), sonst leer."""
+    ct = r.headers.get("content-type", "")
+    if "json" in ct:
+        j = _json(r)
+        return " ".join(str(j[k]) for k in ("errorMessage", "message", "msg") if j.get(k))
+    if "html" in ct:
+        import re
+        m = re.search(r"<title>(.*?)</title>", r.text, re.S | re.I)
+        return m.group(1).strip() if m else ""
+    return ""
+
+
 def _log(schritt: str, r: httpx.Response) -> None:
-    """Protokolliert eine Escola-Antwort ohne Inhalte, die Zugangsdaten verraten könnten."""
+    """Protokolliert eine Escola-Antwort: nur Schritt, Methode und Status (#259). Meldungen von Escola und der
+    Seitentitel kommen maskiert dazu, solange ``CONNECTORS_FEHLERTEXT_PROTOKOLL`` ein gültiges Ablaufdatum trägt; nie Pfade, Adressen,
+    Cookies oder Inhalte."""
     try:
-        ct = r.headers.get("content-type", "")
-        info = f"{schritt}: {r.request.method} {r.request.url.path} -> HTTP {r.status_code}, {ct.split(';')[0] or '-'}, {len(r.content)} B"
-        if r.headers.get("location"):
-            info += f", weiter nach {r.headers['location']}"
-        gesendet = sorted({x.split("=", 1)[0].strip() for x in r.request.headers.get("cookie", "").split(";") if "=" in x})
-        info += f", Cookies gesendet: {gesendet or '-'}, neu: {sorted(x.split("=", 1)[0] + ("(gelöscht)" if "deleted" in x or "1970" in x or "max-age=0" in x.lower() else "") for x in r.headers.get_list("set-cookie")) or '-'}"
-        if r.request.headers.get("referer"):
-            info += f", Referer: {r.request.headers['referer']}"
-        if "json" in ct:
-            j = _json(r)
-            sicher = {k: j[k] for k in ("success", "errorMessage", "message", "msg", "twoFactorRequired",
-                                         "twoFactorSetupRequired", "passwordUpdateRequired",
-                                         "emailAddressUpdateRequired") if k in j}
-            info += f", JSON-Felder: {sorted(j.keys())}, Werte: {sicher}"
-        elif "html" in ct:
-            import re
-            m = re.search(r"<title>(.*?)</title>", r.text, re.S | re.I)
-            info += f", Titel: {m.group(1).strip() if m else '-'}"
-            if not m and len(r.content) < 300:
-                info += f", Text: {r.text.strip()!r}"
-        log.info(info)
+        hinweis = _hinweis(r)
+        mehr = _einzelheiten(hinweis) if hinweis else ""
+        log.info("%s: %s -> HTTP %s%s", schritt, r.request.method, r.status_code, mehr)
     except Exception as e:  # Logging darf den Ablauf nie stören
-        log.debug("Log-Fehler: %s", e)
+        log.debug("Log-Fehler: %s", type(e).__name__)
 
 
 class LoginFehler(RuntimeError):
@@ -127,7 +125,7 @@ def _methoden(infos: dict | None) -> list:
 
 
 def login_schritt1(c: EscolaClient, benutzername: str, passwort: str, dauer_stunden: int | None = None) -> dict:
-    log.info("Login gestartet für Benutzer '%s' an %s (Passwort: %d Zeichen)", benutzername, c._http.base_url, len(passwort))
+    log.info("Login gestartet")  # ohne Benutzername und Adresse (#259)
     r0 = c._http.get("escola/login")  # frische Escola-Session (Cookie) wie beim Öffnen der Loginseite
     _log("Loginseite", r0)
     files = {"username": (None, benutzername), "password": (None, passwort)}
@@ -138,13 +136,13 @@ def login_schritt1(c: EscolaClient, benutzername: str, passwort: str, dauer_stun
     _log("login.php", r)
     j = _json(r)
     if r.status_code >= 400 or j.get("success") is False:
-        kurz = r.text.strip() if not j and len(r.content) < 300 else ""
-        raise LoginFehler(j.get("errorMessage") or f"Login fehlgeschlagen (HTTP {r.status_code}{': ' + kurz if kurz else ''})")
+        # Rohtext der Antwort gehört nicht in die Meldung (#264–#278); lesbar bleibt nur Escolas Text ans Formular
+        raise LoginFehler(j.get("errorMessage") or f"Login fehlgeschlagen (HTTP {r.status_code})")
     # Weitere Schritte, die Escola verlangen kann
     flags = {k: bool(j.get(k)) for k in ("twoFactorRequired", "twoFactorSetupRequired",
                                          "passwordUpdateRequired") if k in j}
     ziel = j.get("redirectUrl")
-    log.info("Escola leitet weiter nach: %s", ziel or "-")
+    log.info("Escola leitet weiter: %s", "ja" if ziel else "nein")
     if flags.get("twoFactorSetupRequired"):
         return {"status": "2fa_einrichtung_noetig",
                 "meldung": "Für dieses Konto muss zuerst in Escola (Browser) die Zwei-Faktor-Anmeldung eingerichtet werden."}
@@ -163,7 +161,7 @@ def login_schritt1(c: EscolaClient, benutzername: str, passwort: str, dauer_stun
             try:
                 zwei_faktor_methode(c, wahl["id"])
             except LoginFehler as e:
-                log.warning("2FA-Methode %s konnte nicht gewählt werden: %s", wahl["id"], e)
+                log.warning("2FA-Methode %s konnte nicht gewählt werden: %s%s", wahl["id"], type(e).__name__, _einzelheiten(e))
         return {"status": "2fa_erforderlich", "methoden": methoden, "methode": wahl.get("id") if wahl else None}
     if _ist_angemeldet(c):
         return {"status": "angemeldet"}

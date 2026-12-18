@@ -4,7 +4,7 @@ Viele Fremdsysteme (ClickTime, Entra, Jamf, Inventory360, ePost, LMVZ, Teile von
 das Plugin-System generisch angesprochen: eine Endpunkt-Tabelle (``plugin.json``) und eine Anmeldung je Dienst. Dieses
 Modul macht dasselbe für EduKSX-Connectors – mit den Regeln aus ``docs/konventionen.md``:
 
-- jeder Endpunkt als eigene FastAPI-Route mit deutschem Pfad, Beschriftung, Gruppe, Beispielen und ``x-eduksx``
+- jeder Endpunkt als eigene FastAPI-Route mit englischem Pfad (``/api/v1/…``), Beschriftung, Gruppe, Beispielen und ``x-eduksx``
   (daraus ``/plugin.json`` für Testplattform und Intranet, #42),
 - Schutz über ``X-API-Key`` (``<PRÄFIX>API_KEY``), Schreiben nur mit ``<PRÄFIX>SCHREIBEN=1`` und gesetztem API-Key,
   Löschen zusätzlich mit ``<PRÄFIX>LOESCHEN=1``; jeder schreibende Endpunkt kennt ``?probelauf=true``,
@@ -13,7 +13,7 @@ Modul macht dasselbe für EduKSX-Connectors – mit den Regeln aus ``docs/konven
 
 Die Endpunkt-Tabelle liegt je API als ``<system>_api/endpunkte.json``::
 
-    {"id": "abteilungen", "methode": "GET", "pfad": "/abteilungen", "fremd": "/departments",
+    {"id": "abteilungen", "methode": "GET", "pfad": "/api/v1/departments", "fremd": "/departments",
      "label": "Abteilungen", "gruppe": "Organisation", "params": [{"name": "filters", "repeat": true, ...}],
      "body": {...}, "datei": {"feld": "file", "daten": "data"}, "host": "account", "danger": true,
      "effect": "read", "status": "partial", "note": "…", "use": "…", "personendaten": true}
@@ -37,7 +37,7 @@ from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, P
     UploadFile
 from fastapi.responses import JSONResponse, Response
 
-from shared.vertrag import einrichten as vertrag_einrichten
+from shared.vertrag import aktuelle_id, einrichten as vertrag_einrichten
 from shared.zugang import FEHLERTEXT, schluessel_stimmt
 
 METHODEN = ("GET", "POST", "PUT", "PATCH", "DELETE")
@@ -162,7 +162,7 @@ class FremdClient:
         url = a.token_url if a.token_url.startswith("http") \
             else self.v.base_url.rstrip("/") + "/" + a.token_url.lstrip("/")
         r = self._http.post(url, data=daten, headers={"Accept": "application/json"})
-        self.log.info("Anmeldung → %s", r.status_code)
+        self.log.info("%s Anmeldung → %s", aktuelle_id(), r.status_code)
         try:
             token = r.json().get("access_token") if r.status_code == 200 else None
         except ValueError:
@@ -196,7 +196,7 @@ class FremdClient:
             self.zaehler.lesen += 1
         else:
             self.zaehler.schreiben += 1
-        self.log.info("%s %s → %s", methode, muster, r.status_code)  # nur Muster, keine eingesetzten Werte
+        self.log.info("%s %s %s → %s", aktuelle_id(), methode, muster, r.status_code)  # nur Muster, keine eingesetzten Werte
         if r.status_code == 401 and erneut and self.v.anmeldung.art in ("client_credentials", "passwort"):
             self.abmelden()
             return self.aufruf(methode, pfad, muster, host, query, json_body, dateien, daten, erneut=False)
@@ -465,7 +465,7 @@ def app_bauen(fa: FremdApi, endpunkte: list[dict], titel: str, version: str, bes
     app = FastAPI(title=titel, version=version, description=beschreibung, openapi_tags=themen,
                   dependencies=[Depends(fa.api_key_pruefen)])
 
-    @app.get("/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Aufrufzähler")
+    @app.get("/api/v1/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Aufrufzähler")
     def status() -> dict:
         return {**fa.status(), "version": version, "endpunkte": len(endpunkte)}
 

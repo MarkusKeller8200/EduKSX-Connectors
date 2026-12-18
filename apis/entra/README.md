@@ -23,7 +23,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
    User.Read.All, GroupMember.Read.All; zum Hinzufügen GroupMember.ReadWrite.All.
 2. `.env.example` nach `.env` kopieren, `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_API_KEY`
    setzen (auf dem Connector-Server in `connectors.env`).
-3. `uvicorn entra_api.app:app --port 8085`, dann `GET /status` → `konfiguriert: true`.
+3. `uvicorn entra_api.app:app --port 8085 --no-access-log`, dann `GET /api/v1/status` → `konfiguriert: true`.
 
 ## Endpunkte
 
@@ -33,14 +33,14 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 
 | Methode | Pfad | Zugriff | Zweck | Aufruf im Fremdsystem |
 |---|---|---|---|---|
-| GET | `/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
-| GET | `/organisation` | 🔓 | Organisation (Tenant) | `GET /organization` |
-| GET | `/benutzer` | 🔓 | Benutzer | `GET /users` |
-| GET | `/benutzer/{id}` | 🔓 | Ein Benutzer | `GET /users/{id}` |
-| GET | `/benutzer/{id}/gruppen` | 🔓 | Gruppen eines Benutzers | `GET /users/{id}/memberOf` |
-| GET | `/gruppen` | 🔓 | Gruppen | `GET /groups` |
-| GET | `/gruppen/{id}/mitglieder` | 🔓 | Mitglieder einer Gruppe | `GET /groups/{id}/members` |
-| POST | `/gruppen/{id}/mitglieder` | ✏️ | Mitglied hinzufügen | `POST /groups/{id}/members/$ref` |
+| GET | `/api/v1/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
+| GET | `/api/v1/organization` | 🔓 | Organisation (Tenant) | `GET /organization` |
+| GET | `/api/v1/users` | 🔓 | Benutzer | `GET /users` |
+| GET | `/api/v1/users/{id}` | 🔓 | Ein Benutzer | `GET /users/{id}` |
+| GET | `/api/v1/users/{id}/groups` | 🔓 | Gruppen eines Benutzers | `GET /users/{id}/memberOf` |
+| GET | `/api/v1/groups` | 🔓 | Gruppen | `GET /groups` |
+| GET | `/api/v1/groups/{id}/members` | 🔓 | Mitglieder einer Gruppe | `GET /groups/{id}/members` |
+| POST | `/api/v1/groups/{id}/members` | ✏️ | Mitglied hinzufügen | `POST /groups/{id}/members/$ref` |
 
 ## Besonderheiten
 
@@ -55,3 +55,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | Version | Datum | Änderung |
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#225) |
+| 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 8 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |

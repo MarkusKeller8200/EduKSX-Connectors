@@ -18,7 +18,10 @@ CONNECT und weitere Module alle Schnittstellen gleich ansprechen können.
 - Gefährliche Aktionen des Fremdsystems (definitiv löschen, ganze Pläne löschen …) werden nicht angeboten.
 
 ## Endpunkte
-- Deutsche Namen: `/schueler`, `/personen`, `/klassen/{id}/…`; IDs immer die des Fremdsystems.
+- Pfade englisch (kebab-case) unter dem Präfix `/api/v1/`: `/api/v1/students`, `/api/v1/persons`, `/api/v1/classes/{class_id}/…`; IDs immer die des
+  Fremdsystems. Technische Endpunkte (`/plugin.json`, `/up`, `/health`, `/metrics`, `/openapi.json`, `/docs`, `/redoc`) und Seiten für Menschen
+  bleiben an der Wurzel. Feldnamen (Request, Response, Query) bleiben wie im Fremdsystem. Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`
+  (#250); `pruefen.py` verlangt das Präfix für jeden Endpunkt der Beschreibung.
 - Listen-Endpunkte: optional `?format=csv`.
 - Schreibende Endpunkte: `?probelauf=true` zeigt den Plan, ändert nichts.
 - Nach jedem Schreiben neu lesen und vergleichen; übernimmt das Fremdsystem nicht → `409`.
@@ -44,14 +47,26 @@ und `request_id`. Die bisherigen Felder bleiben, insbesondere `detail` (Text, be
 
 - Jede Antwort trägt `X-Request-Id`. Ein mitgeschickter Wert wird übernommen (8–64 Zeichen aus Buchstaben, Ziffern,
   `.`, `_`, `-`), sonst entsteht ein neuer. Derselbe Wert steht im Protokoll (Logger `connectors.anfrage`: Methode,
-  Pfad ohne Abfrageteil, Status) und in jedem Fehler als `request_id`.
+  Pfad-Muster der Route, Status) und in jedem Fehler als `request_id`.
+- Protokoll (#259): Zeilen tragen nur `request_id`, Methode, Pfad-Muster (`/api/v1/persons/{pid}`, nie den eingesetzten
+  Wert, nie den Abfrageteil) und Status; bei Fehlern zusätzlich Ort und Art der Ausnahme. Keine Kennungen von Personen,
+  keine Benutzernamen, Adressen oder Texte der Fremdsysteme. Der maskierte Fehlertext (200 Zeichen) kommt nur mit
+  `CONNECTORS_FEHLERTEXT_PROTOKOLL=JJJJ-MM-TT` dazu: ein Ablaufdatum, höchstens 7 Tage voraus (#291); danach wirkt der
+  Schalter von selbst nicht mehr, `1` schaltet nichts ein. Ein Datum weiter voraus wirkt nicht sofort, aber sobald es
+  innerhalb von 7 Tagen liegt: das Datum deshalb erst beim Einschalten setzen und danach die Zeile wieder entfernen.
+  Die geschriebenen Zeilen bleiben bis zum Ende der Aufbewahrung (30 Tage) im Protokoll. Aufrufe an Fremdsysteme mit
+  `vertrag.ohne_werte(pfad)` oder dem Muster der Endpunkt-Tabelle protokollieren. uvicorn läuft mit `--no-access-log`.
+  Unerwartete Fehler protokolliert die Schicht selbst (Art und Stelle im Code, kein Text), sie erreichen uvicorn nicht.
+  Ist der Schalter gesetzt, meldet jede API beim Start als Warnung, bis wann er gilt oder dass er nicht wirkt.
+  `ohne_werte` lässt Abschnitte nur aus Buchstaben stehen: Werte ohne Ziffern (Namen) als Pfadabschnitt immer über
+  ein Muster protokollieren. Routen ohne `include_router` mit Präfix anlegen, sonst fehlt das Präfix im Muster.
 - Schlüssel: `X-API-Key` oder `Authorization: Bearer <Schlüssel>`. Für den Wechsel gelten `<SYSTEM>_API_KEY` und
   `<SYSTEM>_API_KEY_VORHER` gleichzeitig (#248, Ablauf in `server/README.md`).
 - Abruflimit am Connector-Server je API für den gültigen Schlüssel, sonst je Absender (`CONNECTORS_LIMIT_PRO_MINUTE`, Vorgabe 120): darüber `429` mit
   `Retry-After`.
 - `GET /up`: lebt der Prozess? Ohne Schlüssel, ohne Zugriff auf das Fremdsystem: `{"status": "ok"}`.
 - `GET /health`: Zustand ohne Zugangsdaten und ohne Schlüssel: `{"status": "ok", "name": …, "version": …}`. Der
-  Server führt unter `/health` zusätzlich die eingebundenen APIs. Einzelheiten bleiben hinter dem Schlüssel (`/status`).
+  Server führt unter `/health` zusätzlich die eingebundenen APIs. Einzelheiten bleiben hinter dem Schlüssel (`/api/v1/status`).
 
 ## Dokumentation je API
 - `README.md`: Endpunkt-Übersicht (Tabelle mit Zugriff 🔓/🔑/✏️/⏳), Beispiele, Besonderheiten des Fremdsystems,
@@ -82,12 +97,30 @@ Entscheid #42 (27.11.2026): Jede API beschreibt sich **im Code**; daraus entsteh
   `https://markuskeller8200.github.io`, die Testplattform auf GitHub Pages), inkl. Freigabe fürs lokale Netz. Auf einem
   Server die Liste bewusst setzen (leer = keine).
 
+## Vertragsversion (#249)
+
+`/plugin.json` jeder API nennt unter `x-eduksx.vertrag` die Version des Vertrags (heute `2.0`, Konstante `VERTRAG` in
+`shared/plugin_export.py`; Schema: EduKSX-Architektur `spec/v1/connector.schema.json`). Jede API führt dazu in
+`apis/<name>/vertrag.json` den Stand, den Abnehmer kennen: Version und je Endpunkt ID, Methode und Pfad.
+`python3 pruefen.py` vergleicht die erzeugte Beschreibung mit diesem Stand:
+
+| Änderung | Folge |
+|---|---|
+| Endpunkt entfernt, Methode oder Pfad geändert (**Bruch**) | Fehler, solange `VERTRAG` nicht erhöht ist |
+| neuer Endpunkt | `vertrag.json` ist veraltet: neu ablegen |
+| Bruch mit erhöhter `VERTRAG` | `vertrag.json` ist veraltet: neu ablegen |
+
+Gewollte Änderung: bei einem Bruch zuerst `VERTRAG` erhöhen und im `CHANGELOG.md` nennen, was Abnehmer anpassen
+müssen; dann `python3 pruefen.py --stand-schreiben` ausführen und die geänderten `vertrag.json` mit in den Pull Request
+nehmen. Die ID eines Endpunkts bleibt beim Umbenennen des Pfads gleich. Eine neue API aus `apis/_vorlage`: die kopierte
+`vertrag.json` löschen und mit `--stand-schreiben` neu erzeugen.
+
 ## Durchreiche-APIs (Fremdsysteme mit vielen gleichartigen Endpunkten)
 
 Für Fremdsysteme, deren Endpunkte nur weitergereicht werden (z. B. die aus dem Intranet übernommenen Plugins
 ClickTime, Entra, Jamf, Inventory360, ePost, LMVZ), gibt es den Baukasten `shared/fremd_api.py`:
 
-- Endpunkte als Tabelle `<system>_api/endpunkte.json` (`id`, `methode`, `pfad` deutsch, `fremd`, `label`, `gruppe`,
+- Endpunkte als Tabelle `<system>_api/endpunkte.json` (`id`, `methode`, `pfad` englisch mit `/api/v1/`, `fremd`, `label`, `gruppe`,
   `params`, `body`, `datei`, `host`, `danger`/`effect`, `status`, `personendaten`). Pfadparameter heissen wie im
   Fremdsystem.
 - Es gelten alle Regeln oben: `X-API-Key`, `<SYSTEM>_SCHREIBEN=1`, Löschen zusätzlich `<SYSTEM>_LOESCHEN=1`,

@@ -5,13 +5,15 @@ legt eine schlanke ASGI-Schicht um die App:
 
 - **request_id:** Jede Antwort trägt ``X-Request-Id``. Ein mitgeschickter Wert wird übernommen, wenn er unbedenklich ist
   (8–64 Zeichen aus Buchstaben, Ziffern, ``.``, ``_``, ``-``), sonst entsteht ein neuer. Der Wert steht im Protokoll
-  (Logger ``connectors.anfrage``: Methode, Pfad ohne Abfrageteil, Status) – nie Schlüssel, Kopfzeilen oder Inhalte.
+  (Logger ``connectors.anfrage``: Methode, Pfad-Muster der Route, Status) – nie Schlüssel, Kopfzeilen, Inhalte oder
+  eingesetzte Werte wie Kennungen (#259). Texte von Fehlern stehen nur da, solange
+  ``CONNECTORS_FEHLERTEXT_PROTOKOLL`` ein gültiges Ablaufdatum trägt (#291).
 - **Fehlerformat:** JSON-Fehler (Status ab 400) kommen als ``application/problem+json`` (RFC 9457) mit ``type``,
   ``title``, ``status`` und ``request_id``. Alle bisherigen Felder bleiben erhalten, insbesondere ``detail``; bestehende
   Abnehmer lesen weiter wie bisher.
 - **/up:** lebt der Prozess? Ohne Schlüssel, ohne Zugriff auf das Fremdsystem: ``{"status": "ok"}``.
 - **/health:** Zustand der API ohne Zugangsdaten: ``{"status": "ok", "name": …, "version": …}``. Ebenfalls ohne
-  Schlüssel; Einzelheiten (Schalter, Zähler) bleiben hinter dem Schlüssel unter ``/status``.
+  Schlüssel; Einzelheiten (Schalter, Zähler) bleiben hinter dem Schlüssel unter ``/api/v1/status``.
 
 - **Schlüssel (#248):** Neben ``X-API-Key`` gilt ``Authorization: Bearer <Schlüssel>``. Für den Wechsel sind zwei
   Schlüssel gleichzeitig gültig: ``<NAME>_API_KEY`` (aktuell) und ``<NAME>_API_KEY_VORHER`` (Vorgänger). Die Schicht
@@ -25,13 +27,16 @@ Nur Standardbibliothek; die App selbst kommt von FastAPI/Starlette (ASGI).
 """
 from __future__ import annotations
 
+import contextvars
 import hmac
 import json
 import logging
 import os
 import re
 import time
+import traceback
 import uuid
+from datetime import date, datetime, timedelta
 from http import HTTPStatus
 
 KOPFZEILE = "X-Request-Id"
@@ -41,6 +46,19 @@ _SCOPE = "eduksx_request_id"
 _GRENZE = 1_000_000  # grössere Fehlerantworten werden unverändert durchgereicht
 
 log = logging.getLogger("connectors.anfrage")
+_AKTUELL: contextvars.ContextVar[str] = contextvars.ContextVar("eduksx_request_id", default="-")
+
+# Allgemeine Meldungen für Fehler, deren Einzelheiten nicht nach aussen gehören (#264–#278): Antworten des
+# Fremdsystems und unerwartete Fehler können interne Angaben oder Personendaten enthalten.
+ALLGEMEIN = {
+    400: "Die Anfrage ist ungültig.",
+    401: "Die Anmeldung ist fehlgeschlagen.",
+    404: "Der Eintrag wurde nicht gefunden.",
+    409: "Das Fremdsystem hat die Anfrage nicht übernommen.",
+    500: "Interner Fehler.",
+    502: "Das Fremdsystem hat fehlerhaft geantwortet.",
+    503: "Das Fremdsystem ist zurzeit nicht erreichbar.",
+}
 
 
 def request_id(mitgeschickt: str | None) -> str:
@@ -48,6 +66,105 @@ def request_id(mitgeschickt: str | None) -> str:
     if mitgeschickt and _ERLAUBT.match(mitgeschickt):
         return mitgeschickt
     return uuid.uuid4().hex
+
+
+_MASKEN = (
+    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "‹email›"),
+    (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "‹guid›"),
+    (re.compile(r"\b756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}\b"), "‹ahv›"),
+    (re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b"), "‹datum›"),
+    (re.compile(r"\d{4,}"), "‹zahl›"),
+)
+PROTOKOLL_LAENGE = 200
+
+
+def maskiert(text: str) -> str:
+    """Text für das Protokoll: E-Mail-Adressen, GUIDs, AHV-Nummern, Daten und längere Ziffernfolgen ersetzt,
+    Leerraum zusammengezogen, auf ``PROTOKOLL_LAENGE`` Zeichen gekürzt. Namen erkennt die Maske nicht."""
+    aus = " ".join(text.split())
+    for muster, ersatz in _MASKEN:
+        aus = muster.sub(ersatz, aus)
+    return aus[:PROTOKOLL_LAENGE]
+
+
+SCHALTER_FEHLERTEXT = "CONNECTORS_FEHLERTEXT_PROTOKOLL"
+OHNE_ROUTE = "(keine Route)"
+
+
+FEHLERTEXT_TAGE = 7  # so weit darf das Ablaufdatum höchstens in der Zukunft liegen (#291)
+
+
+def _heute() -> date:
+    """Heutiges Datum in der Zeitzone der Schule (wie die Testplattform DEV); ohne Zeitzonendaten das des Servers."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Europe/Zurich")).date()
+    except Exception:  # keine tzdata im Image
+        return date.today()
+
+
+def fehlertext_bis(heute: date | None = None) -> date | None:
+    """Ablaufdatum des Schalters für die Fehlersuche (#291) oder ``None``, wenn er nicht wirkt. Der Schalter trägt
+    ein Datum ``JJJJ-MM-TT``; er gilt bis und mit diesem Tag und nur, wenn das Datum höchstens ``FEHLERTEXT_TAGE``
+    Tage voraus liegt. ``1``, ``true``, ein abgelaufenes oder ein zu fernes Datum schalten nichts ein."""
+    roh = os.environ.get(SCHALTER_FEHLERTEXT, "").strip()
+    try:
+        bis = date.fromisoformat(roh) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", roh) else None
+    except ValueError:
+        bis = None
+    heute = heute or _heute()
+    return bis if bis and heute <= bis <= heute + timedelta(days=FEHLERTEXT_TAGE) else None
+
+
+def fehlertext_an() -> bool:
+    """Nur dann steht der maskierte Text eines Fehlers im Protokoll (#259): Schalter mit gültigem Ablaufdatum."""
+    return fehlertext_bis() is not None
+
+
+def einzelheiten(text: object) -> str:
+    """Anhang für eine Protokollzeile: leer, solange der Schalter aus ist, sonst ``": <maskierter Text>"``."""
+    return ": " + maskiert(str(text)) if fehlertext_an() else ""
+
+
+def aktuelle_id() -> str:
+    """``request_id`` der laufenden Anfrage, ausserhalb einer Anfrage ein Strich."""
+    return _AKTUELL.get()
+
+
+def muster(scope) -> str:
+    """Pfad-Muster der getroffenen Route samt Einbindepfad, z. B. ``/escola/api/v1/persons/{pid}``; nie der
+    konkrete Pfad. Ohne Route (404, abgewiesen vor der Zuordnung) steht ``OHNE_ROUTE``."""
+    route = scope.get("route")
+    vorlage = getattr(route, "path", None)
+    if not isinstance(vorlage, str):
+        # /up und /health beantwortet die Schicht selbst (auch die einer eingebundenen API): feste Pfade ohne Werte
+        pfad, wurzel = scope.get("path", ""), scope.get("root_path", "") or ""
+        return pfad if pfad in (wurzel + "/up", wurzel + "/health") else OHNE_ROUTE
+    # eingesetzte Werte im Einbindepfad gibt es nicht: er ist fest; die Vorlage der Route trägt die Platzhalter
+    return (scope.get("root_path", "") or "") + vorlage
+
+
+_FEST = re.compile(r"^(?:v\d+|[A-Za-z][A-Za-z_-]*)$")  # Versionsabschnitt oder reines Wort
+
+
+def ohne_werte(pfad: str) -> str:
+    """Konkreter Pfad eines Aufrufs an ein Fremdsystem als Muster: Nur Abschnitte aus Buchstaben, ``_`` und ``-``
+    sowie Versionsabschnitte (``v1``) bleiben stehen; alles andere (Ziffern, GUID, ``.``, ``@``, ``%`` …) wird zu
+    ``{id}``, der Abfrageteil fällt weg. Grenze: Ein Wert, der nur aus Buchstaben besteht (z. B. ein Name als
+    Pfadabschnitt), bleibt stehen – solche Aufrufe mit dem Muster der Endpunkt-Tabelle protokollieren."""
+    teile = pfad.split("?", 1)[0].split("/")
+    return "/".join(t if not t or _FEST.match(t) else "{id}" for t in teile)
+
+
+def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
+    """Allgemeine Meldung für die Antwort. Ins Protokoll gehen ``request_id``, Status, Ort und Art der Ausnahme; der
+    Text nur maskiert und gekürzt (``maskiert``) und nur, solange der Schalter
+    ``CONNECTORS_FEHLERTEXT_PROTOKOLL`` ein gültiges Ablaufdatum trägt (#259, #291).
+    Verwendung: ``raise HTTPException(409, allgemein(409, e))``. Ausserhalb einer Anfrage (eigener
+    Hintergrund-Thread) steht statt der Nummer ein Strich."""
+    art = type(fehler).__name__ if isinstance(fehler, BaseException) else "Meldung"
+    log.warning("%s Fehler %s%s %s%s", _AKTUELL.get(), status, f" {wo}" if wo else "", art, einzelheiten(fehler))
+    return ALLGEMEIN.get(status, ALLGEMEIN[500]) + " Einzelheiten stehen im Protokoll unter der request_id."
 
 
 def problem(status: int, inhalt: object, rid: str) -> dict:
@@ -154,6 +271,7 @@ class Vertrag:
             kopf = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
             rid = request_id(kopf.get(KOPFZEILE.lower()))
             scope[_SCOPE] = rid
+        _AKTUELL.set(rid)  # für allgemein(): gilt für diese Anfrage, auch in den Arbeits-Threads der Endpunkte
         # Pfad innerhalb dieser App (eingebundene Apps sehen ihren Teil nach dem Einbindepfad)
         pfad = scope.get("path", "")
         wurzel = scope.get("root_path", "")
@@ -162,7 +280,7 @@ class Vertrag:
             inhalt = {"status": "ok"} if lokal == "/up" else {"status": "ok", "name": self.name, "version": self.version}
             await self._json(send, 200, inhalt, rid, "application/json", scope.get("method") == "HEAD")
             if aussen:
-                log.info("%s %s %s %s", rid, scope.get("method"), pfad, 200)
+                log.info("%s %s %s %s", rid, scope.get("method"), wurzel + lokal, 200)  # fester Pfad
             return
 
         if self.limit is not None:
@@ -171,7 +289,7 @@ class Vertrag:
                 inhalt = problem(429, {"detail": "Zu viele Anfragen; bitte später erneut versuchen."}, rid)
                 await self._json(send, 429, inhalt, rid, FEHLERTYP, kopf_dazu=[(b"retry-after", str(warten).encode())])
                 if aussen:
-                    log.info("%s %s %s %s", rid, scope.get("method"), pfad, 429)
+                    log.info("%s %s %s %s", rid, scope.get("method"), muster(scope), 429)
                 return
         self._schluessel(scope)
 
@@ -200,9 +318,19 @@ class Vertrag:
 
         try:
             await self.app(scope, receive, senden)
+        except Exception as e:
+            if not aussen:
+                raise  # die äusserste Schicht protokolliert
+            # Unerwarteter Fehler (#259): Stellen im Code ja, Text der Ausnahme nur mit Schalter. Ohne diesen Zweig
+            # schriebe uvicorn die Ausnahme samt Text (bei httpx mit Adresse) ins Protokoll.
+            stellen = "".join(traceback.format_tb(e.__traceback__)[-6:]).rstrip()
+            log.error("%s Fehler 500 %s %s%s\n%s", rid, muster(scope), type(e).__name__, einzelheiten(e), stellen)
+            if not zustand["status"]:
+                zustand["status"] = 500
+                await self._json(send, 500, problem(500, {"detail": ALLGEMEIN[500]}, rid), rid, FEHLERTYP)
         finally:
             if aussen:
-                log.info("%s %s %s %s", rid, scope.get("method"), pfad, zustand["status"])
+                log.info("%s %s %s %s", rid, scope.get("method"), muster(scope), zustand["status"])
 
     async def _fehler_senden(self, send, zustand: dict, rid: str) -> None:
         roh = b"".join(zustand["teile"])
@@ -238,4 +366,11 @@ def einrichten(app, name: str, version: str = "", health: bool = True, limit: in
     """Legt den Vertrag um eine FastAPI-App. ``health=False`` für Apps mit eigenem ``/health`` (Connector-Server);
     ``limit`` (Abrufe je Minute) setzt nur der Connector-Server."""
     app.add_middleware(Vertrag, name=name, version=version, health=health, limit=limit)
+    bis = fehlertext_bis()
+    if bis:
+        log.warning("%s: %s gilt bis und mit %s – Fehlertexte der Fremdsysteme stehen so lange maskiert im Protokoll",
+                    name, SCHALTER_FEHLERTEXT, bis.isoformat())
+    elif os.environ.get(SCHALTER_FEHLERTEXT, "").strip():
+        log.warning("%s: %s wirkt nicht – erwartet wird ein Ablaufdatum JJJJ-MM-TT, höchstens %s Tage voraus",
+                    name, SCHALTER_FEHLERTEXT, FEHLERTEXT_TAGE)
     return app

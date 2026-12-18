@@ -1,5 +1,6 @@
 <?php
 
+use App\Logging\LogRule;
 use EduKSX\Core\Logging\UseEduksxFormat;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
@@ -51,6 +52,13 @@ return [
     |
     */
 
+    /*
+    | Fehlersuche (Connectors #259/#288/#291): Ablaufdatum JJJJ-MM-TT, höchstens 7 Tage voraus. Bis und mit diesem
+    | Tag schreibt App\Logging\LogRule den Text von Ausnahmen maskiert und gekürzt ins Protokoll; alles andere
+    | (leer, 1, true, abgelaufen) lässt ihn weg. Gleicher Schalter wie bei den Python-APIs.
+    */
+    'fehlertext' => env('CONNECTORS_FEHLERTEXT_PROTOKOLL'),
+
     'channels' => [
 
         'stack' => [
@@ -58,7 +66,7 @@ return [
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),
             'ignore_exceptions' => false,
             // Personendaten maskieren (KONZEPT-PROTOKOLLIERUNG §6)
-            'tap' => [UseEduksxFormat::class],
+            'tap' => [LogRule::class, UseEduksxFormat::class],
         ],
 
         'single' => [
@@ -66,15 +74,17 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
-            'tap' => [UseEduksxFormat::class],
+            'tap' => [LogRule::class, UseEduksxFormat::class],
         ],
 
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'max_files' => env('LOG_DAILY_DAYS', 14),
+            // Aufbewahrung der Server-Protokolle: 30 Tage (docs/DATENSCHUTZ.md, Connectors #259)
+            'max_files' => env('LOG_DAILY_DAYS', 30),
             'replace_placeholders' => true,
+            'tap' => [LogRule::class, UseEduksxFormat::class],
         ],
 
         'monthly' => [
@@ -115,6 +125,8 @@ return [
             ],
             'formatter' => env('LOG_STDERR_FORMATTER'),
             'processors' => [PsrLogMessageProcessor::class],
+            // Kanal des Containers (Dockerfile): gleiche Regel und Maskierung wie die Dateikanäle (#288)
+            'tap' => [LogRule::class, UseEduksxFormat::class],
         ],
 
         'syslog' => [
@@ -137,6 +149,7 @@ return [
 
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
+            'tap' => [LogRule::class],
         ],
 
     ],

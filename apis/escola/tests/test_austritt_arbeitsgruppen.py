@@ -89,33 +89,37 @@ def make(monkeypatch):
 
 def test_austritt(monkeypatch):
     fake, api = make(monkeypatch)
-    r = api.post("/schueler/652/austritt", json={"datum": "2027-07-09"})
+    r = api.post("/api/v1/students/652/departure", json={"datum": "2027-07-09"})
     assert r.status_code == 200, r.text
     assert r.json()["austritt"] == "09.07.2027" and r.json()["deaktiviert"] is False and fake.aktiv
-    r = api.post("/schueler/652/austritt", json={"datum": "14.11.2026", "sofort_deaktivieren": True})
+    r = api.post("/api/v1/students/652/departure", json={"datum": "14.11.2026", "sofort_deaktivieren": True})
     assert r.json()["austritt"] == "14.11.2026" and r.json()["deaktiviert"] is True and not fake.aktiv
-    assert api.post("/schueler/652/austritt", json={"datum": "morgen"}).status_code == 400
+    assert api.post("/api/v1/students/652/departure", json={"datum": "morgen"}).status_code == 400
     # Austritt bleibt im normalen PATCH gesperrt
-    assert api.patch("/schueler/652", json={"felder": {"austritt": "01.01.2027"}}).status_code == 422
+    assert api.patch("/api/v1/students/652", json={"felder": {"austritt": "01.01.2027"}}).status_code == 422
 
 
 def test_arbeitsgruppen(monkeypatch):
     fake, api = make(monkeypatch)
-    assert [w["id"] for w in api.get("/arbeitsgruppen").json()] == [3, 1]
-    assert api.get("/schueler/652/arbeitsgruppen").json() == []
-    r = api.post("/schueler/652/arbeitsgruppen", json={"arbeitsgruppe_id": 3})
+    assert [w["id"] for w in api.get("/api/v1/working-groups").json()] == [3, 1]
+    assert api.get("/api/v1/students/652/working-groups").json() == []
+    r = api.post("/api/v1/students/652/working-groups", json={"arbeitsgruppe_id": 3})
     assert r.status_code == 200 and r.json()["geaendert"] is True and [w["name"] for w in r.json()["arbeitsgruppen"]] == ["TEST"]
     fake.wg[652].add(1)  # andere Gruppe bleibt bei weiterer Zuteilung unberührt
-    api.post("/schueler/652/arbeitsgruppen", json={"arbeitsgruppe_id": 3})
+    api.post("/api/v1/students/652/working-groups", json={"arbeitsgruppe_id": 3})
     assert fake.wg[652] == {1, 3}
-    d = api.delete("/schueler/652/arbeitsgruppen/3")
+    d = api.delete("/api/v1/students/652/working-groups/3")
     assert d.status_code == 200 and fake.wg[652] == {1}
-    assert api.post("/schueler/652/arbeitsgruppen", json={"arbeitsgruppe_id": 99}).status_code == 400
+    assert api.post("/api/v1/students/652/working-groups", json={"arbeitsgruppe_id": 99}).status_code == 400
 
 
-def test_arbeitsgruppen_ohne_kontext_klare_meldung(monkeypatch):
+def test_arbeitsgruppen_ohne_kontext_klare_meldung(monkeypatch, caplog):
     fake, api = make(monkeypatch)
     from escola_api.client import EscolaClient
     monkeypatch.setattr(EscolaClient, "_wg_kontext", lambda self, pid, sj=0: None)
-    r = api.get("/schueler/652/arbeitsgruppen")
-    assert r.status_code == 502 and "nicht geliefert" in r.text
+    with caplog.at_level("WARNING"):
+        r = api.get("/api/v1/students/652/working-groups")
+    # #264–#278: Texte aus dem Fremdsystem stehen nur im Protokoll, die Antwort bleibt allgemein
+    assert r.status_code == 502 and "nicht geliefert" not in r.text and "request_id" in r.text
+    # #259: ohne Schalter steht auch im Protokoll nur die Art der Ausnahme
+    assert any("Fehler 502" in m for m in caplog.messages) and not any("nicht geliefert" in m for m in caplog.messages)

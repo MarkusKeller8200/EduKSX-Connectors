@@ -2,7 +2,7 @@
  {
   "id": "deliveries",
   "methode": "POST",
-  "pfad": "/versand",
+  "pfad": "/api/v1/delivery",
   "fremd": "/epost/v2/deliveries",
   "label": "Versand erstellen (eLetter, E-Mail, SMS, Brief)",
   "gruppe": "Versand",
@@ -18,7 +18,7 @@
  {
   "id": "synchronous-deliveries",
   "methode": "POST",
-  "pfad": "/versand-synchron",
+  "pfad": "/api/v1/synchronous-delivery",
   "fremd": "/epost/v2/synchronous-deliveries",
   "label": "Versand erstellen (synchron, mit Status)",
   "gruppe": "Versand",
@@ -33,7 +33,7 @@
  {
   "id": "single-file-deliveries",
   "methode": "POST",
-  "pfad": "/versand-einzeldokument",
+  "pfad": "/api/v1/single-document-delivery",
   "fremd": "/epost/v2/single-file-deliveries",
   "label": "Einzelnes Dokument versenden",
   "gruppe": "Versand",
@@ -47,7 +47,7 @@
  {
   "id": "delivery-status",
   "methode": "GET",
-  "pfad": "/versand/{delivery_id}/status",
+  "pfad": "/api/v1/delivery/{delivery_id}/status",
   "fremd": "/epost/v2/deliveries/{delivery_id}/status",
   "label": "Status eines Versands",
   "gruppe": "Versand",
@@ -62,7 +62,7 @@
  {
   "id": "iletter-response",
   "methode": "GET",
-  "pfad": "/iletters/{iletter_id}/antwortdateien/{response_file_id}/inhalt",
+  "pfad": "/api/v1/iletters/{iletter_id}/response-files/{response_file_id}/content",
   "fremd": "/epost/v2/iletters/{iletter_id}/response-files/{response_file_id}/content",
   "label": "Antwortdatei zu einem iLetter",
   "gruppe": "Versand",
@@ -82,7 +82,7 @@
  {
   "id": "monitoring",
   "methode": "GET",
-  "pfad": "/versand/monitoring",
+  "pfad": "/api/v1/delivery/monitoring",
   "fremd": "/epost/deliveries/monitoring",
   "label": "Versandübersicht (Monitoring)",
   "gruppe": "Versand",
@@ -112,7 +112,7 @@
  {
   "id": "preview-channels",
   "methode": "POST",
-  "pfad": "/vorschau/versandkanaele",
+  "pfad": "/api/v1/preview/delivery-channels",
   "fremd": "/epost/preview/delivery-channels",
   "label": "Vorschau Versandkanäle (ohne Versand)",
   "gruppe": "Versand",
@@ -129,7 +129,7 @@
  {
   "id": "preview-channels-status",
   "methode": "GET",
-  "pfad": "/vorschau/versandkanaele/{preview_id}/status",
+  "pfad": "/api/v1/preview/delivery-channels/{preview_id}/status",
   "fremd": "/epost/preview/delivery-channels/{preview_id}/status",
   "label": "Ergebnis Vorschau Versandkanäle",
   "gruppe": "Versand",
@@ -144,7 +144,7 @@
  {
   "id": "preview-prices",
   "methode": "POST",
-  "pfad": "/vorschau/preise",
+  "pfad": "/api/v1/preview/prices",
   "fremd": "/epost/preview/delivery-prices",
   "label": "Vorschau Preise (ohne Versand)",
   "gruppe": "Versand",
@@ -155,7 +155,7 @@
  {
   "id": "preview-prices-status",
   "methode": "GET",
-  "pfad": "/vorschau/preise/{preview_id}/status",
+  "pfad": "/api/v1/preview/prices/{preview_id}/status",
   "fremd": "/epost/preview/delivery-prices/{preview_id}/status",
   "label": "Ergebnis Vorschau Preise",
   "gruppe": "Versand",
@@ -170,7 +170,7 @@
  {
   "id": "standard-matchings",
   "methode": "POST",
-  "pfad": "/abgleich-standard",
+  "pfad": "/api/v1/default-matching",
   "fremd": "/epost/v2/standard-matchings",
   "label": "Identitätsabgleich (Standard)",
   "gruppe": "Identitätsabgleich",
@@ -181,7 +181,7 @@
  {
   "id": "standard-matching-runs",
   "methode": "POST",
-  "pfad": "/abgleich-laeufe-standard",
+  "pfad": "/api/v1/default-matching-runs",
   "fremd": "/epost/v2/standard-matching-runs",
   "label": "Abgleich-Lauf starten (Standard)",
   "gruppe": "Identitätsabgleich",
@@ -192,7 +192,7 @@
  {
   "id": "standard-matching-run-processing",
   "methode": "GET",
-  "pfad": "/abgleich-laeufe-standard/fortschritt/{matching_run_id}",
+  "pfad": "/api/v1/default-matching-runs/progress/{matching_run_id}",
   "fremd": "/epost/v2/standard-matching-runs/processing/{matching_run_id}",
   "label": "Abgleich-Lauf: Fortschritt (Standard)",
   "gruppe": "Identitätsabgleich",
@@ -207,7 +207,7 @@
  {
   "id": "standard-matching-run",
   "methode": "GET",
-  "pfad": "/abgleich-laeufe-standard/{matching_run_id}",
+  "pfad": "/api/v1/default-matching-runs/{matching_run_id}",
   "fremd": "/epost/v2/standard-matching-runs/{matching_run_id}",
   "label": "Abgleich-Lauf: Ergebnis (Standard)",
   "gruppe": "Identitätsabgleich",
@@ -223,7 +223,7 @@
  {
   "id": "matchings",
   "methode": "POST",
-  "pfad": "/abgleich",
+  "pfad": "/api/v1/matching",
   "fremd": "/epost/v2/matchings",
   "label": "Identitätsabgleich (mit Rückmeldung je Empfänger)",
   "gruppe": "Identitätsabgleich",
@@ -234,7 +234,7 @@
  {
   "id": "matching-runs",
   "methode": "POST",
-  "pfad": "/abgleich-laeufe",
+  "pfad": "/api/v1/matching-runs",
   "fremd": "/epost/v2/matching-runs",
   "label": "Abgleich-Lauf starten (mit Rückmeldung)",
   "gruppe": "Identitätsabgleich",
@@ -245,7 +245,7 @@
  {
   "id": "matching-run-processing",
   "methode": "GET",
-  "pfad": "/abgleich-laeufe/fortschritt/{matching_run_id}",
+  "pfad": "/api/v1/matching-runs/progress/{matching_run_id}",
   "fremd": "/epost/v2/matching-runs/processing/{matching_run_id}",
   "label": "Abgleich-Lauf: Fortschritt",
   "gruppe": "Identitätsabgleich",
@@ -260,7 +260,7 @@
  {
   "id": "matching-run",
   "methode": "GET",
-  "pfad": "/abgleich-laeufe/{matching_run_id}",
+  "pfad": "/api/v1/matching-runs/{matching_run_id}",
   "fremd": "/epost/v2/matching-runs/{matching_run_id}",
   "label": "Abgleich-Lauf: Ergebnis",
   "gruppe": "Identitätsabgleich",
@@ -276,7 +276,7 @@
  {
   "id": "recipients",
   "methode": "GET",
-  "pfad": "/empfaenger",
+  "pfad": "/api/v1/recipients",
   "fremd": "/epost/v2/recipients",
   "label": "Gehashte Empfängerdaten (Matching-Lookup)",
   "gruppe": "Identitätsabgleich",
@@ -286,7 +286,7 @@
  {
   "id": "onboarding",
   "methode": "POST",
-  "pfad": "/onboarding",
+  "pfad": "/api/v1/onboarding",
   "fremd": "/epost/onboarding",
   "label": "Onboarding von Nutzer:innen (Zugangsdaten ergänzen)",
   "gruppe": "Identitätsabgleich",
@@ -297,7 +297,7 @@
  {
   "id": "letters",
   "methode": "GET",
-  "pfad": "/briefe",
+  "pfad": "/api/v1/letters",
   "fremd": "/epost/v2/letters",
   "label": "Briefe im eigenen Briefkasten",
   "gruppe": "Briefkasten",
@@ -333,7 +333,7 @@
  {
   "id": "letters-count",
   "methode": "GET",
-  "pfad": "/briefe/posteingang/anzahl",
+  "pfad": "/api/v1/letters/inbox/count",
   "fremd": "/epost/v2/letters/inbox/count",
   "label": "Ungelesene Briefe (Anzahl)",
   "gruppe": "Briefkasten",
@@ -344,7 +344,7 @@
  {
   "id": "letters-search",
   "methode": "GET",
-  "pfad": "/briefe/suche",
+  "pfad": "/api/v1/letters/search",
   "fremd": "/epost/v2/letters/search",
   "label": "Briefe suchen",
   "gruppe": "Briefkasten",
@@ -353,7 +353,7 @@
  {
   "id": "letters-deleted",
   "methode": "GET",
-  "pfad": "/briefe/geloescht",
+  "pfad": "/api/v1/letters/deleted",
   "fremd": "/epost/v2/letters/deleted",
   "label": "Gelöschte Briefe",
   "gruppe": "Briefkasten",
@@ -362,7 +362,7 @@
  {
   "id": "letter",
   "methode": "GET",
-  "pfad": "/briefe/{letter_id}",
+  "pfad": "/api/v1/letters/{letter_id}",
   "fremd": "/epost/v2/letters/{letter_id}",
   "label": "Brief (einzeln)",
   "gruppe": "Briefkasten",
@@ -377,7 +377,7 @@
  {
   "id": "letter-content",
   "methode": "GET",
-  "pfad": "/briefe/{letter_id}/inhalt",
+  "pfad": "/api/v1/letters/{letter_id}/content",
   "fremd": "/epost/v2/letters/{letter_id}/content",
   "label": "Inhalt eines Briefs (Datei)",
   "gruppe": "Briefkasten",
@@ -392,7 +392,7 @@
  {
   "id": "letter-thumbnail",
   "methode": "GET",
-  "pfad": "/briefe/{letter_id}/vorschaubild",
+  "pfad": "/api/v1/letters/{letter_id}/thumbnail",
   "fremd": "/epost/v2/letters/{letter_id}/thumbnail",
   "label": "Vorschaubild eines Briefs",
   "gruppe": "Briefkasten",
@@ -407,7 +407,7 @@
  {
   "id": "letters-read",
   "methode": "POST",
-  "pfad": "/briefe/gelesen",
+  "pfad": "/api/v1/letters/read",
   "fremd": "/epost/v2/letters/read",
   "label": "Briefe als gelesen/ungelesen markieren",
   "gruppe": "Briefkasten",
@@ -417,7 +417,7 @@
  {
   "id": "letter-accept",
   "methode": "POST",
-  "pfad": "/briefe/{letter_id}/annehmen",
+  "pfad": "/api/v1/letters/{letter_id}/accept",
   "fremd": "/epost/v2/letters/{letter_id}/accept",
   "label": "Brief annehmen",
   "gruppe": "Briefkasten",
@@ -433,7 +433,7 @@
  {
   "id": "letter-reject",
   "methode": "POST",
-  "pfad": "/briefe/{letter_id}/ablehnen",
+  "pfad": "/api/v1/letters/{letter_id}/reject",
   "fremd": "/epost/v2/letters/{letter_id}/reject",
   "label": "Brief ablehnen",
   "gruppe": "Briefkasten",
@@ -449,7 +449,7 @@
  {
   "id": "letter-archive",
   "methode": "PATCH",
-  "pfad": "/briefe/{letter_id}/archivieren",
+  "pfad": "/api/v1/letters/{letter_id}/archive",
   "fremd": "/epost/v2/letters/{letter_id}/archive",
   "label": "Brief archivieren",
   "gruppe": "Briefkasten",
@@ -465,7 +465,7 @@
  {
   "id": "letter-restore",
   "methode": "POST",
-  "pfad": "/briefe/{letter_id}/wiederherstellen",
+  "pfad": "/api/v1/letters/{letter_id}/restore",
   "fremd": "/epost/v2/letters/{letter_id}/restore",
   "label": "Gelöschten Brief wiederherstellen",
   "gruppe": "Briefkasten",
@@ -481,7 +481,7 @@
  {
   "id": "letter-delete",
   "methode": "DELETE",
-  "pfad": "/briefe/{letter_id}",
+  "pfad": "/api/v1/letters/{letter_id}",
   "fremd": "/epost/v2/letters/{letter_id}",
   "label": "Brief löschen",
   "gruppe": "Briefkasten",
@@ -497,7 +497,7 @@
  {
   "id": "signing-processes",
   "methode": "GET",
-  "pfad": "/signatur/prozesse",
+  "pfad": "/api/v1/signature/processes",
   "fremd": "/epost/signing/processes",
   "label": "Signaturprozesse",
   "gruppe": "Signatur",
@@ -506,7 +506,7 @@
  {
   "id": "signing-process",
   "methode": "GET",
-  "pfad": "/signatur/prozesse/{process_id}",
+  "pfad": "/api/v1/signature/processes/{process_id}",
   "fremd": "/epost/signing/processes/{process_id}",
   "label": "Signaturprozess (einzeln)",
   "gruppe": "Signatur",
@@ -521,7 +521,7 @@
  {
   "id": "signing-document",
   "methode": "GET",
-  "pfad": "/signatur/prozesse/{process_id}/dokument",
+  "pfad": "/api/v1/signature/processes/{process_id}/document",
   "fremd": "/epost/signing/processes/{process_id}/document",
   "label": "Signiertes Dokument",
   "gruppe": "Signatur",
@@ -536,7 +536,7 @@
  {
   "id": "signing-create",
   "methode": "POST",
-  "pfad": "/signatur/prozesse",
+  "pfad": "/api/v1/signature/processes",
   "fremd": "/epost/signing/processes",
   "label": "Dokument zum Signieren einreichen",
   "gruppe": "Signatur",
@@ -547,7 +547,7 @@
  {
   "id": "signing-update",
   "methode": "PATCH",
-  "pfad": "/signatur/prozesse/{process_id}",
+  "pfad": "/api/v1/signature/processes/{process_id}",
   "fremd": "/epost/signing/processes/{process_id}",
   "label": "Signaturprozess ändern",
   "gruppe": "Signatur",
@@ -563,7 +563,7 @@
  {
   "id": "signing-participant",
   "methode": "PATCH",
-  "pfad": "/signatur/prozesse/{process_id}/teilnehmende/{participant_id}",
+  "pfad": "/api/v1/signature/processes/{process_id}/participants/{participant_id}",
   "fremd": "/epost/signing/processes/{process_id}/participants/{participant_id}",
   "label": "Teilnehmende:n ändern",
   "gruppe": "Signatur",
@@ -583,7 +583,7 @@
  {
   "id": "signing-billing-companies",
   "methode": "GET",
-  "pfad": "/signatur/verrechnung-firmen",
+  "pfad": "/api/v1/signature/billing-companies",
   "fremd": "/epost/signing/billing-companies",
   "label": "Firmen für die Verrechnung",
   "gruppe": "Signatur",
@@ -592,7 +592,7 @@
  {
   "id": "signing-allowlist",
   "methode": "GET",
-  "pfad": "/signatur/verrechnung-freigaben",
+  "pfad": "/api/v1/signature/billing-approvals",
   "fremd": "/epost/signing/billing-allowlist",
   "label": "Verrechnungs-Freigaben",
   "gruppe": "Signatur",
@@ -601,7 +601,7 @@
  {
   "id": "signing-allowlist-add",
   "methode": "POST",
-  "pfad": "/signatur/verrechnung-freigaben",
+  "pfad": "/api/v1/signature/billing-approvals",
   "fremd": "/epost/signing/billing-allowlist",
   "label": "Verrechnungs-Freigabe hinzufügen",
   "gruppe": "Signatur",
@@ -611,7 +611,7 @@
  {
   "id": "signing-allowlist-remove",
   "methode": "DELETE",
-  "pfad": "/signatur/verrechnung-freigaben/{entry_id}",
+  "pfad": "/api/v1/signature/billing-approvals/{entry_id}",
   "fremd": "/epost/signing/billing-allowlist/{entry_id}",
   "label": "Verrechnungs-Freigabe entfernen",
   "gruppe": "Signatur",

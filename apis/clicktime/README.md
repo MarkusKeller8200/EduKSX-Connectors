@@ -24,7 +24,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
    APPROVALS_READ; zum Schreiben die passenden `…_WRITE`.
 2. `.env.example` nach `.env` kopieren und `CLICKTIME_KUNDE`, `CLICKTIME_CLIENT_ID`, `CLICKTIME_CLIENT_SECRET`,
    `CLICKTIME_API_KEY` setzen (auf dem Connector-Server in `connectors.env`).
-3. `uvicorn clicktime_api.app:app --port 8084`, dann `GET /status` → `konfiguriert: true`.
+3. `uvicorn clicktime_api.app:app --port 8084 --no-access-log`, dann `GET /api/v1/status` → `konfiguriert: true`.
 
 ## Endpunkte
 
@@ -34,62 +34,62 @@ Zugriff: 🔓 lesen · ✏️ schreibend (`CLICKTIME_SCHREIBEN=1`, API-Key, `?pr
 
 | Methode | Pfad | Zugriff | Zweck | Aufruf im Fremdsystem |
 |---|---|---|---|---|
-| GET | `/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
-| GET | `/abteilungen` | 🔓 | Abteilungen | `GET /departments` |
-| GET | `/abteilungen/{department}/vorgesetzte` | 🔓 👤 | Vorgesetzte einer Abteilung | `GET /departments/{department}/managers` |
-| GET | `/feiertagskalender` | 🔓 | Feiertagskalender | `GET /public-holiday-calendars` |
-| GET | `/mitarbeitende` | 🔓 👤 | Mitarbeitende | `GET /employees` |
-| GET | `/mitarbeitende/{employee_no}` | 🔓 👤 | Mitarbeitende Person | `GET /employees/{employee_no}` |
-| GET | `/mitarbeitende/{employee_no}/anstellungen` | 🔓 👤 | Anstellungen einer Person | `GET /employees/{employee_no}/employments` |
-| GET | `/mitarbeitende/{employee_no}/berechtigungsgruppen` | 🔓 👤 | Berechtigungsgruppen einer Person | `GET /employees/{employee_no}/permission-groups` |
-| GET | `/mitarbeitende/{employee_no}/rollen` | 🔓 👤 | Rollen einer Person | `GET /employees/{employee_no}/roles` |
-| GET | `/buchungen` | 🔓 👤 | Buchungen (Zeiteinträge) | `GET /entries` |
-| GET | `/genehmigungen` | 🔓 👤 | Genehmigungen der Buchungen | `GET /approvals` |
-| GET | `/kumulative` | 🔓 👤 | Kumulative (Summen je Buchungsart) | `GET /cumulatives` |
-| GET | `/salden` | 🔓 👤 | Salden an einem Stichtag | `GET /balances` |
-| GET | `/spesen` | 🔓 👤 | Spesen | `GET /expenses` |
-| GET | `/projekte` | 🔓 | Projekte/Objekte (entities) | `GET /entities` |
-| GET | `/projekte/{entity}` | 🔓 | Projekt/Objekt | `GET /entities/{entity}` |
-| GET | `/projekte/{entity}/taetigkeiten` | 🔓 | Tätigkeiten eines Projekts | `GET /entities/{entity}/activities` |
-| GET | `/projekte/{entity}/kategorien` | 🔓 | Kategorien eines Projekts | `GET /entities/{entity}/categories` |
-| GET | `/kunden` | 🔓 | Kunden (clients) | `GET /clients` |
-| GET | `/adressen` | 🔓 👤 | Adressen | `GET /addresses` |
-| GET | `/adressen/{address}` | 🔓 👤 | Adresse | `GET /addresses/{address}` |
-| GET | `/auftraege` | 🔓 👤 | Aufträge | `GET /orders` |
-| GET | `/auftraege/{order}` | 🔓 👤 | Auftrag | `GET /orders/{order}` |
-| GET | `/auftraege/{order}/terminserien` | 🔓 👤 | Terminserien eines Auftrags | `GET /orders/{order}/order-date-groups` |
-| GET | `/auftraege/{order}/terminserien/{group}` | 🔓 👤 | Terminserie | `GET /orders/{order}/order-date-groups/{group}` |
-| GET | `/auftraege/{order}/termine` | 🔓 👤 | Termine eines Auftrags | `GET /orders/{order}/order-dates` |
-| GET | `/auftraege/{order}/termine/{date}` | 🔓 👤 | Termin | `GET /orders/{order}/order-dates/{date}` |
-| POST | `/mitarbeitende` | ✏️ 👤 | Mitarbeitende anlegen | `POST /employees` |
-| PUT | `/mitarbeitende` | ✏️ 👤 | Mitarbeitende ändern (Liste) | `PUT /employees` |
-| PUT | `/mitarbeitende/{employee_no}` | ✏️ 👤 | Mitarbeitende Person ändern | `PUT /employees/{employee_no}` |
-| PUT | `/mitarbeitende/{employee_no}/anstellungen` | ✏️ 👤 | Anstellungen zuweisen (Arbeitsplan) | `PUT /employees/{employee_no}/employments` |
-| PUT | `/mitarbeitende/{employee_no}/berechtigungsgruppen` | ✏️ 👤 | Berechtigungsgruppen zuweisen | `PUT /employees/{employee_no}/permission-groups` |
-| PUT | `/mitarbeitende/{employee_no}/rollen` | ✏️ 👤 | Rollen zuweisen | `PUT /employees/{employee_no}/roles` |
-| POST | `/buchungen` | ✏️ 👤 | Buchungen erfassen | `POST /entries` |
-| PUT | `/buchungen` | ✏️ 👤 | Buchungen ändern | `PUT /entries` |
-| DELETE | `/buchungen/{entry}` | ✏️🗑️ 👤 | Buchung löschen | `DELETE /entries/{entry}` |
-| PUT | `/projekte` | ✏️ | Projekte anlegen/ändern | `PUT /entities` |
-| PUT | `/projekte/{entity}/taetigkeiten` | ✏️ | Tätigkeiten eines Projekts setzen | `PUT /entities/{entity}/activities` |
-| PUT | `/projekte/{entity}/kategorien` | ✏️ | Kategorien eines Projekts setzen | `PUT /entities/{entity}/categories` |
-| POST | `/kunden` | ✏️ | Kunden anlegen | `POST /clients` |
-| PUT | `/kunden` | ✏️ | Kunden ändern | `PUT /clients` |
-| DELETE | `/kunden/{client}` | ✏️🗑️ | Kunde löschen | `DELETE /clients/{client}` |
-| PUT | `/adressen` | ✏️ 👤 | Adressen anlegen/ändern | `PUT /addresses` |
-| POST | `/auftraege` | ✏️ 👤 | Aufträge anlegen | `POST /orders` |
-| PUT | `/auftraege` | ✏️ 👤 | Aufträge ändern | `PUT /orders` |
-| DELETE | `/auftraege/{order}` | ✏️🗑️ 👤 | Auftrag löschen | `DELETE /orders/{order}` |
-| POST | `/auftraege/{order}/terminserien` | ✏️ 👤 | Terminserien anlegen | `POST /orders/{order}/order-date-groups` |
-| DELETE | `/auftraege/{order}/terminserien/{group}` | ✏️🗑️ 👤 | Terminserie löschen | `DELETE /orders/{order}/order-date-groups/{group}` |
-| POST | `/auftraege/{order}/termine` | ✏️ 👤 | Termine anlegen | `POST /orders/{order}/order-dates` |
-| PATCH | `/auftraege/{order}/termine/{date}` | ✏️ 👤 | Termin ändern | `PATCH /orders/{order}/order-dates/{date}` |
-| PATCH | `/auftraege/{order}/termine/{date}/mitarbeitende` | ✏️ 👤 | Mitarbeitende eines Termins | `PATCH /orders/{order}/order-dates/{date}/employees` |
-| PATCH | `/auftraege/{order}/termine/{date}/ressourcen` | ✏️ 👤 | Ressourcen eines Termins | `PATCH /orders/{order}/order-dates/{date}/resources` |
-| DELETE | `/auftraege/{order}/termine/{date}` | ✏️🗑️ 👤 | Termin löschen | `DELETE /orders/{order}/order-dates/{date}` |
+| GET | `/api/v1/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
+| GET | `/api/v1/departments` | 🔓 | Abteilungen | `GET /departments` |
+| GET | `/api/v1/departments/{department}/supervisors` | 🔓 👤 | Vorgesetzte einer Abteilung | `GET /departments/{department}/managers` |
+| GET | `/api/v1/holiday-calendar` | 🔓 | Feiertagskalender | `GET /public-holiday-calendars` |
+| GET | `/api/v1/employees` | 🔓 👤 | Mitarbeitende | `GET /employees` |
+| GET | `/api/v1/employees/{employee_no}` | 🔓 👤 | Mitarbeitende Person | `GET /employees/{employee_no}` |
+| GET | `/api/v1/employees/{employee_no}/employments` | 🔓 👤 | Anstellungen einer Person | `GET /employees/{employee_no}/employments` |
+| GET | `/api/v1/employees/{employee_no}/permission-groups` | 🔓 👤 | Berechtigungsgruppen einer Person | `GET /employees/{employee_no}/permission-groups` |
+| GET | `/api/v1/employees/{employee_no}/roles` | 🔓 👤 | Rollen einer Person | `GET /employees/{employee_no}/roles` |
+| GET | `/api/v1/bookings` | 🔓 👤 | Buchungen (Zeiteinträge) | `GET /entries` |
+| GET | `/api/v1/approvals` | 🔓 👤 | Genehmigungen der Buchungen | `GET /approvals` |
+| GET | `/api/v1/cumulatives` | 🔓 👤 | Kumulative (Summen je Buchungsart) | `GET /cumulatives` |
+| GET | `/api/v1/balances` | 🔓 👤 | Salden an einem Stichtag | `GET /balances` |
+| GET | `/api/v1/expenses` | 🔓 👤 | Spesen | `GET /expenses` |
+| GET | `/api/v1/projects` | 🔓 | Projekte/Objekte (entities) | `GET /entities` |
+| GET | `/api/v1/projects/{entity}` | 🔓 | Projekt/Objekt | `GET /entities/{entity}` |
+| GET | `/api/v1/projects/{entity}/activities` | 🔓 | Tätigkeiten eines Projekts | `GET /entities/{entity}/activities` |
+| GET | `/api/v1/projects/{entity}/categories` | 🔓 | Kategorien eines Projekts | `GET /entities/{entity}/categories` |
+| GET | `/api/v1/customers` | 🔓 | Kunden (clients) | `GET /clients` |
+| GET | `/api/v1/addresses` | 🔓 👤 | Adressen | `GET /addresses` |
+| GET | `/api/v1/addresses/{address}` | 🔓 👤 | Adresse | `GET /addresses/{address}` |
+| GET | `/api/v1/orders` | 🔓 👤 | Aufträge | `GET /orders` |
+| GET | `/api/v1/orders/{order}` | 🔓 👤 | Auftrag | `GET /orders/{order}` |
+| GET | `/api/v1/orders/{order}/appointment-series` | 🔓 👤 | Terminserien eines Auftrags | `GET /orders/{order}/order-date-groups` |
+| GET | `/api/v1/orders/{order}/appointment-series/{group}` | 🔓 👤 | Terminserie | `GET /orders/{order}/order-date-groups/{group}` |
+| GET | `/api/v1/orders/{order}/appointments` | 🔓 👤 | Termine eines Auftrags | `GET /orders/{order}/order-dates` |
+| GET | `/api/v1/orders/{order}/appointments/{date}` | 🔓 👤 | Termin | `GET /orders/{order}/order-dates/{date}` |
+| POST | `/api/v1/employees` | ✏️ 👤 | Mitarbeitende anlegen | `POST /employees` |
+| PUT | `/api/v1/employees` | ✏️ 👤 | Mitarbeitende ändern (Liste) | `PUT /employees` |
+| PUT | `/api/v1/employees/{employee_no}` | ✏️ 👤 | Mitarbeitende Person ändern | `PUT /employees/{employee_no}` |
+| PUT | `/api/v1/employees/{employee_no}/employments` | ✏️ 👤 | Anstellungen zuweisen (Arbeitsplan) | `PUT /employees/{employee_no}/employments` |
+| PUT | `/api/v1/employees/{employee_no}/permission-groups` | ✏️ 👤 | Berechtigungsgruppen zuweisen | `PUT /employees/{employee_no}/permission-groups` |
+| PUT | `/api/v1/employees/{employee_no}/roles` | ✏️ 👤 | Rollen zuweisen | `PUT /employees/{employee_no}/roles` |
+| POST | `/api/v1/bookings` | ✏️ 👤 | Buchungen erfassen | `POST /entries` |
+| PUT | `/api/v1/bookings` | ✏️ 👤 | Buchungen ändern | `PUT /entries` |
+| DELETE | `/api/v1/bookings/{entry}` | ✏️🗑️ 👤 | Buchung löschen | `DELETE /entries/{entry}` |
+| PUT | `/api/v1/projects` | ✏️ | Projekte anlegen/ändern | `PUT /entities` |
+| PUT | `/api/v1/projects/{entity}/activities` | ✏️ | Tätigkeiten eines Projekts setzen | `PUT /entities/{entity}/activities` |
+| PUT | `/api/v1/projects/{entity}/categories` | ✏️ | Kategorien eines Projekts setzen | `PUT /entities/{entity}/categories` |
+| POST | `/api/v1/customers` | ✏️ | Kunden anlegen | `POST /clients` |
+| PUT | `/api/v1/customers` | ✏️ | Kunden ändern | `PUT /clients` |
+| DELETE | `/api/v1/customers/{client}` | ✏️🗑️ | Kunde löschen | `DELETE /clients/{client}` |
+| PUT | `/api/v1/addresses` | ✏️ 👤 | Adressen anlegen/ändern | `PUT /addresses` |
+| POST | `/api/v1/orders` | ✏️ 👤 | Aufträge anlegen | `POST /orders` |
+| PUT | `/api/v1/orders` | ✏️ 👤 | Aufträge ändern | `PUT /orders` |
+| DELETE | `/api/v1/orders/{order}` | ✏️🗑️ 👤 | Auftrag löschen | `DELETE /orders/{order}` |
+| POST | `/api/v1/orders/{order}/appointment-series` | ✏️ 👤 | Terminserien anlegen | `POST /orders/{order}/order-date-groups` |
+| DELETE | `/api/v1/orders/{order}/appointment-series/{group}` | ✏️🗑️ 👤 | Terminserie löschen | `DELETE /orders/{order}/order-date-groups/{group}` |
+| POST | `/api/v1/orders/{order}/appointments` | ✏️ 👤 | Termine anlegen | `POST /orders/{order}/order-dates` |
+| PATCH | `/api/v1/orders/{order}/appointments/{date}` | ✏️ 👤 | Termin ändern | `PATCH /orders/{order}/order-dates/{date}` |
+| PATCH | `/api/v1/orders/{order}/appointments/{date}/employees` | ✏️ 👤 | Mitarbeitende eines Termins | `PATCH /orders/{order}/order-dates/{date}/employees` |
+| PATCH | `/api/v1/orders/{order}/appointments/{date}/resources` | ✏️ 👤 | Ressourcen eines Termins | `PATCH /orders/{order}/order-dates/{date}/resources` |
+| DELETE | `/api/v1/orders/{order}/appointments/{date}` | ✏️🗑️ 👤 | Termin löschen | `DELETE /orders/{order}/order-dates/{date}` |
 
 Filter wie bei ClickTime: `?filters=feld::OP::wert` (OP: EQ, IN, LIKE, GE, LE), mehrfach oder mit «|» getrennt,
-z. B. `/buchungen?filters=date::GE::2026-11-01|date::LE::2026-11-30`.
+z. B. `/api/v1/bookings?filters=date::GE::2026-11-01|date::LE::2026-11-30`.
 
 ## Besonderheiten von ClickTime
 
@@ -103,3 +103,4 @@ z. B. `/buchungen?filters=date::GE::2026-11-01|date::LE::2026-11-30`.
 | Version | Datum | Änderung |
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: alle 52 Endpunkte aus dem Intranet-Plugin 0.16 übernommen (#224) |
+| 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 53 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |

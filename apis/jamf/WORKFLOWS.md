@@ -4,9 +4,9 @@ Status: ✅ umgesetzt und live geprüft · ⚠️ umgesetzt, nicht live geprüft
 
 | Nr | Geschäftsfall | Status | Aufrufe |
 |---|---|---|---|
-| JA-1 | Geräte einer Person | ⚠️ | `GET /mobilgeraete?filter=emailAddress==…` |
-| JA-2 | Gerät einer Person zuweisen | ⚠️ | `PATCH /mobilgeraete/{id}?probelauf=true`, dann ohne Probelauf, `GET /mobilgeraete/{id}` |
-| JA-3 | Inventar aktualisieren | ⚠️ | `POST /mdm-befehle` mit `DEVICE_INFORMATION` |
+| JA-1 | Geräte einer Person | ⚠️ | `GET /api/v1/mobile-devices?filter=emailAddress==…` |
+| JA-2 | Gerät einer Person zuweisen | ⚠️ | `PATCH /api/v1/mobile-devices/{id}?probelauf=true`, dann ohne Probelauf, `GET /api/v1/mobile-devices/{id}` |
+| JA-3 | Inventar aktualisieren | ⚠️ | `POST /api/v1/mdm-commands` mit `DEVICE_INFORMATION` |
 
 ## Testdaten und Aufräumen
 

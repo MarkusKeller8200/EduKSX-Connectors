@@ -27,7 +27,7 @@ def client(monkeypatch, fake):
 
 
 def test_token_ohne_bearer(client, fake):
-    assert client.get("/hardware?search=Beamer", headers=K).status_code == 200
+    assert client.get("/api/v1/hardware?search=Beamer", headers=K).status_code == 200
     req = fake.fachaufrufe()[-1]
     assert req.headers["Authorization"] == "tok-inv-9" and req.url.path == "/api/2.0/assets/hardware"
 
@@ -35,7 +35,7 @@ def test_token_ohne_bearer(client, fake):
 def test_token_mit_praefix(monkeypatch, client, fake):
     monkeypatch.setenv(A.PRAEFIX + "TOKEN_PRAEFIX", "Bearer")
     A.fa.zuruecksetzen()
-    client.get("/standorte", headers=K)
+    client.get("/api/v1/sites", headers=K)
     assert fake.fachaufrufe()[-1].headers["Authorization"] == "Bearer tok-inv-9"
 
 
@@ -44,7 +44,7 @@ def test_ohne_token_501(monkeypatch, fake):
     c = einrichten(monkeypatch, A, {"BASE_URL": "https://x.test", "API_KEY": "k"}, fake)
     monkeypatch.delenv(A.PRAEFIX + "TOKEN", raising=False)
     A.fa.zuruecksetzen()
-    r = c.get("/hardware", headers=K)
+    r = c.get("/api/v1/hardware", headers=K)
     assert r.status_code == 501 and "INVENTORY360_TOKEN" in r.text
 
 
@@ -62,5 +62,5 @@ def test_alle_endpunkte(monkeypatch, client, fake):
 
 
 def test_email_im_pfad_kodiert(client, fake):
-    assert client.get("/benutzer/nach-email/lea.muster@sekbuelach.example", headers=K).status_code == 200
+    assert client.get("/api/v1/users/by-email/lea.muster@sekbuelach.example", headers=K).status_code == 200
     assert fake.fachaufrufe()[-1].url.path == "/api/2.0/users/byEmail/lea.muster@sekbuelach.example"

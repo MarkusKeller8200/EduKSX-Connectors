@@ -2,7 +2,7 @@
  {
   "id": "me",
   "methode": "GET",
-  "pfad": "/konto",
+  "pfad": "/api/v1/account",
   "fremd": "/users/me",
   "label": "Service-Benutzer (wer bin ich, Firmen)",
   "gruppe": "Konto",
@@ -14,7 +14,7 @@
  {
   "id": "user",
   "methode": "GET",
-  "pfad": "/benutzer/ich",
+  "pfad": "/api/v1/users/me",
   "fremd": "/users/me",
   "label": "DeepSign-Benutzer (Profil, Speicher)",
   "gruppe": "Konto",
@@ -30,7 +30,7 @@
  {
   "id": "user-update",
   "methode": "PUT",
-  "pfad": "/benutzer/ich",
+  "pfad": "/api/v1/users/me",
   "fremd": "/users/me",
   "label": "DeepSign-Benutzer ändern (Ort, Zusatztext)",
   "gruppe": "Konto",
@@ -44,7 +44,7 @@
  {
   "id": "available-modes",
   "methode": "GET",
-  "pfad": "/signaturstufen",
+  "pfad": "/api/v1/signature-levels",
   "fremd": "/available-modes",
   "label": "Signaturstufen und Rechtsräume",
   "gruppe": "Konto",
@@ -54,7 +54,7 @@
  {
   "id": "authority-services",
   "methode": "GET",
-  "pfad": "/benutzer/ich/identifikation",
+  "pfad": "/api/v1/users/me/identification",
   "fremd": "/users/me/available-authority-services",
   "label": "Identifikation (MobileID, DeepID) je Stufe",
   "gruppe": "Konto",
@@ -75,7 +75,7 @@
  {
   "id": "seals",
   "methode": "GET",
-  "pfad": "/benutzer/ich/siegel",
+  "pfad": "/api/v1/users/me/seal",
   "fremd": "/users/me/seals",
   "label": "Siegel der Firma",
   "gruppe": "Konto",
@@ -91,13 +91,13 @@
  {
   "id": "document-update",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}",
-  "fremd": "/documents/{dokument_id}",
+  "pfad": "/api/v1/documents/{document_id}",
+  "fremd": "/documents/{document_id}",
   "label": "Dokument ändern (nur Entwurf)",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -113,13 +113,13 @@
  {
   "id": "signee",
   "methode": "GET",
-  "pfad": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
-  "fremd": "/documents/{dokument_id}/signees/{signeeId}",
+  "pfad": "/api/v1/documents/{document_id}/signees/{signeeId}",
+  "fremd": "/documents/{document_id}/signees/{signeeId}",
   "label": "Eine unterzeichnende Person",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -136,13 +136,13 @@
  {
   "id": "signee-update",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
-  "fremd": "/documents/{dokument_id}/signees/{signeeId}",
+  "pfad": "/api/v1/documents/{document_id}/signees/{signeeId}",
+  "fremd": "/documents/{document_id}/signees/{signeeId}",
   "label": "Unterzeichnende ändern",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -176,13 +176,13 @@
  {
   "id": "signee-delete",
   "methode": "DELETE",
-  "pfad": "/dokumente/{dokument_id}/unterzeichnende/{signeeId}",
-  "fremd": "/documents/{dokument_id}/signees/{signeeId}",
+  "pfad": "/api/v1/documents/{document_id}/signees/{signeeId}",
+  "fremd": "/documents/{document_id}/signees/{signeeId}",
   "label": "Unterzeichnende entfernen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -200,13 +200,13 @@
  {
   "id": "signee-group-update",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/gruppen/{signeeGroupId}",
-  "fremd": "/documents/{dokument_id}/signee-groups/{signeeGroupId}",
+  "pfad": "/api/v1/documents/{document_id}/groups/{signeeGroupId}",
+  "fremd": "/documents/{document_id}/signee-groups/{signeeGroupId}",
   "label": "Gruppe: nötige Unterschriften",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -227,13 +227,13 @@
  {
   "id": "signee-group-signature-field",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/gruppen/{signeeGroupId}/dateien/{fileId}/unterschriftsfelder/{signatureSlot}",
-  "fremd": "/documents/{dokument_id}/signee-groups/{signeeGroupId}/files/{fileId}/signature-slots/{signatureSlot}",
+  "pfad": "/api/v1/documents/{document_id}/groups/{signeeGroupId}/files/{fileId}/signature-fields/{signatureSlot}",
+  "fremd": "/documents/{document_id}/signee-groups/{signeeGroupId}/files/{fileId}/signature-slots/{signatureSlot}",
   "label": "Gruppe: Unterschriftsfeld in einer Datei",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -274,13 +274,13 @@
  {
   "id": "signee-group-order",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/gruppen/reihenfolge",
-  "fremd": "/documents/{dokument_id}/signee-groups/order",
+  "pfad": "/api/v1/documents/{document_id}/groups/order",
+  "fremd": "/documents/{document_id}/signee-groups/order",
   "label": "Gruppen: Reihenfolge",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -297,13 +297,13 @@
  {
   "id": "sign-order",
   "methode": "GET",
-  "pfad": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
-  "fremd": "/documents/{dokument_id}/sign-order",
+  "pfad": "/api/v1/documents/{document_id}/signing-order",
+  "fremd": "/documents/{document_id}/sign-order",
   "label": "Reihenfolge (Info)",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -314,13 +314,13 @@
  {
   "id": "sign-order-update",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
-  "fremd": "/documents/{dokument_id}/sign-order",
+  "pfad": "/api/v1/documents/{document_id}/signing-order",
+  "fremd": "/documents/{document_id}/sign-order",
   "label": "Reihenfolge festlegen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -341,13 +341,13 @@
  {
   "id": "sign-order-delete",
   "methode": "DELETE",
-  "pfad": "/dokumente/{dokument_id}/unterschrift-reihenfolge",
-  "fremd": "/documents/{dokument_id}/sign-order",
+  "pfad": "/api/v1/documents/{document_id}/signing-order",
+  "fremd": "/documents/{document_id}/sign-order",
   "label": "Reihenfolge aufheben (alle gleichzeitig)",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -359,13 +359,13 @@
  {
   "id": "sign-order-initiator",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/unterschrift-reihenfolge/{signOrderType}",
-  "fremd": "/documents/{dokument_id}/sign-order/{signOrderType}",
+  "pfad": "/api/v1/documents/{document_id}/signing-order/{signOrderType}",
+  "fremd": "/documents/{document_id}/sign-order/{signOrderType}",
   "label": "Absender:in zuerst oder zuletzt",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -384,13 +384,13 @@
  {
   "id": "observer-update",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/beobachtende/{observerId}",
-  "fremd": "/documents/{dokument_id}/observers/{observerId}",
+  "pfad": "/api/v1/documents/{document_id}/observers/{observerId}",
+  "fremd": "/documents/{document_id}/observers/{observerId}",
   "label": "Beobachtende ändern",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -413,13 +413,13 @@
  {
   "id": "observer-delete",
   "methode": "DELETE",
-  "pfad": "/dokumente/{dokument_id}/beobachtende/{observerId}",
-  "fremd": "/documents/{dokument_id}/observers/{observerId}",
+  "pfad": "/api/v1/documents/{document_id}/observers/{observerId}",
+  "fremd": "/documents/{document_id}/observers/{observerId}",
   "label": "Beobachtende entfernen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -437,13 +437,13 @@
  {
   "id": "file",
   "methode": "GET",
-  "pfad": "/dokumente/{dokument_id}/dateien/{fileId}",
-  "fremd": "/documents/{dokument_id}/files/{fileId}",
+  "pfad": "/api/v1/documents/{document_id}/files/{fileId}",
+  "fremd": "/documents/{document_id}/files/{fileId}",
   "label": "Eine Datei des Dokuments (Download-Link)",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -460,13 +460,13 @@
  {
   "id": "file-update",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/dateien/{fileId}",
-  "fremd": "/documents/{dokument_id}/files/{fileId}",
+  "pfad": "/api/v1/documents/{document_id}/files/{fileId}",
+  "fremd": "/documents/{document_id}/files/{fileId}",
   "label": "Datei umbenennen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -487,13 +487,13 @@
  {
   "id": "file-delete",
   "methode": "DELETE",
-  "pfad": "/dokumente/{dokument_id}/dateien/{fileId}",
-  "fremd": "/documents/{dokument_id}/files/{fileId}",
+  "pfad": "/api/v1/documents/{document_id}/files/{fileId}",
+  "fremd": "/documents/{document_id}/files/{fileId}",
   "label": "Datei entfernen (Umschlag)",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -511,13 +511,13 @@
  {
   "id": "file-order",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/dateien/reihenfolge",
-  "fremd": "/documents/{dokument_id}/files/order",
+  "pfad": "/api/v1/documents/{document_id}/files/order",
+  "fremd": "/documents/{document_id}/files/order",
   "label": "Dateien: Reihenfolge",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -534,13 +534,13 @@
  {
   "id": "attachment-update",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/anhaenge/{attachmentId}",
-  "fremd": "/documents/{dokument_id}/attachments/{attachmentId}",
+  "pfad": "/api/v1/documents/{document_id}/attachments/{attachmentId}",
+  "fremd": "/documents/{document_id}/attachments/{attachmentId}",
   "label": "Anhang umbenennen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -561,13 +561,13 @@
  {
   "id": "attachment-delete",
   "methode": "DELETE",
-  "pfad": "/dokumente/{dokument_id}/anhaenge/{attachmentId}",
-  "fremd": "/documents/{dokument_id}/attachments/{attachmentId}",
+  "pfad": "/api/v1/documents/{document_id}/attachments/{attachmentId}",
+  "fremd": "/documents/{document_id}/attachments/{attachmentId}",
   "label": "Anhang entfernen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -585,13 +585,13 @@
  {
   "id": "attachment-order",
   "methode": "PUT",
-  "pfad": "/dokumente/{dokument_id}/anhaenge/reihenfolge",
-  "fremd": "/documents/{dokument_id}/attachments/order",
+  "pfad": "/api/v1/documents/{document_id}/attachments/order",
+  "fremd": "/documents/{document_id}/attachments/order",
   "label": "Anhänge: Reihenfolge",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -608,7 +608,7 @@
  {
   "id": "signature-preview",
   "methode": "POST",
-  "pfad": "/benutzer/ich/unterschrift/vorschau",
+  "pfad": "/api/v1/users/me/signature/preview",
   "fremd": "/users/me/signature/preview",
   "label": "Vorschau der eigenen Unterschrift",
   "gruppe": "Konto",
@@ -629,7 +629,7 @@
  {
   "id": "autograph-update",
   "methode": "POST",
-  "pfad": "/benutzer/ich/unterschriftsbild",
+  "pfad": "/api/v1/users/me/signature-image",
   "fremd": "/users/me/autograph",
   "label": "Eigene Unterschrift (Bild) hochladen",
   "gruppe": "Konto",
@@ -644,7 +644,7 @@
  {
   "id": "autograph-delete",
   "methode": "DELETE",
-  "pfad": "/benutzer/ich/unterschriftsbild",
+  "pfad": "/api/v1/users/me/signature-image",
   "fremd": "/users/me/autograph",
   "label": "Eigene Unterschrift (Bild) löschen",
   "gruppe": "Konto",
@@ -654,7 +654,7 @@
  {
   "id": "hash-sign",
   "methode": "POST",
-  "pfad": "/service/hash/signieren",
+  "pfad": "/api/v1/service/hash/sign",
   "fremd": "/service/hash/sign",
   "label": "Hash unterschreiben (ohne Dokument)",
   "gruppe": "Service-Signatur",
@@ -679,7 +679,7 @@
  {
   "id": "hash-seal",
   "methode": "POST",
-  "pfad": "/service/hash/versiegeln",
+  "pfad": "/api/v1/service/hash/seal",
   "fremd": "/service/hash/seal",
   "label": "Hash versiegeln",
   "gruppe": "Service-Signatur",
@@ -699,7 +699,7 @@
  {
   "id": "file-sign",
   "methode": "POST",
-  "pfad": "/service/datei/signieren",
+  "pfad": "/api/v1/service/file/sign",
   "fremd": "/service/file/sign",
   "label": "Datei selbst unterschreiben (Service)",
   "gruppe": "Service-Signatur",
@@ -729,7 +729,7 @@
  {
   "id": "file-seal",
   "methode": "POST",
-  "pfad": "/service/datei/versiegeln",
+  "pfad": "/api/v1/service/file/seal",
   "fremd": "/service/file/seal",
   "label": "Datei versiegeln (Firmensiegel)",
   "gruppe": "Service-Signatur",
@@ -757,7 +757,7 @@
  {
   "id": "file-seal-xml",
   "methode": "POST",
-  "pfad": "/service/datei/versiegeln/xml",
+  "pfad": "/api/v1/service/file/seal/xml",
   "fremd": "/service/file/seal/xml",
   "label": "XML versiegeln (XAdES)",
   "gruppe": "Service-Signatur",
@@ -780,13 +780,13 @@
  {
   "id": "signees",
   "methode": "GET",
-  "pfad": "/dokumente/{dokument_id}/unterzeichnende",
-  "fremd": "/documents/{dokument_id}/signees",
+  "pfad": "/api/v1/documents/{document_id}/signees",
+  "fremd": "/documents/{document_id}/signees",
   "label": "Unterzeichnende eines Dokuments",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -797,13 +797,13 @@
  {
   "id": "signee-add",
   "methode": "POST",
-  "pfad": "/dokumente/{dokument_id}/unterzeichnende",
-  "fremd": "/documents/{dokument_id}/signees",
+  "pfad": "/api/v1/documents/{document_id}/signees",
+  "fremd": "/documents/{document_id}/signees",
   "label": "Unterzeichnende hinzufügen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -836,13 +836,13 @@
  {
   "id": "observer-add",
   "methode": "POST",
-  "pfad": "/dokumente/{dokument_id}/beobachtende",
-  "fremd": "/documents/{dokument_id}/observers",
+  "pfad": "/api/v1/documents/{document_id}/observers",
+  "fremd": "/documents/{document_id}/observers",
   "label": "Beobachtende hinzufügen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -860,13 +860,13 @@
  {
   "id": "file-add",
   "methode": "POST",
-  "pfad": "/dokumente/{dokument_id}/dateien",
-  "fremd": "/documents/{dokument_id}/files",
+  "pfad": "/api/v1/documents/{document_id}/files",
+  "fremd": "/documents/{document_id}/files",
   "label": "Datei hinzufügen (Umschlag)",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -886,13 +886,13 @@
  {
   "id": "document-access-url",
   "methode": "POST",
-  "pfad": "/dokumente/{dokument_id}/bearbeiten-link",
-  "fremd": "/documents/{dokument_id}/document-access-url",
+  "pfad": "/api/v1/documents/{document_id}/edit-link",
+  "fremd": "/documents/{document_id}/document-access-url",
   "label": "Link zum Bearbeiten in DeepSign (5 Minuten)",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -906,13 +906,13 @@
  {
   "id": "attachments",
   "methode": "GET",
-  "pfad": "/dokumente/{dokument_id}/anhaenge",
-  "fremd": "/documents/{dokument_id}/attachments",
+  "pfad": "/api/v1/documents/{document_id}/attachments",
+  "fremd": "/documents/{document_id}/attachments",
   "label": "Anhänge eines Dokuments",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -923,13 +923,13 @@
  {
   "id": "attachment-add",
   "methode": "POST",
-  "pfad": "/dokumente/{dokument_id}/anhaenge",
-  "fremd": "/documents/{dokument_id}/attachments",
+  "pfad": "/api/v1/documents/{document_id}/attachments",
+  "fremd": "/documents/{document_id}/attachments",
   "label": "Anhang hinzufügen",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
@@ -945,7 +945,7 @@
  {
   "id": "scan-predefined",
   "methode": "POST",
-  "pfad": "/dokumente/datei/felder-pruefen",
+  "pfad": "/api/v1/documents/file/validate-fields",
   "fremd": "/documents/file/scan-predefined",
   "label": "PDF auf Unterschriftsfelder prüfen",
   "gruppe": "Dokumente (direkt)",
@@ -960,7 +960,7 @@
  {
   "id": "document-deepbox",
   "methode": "POST",
-  "pfad": "/dokumente/aus-deepbox",
+  "pfad": "/api/v1/documents/from-deepbox",
   "fremd": "/documents/deepbox",
   "label": "Dokument aus DeepBox übernehmen",
   "gruppe": "Dokumente (direkt)",
@@ -979,7 +979,7 @@
  {
   "id": "hash-status",
   "methode": "GET",
-  "pfad": "/service/hash/{hashKey}/status",
+  "pfad": "/api/v1/service/hash/{hashKey}/status",
   "fremd": "/service/hash/{hashKey}/status",
   "label": "Hash: Status",
   "gruppe": "Service-Signatur",
@@ -996,7 +996,7 @@
  {
   "id": "file-status",
   "methode": "GET",
-  "pfad": "/service/datei/{fileKey}/status",
+  "pfad": "/api/v1/service/file/{fileKey}/status",
   "fremd": "/service/file/{fileKey}/status",
   "label": "Datei-Unterschrift: Status",
   "gruppe": "Service-Signatur",
@@ -1013,7 +1013,7 @@
  {
   "id": "file-download",
   "methode": "GET",
-  "pfad": "/service/datei/{fileKey}/herunterladen",
+  "pfad": "/api/v1/service/file/{fileKey}/download",
   "fremd": "/service/file/{fileKey}/download",
   "label": "Unterschriebene Datei herunterladen (Service)",
   "gruppe": "Service-Signatur",
@@ -1031,13 +1031,13 @@
  {
   "id": "attachment-download-url",
   "methode": "GET",
-  "pfad": "/dokumente/{dokument_id}/anhaenge/{attachmentId}/download-link",
-  "fremd": "/documents/{dokument_id}/attachments/{attachmentId}/download-url",
+  "pfad": "/api/v1/documents/{document_id}/attachments/{attachmentId}/download-link",
+  "fremd": "/documents/{document_id}/attachments/{attachmentId}/download-url",
   "label": "Anhang: Download-Link",
   "gruppe": "Dokumente (direkt)",
   "params": [
    {
-    "name": "dokument_id",
+    "name": "document_id",
     "required": true,
     "example": "3f1c2a9e-5b7d-4e2a-9c61-1d2e3f4a5b6c",
     "help": "ID aus «Dokumente (Übersicht)» oder der Antwort beim Hochladen."
