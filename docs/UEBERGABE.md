@@ -5,6 +5,13 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-18 (12) – Protokolle am Server nach 30 Tagen löschen (#295)
+
+- `server/compose.yaml`: Treiber `journald` für alle drei Dienste; `server/protokolle.sh` setzt das Journal auf 30 Tage;
+  `deploy-dev` prüft, dass die Grenze am Server gesetzt ist. Status: Im Test.
+- Am Server noch zu tun (als root, danach Deploy): `server/README.md` › «Protokolle: 30 Tage». Status: Offen.
+- Sicherungen oder Schnappschüsse des Servers klären (`docs/DATENSCHUTZ.md`). Status: Offen.
+
 ## Nachtrag 2026-12-18 (11) – Rest der Protokollregel in der Testplattform DEV (#290)
 
 - Webserver `LogLevel crit` mit eigenem `ErrorLogFormat`, PHP `log_errors=Off` (`Dockerfile`); Regel auf jedem
