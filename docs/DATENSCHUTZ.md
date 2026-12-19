@@ -67,7 +67,7 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 
 | Punkt | Status |
 | --- | --- |
-| Frist der Server-Protokolle: 30 Tage festgelegt (17.12.2026); Löschung über das Systemjournal (#295, `server/protokolle.sh`) am Server ausführen und prüfen; Frist mit der Schule bestätigen | In Arbeit |
+| Frist der Server-Protokolle: 30 Tage festgelegt (17.12.2026); Löschung über das Systemjournal (#295, `server/protokolle.sh`) wird beim Einrichten des Servers gesetzt (Server am 19.12.2026 noch nicht eingerichtet), nach dem ersten Deploy prüfen; Frist mit der Schule bestätigen | In Arbeit |
 | Sicherungen oder Schnappschüsse des Servers (Anbieter oder eigene) enthalten das Journal mit: klären, ob es sie gibt und wie lange sie bleiben | Offen |
 | Weitere Protokolldateien des Servers (`/var/log/auth.log`, `syslog`, falls `rsyslog` läuft) folgen `logrotate`, nicht der Grenze des Journals: prüfen und auf 30 Tage bringen oder ausweisen | Offen |
 | Fristen für Testszenarien und Testläufe der Testplattform DEV festlegen (Prüfspur: 90 Tage, #290) | Offen |

@@ -69,7 +69,11 @@ Die Grenze gilt für das ganze Journal des Servers, auch für Meldungen des Syst
 Wird das Journal grösser als 1 GB, löscht es schon früher (`SystemMaxUse`). Das Journal lesen können root und die
 Gruppen `systemd-journal` und `adm`, über Docker auch die Gruppe `docker`; sie sehen das ganze Journal des Servers.
 
-Bestehender Server, einmalig (Status: Offen, bis am Server ausgeführt):
+Stand 19.12.2026: Den Server gibt es noch nicht. Beim Einrichten setzt `einrichten.sh` die Grenze von selbst; die
+folgenden Schritte braucht es nur für einen Server, der vor #295 eingerichtet wurde. Nach dem ersten Deploy Schritt 3
+ausführen (Status: Offen).
+
+Bestehender Server, einmalig:
 
 1. Als root, ohne den laufenden Stand zu wechseln: Skript holen, durchlesen, ausführen.
    `cd /opt/eduksx-connectors && sudo -u deploy git fetch origin main && sudo -u deploy git show FETCH_HEAD:server/protokolle.sh > /root/protokolle.sh`,
