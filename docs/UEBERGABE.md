@@ -9,7 +9,9 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 
 - `server/compose.yaml`: Treiber `journald` für alle drei Dienste; `server/protokolle.sh` setzt das Journal auf 30 Tage;
   `deploy-dev` prüft, dass die Grenze am Server gesetzt ist. Status: Im Test.
-- Am Server noch zu tun (als root, danach Deploy): `server/README.md` › «Protokolle: 30 Tage». Status: Offen.
+- Stand 19.12.2026 (Angabe der projektverantwortlichen Person): Den Connectors-Server gibt es noch nicht. `einrichten.sh`
+  setzt die Grenze beim Einrichten selbst. Nach dem ersten Deploy prüfen: Journal ohne Zeilen älter als 31 Tage, kein
+  Zugriffsprotokoll, Zeilen der Testplattform als JSON, Zeitplan läuft (`server/README.md`, Nachträge 10 und 11). Status: Offen.
 - Sicherungen oder Schnappschüsse des Servers klären (`docs/DATENSCHUTZ.md`). Status: Offen.
 
 ## Nachtrag 2026-12-18 (11) – Rest der Protokollregel in der Testplattform DEV (#290)
