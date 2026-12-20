@@ -22,7 +22,8 @@ Pflichtregeln (Gruppen):
   [konformitaet] startseite_geprueft)
 - Dokumente: README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, LICENSE (öffentlich; privat empfohlen), CHANGELOG mit
   «Unveröffentlicht», Sponsor-Seite (FUNDING.yml, docs/UNTERSTUETZEN.md; nicht bei proprietärer Lizenz)
-- Issues und Meilensteine: Formulare Fehler/Verbesserung/Funktion, Status-Labels, Sammlungen bzw. Release-Meilenstein
+- Issues und Meilensteine: Formulare Fehler/Verbesserung/Funktion, Status-Labels, Sammlungen bzw. Release-Meilenstein,
+  offene Release-Meilensteine mit Kurztext «X.Y.Z – Hauptfokus» (#211)
 - Versionierung: Versionsdatei mit SemVer, Release-Gate, Workflow release.yml; Releases geführt (freigegebene
   Versionen und geschlossene Release-Meilensteine mit Release, nach 60 Tagen mindestens eines)
 - Umgebungen: DEV/TEST/PROD wie in [betrieb] umgebungen festgelegt (Web); Kanäle über Vorabversionen (Desktop)
@@ -321,7 +322,25 @@ def check_issues(cfg: dict, files, gh_: GitHub | None) -> list[dict]:
         rel = [t for t in titles if re.match(r"^\d+\.\d+\.\d+", t)]
         hint = ("fehlt: " + ", ".join(miss)) if miss else ("kein Release-Meilenstein «X.Y.Z – Thema»" if not rel else "")
         out.append(_result(g, "Meilensteine (Sammlungen und Release)", NICHT if miss or not rel else BESTANDEN, hint))
+        out.append(check_kurztext(ms))
     return out
+
+
+KURZTEXT = re.compile(r"^\d+\.\d+\.\d+\s*[–—-]\s*\S")
+
+
+def check_kurztext(meilensteine: list[dict]) -> dict:
+    """Offene Release-Meilensteine heissen «X.Y.Z – Kurztext zum Hauptfokus» (#211, docs/GITHUB-ABLAUF.md §7, M2)."""
+    regel = "Release-Meilensteine mit Kurztext"
+    offen = [str(m.get("title", "")) for m in meilensteine if m.get("state", "open") == "open"
+             and re.match(r"^\d+\.\d+\.\d+(?:\s|$)", str(m.get("title", "")))]
+    if not offen:
+        return _result("Issues und Meilensteine", regel, NA, "kein offener Release-Meilenstein")
+    ohne = [t for t in offen if not KURZTEXT.match(t)]
+    if ohne:
+        return _result("Issues und Meilensteine", regel, NICHT, "ohne Kurztext: " + ", ".join(f"«{t}»" for t in ohne[:5])
+                       + " – Titel «X.Y.Z – Hauptfokus» setzen (M2)")
+    return _result("Issues und Meilensteine", regel, BESTANDEN, ", ".join(f"«{t}»" for t in offen[:3]))
 
 
 def check_renovate(cfg: dict, files) -> list[dict]:
@@ -668,6 +687,103 @@ def check_doku_plan(cfg: dict, files, pflicht: list[str]) -> dict:
     return _result("Blueprint", regel, BESTANDEN, ", ".join(eigene))
 
 
+def jobs_ohne_timeout(text: str) -> list[str]:
+    """Job-IDs ohne «timeout-minutes» auf Job-Ebene (#194); Aufrufe wiederverwendbarer Workflows («uses:») zählen nicht."""
+    m = re.search(r"(?m)^jobs:[ \t]*\n", text)
+    if not m:
+        return []
+    ende = re.search(r"(?m)^\S", text[m.end():])
+    block = text[m.end():m.end() + ende.start()] if ende else text[m.end():]
+    ohne = []
+    for job in re.finditer(r"(?m)^  ([\w-]+):[ \t]*(?:#.*)?\n((?:(?:   .*)?\n|[ \t]*#.*\n)*)", block):
+        koerper = job.group(2)
+        if re.search(r"(?m)^    (timeout-minutes|uses)\s*:", koerper):
+            continue
+        ohne.append(job.group(1))
+    return ohne
+
+
+def check_timeout(files) -> dict:
+    """Hinweis (#194): Jobs ohne Zeitlimit laufen bis zu 6 Stunden, wenn ein Schritt hängt. Nur ein Hinweis."""
+    regel = "Jobs mit Zeitlimit (timeout-minutes)"
+    funde, anzahl = [], 0
+    for name in files.listdir(".github/workflows"):
+        if not name.endswith((".yml", ".yaml")):
+            continue
+        anzahl += 1
+        funde += [f"{name}: {j}" for j in jobs_ohne_timeout(files.read(f".github/workflows/{name}") or "")]
+    if not anzahl:
+        return _result("Blueprint", regel, NA, "")
+    if funde:
+        return _result("Blueprint", regel, NA, "Hinweis: ohne timeout-minutes " + ", ".join(funde[:6])
+                       + (" …" if len(funde) > 6 else "") + " – GitHub bricht erst nach 6 Stunden ab "
+                       "(docs/GITHUB-ABLAUF.md)")
+    return _result("Blueprint", regel, BESTANDEN, "")
+
+
+def _on_block(text: str) -> str:
+    """Der «on:»-Block eines Workflows (auch einzeilig «on: [push, pull_request]») als Text."""
+    m = re.search(r"(?m)^['\"]?on['\"]?\s*:(.*)$", text)
+    if not m:
+        return ""
+    if m.group(1).strip() and not m.group(1).strip().startswith("#"):
+        return m.group(1)
+    rest = text[m.end():]
+    ende = re.search(r"(?m)^\S", rest)
+    return rest[:ende.start()] if ende else rest
+
+
+def ci_spar_funde(text: str) -> list[str]:
+    """Sparregeln für CI (#201): S2 Push nur auf main (Branches laufen über den Pull Request) und S1 bei Pull
+    Requests «concurrency» mit cancel-in-progress. → Liste kurzer Befunde."""
+    on = _on_block(text)
+    if not on:
+        return []
+    funde = []
+    if "\n" not in on.strip():   # einzeilig: on: push bzw. on: [push, pull_request]
+        if re.search(r"\bpush\b", on):
+            funde.append("push auf allen Branches")
+    else:
+        push = re.search(r"(?ms)^  push:[ \t]*(?:#.*)?$(.*?)(?=^  \S|\Z)", on)
+        if push:
+            koerper = push.group(1)
+            zweige = re.search(r"(?m)^\s+branches:\s*(.*)$", koerper)
+            if not zweige and not re.search(r"(?m)^\s+tags:", koerper):
+                funde.append("push auf allen Branches")
+            elif zweige:
+                folgend = re.match(r"(?:\n[ \t]+-[^\n]*)*", koerper[zweige.end():]).group(0)   # nur die Liste unter branches
+                liste = zweige.group(1) + "\n" + "\n".join(re.findall(r"(?m)^\s+-\s*(.+)$", folgend))
+                if re.search(r"""(?:^|[\s\[,'"])\*{1,2}(?:$|[\s\],'"])""", liste, re.M):
+                    funde.append("push auf allen Branches")
+    pr = re.search(r"(?ms)^  pull_request:[ \t]*(?:#.*)?$(.*?)(?=^  \S|\Z)", on) if "\n" in on.strip() else None
+    pr_einzeilig = "\n" not in on.strip() and re.search(r"\bpull_request\b", on)
+    if pr or pr_einzeilig:
+        typen = re.search(r"(?m)^\s+types:\s*\[(.*?)\]", pr.group(1)) if pr else None
+        laeuft_bei_push = not typen or "synchronize" in typen.group(1)
+        if laeuft_bei_push and not re.search(r"(?m)^\s*concurrency\s*:", text):
+            funde.append("ohne concurrency")
+    return funde
+
+
+def check_ci_sparen(files) -> dict:
+    """Hinweis (#201): Workflows, die doppelt oder veraltet laufen (Push auf Feature-Branches zusätzlich zum Pull
+    Request; ohne concurrency läuft ein überholter Stand zu Ende). Nur ein Hinweis, nie «nicht bestanden»."""
+    regel = "CI sparsam (Push nur auf main, concurrency)"
+    funde, anzahl = [], 0
+    for name in files.listdir(".github/workflows"):
+        if not name.endswith((".yml", ".yaml")):
+            continue
+        anzahl += 1
+        funde += [f"{name}: {f}" for f in ci_spar_funde(files.read(f".github/workflows/{name}") or "")]
+    if not anzahl:
+        return _result("Blueprint", regel, NA, "")
+    if funde:
+        return _result("Blueprint", regel, NA, "Hinweis: " + ", ".join(funde[:6]) + (" …" if len(funde) > 6 else "")
+                       + " – Branches laufen über den Pull Request, ein neuer Push bricht den alten Lauf ab "
+                       "(docs/GITHUB-ABLAUF.md §6)")
+    return _result("Blueprint", regel, BESTANDEN, "")
+
+
 REFERENZ_UNTERSTUETZT = ("issue-status.yml", "issue-milestone.yml", "milestone-admin.yml", "branch-aufraeumen.yml",
                          "aufraeumen.yml", "fremdkomponenten.yml", "konformitaet.yml", "einstellungen.yml",
                          "paket-releases.yml", "codeql-erweitert.yml", "release.yml")   # wie apply.REFERENZ_WORKFLOWS
@@ -701,6 +817,108 @@ def check_referenz(cfg: dict, files, stand: list[str]) -> dict:
     if befunde:
         return _result("Blueprint", regel, NICHT, "; ".join(befunde) + " – apply.py --aktualisieren")
     return _result("Blueprint", regel, BESTANDEN, f"{len(aufrufe)} Workflows als Referenz auf {commit}")
+
+
+def profil(cfg: dict) -> str:
+    """Prüfprofil ([konformitaet] profil, #198). «auto»: «eduksx-modul», wenn [agenten] architektur_repo auf
+    EduKSX-Architektur zeigt; sonst kein Profil. Leer = kein Profil."""
+    wert = str(cfg.get("konformitaet", {}).get("profil", "auto") or "").strip().lower()
+    if wert != "auto":
+        return wert
+    arch = str(cfg.get("agenten", {}).get("architektur_repo", "") or "").strip().lower()
+    return "eduksx-modul" if arch.endswith("/eduksx-architektur") else ""
+
+
+SITEMAP_ROUTE = re.compile(r"""Route::(?:get|view|inertia)\(\s*['"]/?sitemap['"]""")
+
+
+def check_sitemap(cfg: dict, files) -> list[dict]:
+    """Sitemap vorhanden (#198, EduKSX-Architektur KONZEPT-MODULVORLAGE §4.5, S1 und S7): Module mit Oberfläche
+    haben die Seite /sitemap und einen Test, der alle GET-Routen gegen die Sitemap prüft. Nur im Profil
+    «eduksx-modul»; ohne routes/web.php (reiner Dienst wie Core) bzw. mit Begründung in [konformitaet] abweichungen
+    (Kennung «sitemap») nicht anwendbar."""
+    if profil(cfg) != "eduksx-modul":
+        return []
+    regel = "Sitemap vorhanden (Profil eduksx-modul)"
+    g = "Profil eduksx-modul"
+    routen = [n for n in files.listdir("routes") if n.endswith(".php")]
+    if "web.php" not in routen:
+        return [_result(g, regel, NA, "ausgenommen: keine eigene Oberfläche (routes/web.php fehlt)")]
+    grund = abweichungen(cfg).get("sitemap")
+    if grund:
+        return [_result(g, regel, NA, f"bewusst ohne Sitemap: {grund}")]
+    seite = any(SITEMAP_ROUTE.search(files.read(f"routes/{n}") or "") for n in routen)
+    test = ""
+    for ordner in ("tests/Feature", "tests/Browser", "tests"):
+        for name in files.listdir(ordner):
+            if "sitemap" in name.lower() and "getRoutes" in (files.read(f"{ordner}/{name}") or ""):
+                test = f"{ordner}/{name}"
+                break
+        if test:
+            break
+    befunde = []
+    if not seite:
+        befunde.append("Seite /sitemap fehlt in routes/*.php (S1)")
+    if not test:
+        befunde.append("Vollständigkeitstest fehlt (S7: ein Test mit «sitemap» im Dateinamen unter tests/Feature, der "
+                       "alle GET-Routen durchgeht, z. B. tests/Feature/SitemapTest.php)")
+    if befunde:
+        return [_result(g, regel, NICHT, "; ".join(befunde) + " – Regel S1–S7 in EduKSX-Architektur "
+                        "docs/KONZEPT-MODULVORLAGE.md §4.5; Ausnahme mit Begründung: [konformitaet] abweichungen "
+                        "{ sitemap = \"…\" }")]
+    return [_result(g, regel, BESTANDEN, f"/sitemap und {test}")]
+
+
+# Pflichtseiten eines Moduls (#211, EduKSX-Architektur KONZEPT-MODULVORLAGE §4.7, MV8): Seiten in der Anwendung
+# (W1–W8), gesucht als Pfad in routes/*.php. Die Pfade sind dort nur empfohlen, darum auch übliche andere Namen.
+PFLICHTSEITEN = [
+    ("w1", "Version", r"versionen|version|neuigkeiten|was-ist-neu|release-?notes|changelog"),
+    ("w2", "API-Beschreibung", r"api/docs|api-docs|docs/api|api/dokumentation"),
+    ("w3", "Entwicklerhinweise", r"entwickler|entwicklung|developer|developers"),
+    ("w4", "KI-Hinweise", r"ki|mit-ki[\w-]*|ki-[\w-]+|ai"),
+    ("w5", "Hilfe", r"hilfe|help"),
+    ("w6", "Datenschutzhinweise", r"datenschutz|privacy"),
+    ("w7", "Rechtliches", r"rechtliches|recht|legals?|nutzungsbedingungen"),
+    ("w8", "Impressum", r"impressum|imprint"),
+]
+
+
+def pflichtseiten_fehlen(routen_text: str) -> list[tuple[str, str]]:
+    """(Kennung, Name) der Pflichtseiten W1–W8 ohne passende öffentliche Route (Pfad als erster Teil, z. B. '/hilfe'
+    oder 'api/docs'). Routen mit Anmeldung bzw. Recht auf derselben Zeile (middleware auth/can) zählen nicht: die
+    Seiten sind ohne Anmeldung lesbar (MV8), die Entwicklerseite der Administration ersetzt W3 nicht."""
+    zeilen = [z for z in routen_text.splitlines() if not re.search(r"middleware\([^)]*['\"](?:auth|can:)", z)]
+    text = "\n".join(zeilen)
+    fehlen = []
+    for kennung, name, muster in PFLICHTSEITEN:
+        if not re.search(rf"""Route::(?:get|view|inertia|redirect|permanentRedirect)\(\s*['"]/?(?:{muster})(?:['"/.{{]|$)""",
+                         text, re.I):
+            fehlen.append((kennung, name))
+    return fehlen
+
+
+def check_pflichtseiten(cfg: dict, files) -> list[dict]:
+    """Hinweis (#211, A6): Modul mit eigener Oberfläche ohne Pflichtseite nach MV8. Nur im Profil «eduksx-modul», nur
+    Seiten mit Route (W1–W8); Links in der Fusszeile (W9–W13) prüft das Review. Nie «nicht bestanden»: die Pfade sind
+    nur empfohlen. Abweichung mit Begründung: [konformitaet] abweichungen { pflichtseiten = "…" } für alle bzw.
+    { pflichtseite_w4 = "…" } für eine."""
+    if profil(cfg) != "eduksx-modul":
+        return []
+    regel = "Pflichtseiten eines Moduls (MV8)"
+    g = "Profil eduksx-modul"
+    routen = [n for n in files.listdir("routes") if n.endswith(".php")]
+    if "web.php" not in routen:
+        return [_result(g, regel, NA, "ausgenommen: keine eigene Oberfläche (routes/web.php fehlt)")]
+    grund = abweichungen(cfg)
+    if grund.get("pflichtseiten"):
+        return [_result(g, regel, NA, f"bewusst abweichend: {grund['pflichtseiten']}")]
+    text = "\n".join(files.read(f"routes/{n}") or "" for n in routen)
+    fehlen = [(k, n) for k, n in pflichtseiten_fehlen(text) if not grund.get(f"pflichtseite_{k}")]
+    if fehlen:
+        return [_result(g, regel, NA, "Hinweis: keine Seite gefunden für " + ", ".join(f"{k.upper()} {n}" for k, n in fehlen)
+                        + " – EduKSX-Architektur docs/KONZEPT-MODULVORLAGE.md §4.7; anderer Pfad oder Ausnahme: "
+                        "[konformitaet] abweichungen { pflichtseite_w4 = \"…\" }")]
+    return [_result(g, regel, BESTANDEN, "W1–W8 als Seiten vorhanden")]
 
 
 def check_blueprint(cfg: dict | None, files, public: bool, blueprint_version: str) -> list[dict]:
@@ -746,6 +964,8 @@ def check_blueprint(cfg: dict | None, files, public: bool, blueprint_version: st
                            ("paths-ignore in " + ", ".join(ignore) + " – fehlt der Lauf, blockiert die Pflichtprüfung den "
                             "Merge; Doku-Änderungen im Job überspringen (docs/GITHUB-ABLAUF.md §6, #63)") if ignore else ""))
     out.append(check_doku_plan(cfg, files, pflicht))
+    out.append(check_timeout(files))
+    out.append(check_ci_sparen(files))
     out.append(check_referenz(cfg, files, stand))
     pin = cfg.get("actions", {}).get("sha_pinning", "auto")
     needed = public if pin == "auto" else bool(pin)
@@ -773,7 +993,8 @@ def run_checks(files, repo: str, blueprint_version: str = "", use_github: bool =
     cfg = cfg or {}
     return (check_about(cfg, info, repo) + check_documents(cfg, files, public, info) + check_issues(cfg, files, gh_)
             + check_versioning(cfg, files) + check_renovate(cfg, files) + check_releases(files, info, gh_) + check_environments(cfg, gh_) + check_schutz(cfg, gh_)
-            + check_pages(cfg, info, gh_) + check_von_hand(cfg, repo, public) + check_handover(cfg, files) + base)
+            + check_pages(cfg, info, gh_) + check_von_hand(cfg, repo, public) + check_handover(cfg, files)
+            + check_sitemap(cfg, files) + check_pflichtseiten(cfg, files) + base)
 
 
 # --- Bericht -------------------------------------------------------------------------------------------------

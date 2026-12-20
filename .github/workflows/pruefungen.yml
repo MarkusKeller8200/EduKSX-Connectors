@@ -7,10 +7,13 @@ name: pruefungen
 # Reine Doku-Änderungen (ci.doku_muster) überspringen die Tests; der Job «pruefungen» meldet trotzdem «grün», damit er
 # als Pflichtprüfung (repository.pflicht_pruefungen = ["pruefungen"]) und für versionierung.release_nach taugt.
 # Fehlgeschlagene Tests erscheinen als Anmerkungen (JUnit-XML oder Textausgabe, .github/blueprint/test_annotations.py).
+# Entwürfe (#201, [ci] entwurf_schnell): nur das erste System, ggf. mit ci.befehl_entwurf; beim Wechsel auf «Bereit zur
+# Prüfung» (ready_for_review) läuft alles – vor dem Merge also immer vollständig. Push nur auf main (Branches über PR).
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
