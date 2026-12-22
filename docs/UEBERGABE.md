@@ -5,6 +5,14 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-22 (14) – Traefik per Digest, ohne Docker-Socket (#307)
+
+- `server/compose.yaml`: Traefik 3.8.3 mit Digest (vorher 3.6, seit August 2026 ohne Sicherheitsupdates); Dependabot
+  `docker-compose` für `/server`, auch Nebenversionen. Status: Im Test.
+- Routen stehen in `server/traefik/` statt in Docker-Labels, Traefik erhält keinen Zugriff auf Docker
+  (`server/README.md`). Der Workflow «images» startet Traefik zur Probe. Status: Im Test.
+- Echtes Zertifikat von Let's Encrypt erst beim ersten Deploy prüfbar. Status: Offen.
+
 ## Nachtrag 2026-12-22 (13) – Ausgehende Aufrufe, Abruflimit, Basis-Images (#298, #305, #302)
 
 - PR #306. `shared/ausgehend.py` prüft jeden Aufruf an ein Fremdsystem; neue Clients immer mit `ausgehend.transport(…)`
@@ -16,7 +24,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Folge-Issue im Core verworfen: `eduksx/core` bringt die gemeinsame Drosselung `throttle:api` (120 je Minute) mit; Glossary
   und Ident nutzen sie, Registry hat noch keine fachlichen API-Endpunkte. Status: Im Test.
 - Basis-Images per Digest, Dependabot `docker`, Workflow «images». Neue Sprachversionen (Python, PHP, Node) von Hand:
-  Tag und Digest gemeinsam ändern. Traefik folgt mit #307 (`triage`). Status: Im Test.
+  Tag und Digest gemeinsam ändern. Traefik siehe Nachtrag 14. Status: Im Test.
 - `codeql-erweitert.yml` ist eine eigene Datei (`eigene_dateien`): Bei einem Blueprint-Update von Hand abgleichen.
   Status: Im Test.
 

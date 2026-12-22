@@ -11,6 +11,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
 
 ### Geändert
+- **Traefik per Digest und ohne Zugriff auf Docker (#307):** Version 3.8.3 statt 3.6, Routen in `server/traefik/` statt in
+  Docker-Labels; Kopfzeilen, die einen Proxy-Kopf nachahmen (`X_Forwarded_For`), werden verworfen. Dependabot führt das Image nach.
 - **CodeQL-Workflow auf Blueprint-Stand 0.15.0 (#302):** Sparregeln für Entwürfe und `concurrency` übernommen; die Datei
   gilt als eigene Datei, weil Dependabot die CodeQL-Action schneller nachführt als der Blueprint.
 - **Protokolle am Server höchstens 30 Tage (#295):** Die Dienste schreiben ins Systemjournal, `server/protokolle.sh`
