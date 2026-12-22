@@ -33,4 +33,4 @@ ec98dc0f5d1f98358b1275d7f3e93bd0690904fb062a5f9af29fafb6d1be8e72  ok  .github/wo
 36a59f309b1766fa79bbd72a59c3cf4a57716b6bd1989c390efdf0a9c3b33ef1  ok  .github/workflows/milestone-admin.yml
 1b03b3bd5dbbdb59b31d9d5e175d5c1f8a05c4b7edaa66aeb0f4b81987b3f288  ok  .github/workflows/pruefungen.yml
 5906f4190b1f0c0831a8a3cb3c7fbf0d6f7606728a6d973b81b502ce0478a1d7  ok  .github/workflows/release.yml
--  offen  docs/GITHUB-ABLAUF.md
+-  eigen  docs/GITHUB-ABLAUF.md
