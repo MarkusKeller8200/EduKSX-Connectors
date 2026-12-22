@@ -1,7 +1,8 @@
 # EduKSX-Connectors – Connector-Server (#52): alle APIs aus apis/ in einem Python-Container, ein Worker.
 # Build-Kontext ist das ganze Repository:
 #   docker build -f server/Dockerfile -t eduksx-connectors .
-FROM python:3.13-slim
+# Basis per Digest festgelegt (#305); Dependabot schlägt neue Stände vor (.github/dependabot.yml)
+FROM python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 CONNECTORS_REPO=/app
 WORKDIR /app
 COPY apis/ ./apis/

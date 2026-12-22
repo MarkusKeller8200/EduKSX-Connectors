@@ -81,7 +81,8 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Schlüssel je Abnehmer | heute ein Schlüssel je API für alle Abnehmer; eigene Schlüssel folgen nach dem Echtbetrieb der Registry (#251) | Offen |
 | Zugangsdaten der Fremdsysteme | nur in `.env` auf dem Server (Rechte 600), nie im Repository; werden nicht gespeichert und nicht protokolliert | Im Test |
 | Schalter für heikle Bereiche | Schreiben, Löschen, Gesundheit, Zeugnisse, Dokumente, schützenswerte Felder, Personaldossier, Versand: Vorgabe aus | Im Test |
-| Abruflimit | 120 Anfragen je Minute (`CONNECTORS_LIMIT_PRO_MINUTE`) | Im Test |
+| Abruflimit | 120 Anfragen je Minute und API (`CONNECTORS_LIMIT_PRO_MINUTE`), auch für einzeln gestartete APIs (#298) | Im Test |
+| Ausgehende Aufrufe | nur HTTPS an öffentliche Adressen, Name und Zertifikat geprüft, keine Weiterleitungen; Ausnahmen einzeln in `CONNECTORS_INTERNE_ZIELE` (#298) | Im Test |
 | Protokoll der Zugriffe | je Anfrage Kennung (`X-Request-Id`), Methode, Pfad-Muster der Route und Status; Aufrufe an Fremdsysteme ebenfalls nur mit Muster; Zugriff: Betrieb und Entwicklung (Entscheid 17.12.2026) | Im Test |
 | Warnmeldungen `connectors.anfrage` zu Fehlern der Fremdsysteme | Vorgabe ohne Text (nur Ort und Art der Ausnahme); maskierter Text (E-Mail-Adressen, GUIDs, AHV-Nummern, Daten, längere Ziffernfolgen ersetzt, 200 Zeichen) nur solange `CONNECTORS_FEHLERTEXT_PROTOKOLL` ein gültiges Ablaufdatum trägt (#259, #291) | Im Test |
 | Zeilen mit Fehlertext (Schalter an) | können Namen enthalten (die Maske erkennt sie nicht) und bleiben nach Ablauf des Schalters bis zum Ende der Aufbewahrung von 30 Tagen im Protokoll (Systemjournal des Servers; wird in der Testplattform DEV statt `stderr` der Dateikanal `daily` gewählt, liegen dort 30 Tagesdateien im Volume, ausserhalb des Journals); die Löschung nach 30 Tagen im Journal ist mit #295 eingerichtet und am Server noch auszuführen | In Arbeit |

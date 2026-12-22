@@ -436,7 +436,7 @@ async function zaehler(i) {
   };
   const erst = holen().then(zeigen);
   await erst;  // Startwert vor dem eigentlichen Aufruf
-  const timer = setInterval(() => holen().then(zeigen), 500);
+  const timer = setInterval(() => holen().then(zeigen), 2000);
   return async () => {
     aktiv = false; clearInterval(timer); await erst;
     // eigene Abfragen von /api/v1/progress zählen nicht (laufen nicht über Escola)

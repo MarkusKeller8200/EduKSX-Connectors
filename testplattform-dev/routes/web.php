@@ -41,7 +41,7 @@ Route::middleware(['auth', 'two-factor'])->group(function (): void {
 
         // Testseiten je API (#212)
         Route::get('/apis/{api}', [ApiController::class, 'show'])->where('api', '[a-z0-9_-]+')->name('apis.show');
-        Route::post('/apis/{api}/beschreibung', [ApiController::class, 'refresh'])->where('api', '[a-z0-9_-]+')->middleware('can:apis.call')->name('apis.refresh');
+        Route::post('/apis/{api}/beschreibung', [ApiController::class, 'refresh'])->where('api', '[a-z0-9_-]+')->middleware(['can:apis.call', 'throttle:api-call'])->name('apis.refresh');
         Route::post('/apis/{api}/aufruf', [ApiController::class, 'call'])->where('api', '[a-z0-9_-]+')
             ->middleware(['can:apis.call', 'throttle:api-call'])->name('apis.call');
 

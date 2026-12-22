@@ -1,0 +1,13 @@
+# Build-Kontext = Repository; nur apis/escola/ und shared/ werden gebraucht
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+**/*.pyc
+**/cookies*.txt
+.git
+_old
+testplattform
+testplattform-dev
+docs
+server

@@ -37,6 +37,7 @@ from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, P
     UploadFile
 from fastapi.responses import JSONResponse, Response
 
+from shared import ausgehend
 from shared.vertrag import aktuelle_id, einrichten as vertrag_einrichten
 from shared.zugang import FEHLERTEXT, schluessel_stimmt
 
@@ -125,7 +126,7 @@ class FremdClient:
         self.zaehler = Zaehler()
         self._token = ""
         self._token_bis = 0.0
-        self._http = httpx.Client(timeout=v.timeout, transport=transport, follow_redirects=False,
+        self._http = httpx.Client(timeout=v.timeout, transport=ausgehend.transport(transport), follow_redirects=False,
                                   headers={"User-Agent": v.user_agent, **v.kopfzeilen})
 
     @property

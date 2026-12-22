@@ -38,6 +38,7 @@ from pathlib import Path as _Path
 
 if str(_Path(__file__).resolve().parents[3]) not in _sys.path:
     _sys.path.append(str(_Path(__file__).resolve().parents[3]))
+from shared import ausgehend  # noqa: E402
 from shared.vertrag import aktuelle_id, ohne_werte  # noqa: E402
 
 log = logging.getLogger("deepsign_api")
@@ -100,11 +101,12 @@ class DeepsignClient:
         self.zaehler = Zaehler()
         self._token = ""
         self._token_bis = 0.0
-        self._http = httpx.Client(base_url=cfg.base_url.rstrip("/") + "/", timeout=cfg.timeout, transport=transport,
+        ziel = ausgehend.transport(transport)  # prüft auch die documentUrl aus der Antwort (#298)
+        self._http = httpx.Client(base_url=cfg.base_url.rstrip("/") + "/", timeout=cfg.timeout, transport=ziel,
                                   headers={"Accept": "application/json", "User-Agent": "eduksx-deepsign-api"},
                                   event_hooks={"request": [self._zaehlen]})
         # eigener Client ohne Basis-URL und ohne Anmeldung (Token-Abruf, documentUrl)
-        self._frei = httpx.Client(timeout=cfg.timeout, transport=transport, follow_redirects=False)
+        self._frei = httpx.Client(timeout=cfg.timeout, transport=ziel, follow_redirects=False)
 
     # ------------------------------------------------------------ Grundlagen
 

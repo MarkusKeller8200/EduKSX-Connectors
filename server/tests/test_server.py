@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -60,3 +61,17 @@ def test_api_ohne_schluessel_wird_nicht_eingebunden(monkeypatch: pytest.MonkeyPa
 def test_ohne_pflicht_sind_alle_apis_da(client: TestClient) -> None:
     assert client.get("/health").json()["ohne_schluessel"] == []
 
+
+
+def test_basis_images_mit_digest_und_in_dependabot() -> None:
+    """#305: jede Basis per Digest; COPY --from nur aus eigenen Stufen (Dependabot liest nur FROM)."""
+    repo = Path(__file__).resolve().parents[2]
+    dependabot = (repo / ".github/dependabot.yml").read_text(encoding="utf-8")
+    dateien = [repo / o / "Dockerfile" for o in ("server", "apis/escola", "testplattform-dev")]
+    assert sorted(dateien) == sorted(p for p in repo.rglob("Dockerfile") if not {"vendor", "node_modules"} & set(p.parts))
+    for datei in dateien:
+        text = datei.read_text(encoding="utf-8")
+        assert f'"/{datei.parent.relative_to(repo).as_posix()}"' in dependabot, datei
+        basis = re.findall(r"^FROM (\S+)(?: AS (\S+))?", text, re.M)
+        assert basis and all(re.fullmatch(r"[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}", b) for b, _ in basis), datei
+        assert set(re.findall(r"^COPY --from=(\S+)", text, re.M)) <= {stufe for _, stufe in basis}, datei

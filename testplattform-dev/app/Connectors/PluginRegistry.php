@@ -75,7 +75,7 @@ class PluginRegistry
             }
             $geladen = Cache::remember($key, 60, function () use ($target, $api): ?array {
                 try {
-                    $r = Http::timeout(5)->withHeaders($target->headers())->get($target->url.'/plugin.json');
+                    $r = Http::timeout(5)->withoutRedirecting()->withHeaders($target->headers())->get($target->url.'/plugin.json');
                     $m = $r->successful() ? $r->json() : null;
                 } catch (Throwable) {
                     $m = null;

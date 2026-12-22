@@ -1,0 +1,42 @@
+name: images
+
+# Baut die Images zur Probe (#305), ohne sie zu veröffentlichen: Basis-Images sind per Digest festgelegt, Dependabot
+# schlägt neue Stände vor – dieser Workflow zeigt vor dem Merge, ob der Build und der Start noch gelingen. Läuft nur bei
+# Änderungen an den Dockerfiles, darum keine Pflichtprüfung.
+on:
+  pull_request:
+    paths: ["**/Dockerfile", "**/Dockerfile.dockerignore", ".github/workflows/images.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    name: Image · ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: connectors, dockerfile: server/Dockerfile, start: "python -c 'import connectors_server'" }
+          - { name: escola, dockerfile: apis/escola/Dockerfile, start: "python -c 'import escola_api.app'" }
+          - { name: testplattform-dev, dockerfile: testplattform-dev/Dockerfile, start: "" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Bauen
+        env:
+          DATEI: ${{ matrix.dockerfile }}
+        run: docker build -f "$DATEI" -t probe .
+      - name: Start prüfen (Anwendung lädt)
+        if: ${{ matrix.start != '' }}
+        env:
+          START: ${{ matrix.start }}
+        run: docker run --rm --network none probe sh -c "$START"

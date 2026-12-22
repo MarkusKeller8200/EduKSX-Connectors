@@ -15,6 +15,11 @@ CONNECT und weitere Module alle Schnittstellen gleich ansprechen können.
   (`schluessel_stimmt`), nie mit einem eigenen Vergleich. Auf dem Connector-Server ist der Schlüssel Pflicht (#239).
 - Schreiben ist standardmässig **aus** (`<SYSTEM>_SCHREIBEN=1`) und verlangt einen gesetzten API-Key.
 - Besonders schützenswerte Daten (Gesundheit, AHV, Bank) nur mit eigenem Schalter bzw. maskiert (`***`).
+- **Ausgehende Aufrufe (#298):** Jeder `httpx.Client` zu einem Fremdsystem bekommt `transport=ausgehend.transport(transport)`
+  aus `shared/ausgehend.py`, nie einen eigenen Transport und nie `httpx.get(…)` direkt (ein Test prüft das). Erlaubt sind nur
+  HTTPS auf Port 443 und öffentliche Adressen; verbunden wird genau mit der geprüften Adresse. Das gilt auch für Adressen
+  aus Antworten des Fremdsystems. Systeme im eigenen Netz, mit `http` oder anderem Port stehen einzeln in
+  `CONNECTORS_INTERNE_ZIELE` (`name` oder `name:port`). Proxys aus der Umgebung gelten für diese Aufrufe nicht.
 - Gefährliche Aktionen des Fremdsystems (definitiv löschen, ganze Pläne löschen …) werden nicht angeboten.
 
 ## Endpunkte
@@ -62,8 +67,9 @@ und `request_id`. Die bisherigen Felder bleiben, insbesondere `detail` (Text, be
   ein Muster protokollieren. Routen ohne `include_router` mit Präfix anlegen, sonst fehlt das Präfix im Muster.
 - Schlüssel: `X-API-Key` oder `Authorization: Bearer <Schlüssel>`. Für den Wechsel gelten `<SYSTEM>_API_KEY` und
   `<SYSTEM>_API_KEY_VORHER` gleichzeitig (#248, Ablauf in `server/README.md`).
-- Abruflimit am Connector-Server je API für den gültigen Schlüssel, sonst je Absender (`CONNECTORS_LIMIT_PRO_MINUTE`, Vorgabe 120): darüber `429` mit
-  `Retry-After`.
+- Abruflimit am Connector-Server und für jede einzeln gestartete API: je API für den gültigen Schlüssel, sonst je Absender
+  (`CONNECTORS_LIMIT_PRO_MINUTE`, Vorgabe 120, nur `0` schaltet aus): darüber `429` mit `Retry-After`. Ausgenommen sind nur
+  `/up` und `/health`.
 - `GET /up`: lebt der Prozess? Ohne Schlüssel, ohne Zugriff auf das Fremdsystem: `{"status": "ok"}`.
 - `GET /health`: Zustand ohne Zugangsdaten und ohne Schlüssel: `{"status": "ok", "name": …, "version": …}`. Der
   Server führt unter `/health` zusätzlich die eingebundenen APIs. Einzelheiten bleiben hinter dem Schlüssel (`/api/v1/status`).

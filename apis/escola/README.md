@@ -69,7 +69,7 @@ Die API ist ein Server-Dienst; eine Webanwendung ruft sie per HTTP auf. Direkt a
 [docs/betrieb-webanwendung.md](../../docs/betrieb-webanwendung.md). Mit Docker:
 
 ```bash
-docker build -t escola-api apis/escola
+docker build -f apis/escola/Dockerfile -t escola-api .
 docker run -p 8080:8080 --env-file apis/escola/.env escola-api
 ```
 
@@ -921,3 +921,4 @@ Felder abgewiesen werden und dass das Passwort nirgends gespeichert wird.
 | 1.13.0 | 15.11.2026 | Startdateien (`start-escola.bat`/`.command`), Login an Escola angepasst (Referer, 2FA-Ablauf wie Escola-Loginseite) und live bestätigt, Login-Protokoll, Loginseite für Passwort-Manager, Testseite: „Daten lesen“ mit Tabelle/Filter/CSV und Abfragezähler (`GET /fortschritt`), Menügruppen ein-/ausklappbar, alles im selben Tab |
 | 1.12.0 | 15.11.2026 | Testseite (lesen → schreiben → lesen → zurück → lesen), Repo EduKSX-Connectors |
 | 2.0.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 89 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
+| 2.0.1 | 22.12.2026 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298); Einzel-Image neu aus dem Repository-Wurzelordner gebaut (mit `shared/`), Basis per Digest (#305); Testseite fragt den Fortschritt alle 2 Sekunden ab (Abruflimit) |

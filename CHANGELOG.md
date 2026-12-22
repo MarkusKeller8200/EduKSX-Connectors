@@ -6,7 +6,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Behoben
+- **Einzel-Image der Escola-API (#305):** Das Image wird aus dem Wurzelordner des Repositorys gebaut und enthält `shared/`;
+  vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
+
 ### Geändert
+- **CodeQL-Workflow auf Blueprint-Stand 0.15.0 (#302):** Sparregeln für Entwürfe und `concurrency` übernommen; die Datei
+  gilt als eigene Datei, weil Dependabot die CodeQL-Action schneller nachführt als der Blueprint.
 - **Protokolle am Server höchstens 30 Tage (#295):** Die Dienste schreiben ins Systemjournal, `server/protokolle.sh`
   begrenzt es auf 30 Tage; der Deploy startet nicht, solange die Grenze am Server fehlt.
 - **Testplattform DEV, letzte Protokollzeilen (#290):** Fehlerprotokoll des Webservers nur noch für schwere Störungen
@@ -39,6 +45,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   (`docs/DATENSCHUTZ.md`).
 
 ### Sicherheit
+- **Ausgehende Aufrufe abgesichert (#298):** Alle APIs rufen Fremdsysteme nur noch über HTTPS (Port 443) und nur an
+  öffentlichen Adressen auf (`shared/ausgehend.py`). Der Name wird je Aufruf einmal aufgelöst und geprüft, verbunden wird
+  genau mit dieser Adresse. Das gilt auch für Adressen aus Antworten der Fremdsysteme (`documentUrl` von Deepsign, `next` vom
+  SL-Planer). Die Testplattform DEV folgt beim Laden der Beschreibung keinen Weiterleitungen mehr. **Übernahme nötig:** Steht
+  ein Fremdsystem im eigenen Netz, auf einem anderen Port oder nur mit `http` bereit, seinen Namen in
+  `CONNECTORS_INTERNE_ZIELE` eintragen; ein Proxy aus der Umgebung (`HTTPS_PROXY`) gilt für diese Aufrufe nicht mehr.
+- **Abruflimit lückenlos (#298):** Es gilt neu auch für jede einzeln gestartete API, nicht nur am Connector-Server. Ein
+  ungültiger Wert in `CONNECTORS_LIMIT_PRO_MINUTE` schaltet es nicht mehr aus, sondern gilt als Vorgabe (120); nur `0` schaltet aus.
+- **Basis-Images per Digest festgelegt (#305):** Alle `FROM`-Zeilen in `server/`, `apis/escola/` und `testplattform-dev/`
+  nennen den Digest; Dependabot schlägt neue Stände wöchentlich vor, der Workflow «images» baut die Images bei Änderungen.
 - **Fehlertexte des Fremdsystems bleiben im Protokoll (#264–#278):** Escola- und CMI-API geben bei Antworten des
   Fremdsystems (409, 502, Schrittlisten der Abläufe) und bei unerwarteten Fehlern nur noch eine allgemeine Meldung
   zurück; die Einzelheiten stehen unter der `request_id` der Antwort im Protokoll (`shared/vertrag.py`, `allgemein`).
