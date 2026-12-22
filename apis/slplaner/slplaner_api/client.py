@@ -14,6 +14,13 @@ from urllib.parse import urlsplit
 
 import httpx
 
+import sys as _sys
+from pathlib import Path as _Path
+
+if str(_Path(__file__).resolve().parents[3]) not in _sys.path:
+    _sys.path.append(str(_Path(__file__).resolve().parents[3]))
+from shared import ausgehend  # noqa: E402
+
 # Bereiche der Pensenplanung (Doku 5.1.5): Schlüssel = `typ` im Pensum (5.1.6.2), Wert = Endpunkt im SL-Planer.
 # Belegt sind nur /klassenlektionen und /betreuung; die übrigen «folgen dem Muster» – Namen ZU PRÜFEN.
 BEREICHE: dict[str, str] = {
@@ -54,7 +61,7 @@ class SLPlanerClient:
             headers["Authorization"] = f"{cfg.auth_schema} {cfg.token}".strip()
         self.zaehler = 0
         self._http = httpx.Client(base_url=cfg.base_url, headers=headers, timeout=cfg.timeout,
-                                  transport=transport, event_hooks={"request": [self._zaehlen]})
+                                  transport=ausgehend.transport(transport), event_hooks={"request": [self._zaehlen]})
 
     def _zaehlen(self, req: httpx.Request) -> None:
         if req.method != "GET":  # Schutz: dieser Client darf nur lesen

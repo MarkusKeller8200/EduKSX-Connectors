@@ -23,3 +23,17 @@ updates:
     groups:
       pip:
         patterns: ["*"]
+  - package-ecosystem: "docker"   # Basis-Images per Digest (#305)
+    directories: ["/server", "/apis/escola", "/testplattform-dev"]
+    schedule:
+      interval: "weekly"
+    labels:
+      - "abhaengigkeiten"
+    cooldown:
+      default-days: 5
+    groups:
+      docker:
+        patterns: ["*"]
+    ignore:   # neue Sprachversionen (Python, PHP, Node) bewusst von Hand; Digest und Patch kommen als PR
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

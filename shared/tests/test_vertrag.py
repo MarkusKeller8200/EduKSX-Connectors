@@ -188,8 +188,34 @@ def test_limit_aus_umgebung() -> None:
     assert vertrag.limit_aus_umgebung({}) == 120
     assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": "0"}) == 0
     assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": " 30 "}) == 30
-    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": "viel"}) == 0
-    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": "-5"}) == 0
+    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": "viel"}) == 120, "ein Tippfehler hebt das Limit nicht auf"
+    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": "-5"}) == 120
+    assert vertrag.limit_aus_umgebung({"CONNECTORS_LIMIT_PRO_MINUTE": ""}) == 120
+
+
+def test_abruflimit_auch_fuer_einzeln_gestartete_api(monkeypatch) -> None:
+    """#298: Die Kennung ist die API selbst; wechselnde Pfade öffnen kein neues Kontingent."""
+    monkeypatch.setenv("CONNECTORS_LIMIT_PRO_MINUTE", "2")
+    monkeypatch.setenv("PROBE_API_KEY", "richtig")
+    monkeypatch.setattr(vertrag.time, "time", lambda: 600.0)
+    client = TestClient(_api())
+    kopf = {"X-API-Key": "richtig"}
+    assert [client.get(p, headers=kopf).status_code for p in ("/dinge/1", "/konflikt", "/text")] == [200, 409, 429]
+    assert client.get("/dinge/1").status_code == 401, "ohne gültigen Schlüssel zählt der Absender"
+    assert client.get("/up").status_code == 200
+
+
+def test_eingebundene_api_zaehlt_nicht_doppelt(monkeypatch) -> None:
+    monkeypatch.setenv("CONNECTORS_LIMIT_PRO_MINUTE", "2")
+    monkeypatch.setenv("PROBE_API_KEY", "richtig")
+    api = _api()
+    monkeypatch.setenv("CONNECTORS_LIMIT_PRO_MINUTE", "4")
+    monkeypatch.setattr(vertrag.time, "time", lambda: 600.0)
+    server = FastAPI()
+    server.mount("/probe", api)
+    vertrag.einrichten(server, "connectors", health=False)
+    client = TestClient(server, headers={"X-API-Key": "richtig"})
+    assert [client.get("/probe/dinge/1").status_code for _ in range(5)] == [200, 200, 200, 200, 429]
 
 
 def test_abruflimit_begrenzt_die_zahl_der_kennungen() -> None:

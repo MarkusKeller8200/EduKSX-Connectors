@@ -16,7 +16,8 @@ from dataclasses import dataclass, field
 import httpx
 
 from . import parsers as P
-from .meldung import allgemein as _allgemein, schritt_fehler as _schritt_fehler
+from .meldung import allgemein as _allgemein, schritt_fehler as _schritt_fehler  # macht shared/ auffindbar
+from shared import ausgehend  # noqa: E402 – ohne den Schutz (#298) startet die API nicht
 
 TT = "inc/ajax/timetable/ajax_functions_timetable.php"
 
@@ -65,7 +66,7 @@ class EscolaClient:
             }.items() if v},
             timeout=cfg.timeout,
             follow_redirects=False,
-            transport=transport,
+            transport=ausgehend.transport(transport),
         )
 
     # ------------------------------------------------------------------ HTTP

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Connectors\ConnectionManager;
+use App\Connectors\PluginRegistry;
+use App\Connectors\Target;
 use App\Models\AuditEntry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -149,5 +151,20 @@ class WriteGuardTest extends TestCase
         $this->aufruf('GET', '/api/v1/students/650');
         Http::assertSent(fn ($req) => str_ends_with($req->url(), '/api/v1/students/650') && $req->hasHeader('X-Escola-Session', 'geheimer-sitzungsschluessel'));
         $this->assertNull(User::query()->first()?->getAttribute('session'));
+    }
+
+    /** #298: Der API-Key geht nie über eine Weiterleitung an einen anderen Server. */
+    public function test_beschreibung_laden_folgt_keiner_weiterleitung(): void
+    {
+        $this->signIn('editor');
+        $this->enableLiveTarget();
+        $optionen = [];
+        Http::fake(function ($request, array $options) use (&$optionen) {
+            $optionen[] = $options['allow_redirects'] ?? null;
+
+            return Http::response('', 302, ['Location' => 'https://fremd.example/plugin.json']);
+        });
+        app(PluginRegistry::class)->manifest('escola', Target::for('escola', Target::LIVE), true);
+        $this->assertSame([false], $optionen);
     }
 }

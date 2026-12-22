@@ -19,9 +19,10 @@ legt eine schlanke ASGI-Schicht um die App:
   Schlüssel gleichzeitig gültig: ``<NAME>_API_KEY`` (aktuell) und ``<NAME>_API_KEY_VORHER`` (Vorgänger). Die Schicht
   übersetzt beides an der Kante in die Kopfzeile ``X-API-Key`` mit dem aktuellen Schlüssel; geprüft wird weiterhin in der
   API selbst (eine Stelle, Vergleich in konstanter Zeit). Die Nutzung des Vorgängers steht im Protokoll, nie der Wert.
-- **Abruflimit (#248):** am Connector-Server je API für den gültigen Schlüssel, sonst je Absender, feste Minute,
-  ``CONNECTORS_LIMIT_PRO_MINUTE`` (Vorgabe 120, ``0`` = aus). Darüber ``429`` mit ``Retry-After``. Der Zähler lebt im
-  Prozess; mehrere Prozesse zählen getrennt.
+- **Abruflimit (#248, #298):** je API für den gültigen Schlüssel, sonst je Absender, feste Minute,
+  ``CONNECTORS_LIMIT_PRO_MINUTE`` (Vorgabe 120, ``0`` = aus, Ungültiges = Vorgabe). Darüber ``429`` mit
+  ``Retry-After``. Es gilt am Connector-Server und für jede einzeln gestartete API; gezählt wird nur in der äussersten
+  Schicht. Der Zähler lebt im Prozess; mehrere Prozesse zählen getrennt.
 
 Nur Standardbibliothek; die App selbst kommt von FastAPI/Starlette (ASGI).
 """
@@ -181,13 +182,18 @@ def problem(status: int, inhalt: object, rid: str) -> dict:
     return aus
 
 
+LIMIT_VORGABE = 120
+
+
 def limit_aus_umgebung(umgebung=None) -> int:
-    """Abrufe je Minute und Schlüssel am Connector-Server; Vorgabe 120, ``0`` oder ungültig = aus."""
+    """Abrufe je Minute und Schlüssel; nur ``0`` schaltet aus. Leer, negativ oder keine Zahl = Vorgabe, damit ein
+    Tippfehler das Limit nicht aufhebt (#298)."""
     umgebung = os.environ if umgebung is None else umgebung
     try:
-        return max(0, int(str(umgebung.get("CONNECTORS_LIMIT_PRO_MINUTE", "120")).strip()))
+        wert = int(str(umgebung.get("CONNECTORS_LIMIT_PRO_MINUTE", "")).strip())
     except ValueError:
-        return 0
+        return LIMIT_VORGABE
+    return wert if wert >= 0 else LIMIT_VORGABE
 
 
 def _gleich(a: str, b: str) -> bool:
@@ -247,8 +253,9 @@ class Vertrag:
             (b"x-api-key", erhalten.encode("latin-1", "replace"))]
 
     def _kennung(self, scope, pfad: str) -> str:
-        """Kennung für das Abruflimit: erster Pfadteil (API) und «gültiger Schlüssel» bzw. Absender."""
-        api = pfad.strip("/").split("/")[0]
+        """Kennung für das Abruflimit: API (am Connector-Server der erste Pfadteil) und «gültiger Schlüssel» bzw.
+        Absender."""
+        api = self.name if self.health else pfad.strip("/").split("/")[0]  # nur der Server führt /health selbst
         kopf = {k.lower(): v for k, v in scope.get("headers", [])}
         erhalten = kopf.get(b"x-api-key", b"").decode("latin-1")
         if not erhalten:
@@ -283,7 +290,7 @@ class Vertrag:
                 log.info("%s %s %s %s", rid, scope.get("method"), wurzel + lokal, 200)  # fester Pfad
             return
 
-        if self.limit is not None:
+        if self.limit is not None and aussen:  # eingebundene APIs zählt der Server
             warten = self.limit.pruefen(self._kennung(scope, pfad))
             if warten:
                 inhalt = problem(429, {"detail": "Zu viele Anfragen; bitte später erneut versuchen."}, rid)
@@ -362,9 +369,11 @@ class Vertrag:
         await send({"type": "http.response.body", "body": b"" if ohne_inhalt else roh})
 
 
-def einrichten(app, name: str, version: str = "", health: bool = True, limit: int = 0):
+def einrichten(app, name: str, version: str = "", health: bool = True, limit: int | None = None):
     """Legt den Vertrag um eine FastAPI-App. ``health=False`` für Apps mit eigenem ``/health`` (Connector-Server);
-    ``limit`` (Abrufe je Minute) setzt nur der Connector-Server."""
+    ``limit`` = Abrufe je Minute, ohne Angabe aus ``CONNECTORS_LIMIT_PRO_MINUTE``."""
+    if limit is None:
+        limit = limit_aus_umgebung()
     app.add_middleware(Vertrag, name=name, version=version, health=health, limit=limit)
     bis = fehlertext_bis()
     if bis:

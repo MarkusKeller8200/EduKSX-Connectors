@@ -26,6 +26,13 @@ from typing import Any
 
 import httpx
 
+import sys as _sys
+from pathlib import Path as _Path
+
+if str(_Path(__file__).resolve().parents[3]) not in _sys.path:
+    _sys.path.append(str(_Path(__file__).resolve().parents[3]))
+from shared import ausgehend  # noqa: E402
+
 ENTRA_RESSOURCE = "api://cmi-proxy-aadbridge-prod-e780cbb4-ae62-8dc7-69cf-46374cd56a34"
 
 # Entitäten, die gelesen bzw. gesucht werden dürfen (Schutz für /api/v1/search/{entity})
@@ -85,9 +92,10 @@ class CMIClient:
         headers = {"Accept": "application/json", "User-Agent": "cmi-api/0.1"}
         if cfg.mandant:
             headers["X-CMI-TENANT-NAME"] = cfg.mandant
+        ziel = ausgehend.transport(transport)
         self._http = httpx.Client(base_url=cfg.base_url.rstrip("/") + "/", headers=headers, timeout=cfg.timeout,
-                                  transport=transport, event_hooks={"request": [self._pruefen]})
-        self._login = httpx.Client(timeout=cfg.timeout, transport=transport)
+                                  transport=ziel, event_hooks={"request": [self._pruefen]})
+        self._login = httpx.Client(timeout=cfg.timeout, transport=ziel)
 
     # ------------------------------------------------------------ Grundlagen
 

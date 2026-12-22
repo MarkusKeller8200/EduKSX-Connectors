@@ -31,6 +31,13 @@ Abnehmer dürfen den Schlüssel als `X-API-Key` oder als `Authorization: Bearer 
 
 **Abruflimit (#248):** `CONNECTORS_LIMIT_PRO_MINUTE` (Vorgabe 120, `0` = aus) gilt je API für den gültigen
 Schlüssel, sonst je Absender. Darüber antwortet der Server mit 429 und `Retry-After`. Der Zähler lebt im Prozess.
+Nur `0` schaltet das Limit aus; ein ungültiger Wert gilt als Vorgabe (#298). `/up` und `/health` zählen nicht.
+
+**Ausgehende Aufrufe (#298):** Der Server ruft Fremdsysteme nur über HTTPS (Port 443) und nur an öffentlichen Adressen auf.
+Steht ein Fremdsystem im eigenen Netz oder auf einem anderen Port, gehört sein Name in `connectors.env`, zum Beispiel
+`CONNECTORS_INTERNE_ZIELE=jamf.schule.example:8443` (nur `http`: `http://name:port`). Der Eintrag gilt genau für Schema,
+Name und Port, aber für alle APIs des Servers. Eine gesperrte Adresse zeigt sich als «nicht erreichbar» bzw. Fehler 500
+und im Protokoll als «Ziel gesperrt: …» mit dem Grund, ohne Namen und Adresse.
 
 ## Dateien
 
