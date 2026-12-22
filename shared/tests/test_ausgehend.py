@@ -20,6 +20,8 @@ NAMEN = {
     "intern.example": ["10.0.0.5"],
     "metadaten.example": ["169.254.169.254"],
     "localhost": ["127.0.0.1"],
+    "aws.example": ["fd00:ec2::254"],
+    "nat64.example": ["64:ff9b::a9fe:a9fe"],
 }
 
 
@@ -58,7 +60,8 @@ def _client(innen: Innen, namen=None, **kw) -> httpx.Client:
 @pytest.mark.parametrize("ip", [
     "127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "192.0.0.8",
     "198.18.0.1", "224.0.0.1", "255.255.255.255", "::1", "::", "fe80::1", "fe80::1%eth0", "fd00:ec2::254", "ff02::1",
-    "::ffff:10.0.0.1", "::ffff:127.0.0.1", "::7f00:1", "64:ff9b::a00:1", "2002:a00:1::", "2001:0:a00:1::", "kein-ip"])
+    "::ffff:10.0.0.1", "::ffff:127.0.0.1", "::7f00:1", "64:ff9b::a00:1", "2002:a00:1::", "2001:0:a00:1::", "fec0::1", "192.88.99.1",
+    "kein-ip"])
 def test_interne_adressen_gelten_nie_als_oeffentlich(ip: str) -> None:
     assert not ausgehend.oeffentlich(ip)
 
@@ -154,15 +157,19 @@ def test_je_name_eigener_verbindungsvorrat() -> None:
 
 
 def test_ausnahme_fuer_eingetragene_interne_ziele(monkeypatch) -> None:
-    monkeypatch.setenv(ausgehend.EINSTELLUNG, " Intern.example:8443 , localhost, metadaten.example, :1, x.example:abc")
+    monkeypatch.setenv(ausgehend.EINSTELLUNG, " http://Intern.example:8443 , localhost, metadaten.example,"
+                       " aws.example, nat64.example, :1, x.example:abc, ftp://y.example")
     innen = Innen()
     client = _client(innen)
     assert client.get("http://intern.example:8443/").status_code == 200
-    assert client.get("http://localhost:9000/").status_code == 200
-    for url in ("https://intern.example/", "https://metadaten.example/", "http://api.example/"):
+    assert client.get("https://localhost/").status_code == 200
+    for url in ("https://intern.example/", "https://intern.example:8443/", "http://localhost/", "https://localhost:9000/",
+                "https://metadaten.example/", "https://aws.example/", "https://nat64.example/", "http://api.example/"):
         with pytest.raises(ausgehend.ZielGesperrt):
             client.get(url)
-    assert ausgehend.interne_ziele() == {("intern.example", 8443), ("localhost", None), ("metadaten.example", None)}
+    assert ausgehend.interne_ziele() == {
+        ("http", "intern.example", 8443), ("https", "localhost", 443), ("https", "metadaten.example", 443),
+        ("https", "aws.example", 443), ("https", "nat64.example", 443)}
 
 
 def test_jeder_client_der_apis_nutzt_den_schutz() -> None:

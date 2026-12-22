@@ -50,7 +50,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   genau mit dieser Adresse. Das gilt auch für Adressen aus Antworten der Fremdsysteme (`documentUrl` von Deepsign, `next` vom
   SL-Planer). Die Testplattform DEV folgt beim Laden der Beschreibung keinen Weiterleitungen mehr. **Übernahme nötig:** Steht
   ein Fremdsystem im eigenen Netz, auf einem anderen Port oder nur mit `http` bereit, seinen Namen in
-  `CONNECTORS_INTERNE_ZIELE` eintragen; ein Proxy aus der Umgebung (`HTTPS_PROXY`) gilt für diese Aufrufe nicht mehr.
+  `CONNECTORS_INTERNE_ZIELE` eintragen (`name:port` bzw. `http://name:port`); ein Proxy aus der Umgebung
+  (`HTTPS_PROXY`) gilt für diese Aufrufe nicht mehr.
 - **Abruflimit lückenlos (#298):** Es gilt neu auch für jede einzeln gestartete API, nicht nur am Connector-Server. Ein
   ungültiger Wert in `CONNECTORS_LIMIT_PRO_MINUTE` schaltet es nicht mehr aus, sondern gilt als Vorgabe (120); nur `0` schaltet aus.
 - **Basis-Images per Digest festgelegt (#305):** Alle `FROM`-Zeilen in `server/`, `apis/escola/` und `testplattform-dev/`

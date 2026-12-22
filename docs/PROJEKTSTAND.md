@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-22: Ausgehende Aufrufe aller APIs geprüft (`shared/ausgehend.py`), Abruflimit auch für einzeln gestartete
+> APIs (#298), Basis-Images per Digest (#305), CodeQL-Workflow auf Blueprint-Stand 0.15.0 (#302). PR #306, Status: Im Test.
+>
 > Stand 2026-12-17 (5): Pfade aller APIs englisch unter `/api/v1/` (#250, Vertrag 2.0, Status: Im Test; Branch
 > `claude/project-thread-jsfdtn`). Alte Pfade liefern 404; Zuordnung in `docs/PFADE-ZUORDNUNG-2026-12.md`.
 >

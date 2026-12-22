@@ -19,7 +19,7 @@ CONNECT und weitere Module alle Schnittstellen gleich ansprechen können.
   aus `shared/ausgehend.py`, nie einen eigenen Transport und nie `httpx.get(…)` direkt (ein Test prüft das). Erlaubt sind nur
   HTTPS auf Port 443 und öffentliche Adressen; verbunden wird genau mit der geprüften Adresse. Das gilt auch für Adressen
   aus Antworten des Fremdsystems. Systeme im eigenen Netz, mit `http` oder anderem Port stehen einzeln in
-  `CONNECTORS_INTERNE_ZIELE` (`name` oder `name:port`). Proxys aus der Umgebung gelten für diese Aufrufe nicht.
+  `CONNECTORS_INTERNE_ZIELE` (`name:port` bzw. `http://name:port`); ein Eintrag gilt genau für Schema, Name und Port. Proxys aus der Umgebung gelten für diese Aufrufe nicht.
 - Gefährliche Aktionen des Fremdsystems (definitiv löschen, ganze Pläne löschen …) werden nicht angeboten.
 
 ## Endpunkte

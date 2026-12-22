@@ -1281,10 +1281,11 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
 
     from .themen import anwenden as _themen_anwenden
     _themen_anwenden(app)
-    _plugin_json_einbinden(app)
-    # Gemeinsamer Vertrag (#247): X-Request-Id, Fehler als problem+json, /up und /health ohne Schlüssel
+    # Gemeinsamer Vertrag (#247): X-Request-Id, Fehler als problem+json, /up und /health ohne Schlüssel. Vor der
+    # Plugin-Beschreibung: deren CORS-Schicht liegt aussen, damit der Browser auch ein 429 lesen kann (#298)
     if vertrag_einrichten is not None:
         vertrag_einrichten(app, "escola", API_VERSION)
+    _plugin_json_einbinden(app)
     return app
 
 

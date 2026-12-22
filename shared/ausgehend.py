@@ -11,9 +11,9 @@ Jeder HTTP-Client der APIs läuft über ``transport()``. Vor jedem Aufruf wird d
 Die Prüfung sitzt im Transport und nicht bei den Einstellungen: So gilt sie auch für Adressen, die ein Fremdsystem in
 seiner Antwort liefert (z. B. ``documentUrl`` von Deepsign, ``next`` vom SL-Planer), und für jede Weiterleitung.
 
-Ausnahme für Systeme im eigenen Netz: ``CONNECTORS_INTERNE_ZIELE=jamf.schule.example:8443,inventar.schule.example``.
-Für diese Namen sind interne Adressen, ``http`` und andere Ports erlaubt (mit Port: nur dieser). Link-Local-Adressen
-samt Metadatendiensten bleiben immer gesperrt.
+Ausnahme für Systeme im eigenen Netz: ``CONNECTORS_INTERNE_ZIELE=jamf.schule.example:8443,http://inventar.schule.example``.
+Ein Eintrag gilt genau für Schema, Name und Port (ohne Schema ``https``, ohne Port 443 bzw. 80) und für alle APIs dieses
+Servers. Link-Local-Adressen, bekannte Metadatendienste und IPv6 mit eingebetteter IPv4-Adresse bleiben immer gesperrt.
 """
 from __future__ import annotations
 
@@ -34,8 +34,12 @@ log = logging.getLogger("connectors.ausgehend")
 # Nicht öffentliche Bereiche, die ``is_global`` je nach Python-Version durchlässt, vor allem Formen mit eingebetteter
 # IPv4-Adresse (IPv4-kompatibel, NAT64, 6to4, Teredo); gleiche Liste wie ``UrlGuard`` in EduKSX-Ident
 _GESPERRT = tuple(ipaddress.ip_network(n) for n in (
-    "0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "198.18.0.0/15",
-    "::/96", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001::/32", "2002::/16"))
+    "0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "192.88.99.0/24", "198.18.0.0/15",
+    "::/96", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001::/32", "2002::/16", "fec0::/10"))
+# Auch für eingetragene interne Ziele gesperrt: Metadatendienste ausserhalb von Link-Local, eingebettete IPv4-Adressen
+_IMMER_GESPERRT = tuple(ipaddress.ip_network(n) for n in (
+    "0.0.0.0/8", "100.100.100.200/32", "fd00:ec2::/32", "64:ff9b::/96", "64:ff9b:1::/48", "2001::/32", "2002::/16"))
+_PORTS = {"https": 443, "http": 80}
 
 Aufloesung = Callable[[str, int], list[str]]
 
@@ -66,20 +70,24 @@ def _intern_erlaubt(adresse: str) -> bool:
         ip = _ip(adresse)
     except ValueError:
         return False
-    return not (ip.is_link_local or ip.is_multicast or ip.is_unspecified)
+    if ip.is_link_local or ip.is_multicast or ip.is_unspecified:
+        return False
+    return not any(ip in netz for netz in _IMMER_GESPERRT if netz.version == ip.version)
 
 
 def _aufloesen(host: str, port: int) -> list[str]:
     return list(dict.fromkeys(str(e[4][0]) for e in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)))
 
 
-def interne_ziele() -> set[tuple[str, int | None]]:
-    """Einträge aus ``CONNECTORS_INTERNE_ZIELE`` als (Name, Port oder ``None``); Ungültiges zählt nicht."""
-    aus: set[tuple[str, int | None]] = set()
+def interne_ziele() -> set[tuple[str, str, int]]:
+    """Einträge aus ``CONNECTORS_INTERNE_ZIELE`` als (Schema, Name, Port); Ungültiges zählt nicht."""
+    aus: set[tuple[str, str, int]] = set()
     for eintrag in os.environ.get(EINSTELLUNG, "").split(","):
-        name, _, port = eintrag.strip().lower().partition(":")
-        if name and (not port or port.isdigit()):
-            aus.add((name, int(port) if port else None))
+        schema, trenner, rest = eintrag.strip().lower().rpartition("://")
+        schema = schema if trenner else "https"
+        name, doppelpunkt, port = rest.rstrip("/").partition(":")
+        if name and schema in _PORTS and (port.isdecimal() or not doppelpunkt):
+            aus.add((schema, name, int(port) if port else _PORTS[schema]))
     return aus
 
 
@@ -87,7 +95,7 @@ class GeprueftesZiel(httpx.BaseTransport):
     """Transport für ``httpx.Client``: prüft das Ziel und verbindet nur mit den geprüften Adressen."""
 
     def __init__(self, aufloesen: Aufloesung = _aufloesen,
-                 innen: Callable[[], httpx.BaseTransport] = lambda: httpx.HTTPTransport(trust_env=False)):
+                 innen: Callable[[], httpx.BaseTransport] = httpx.HTTPTransport):
         self._aufloesen = aufloesen
         self._innen = innen
         # Je Name ein eigener Verbindungsvorrat: Verbunden wird mit der IP-Adresse, zwei Namen auf derselben Adresse
@@ -105,13 +113,12 @@ class GeprueftesZiel(httpx.BaseTransport):
         url = request.url
         host = url.raw_host.decode("ascii").lower()
         name = host.rstrip(".")
-        port = url.port or {"https": 443, "http": 80}.get(url.scheme, 0)
-        if not name or url.scheme not in ("https", "http"):
+        port = url.port or _PORTS.get(url.scheme, 0)
+        if not name or url.scheme not in _PORTS:
             raise self._gesperrt("keine gültige Adresse", request)
         if url.userinfo:
             raise self._gesperrt("Zugangsdaten in der Adresse", request)
-        ziele = interne_ziele()
-        intern = (name, None) in ziele or (name, port) in ziele
+        intern = (url.scheme, name, port) in interne_ziele()
         if not intern and url.scheme != "https":
             raise self._gesperrt("nur HTTPS erlaubt", request)
         if not intern and port != 443:

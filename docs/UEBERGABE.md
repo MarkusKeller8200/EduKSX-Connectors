@@ -5,6 +5,21 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-22 (13) – Ausgehende Aufrufe, Abruflimit, Basis-Images (#298, #305, #302)
+
+- PR #306. `shared/ausgehend.py` prüft jeden Aufruf an ein Fremdsystem; neue Clients immer mit `ausgehend.transport(…)`
+  anlegen (Regel in `docs/konventionen.md`, ein Test prüft das). Status: Im Test.
+- Vor dem ersten Deploy: Liegt ein Fremdsystem im eigenen Netz, auf einem anderen Port oder nur auf `http`
+  (z. B. Jamf, Inventory360, SL-Planer), gehört es in `CONNECTORS_INTERNE_ZIELE`. Status: Offen.
+- Abruflimit gilt auch für einzeln gestartete APIs. «Drosselung auf test wirksam» lässt sich erst prüfen, wenn der
+  Connectors-Server eingerichtet ist. Status: Offen.
+- Folge-Issue im Core verworfen: `eduksx/core` bringt die gemeinsame Drosselung `throttle:api` (120 je Minute) mit; Glossary
+  und Ident nutzen sie, Registry hat noch keine fachlichen API-Endpunkte. Status: Im Test.
+- Basis-Images per Digest, Dependabot `docker`, Workflow «images». Neue Sprachversionen (Python, PHP, Node) von Hand:
+  Tag und Digest gemeinsam ändern. Traefik folgt mit #307 (`triage`). Status: Im Test.
+- `codeql-erweitert.yml` ist eine eigene Datei (`eigene_dateien`): Bei einem Blueprint-Update von Hand abgleichen.
+  Status: Im Test.
+
 ## Nachtrag 2026-12-18 (12) – Protokolle am Server nach 30 Tagen löschen (#295)
 
 - `server/compose.yaml`: Treiber `journald` für alle drei Dienste; `server/protokolle.sh` setzt das Journal auf 30 Tage;
