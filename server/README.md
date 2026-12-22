@@ -39,6 +39,11 @@ Steht ein Fremdsystem im eigenen Netz oder auf einem anderen Port, gehört sein 
 Name und Port, aber für alle APIs des Servers. Eine gesperrte Adresse zeigt sich als «nicht erreichbar» bzw. Fehler 500
 und im Protokoll als «Ziel gesperrt: …» mit dem Grund, ohne Namen und Adresse.
 
+**Traefik ohne Zugriff auf Docker (#307):** Traefik liest seine Routen aus `server/traefik/` statt aus Docker-Labels und
+erhält den Docker-Socket nicht. Ein Socket-Proxy ist damit nicht nötig. Ein neuer öffentlicher Dienst braucht eine Route
+in diesem Ordner; Traefik übernimmt sie ohne Neustart. Das Image ist per Version und Digest festgelegt, Dependabot
+schlägt neue Stände vor. Traefik pflegt nur die neuesten Nebenversionen, darum diese PRs nicht liegen lassen.
+
 ## Dateien
 
 | Datei | Zweck |
@@ -46,6 +51,7 @@ und im Protokoll als «Ziel gesperrt: …» mit dem Grund, ohne Namen und Adress
 | `connectors_server.py` | hängt jede API unter ihren Pfad (`uvicorn connectors_server:app`) |
 | `Dockerfile` | Image des Connector-Servers (Build-Kontext = Repository) |
 | `compose.yaml` | Traefik, Connector-Server, Testplattform DEV |
+| `traefik/` | Routen und Antwortköpfe für Traefik |
 | `einrichten.sh` | einmalige Einrichtung des VPS (Firewall, Docker, Benutzer `deploy`, Klon, Konfiguration mit API-Keys) |
 | `protokolle.sh` | Aufbewahrung der Protokolle: Systemjournal höchstens 30 Tage (ruft `einrichten.sh` auf; auf einem bestehenden Server einmal von Hand) |
 | `.env.example`, `connectors.env.example`, `testplattform.env.example` | Vorlagen; die echten Dateien liegen nur auf dem Server (chmod 600) |

@@ -37,3 +37,14 @@ updates:
     ignore:   # neue Sprachversionen (Python, PHP, Node) bewusst von Hand; Digest und Patch kommen als PR
       - dependency-name: "*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: "docker-compose"   # Traefik per Digest (#307)
+    directory: "/server"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "abhaengigkeiten"
+    cooldown:
+      default-days: 5
+    ignore:   # Nebenversionen kommen als PR: Traefik pflegt nur die neuesten
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

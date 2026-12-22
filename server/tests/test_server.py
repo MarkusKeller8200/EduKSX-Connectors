@@ -75,3 +75,13 @@ def test_basis_images_mit_digest_und_in_dependabot() -> None:
         basis = re.findall(r"^FROM (\S+)(?: AS (\S+))?", text, re.M)
         assert basis and all(re.fullmatch(r"[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}", b) for b, _ in basis), datei
         assert set(re.findall(r"^COPY --from=(\S+)", text, re.M)) <= {stufe for _, stufe in basis}, datei
+
+
+def test_compose_images_mit_digest_und_ohne_docker_socket() -> None:
+    """#307: fremde Images in compose.yaml per Digest, kein Dienst erhält Zugriff auf Docker."""
+    repo = Path(__file__).resolve().parents[2]
+    text = (repo / "server/compose.yaml").read_text(encoding="utf-8")
+    images = re.findall(r"^\s+image: (\S+)", text, re.M)
+    assert images and all(re.fullmatch(r"[\w./-]+:v?\d+\.\d+\.\d+@sha256:[0-9a-f]{64}", i) for i in images), images
+    assert "docker.sock" not in text and "providers.docker" not in text
+    assert 'package-ecosystem: "docker-compose"' in (repo / ".github/dependabot.yml").read_text(encoding="utf-8")

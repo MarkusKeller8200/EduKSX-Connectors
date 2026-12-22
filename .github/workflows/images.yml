@@ -2,10 +2,10 @@ name: images
 
 # Baut die Images zur Probe (#305), ohne sie zu veröffentlichen: Basis-Images sind per Digest festgelegt, Dependabot
 # schlägt neue Stände vor – dieser Workflow zeigt vor dem Merge, ob der Build und der Start noch gelingen. Läuft nur bei
-# Änderungen an den Dockerfiles, darum keine Pflichtprüfung.
+# Änderungen an den Dockerfiles, an server/compose.yaml und an den Routen, darum keine Pflichtprüfung.
 on:
   pull_request:
-    paths: ["**/Dockerfile", "**/Dockerfile.dockerignore", ".github/workflows/images.yml"]
+    paths: ["**/Dockerfile", "**/Dockerfile.dockerignore", "server/compose.yaml", "server/traefik/**", ".github/workflows/images.yml"]
   workflow_dispatch:
 
 permissions:
@@ -40,3 +40,37 @@ jobs:
         env:
           START: ${{ matrix.start }}
         run: docker run --rm --network none probe sh -c "$START"
+
+  traefik:
+    name: Compose · Traefik
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CONNECTORS_DEV_HOST: dev.example
+      ACME_EMAIL: probe@dev.example
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compose-Datei prüfen
+        working-directory: server
+        run: |
+          cp connectors.env.example connectors.env
+          cp testplattform.env.example testplattform.env
+          docker compose config --quiet
+      - name: Traefik starten und Route prüfen
+        working-directory: server
+        run: |
+          # Zertifikatsstelle auf eine tote Adresse umlenken: Die Probe fragt nie bei Let's Encrypt an.
+          docker compose config --format json \
+            | jq '.services.traefik.command += ["--certificatesresolvers.le.acme.caserver=https://127.0.0.1:1/"]' > /tmp/probe.json
+          docker compose -f /tmp/probe.json up -d traefik
+          abruf() { curl -sk --max-time 5 --resolve "$1:443:127.0.0.1" -o /dev/null -D - "https://$1/"; }
+          for _ in $(seq 1 15); do abruf dev.example | tr -d '\r' > /tmp/kopf || true; grep -q '^HTTP.* 502' /tmp/kopf && break; sleep 2; done
+          cat /tmp/kopf
+          docker compose -f /tmp/probe.json logs traefik | tail -20
+          # 502: Route bekannt, Testplattform läuft in der Probe nicht. Fremde Namen: 404.
+          grep -q '^HTTP.* 502' /tmp/kopf
+          grep -qi '^x-robots-tag: noindex, nofollow' /tmp/kopf
+          abruf falsch.example | grep -q '^HTTP.* 404'
+          curl -s -o /dev/null -w '%{http_code}' -H 'Host: dev.example' http://127.0.0.1/ | grep -qE '^30[18]$'

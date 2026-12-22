@@ -1,0 +1,27 @@
+# Route der Testplattform DEV (#307). Traefik liest den Ordner server/traefik/ und übernimmt Änderungen ohne Neustart.
+# CONNECTORS_DEV_HOST kommt aus server/.env (compose.yaml, Dienst traefik).
+http:
+    routers:
+        testplattform:
+            rule: 'Host(`{{ env "CONNECTORS_DEV_HOST" }}`)'
+            entryPoints: [websecure]
+            service: testplattform
+            middlewares: [sicherheit]
+            tls:
+                certResolver: le
+
+    middlewares:
+        sicherheit:
+            headers:
+                stsSeconds: 31536000
+                contentTypeNosniff: true
+                frameDeny: true
+                referrerPolicy: same-origin
+                customResponseHeaders:
+                    X-Robots-Tag: 'noindex, nofollow'
+
+    services:
+        testplattform:
+            loadBalancer:
+                servers:
+                    - url: 'http://testplattform:80'

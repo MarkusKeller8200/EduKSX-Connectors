@@ -29,7 +29,7 @@ Vorabkontrolle.
 | --- | ------- | ------- | -------- | ------------------------- | ------ |
 | 1 | P1 | vor dem Echtbetrieb | Ausnahmen für interne Ziele eng fassen | `shared/ausgehend.py`: Eintrag gilt genau für Schema, Name und Port; er gilt für alle APIs des Servers (keine Liste je API) | Im Test |
 | 2 | P1 | vor dem Echtbetrieb | Beschreibung der ausgehenden Aufrufe genau halten | `docs/DATENSCHUTZ.md`, Zeile «Ausgehende Aufrufe» | Im Test |
-| 3 | P1 | vor dem Echtbetrieb | Traefik im Server-Stack per Digest, Anbindung an Docker prüfen | #307 | Offen |
+| 3 | P1 | vor dem Echtbetrieb | Traefik im Server-Stack per Digest, Anbindung an Docker prüfen | `server/compose.yaml`, `server/traefik/` (#307): Digest gesetzt, Routen aus Dateien, kein Docker-Socket | Im Test |
 | 4 | P1 | Hinweis | Weitere reservierte Bereiche und Metadatendienste sperren | `shared/ausgehend.py`, `shared/tests/test_ausgehend.py` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.
