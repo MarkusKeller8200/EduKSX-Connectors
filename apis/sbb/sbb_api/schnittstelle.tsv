@@ -1,0 +1,26 @@
+# System: transport.opendata.ch v1 und data.sbb.ch Explore API v2.1
+# Quelle: https://data.sbb.ch/api/explore/v2.1/swagger.json
+# Stand: 2026-12-23
+# Erzeugt mit werkzeuge/schnittstellen.py, nicht von Hand ändern
+GET	/v1/connections	lesen	Verbindungen von A nach B		from*,to*,via,date,time,isArrivalTime,transportations,limit,page	
+POST	/v1/fare	lesen	Preis einer Verbindung			
+GET	/v1/formation	lesen	Wagenreihung eines Zugs		id*,date	
+GET	/v1/locations	lesen	Haltestellen, Adressen und Orte suchen		query,x,y,type	
+GET	/v1/stationboard	lesen	Abfahrten oder Ankünfte einer Haltestelle		station,id,limit,transportations,datetime,type	
+GET	/v1/trip	lesen	Eine Fahrt mit allen Halten		id,number,date	
+GET	@daten/api/explore/v2.1/catalog/datasets	lesen	Query catalog datasets		select,where,order_by,limit,offset,refine,exclude,lang,timezone,group_by,include_links,include_app_metas	
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}	lesen	Show dataset information		select,lang,timezone,include_links,include_app_metas	
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/attachments	lesen	List dataset attachments			
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/exports	lesen	List export formats			
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/exports/csv	lesen	Export a dataset in CSV		delimiter,list_separator,quote_all,with_bom	
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/exports/gpx	lesen	Export a dataset in GPX		name_field,description_field_list,use_extension	
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/exports/parquet	lesen	Export a dataset in Parquet		parquet_compression	
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/exports/{format}	lesen	Export a dataset		select,where,order_by,group_by,limit,refine,exclude,lang,timezone,use_labels,compressed,epsg	
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/facets	lesen	List dataset facets		where,refine,exclude,facet,lang,timezone	
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/records	lesen	Query dataset records		select,where,group_by,order_by,limit,offset,refine,exclude,lang,timezone,include_links,include_app_metas	
+GET	@daten/api/explore/v2.1/catalog/datasets/{dataset_id}/records/{record_id}	lesen	Read a dataset record		select,lang,timezone	
+GET	@daten/api/explore/v2.1/catalog/exports	lesen	List export formats			
+GET	@daten/api/explore/v2.1/catalog/exports/csv	lesen	Export a catalog in CSV		delimiter,list_separator,quote_all,with_bom	
+GET	@daten/api/explore/v2.1/catalog/exports/dcat{dcat_ap_format}	lesen	Export a catalog in RDF/XML (DCAT)		include_exports,use_labels_in_exports	
+GET	@daten/api/explore/v2.1/catalog/exports/{format}	lesen	Export a catalog		select,where,order_by,group_by,limit,offset,refine,exclude,lang,timezone	
+GET	@daten/api/explore/v2.1/catalog/facets	lesen	List facet values		facet,refine,exclude,where,timezone	

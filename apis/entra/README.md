@@ -14,7 +14,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 - 8 Endpunkte aus dem Intranet-Plugin, dazu Benutzer:in anlegen und ändern, mit deutschen Pfaden, als Durchreiche (`shared/fremd_api.py`).
 - Tests nur gegen ein nachgebautes Fremdsystem (`tests/test_api.py`, ohne Netzwerk). **Über den Connector nicht
   live geprüft.**
-- Nicht übernommen: die Kachel.
+- Die Zahlen der Kachel liefert `GET /api/v1/overview/tenant`.
 - «Termine eines Kalenders» (im Plugin nur geplant) braucht zusätzlich Calendars.Read. Die Berechtigung öffnet alle Postfächer;
   in Exchange Online auf die Schulkalender einschränken.
 - Mitglied hinzufügen prüft, dass `@odata.id` auf ein Verzeichnisobjekt dieses Graph zeigt.
@@ -47,6 +47,25 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | GET | `/api/v1/groups/{id}/members` | 🔓 | Mitglieder einer Gruppe | `GET /groups/{id}/members` |
 | POST | `/api/v1/groups/{id}/members` | ✏️ | Mitglied hinzufügen | `POST /groups/{id}/members/$ref` |
 
+### Offizielle API unter Originalpfaden
+
+Alle 18'275 Aufrufe der offiziellen Beschreibung stehen in `entra_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
+### Zusammengesetzte Abläufe (aus dem Intranet-Plugin)
+
+| Methode | Pfad | Zugriff | Zweck |
+|---|---|---|---|
+| GET | `/api/v1/overview/persons` | 🔓 | Personenliste über alle Seiten (ganzer Mandant oder eine Gruppe) |
+| GET | `/api/v1/overview/persons/{person}` | 🔓 | Eine Person mit ihren Gruppen |
+| GET | `/api/v1/overview/tenant` | 🔓 | Mandant mit Anzahl Benutzer und Gruppen |
+| POST | `/api/v1/overview/groups/{id}/members` | ✏️ | Person per E-Mail in eine Gruppe aufnehmen |
+
 ## Besonderheiten
 
 - Token per Client Credentials an `login.microsoftonline.com/{tenant}/oauth2/v2.0/token`, Scope
@@ -62,3 +81,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#225) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 8 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
 | 0.3.0 | 23.12.2026 | Neu: Benutzer:in anlegen (`POST /api/v1/users`) und ändern (`PATCH /api/v1/users/{id}`), Termine eines Kalenders (`GET /api/v1/users/{id}/events`); Folgeseiten mit `$skiptoken` (#323) |
+| 0.4.0 | 23.12.2026 | Alle 18'275 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330). Personenliste über alle Seiten, Person mit Gruppen, per E-Mail in eine Gruppe aufnehmen, Überblick |

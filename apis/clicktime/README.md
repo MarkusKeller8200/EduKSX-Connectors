@@ -12,10 +12,9 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 - Alle 52 Endpunkte des Intranet-Plugins, mit deutschen Pfaden, als Durchreiche (`shared/fremd_api.py`).
 - Tests nur gegen ein nachgebautes ClickTime (`tests/test_api.py`, ohne Netzwerk). **Über den Connector nicht live
   geprüft**; das Intranet-Plugin selbst ist live geprüft und bleibt unverändert in Betrieb.
-- Nicht übernommen (Intranet-Logik, schreibt in die Intranet-Datenbank): Aktionen «Personen zuordnen», «Abgleich»,
-  «Mitarbeitende anlegen aus dem Intranet», «Monatsblatt», «Monat abschliessen», «Änderungen», «Zuordnung
-  Buchungsarten», «Vergleich», «Import» sowie der Demo-Modus. Sie bauen im Intranet auf diesen Endpunkten auf und
-  können später auf die Connector-API umgestellt werden (separates Ja).
+- Die Auswertungen und Abläufe des Plugins (Monatsblatt, Salden, Sollzeit, Abschluss vergleichen, Stempeln) gibt es seit
+  0.3.0 auch hier. Im Intranet bleibt, was in dessen Datenbank schreibt: Personen und Buchungsarten zuordnen, Stand des
+  Abschlusses aufbewahren, in die Zeiterfassung übernehmen (`docs/VERGLEICH-INTRANET.md`).
 
 ## Einrichten
 
@@ -91,6 +90,25 @@ Zugriff: 🔓 lesen · ✏️ schreibend (`CLICKTIME_SCHREIBEN=1`, API-Key, `?pr
 Filter wie bei ClickTime: `?filters=feld::OP::wert` (OP: EQ, IN, LIKE, GE, LE), mehrfach oder mit «|» getrennt,
 z. B. `/api/v1/bookings?filters=date::GE::2026-11-01|date::LE::2026-11-30`.
 
+### Zusammengesetzte Abläufe (aus dem Intranet-Plugin)
+
+| Methode | Pfad | Zugriff | Zweck |
+|---|---|---|---|
+| GET | `/api/v1/overview/employees` | 🔓 | Mitarbeitende mit Abteilung und Vorgesetzten |
+| GET | `/api/v1/overview/employees/{person}` | 🔓 | Eine Person mit Abteilung, Vorgesetzten, Anstellungen, Rollen und Berechtigungen |
+| GET | `/api/v1/overview/balances` | 🔓 | Salden an einem Stichtag |
+| GET | `/api/v1/overview/targets` | 🔓 | Sollzeit pro Tag eines Monats |
+| GET | `/api/v1/overview/months/{month}` | 🔓 | Monatsblatt: Buchungen, Genehmigungen, Summen, Salden, Feiertage und Tage ohne Buchung |
+| GET | `/api/v1/overview/months/{month}/sheet` | 🔓 | Monatsblatt einer Person als PDF |
+| GET | `/api/v1/overview/months/{month}/snapshot` | 🔓 | Stand eines Monats festhalten (ohne Notizen), zum späteren Vergleich selbst aufbewahren |
+| POST | `/api/v1/overview/months/{month}/changes` | 🔓 | Änderungen seit einem festgehaltenen Stand (neu, geändert, gelöscht) |
+| GET | `/api/v1/overview/booking-types` | 🔓 | Verwendete Buchungsarten der letzten zwölf Monate mit Kategorie |
+| POST | `/api/v1/employees/single` | ✏️ | Eine Person anlegen, wenn es sie noch nicht gibt |
+| GET | `/api/v1/stamping/{employee_no}` | 🔓 | Ist die Person eingestempelt? |
+| POST | `/api/v1/stamping/{employee_no}/in` | ✏️ | Einstempeln |
+| POST | `/api/v1/stamping/{employee_no}/out` | ✏️ | Ausstempeln |
+| PUT | `/api/v1/stamping/{employee_no}/bookings/{number}` | ✏️ | Eine Buchung korrigieren |
+
 ## Besonderheiten von ClickTime
 
 - Basis `https://login2.clicktime.ch/api/v3/customers/{kunde}`, Token per Client Credentials am Keycloak
@@ -104,3 +122,4 @@ z. B. `/api/v1/bookings?filters=date::GE::2026-11-01|date::LE::2026-11-30`.
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: alle 52 Endpunkte aus dem Intranet-Plugin 0.16 übernommen (#224) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 53 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
+| 0.3.0 | 23.12.2026 | Auswertungen (Monatsblatt auch als PDF, Sollzeit, Salden, Änderungen seit einem Stand, Buchungsarten), Stempeln, Person ohne Dublette anlegen (#330) |

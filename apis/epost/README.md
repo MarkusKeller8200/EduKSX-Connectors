@@ -81,6 +81,24 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | POST | `/api/v1/signature/billing-approvals` | ✏️ | Verrechnungs-Freigabe hinzufügen | `POST /epost/signing/billing-allowlist` |
 | DELETE | `/api/v1/signature/billing-approvals/{entry_id}` | ✏️🗑️ | Verrechnungs-Freigabe entfernen | `DELETE /epost/signing/billing-allowlist/{entry_id}` |
 
+### Offizielle API unter Originalpfaden
+
+Alle 206 Aufrufe der offiziellen Beschreibung stehen in `epost_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
+### Zusammengesetzte Abläufe (aus dem Intranet-Plugin)
+
+| Methode | Pfad | Zugriff | Zweck |
+|---|---|---|---|
+| GET | `/api/v1/overview/tenants` | 🔓 | Mandanten und Firmen des Kontos |
+| GET | `/api/v1/overview/inbox` | 🔓 | Posteingang mit Anzahl ungelesener Briefe |
+| GET | `/api/v1/overview/deliveries` | 🔓 | Versandübersicht ohne Angaben zu Empfänger:innen |
+
 ## Besonderheiten
 
 - Anmeldung per Password-Grant an `{base}/core/latest/token` mit `tenant_id` und `company_id`; ein API-Schlüssel
@@ -94,3 +112,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#229) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 44 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
+| 0.3.0 | 23.12.2026 | Alle 206 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330). Mandanten des Kontos, Posteingang mit Anzahl ungelesen, Versandübersicht ohne Empfängerdaten |

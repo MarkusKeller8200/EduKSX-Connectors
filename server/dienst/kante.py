@@ -19,6 +19,7 @@ from .speicher import Speicher
 KOERPER_GRENZE = 50 * 1024 * 1024
 FORMULAR_GRENZE = 256 * 1024
 JSON_GRENZE = 2 * 1024 * 1024  # Connectors ohne Dokumente
+ORIGINAL = "/api/v1/original"
 ABLAGE = "/api/v1/services/documents"
 # Anmeldung und Webhooks der einzelnen APIs: hier übernimmt der Dienst bzw. es gibt keinen eigenen Server
 GESPERRT = re.compile(r"^/api/v1/(?:auth(?:/|$)|webhook(?:/|$)|events(?:/|$))")
@@ -53,6 +54,8 @@ def darf(s: Sitzung, methode: str, pfad: str, abfrage: str = "") -> None:
     probelauf = parse_qs(abfrage).get("probelauf", [""]) == ["true"]
     if methode == "DELETE" and "loeschen" not in s.rechte and not probelauf:
         raise Abgewiesen(403, "Diese Sitzung darf nicht löschen (Recht «loeschen» bei der Anmeldung wählen)")
+    if pfad.startswith(ORIGINAL):
+        return  # Rechte je Aufruf stehen in der Schnittstellenliste und gelten dort (shared/katalog.py)
     if "dokumente" in CONNECTORS[s.connector].rechte and "dokumente" not in s.rechte \
             and _DATEIEN & set(pfad.split("/")):
         raise Abgewiesen(403, "Diese Sitzung darf keine Dokumente lesen oder ablegen "

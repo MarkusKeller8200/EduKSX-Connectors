@@ -20,6 +20,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 if str(HIER.parents[2]) not in sys.path:
     sys.path.append(str(HIER.parents[2]))
+from lmvz_api import ablaeufe  # noqa: E402
 from shared.fremd_api import Anmeldung, FremdApi, Umgebung, Verbindung, app_bauen, endpunkte_laden  # noqa: E402
 
 PRAEFIX = "LMVZ_"
@@ -56,6 +57,7 @@ THEMEN = [
 ]
 fa = FremdApi(praefix=PRAEFIX, system="LMVZ", verbindung=verbindung, log=log)
 app = app_bauen(fa, ENDPUNKTE, "LMVZ-API", VERSION, INFO["plugin"]["beschreibung"], THEMEN)
+ablaeufe.einbinden(app, fa)
 
 
 # Plugin-Beschreibung für Testplattform und Intranet (GET /plugin.json, #42)

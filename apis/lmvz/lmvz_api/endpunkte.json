@@ -487,5 +487,19 @@
   "status": "partial",
   "use": "nicht automatisch",
   "note": "GET mit Wirkung – als schreibend behandelt. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
+ },
+ {
+  "id": "d-password",
+  "methode": "GET",
+  "pfad": "/api/v1/digital/users/password",
+  "fremd": "/rest/benutzer/password",
+  "label": "Passwort-Funktion (Zweck unklar)",
+  "gruppe": "LMVZ Digital",
+  "host": "digital",
+  "effect": "write",
+  "danger": true,
+  "status": "partial",
+  "use": "nicht verwenden, bis LMVZ den Zweck bestätigt",
+  "note": "Was der Aufruf bewirkt, ist aus der Aufzeichnung nicht ersichtlich – darum als schreibend behandelt. Aus einer Aufzeichnung mit dem API-Recorder (digital.lmvz.ch, Oktober 2026); keine Hersteller-Doku."
  }
 ]

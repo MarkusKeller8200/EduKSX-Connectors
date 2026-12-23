@@ -7,7 +7,7 @@ import logging
 import re
 import sys
 from pathlib import Path
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, parse_qsl
 
 import httpx
 import pytest
@@ -17,9 +17,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dienst import anmeldung, basis, intern  # noqa: E402
 from dienst.app import create_app  # noqa: E402
 from dienst.speicher import Speicher  # noqa: E402
-from shared import ausgehend  # noqa: E402
+from shared import ausgehend, katalog  # noqa: E402
 from shared.sitzung import Sitzung, aktuell  # noqa: E402
 
+APIS_ORDNER = Path(__file__).resolve().parents[2] / "apis"
 PASSWORT = "sehr-geheimes-Passwort-1"
 GUID = "11111111-2222-4333-8444-555555555555"
 FORMULAR = '<form action="{}" method="post"><input type="hidden" name="{}" value="t1"><input type="password" name="p"></form>'
@@ -175,6 +176,7 @@ def client(uhr: Uhr, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     for name in ("SCHREIBEN", "LOESCHEN", "DOKUMENTE"):
         monkeypatch.setenv("ESCOLA_" + name, "1")
         monkeypatch.setenv("ENTRA_" + name, "1")
+    monkeypatch.setenv("DIENST_LIMIT_PRO_MINUTE", "100000")  # das Limit selbst prüft shared/tests/test_vertrag.py
     monkeypatch.setenv("DIENST_ANMELDUNGEN_PRO_MINUTE", "50")
     monkeypatch.setenv("DIENST_CONNECTORS", "alle")
     monkeypatch.setenv("DIENST_FREIGABEN", "*")
@@ -740,7 +742,8 @@ def test_oberflaeche_mit_strenger_richtlinie(client: TestClient) -> None:
 
 # ----------------------------------------------------------------------------------------------- Rechte über alle Endpunkte
 ZUGANG_DIREKT = {"BASE_URL": "https://schule.example", "SCHULEINHEITEN": "1:A", "MANDANT": "schule", "TOKEN": "t",
-                 "DIGITAL_TOKEN": "t", "CLIENT_ID": "a", "CLIENT_SECRET": "b", "BENUTZER": "c", "PASSWORT": "d"}
+                 "DIGITAL_TOKEN": "t", "CLIENT_ID": "a", "CLIENT_SECRET": "b", "BENUTZER": "c", "PASSWORT": "d", "SEITE": "schule",
+                 "TENANT_ID": GUID, "FIRMA": "f1"}
 
 
 @pytest.mark.parametrize("name", sorted(anmeldung.CONNECTORS))
@@ -755,8 +758,8 @@ def test_ohne_recht_schreibt_kein_endpunkt(client: TestClient, monkeypatch: pyte
     monkeypatch.setattr(ausgehend.GeprueftesZiel, "handle_request", fern)
     offen = []
     for e in client.get(f"/api/v1/connectors/{name}/endpoints").json()["endpunkte"]:
-        if e["method"] == "GET" or e.get("effect") == "read":
-            continue
+        if e["method"] == "GET" or e.get("effect") == "read" or "/original/" in e["path"]:
+            continue  # Originalpfade: test_original_nur_mit_recht
         s = Sitzung(name, anmeldung.CONNECTORS[name].arten[0].id, ZUGANG_DIREKT, [], "erweitert")
         if name == "escola":
             from escola_api.client import EscolaClient, EscolaConfig
@@ -786,6 +789,70 @@ def test_ohne_recht_schreibt_kein_endpunkt(client: TestClient, monkeypatch: pyte
     assert not offen, "\n".join(map(str, offen))
 
 
+ORIGINAL = sorted(p.parent.parent.name for p in APIS_ORDNER.glob("*/*/schnittstelle.tsv"))
+
+
+def original_auswahl(name: str, hoechstens: int = 250) -> list[tuple[katalog.Aufruf, str]]:
+    """Offizielle Aufrufe eines Systems mit eingesetzten Werten, gleichmässig über die Liste verteilt und jedes Recht dabei."""
+    alle = katalog.schnittstelle(APIS_ORDNER / name / f"{name}_api" / "schnittstelle.tsv").aufrufe
+    je_recht: dict[tuple[str, str], list[katalog.Aufruf]] = {}
+    for a in alle:
+        je_recht.setdefault((a.methode, a.recht), []).append(a)
+    auswahl = dict.fromkeys([a for g in je_recht.values() for a in g[:3]] + alle[::max(1, len(alle) // hoechstens)])
+    return [(a, f"/{name}{katalog.WURZEL}/" + re.sub(r"\{[^{}]+\}", "1", a.pfad.lstrip("/"))) for a in auswahl]
+
+
+@pytest.mark.parametrize("name", ORIGINAL)
+def test_original_nur_mit_recht(client: TestClient, monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """Eine Sitzung ohne Rechte erreicht unter den Originalpfaden nur, was allein «lesen» braucht."""
+    gerufen: list[str] = []
+
+    def fern(_: object, r: httpx.Request) -> httpx.Response:
+        gerufen.append(r.method)
+        return httpx.Response(200, json={"access_token": "t", "expires_in": 3600})
+
+    monkeypatch.setattr(ausgehend.GeprueftesZiel, "handle_request", fern)
+    s = Sitzung(name, anmeldung.CONNECTORS[name].arten[0].id, ZUGANG_DIREKT, [], "erweitert")
+    s.status = "angemeldet"
+    h = {"Authorization": f"Bearer {client.app.state.speicher.anlegen(s, 'test')}"}
+    client.get(f"/{name}/api/v1/original/gibt-es-nicht", headers=h)
+    offen = []
+    for a, pfad in original_auswahl(name):
+        gerufen.clear()
+        r = client.request(a.methode, pfad, headers=h, **({} if a.methode in ("GET", "DELETE") else {"json": {}}))
+        if a.rechte == {"lesen"}:
+            if not gerufen or r.status_code >= 400:
+                offen.append((a.methode, a.pfad, r.status_code, r.text[:150]))
+        elif r.status_code != 403 or gerufen:
+            offen.append((a.methode, a.pfad, a.recht, r.status_code, r.text[:150]))
+    assert not offen, "\n".join(map(str, offen[:20]))
+
+
+def test_epost_findet_den_mandanten_selbst(client: TestClient) -> None:
+    firmen = [{"company_name": "Schule Muster", "tenant_id": "m1", "company_id": "f1"}]
+    formulare: list[dict[str, str]] = []
+
+    def epost(r: httpx.Request) -> httpx.Response:
+        f = dict(parse_qsl(r.content.decode()))
+        formulare.append(f)
+        if f["password"] != PASSWORT:
+            return httpx.Response(401)
+        return httpx.Response(200, json=firmen if r.url.path == "/core/latest/tenants" else {"access_token": "t", "expires_in": 60})
+
+    system("epost", epost)
+    zugang = {"umgebung": "https://api.epost.ch", "benutzer": "lea", "passwort": PASSWORT}
+    h = kopf(anmelden(client, "epost", zugang))
+    assert formulare[-1]["tenant_id"] == "m1" and formulare[-1]["company_id"] == "f1"
+    assert client.get("/epost/api/v1/overview/tenants", headers=h).status_code == 403, "nur im erweiterten Modus"
+    firmen.append({"company_name": "Schule Beispiel", "tenant_id": "m2", "company_id": "f2"})
+    r = anmelden(client, "epost", zugang)
+    assert r.status_code == 409 and "Schule Beispiel: Mandant m2, Firma f2" in r.text
+    kopf(anmelden(client, "epost", {**zugang, "mandant": "m2"}))
+    assert formulare[-1]["company_id"] == "f2"
+    assert anmelden(client, "epost", {**zugang, "mandant": "m9"}).status_code == 400
+    assert anmelden(client, "epost", {**zugang, "passwort": "falsch"}).status_code == 401
+
+
 def test_escola_stundenplan_abgleich_loescht_nur_mit_recht_und_nie_alles(client: TestClient) -> None:
     from escola_api.client import EscolaClient, EscolaConfig
 
@@ -798,3 +865,30 @@ def test_escola_stundenplan_abgleich_loescht_nur_mit_recht_und_nie_alles(client:
         k = {"Authorization": f"Bearer {client.app.state.speicher.anlegen(s, 'test')}"}
         r = client.post(pfad, json={"eintraege": eintraege, "loeschen": True}, headers=k)
         assert r.status_code == status, r.text
+
+
+def test_verzeichnis_der_offiziellen_api(client: TestClient) -> None:
+    pfad = "/api/v1/connectors/{}/original"
+    alle = client.get(pfad.format("entra"), params={"anzahl": 5}).json()
+    assert len(alle["aufrufe"]) == 5 and alle["treffer"] > 1000
+    treffer = client.get(pfad.format("entra"), params={"suche": "groups members", "methode": "GET"}).json()
+    assert 0 < treffer["treffer"] < alle["treffer"]
+    assert all(a["methode"] == "GET" for a in treffer["aufrufe"])
+    assert client.get(pfad.format("entra"), params={"ab": 10**6}).json()["aufrufe"] == []
+    for name in ("cmi", "gibt-es-nicht"):
+        assert client.get(pfad.format(name)).status_code == 404
+    assert client.get("/api/v1/connectors/entra").json()["original"] is True
+
+
+def test_escola_adressliste_geht_ohne_schreibrecht(client: TestClient) -> None:
+    from escola_api.client import EscolaClient, EscolaConfig
+
+    s = Sitzung("escola", "web", ZUGANG_DIREKT, [], "erweitert")
+    s.setzen("client", EscolaClient(EscolaConfig(base_url="https://schule.example/", schuleinheiten={1: "A"})))
+    s.status = "angemeldet"
+    k = {"Authorization": f"Bearer {client.app.state.speicher.anlegen(s, 'test')}"}
+    liste = "Name;Vorname;E-Mail Geschäft;Rollen\nMuster;Anna;anna@schule.example;Lehrpersonen\n".encode()
+    pfad = "/escola/api/v1/employees/address-list?dateiname=a.csv"
+    assert client.post(pfad, content=liste).status_code == 401
+    r = client.post(pfad, content=liste, headers=k)
+    assert r.status_code == 200 and r.json()["personen"][0]["last_name"] == "Muster", r.text

@@ -21,10 +21,10 @@ geprüft** – Tests laufen nur gegen ein nachgebautes Deepsign.
 |---|---|---|
 | Z1 | Token-Adresse und Password-Grant für das Konto der Sek Bülach (Partner-Client, Service-User) | `https://deepcloud.swiss/auth/realms/sso/protocol/openid-connect/token`, `grant_type=password` (Doku) |
 | Z2 | Feldnamen der Unterzeichnenden in `GET /documents/{id}` (Beispiel der Doku zeigt leere Liste) | `signeeId`, `signStatus`, `signOrder` wie in den Antworten von `POST …/signees` |
-| Z3 | Einheit und Nullpunkt von `autographPosition` (x, y, width, height) | unverändert durchgereicht; Werte am Formular ausprobieren |
+| Z3 | Einheit und Nullpunkt von `autographPosition` (x, y, width, height) | unverändert durchgereicht; `y` zählt nach der offiziellen Beschreibung ab dem unteren Rand; am Formular ausprobieren |
 | Z4 | Zweiter Faktor bei AES: Mobilnummer der Unterzeichnenden – die Doku nennt beim Hinzufügen kein Feld (`phoneNumber` nur bei Hash Sign) | **kein** Mobilfeld; Deepsign klärt den zweiten Faktor mit der unterzeichnenden Person |
 | Z5 | Form der Kopfzeile `X-DeepSign-Signature-256` (Hex, Base64, Präfix?) | HMAC-SHA256 als Hex, Präfix `sha256=` wird toleriert |
-| Z6 | Liefert `documentUrl` nach dem Abschluss das signierte PDF (inkl. Signaturprotokoll)? | ja |
+| Z6 | Liefert `fileUrl` (früher `documentUrl`) nach dem Abschluss das signierte PDF (inkl. Signaturprotokoll)? | ja |
 | Z7 | Löschen signierter Dokumente (Doku: nur Entwurf und zurückgezogen; Auflage 55 verlangt aktives Löschen nach Abholung) | API versucht es; lehnt Deepsign ab, kommt 400 mit Meldung – sonst löscht Deepsign nach 14 Tagen selbst |
 | Z8 | Polling-Grenze: gilt «GET höchstens alle 15 Minuten» je Dokument oder je Konto; welches sind die «Status-Endpunkte» ohne Grenze? | Zwischenspeicher je Dokument, 15 Minuten (`DEEPSIGN_POLL_MINUTEN`); Schreiben, Webhook und PDF-Abruf lesen frisch |
 | Z9 | `sendMail`: Einladungen durch Deepsign an alle ausser Initiator | `others` (`DEEPSIGN_MAIL`) |
@@ -164,6 +164,24 @@ Zugriff wie oben; 🗑️ zusätzlich `DEEPSIGN_LOESCHEN=1`, 👤 Personendaten.
 | GET | `/api/v1/service/file/{fileKey}/download` | 🔓 | Unterschriebene Datei herunterladen (Service) | `GET /service/file/{fileKey}/download` |
 | GET | `/api/v1/documents/{document_id}/attachments/{attachmentId}/download-link` | 🔓 | Anhang: Download-Link | `GET /documents/{dokument_id}/attachments/{attachmentId}/download-url` |
 
+### Offizielle API unter Originalpfaden
+
+Alle 53 Aufrufe der offiziellen Beschreibung stehen in `deepsign_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
+### Zusammengesetzte Abläufe (aus dem Intranet-Plugin)
+
+| Methode | Pfad | Zugriff | Zweck |
+|---|---|---|---|
+| POST | `/api/v1/documents/prepare` | ✏️ | PDF als Entwurf hochladen und Link zur DeepSign-Seite holen |
+| GET | `/api/v1/service-user/link` | 🔓 | Link, um in DeepAdmin einen Service-Benutzer zu erstellen |
+| GET | `/api/v1/overview/signature-options` | 🔓 | Signaturstufen, Identifikation und Siegel, lesbar zusammengestellt |
+
 ## Konfiguration
 
 Vorlage `.env.example` → `.env` (nie einchecken). Die Zugangsdaten trägt der Projektverantwortliche selbst ein.
@@ -241,6 +259,7 @@ Quelle: <https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html> (abgerufe
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.5.0 | 2026-12-23 | Alle 53 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330). Entwurf auf der DeepSign-Seite vorbereiten, Nachricht und Beobachtende, Stufe `timestamp`; Unterschriftsfelder je Datei (`fileSignatureFields`) und PDF über `files[].fileUrl` wie im Intranet-Plugin. **Anpassen:** `position.y` zählt ab dem unteren Rand |
 | 0.4.0 | 2026-12-23 | Zugang und Rechte je Person im öffentlichen Dienst; Starten, Erinnern und Anlegen mit `starten` brauchen dort das Recht «Versand» (#317) |
 | 0.3.1 | 2026-12-22 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298); gilt auch für die `documentUrl` aus der Antwort |
 | 0.3.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 58 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |

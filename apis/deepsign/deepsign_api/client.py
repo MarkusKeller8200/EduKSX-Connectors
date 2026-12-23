@@ -6,12 +6,12 @@ Grundlage: öffentliche Doku https://apidocs.deepcloud.swiss/deepsign-api-docs/ 
   (`POST https://deepcloud.swiss/auth/realms/sso/protocol/openid-connect/token`, `grant_type=password` mit
   Service-User sowie Partner-`client_id`/`client_secret`)
 - `POST /documents/file` (multipart: `data` JSON, `file` PDF ≤ 40 MB) → Entwurf (`documentStatus` draft)
-- `POST /documents/{id}/signees` (`email`, `comment`, `signOrder`, `autographPosition` {pageNumber, x, y, width,
-  height}) → `signeeId`, `signStatus` on-hold
+- `POST /documents/{id}/signees` (`signeeType`, `email`, `signOrder`, `language`, `fileSignatureFields` {fileId:
+  {autographPositions: [{pageNumber, x, y, width, height}]}}) → `signeeId`, `signStatus` on-hold
 - `PUT /documents/{id}/start` → 204; `PUT /documents/{id}/withdraw` → 204; `DELETE /documents/{id}` → 204
   (nur Entwurf oder zurückgezogen)
 - `GET /documents/{id}` → `documentStatus` (draft, in-progress, signed, withdrawn, rejected), `signees`,
-  `documentUrl` (ohne Anmeldung abrufbar, etwa 1 Minute gültig, danach 403)
+  `files[].fileUrl` bzw. veraltet `documentUrl` (ohne Anmeldung abrufbar, etwa 1 Minute gültig, danach 403)
 - `POST /documents/{id}/signees/{signeeId}/resend-invitation` → 204
 - `GET /overview` (`offset`, `limit`, `order`, `filterDocumentStatus`, `filterSignStatus`)
 - Webhook: `callbackUrl`, `callbackSecret`, `callbackEventTypes` (signee-completed, document-completed) im `data`
@@ -178,11 +178,12 @@ class DeepsignClient:
         return ausgehend.objekt(r.json())
 
     def pdf(self, details: dict) -> bytes:
-        """PDF über die kurzlebige `documentUrl` aus frisch gelesenen Details (`dokument`). Die URL wird nur hier
+        """PDF über die kurzlebige `files[0].fileUrl` (früher `documentUrl`) aus frisch gelesenen Details (`dokument`). Die URL wird nur hier
         verwendet, nie zurückgegeben, gespeichert oder protokolliert."""
-        url = details.get("documentUrl")
+        dateien = [d for d in details.get("files") or [] if isinstance(d, dict)]
+        url = (dateien[0].get("fileUrl") if dateien else None) or details.get("documentUrl")
         if not url:
-            raise DeepsignFehler(502, "Deepsign liefert keine documentUrl")
+            raise DeepsignFehler(502, "Deepsign liefert keine Adresse für das PDF")
         r = self._frei.get(url)  # ohne Authorization (laut Doku)
         log.info("%s GET documentUrl → %s", aktuelle_id(), r.status_code)
         if r.status_code == 403:
@@ -200,6 +201,9 @@ class DeepsignClient:
 
     def unterzeichnende_hinzufuegen(self, dokument_id: str, signee: dict) -> dict:
         return self._senden("POST", f"documents/{dokument_id}/signees", json=signee).json()
+
+    def beobachtende_hinzufuegen(self, dokument_id: str, email: str) -> None:
+        self._senden("POST", f"documents/{dokument_id}/observers", json={"email": email, "isAdmin": False, "language": "de"})
 
     def starten(self, dokument_id: str) -> None:
         self._senden("PUT", f"documents/{dokument_id}/start")

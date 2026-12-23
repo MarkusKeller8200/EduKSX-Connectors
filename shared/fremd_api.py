@@ -32,6 +32,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import quote
 
 import httpx
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Path as PfadParam, Query, Request, \
@@ -202,11 +203,12 @@ class FremdClient:
         return {"Authorization": "Bearer " + re.sub(r"^Bearer\s+", "", self._zugriffstoken())}
 
     def aufruf(self, methode: str, pfad: str, muster: str, host: str | None = None, query: Any = None,
-               json_body: Any = None, dateien: Any = None, daten: Any = None, erneut: bool = True) -> httpx.Response:
+               json_body: Any = None, dateien: Any = None, daten: Any = None, erneut: bool = True,
+               roh: bytes | None = None, kopfzeilen: dict[str, str] | None = None) -> httpx.Response:
         url = self._basis(host) + "/" + pfad.lstrip("/")
-        kopf = {"Accept": "application/json, */*;q=0.5", **self._kopf(host)}
+        kopf = {"accept": "application/json, */*;q=0.5", **(kopfzeilen or {}), **self._kopf(host)}
         r = self._http.request(methode, url, params=query or None, json=json_body, files=dateien, data=daten,
-                               headers=kopf)
+                               content=roh, headers=kopf)
         if methode == "GET":
             self.zaehler.lesen += 1
         else:
@@ -214,7 +216,7 @@ class FremdClient:
         self.log.info("%s %s %s → %s", aktuelle_id(), methode, muster, r.status_code)  # nur Muster, keine eingesetzten Werte
         if r.status_code == 401 and erneut and self.v.anmeldung.art in ("client_credentials", "passwort"):
             self.abmelden()
-            return self.aufruf(methode, pfad, muster, host, query, json_body, dateien, daten, erneut=False)
+            return self.aufruf(methode, pfad, muster, host, query, json_body, dateien, daten, False, roh, kopfzeilen)
         return r
 
 
@@ -232,6 +234,21 @@ class FremdClient:
             self.zaehler.lesen += 1
             self.log.info("%s GET %s (Umleitung) → %s", aktuelle_id(), muster, r.status_code)
         raise FremdFehler(502, "Das Fremdsystem leitet zu oft um")
+
+
+def teil(wert: Any) -> str:
+    """Ein Wert als genau ein Abschnitt eines Pfads."""
+    text = str(wert)
+    if not text or text in (".", "..") or re.search(r"[/\\\x00-\x1f\x7f]", text):
+        raise HTTPException(400, "Ungültige Kennung")
+    return quote(text, safe="@")
+
+
+def saetze(d: Any, *namen: str) -> list[dict]:
+    """Datensätze aus einer Antwort: direkt eine Liste oder unter einem der Namen."""
+    if isinstance(d, dict):
+        d = next((d[n] for n in (*namen, "value", "results", "data", "items", "content") if isinstance(d.get(n), list)), [])
+    return [x for x in d or [] if isinstance(x, dict)]
 
 
 def _ist_jwt(wert: str) -> bool:
@@ -331,6 +348,19 @@ class FremdApi:
         if loeschen and not self.env.an("LOESCHEN"):
             raise HTTPException(403, f"Löschen ist deaktiviert ({self.praefix}LOESCHEN=1 setzen)")
 
+    def rechte_pruefen(self, rechte: frozenset[str] | set[str]) -> None:
+        """Rechte eines Aufrufs aus dem Katalog (``shared/katalog.py``). «dokumente» wählt nur, wer sich im
+        öffentlichen Dienst anmeldet; im eigenen Betrieb gehören Dokumente zum Lesen."""
+        if rechte & {"schreiben", "loeschen", "versand"}:
+            self.schreib_check(loeschen="loeschen" in rechte)
+        for recht in ("versand", "schuetzenswert", "dokumente"):
+            if recht not in rechte or self.env.an(recht.upper()):
+                continue
+            if self.sitzung():
+                raise HTTPException(403, f"Dieser Sitzung fehlt das Recht «{recht}» (bei der Anmeldung wählen)")
+            if recht != "dokumente":
+                raise HTTPException(403, f"Dieser Aufruf ist gesperrt ({self.praefix}{recht.upper()}=1 setzen)")
+
     # ---- Client
     def client(self) -> FremdClient:
         s = self.sitzung()
@@ -347,6 +377,31 @@ class FremdApi:
             namen = ", ".join(self.praefix + n.upper() for n in fehlt)
             raise HTTPException(501, f"{self.system} nicht eingerichtet ({namen} in .env setzen, siehe .env.example)")
         return self._client
+
+    def holen(self, methode: str, pfad: str, muster: str = "", *, abfrage: Any = None, body: Any = None,
+              host: str | None = None, kopfzeilen: dict[str, str] | None = None, roh: bool = False,
+              fehlt_ok: bool = False) -> Any:
+        """Ein Aufruf innerhalb eines Ablaufs aus mehreren Schritten: gibt das JSON zurück und meldet Fehler wie die
+        Endpunkte. ``pfad`` ist bereits kodiert (``teil``); ``muster`` steht im Protokoll. ``roh`` gibt den Text zurück,
+        ``fehlt_ok`` statt 404 ``None``. Blockiert, darum nur aus synchronen Routen rufen (laufen im Arbeits-Thread)."""
+        try:
+            r = self.client().aufruf(methode, pfad, muster or pfad, host, abfrage, body, kopfzeilen=kopfzeilen)
+        except AnmeldungFehlt as f:
+            raise HTTPException(401, str(f)) from None
+        except httpx.HTTPError as f:
+            raise HTTPException(502, f"{self.system} nicht erreichbar ({type(f).__name__})") from None
+        if r.status_code == 404 and fehlt_ok:
+            return None
+        if not r.is_success:
+            _antwort(r, self.system)  # wirft den passenden Fehler
+        if roh:
+            return r.text
+        if not r.content:
+            return None
+        try:
+            return r.json()
+        except ValueError:
+            raise HTTPException(502, f"{self.system} antwortet in einer unerwarteten Form") from None
 
     def zuruecksetzen(self) -> None:
         self._client = None
@@ -504,8 +559,11 @@ def _antwort(r: httpx.Response, system: str):
         raise HTTPException(502, f"{system} meldet einen Fehler ({r.status_code})")
     if r.status_code >= 400:
         raise HTTPException(409 if r.status_code == 409 else 422 if r.status_code == 422 else 400, _fehlertext(r))
+    if r.is_redirect:
+        raise HTTPException(502, f"{system} leitet auf eine andere Adresse um")
     if r.status_code == 204 or not r.content:
-        return JSONResponse({"ok": True, "status": r.status_code}, status_code=200)
+        ort = r.headers.get("location")  # Vorgang läuft im Fremdsystem weiter; hier steht, wo sein Stand zu lesen ist
+        return JSONResponse({"ok": True, "status": r.status_code, **({"location": ort} if ort else {})}, status_code=200)
     art = r.headers.get("content-type", "")
     if "json" in art:
         try:

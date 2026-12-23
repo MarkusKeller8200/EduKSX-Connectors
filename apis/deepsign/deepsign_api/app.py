@@ -24,6 +24,7 @@ from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlencode
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
@@ -185,9 +186,9 @@ def _ds_fehler(_, e: DeepsignFehler):
 
 class Position(BaseModel):
     seite: int = Field(1, ge=1, description="Seite (ab 1)", examples=[1])
-    x: float = Field(..., ge=0, description="Abstand vom linken Rand (Einheit laut Deepsign, ZU PRÜFEN)",
+    x: float = Field(..., ge=0, description="Abstand vom linken Rand in Punkten",
                      examples=[60])
-    y: float = Field(..., ge=0, description="Abstand vom oberen Rand (ZU PRÜFEN)", examples=[700])
+    y: float = Field(..., ge=0, description="Abstand vom unteren Rand in Punkten", examples=[95])
     breite: float = Field(..., gt=0, examples=[180])
     hoehe: float = Field(..., gt=0, examples=[50])
 
@@ -197,7 +198,7 @@ class Unterzeichnende(BaseModel):
                        examples=["lea.muster@sekbuelach.example"])
     reihenfolge: int = Field(1, ge=1, le=50, description="signOrder: kleinere zuerst, gleiche parallel",
                              examples=[1])
-    position: Position | None = Field(None, description="Unterschriftsfeld (autographPosition); leer = Deepsign "
+    position: Position | None = Field(None, description="Unterschriftsfeld (autographPositions); leer = Deepsign "
                                                         "bzw. vordefinierte Felder")
 
 
@@ -207,9 +208,14 @@ class Auftrag(BaseModel):
                        examples=["Übertrittsformular Sek Bülach – Ref. 3F2A"])
     referenz: str | None = Field(None, max_length=64, description="Eigene Referenz (z. B. UUID aus registry), "
                                                                   "nur in der Antwort", examples=["3f2a9c1e"])
-    modus: Literal["advanced", "qualified"] = Field("advanced", description="signatureMode (AES = advanced)")
+    modus: Literal["timestamp", "advanced", "qualified"] = Field(
+        "advanced", description="signatureMode: timestamp = einfach, advanced = fortgeschritten (AES), qualified = qualifiziert")
     rechtsraum: Literal["zertes", "eidas"] = Field("zertes", description="jurisdiction")
     unterzeichnende: list[Unterzeichnende] = Field(..., min_length=1, max_length=20)
+    beobachtende: list[str] = Field([], max_length=20, description="E-Mails, die das Dokument zur Kenntnis erhalten",
+                                    examples=[["sekretariat@sekbuelach.example"]])
+    nachricht: str | None = Field(None, max_length=2000, description="Text in der Einladung",
+                                  examples=["Bitte bis Ende Monat unterschreiben."])
     starten: bool = Field(False, description="nach dem Anlegen gleich starten (Einladungen gehen hinaus)")
     vordefinierte_felder: bool = Field(False, description="scanPredefined: Unterschriftsfelder im PDF verwenden")
     webhook_url: str | None = Field(None, description="callbackUrl (https), übersteuert DEEPSIGN_WEBHOOK_URL",
@@ -221,9 +227,9 @@ AUFTRAG_BEISPIEL = json.dumps({
     "rechtsraum": "zertes", "starten": False,
     "unterzeichnende": [
         {"email": "klp.muster@sekbuelach.example", "reihenfolge": 1,
-         "position": {"seite": 2, "x": 60, "y": 700, "breite": 180, "hoehe": 50}},
+         "position": {"seite": 2, "x": 60, "y": 95, "breite": 180, "hoehe": 50}},
         {"email": "lea.muster@example.org", "reihenfolge": 2,
-         "position": {"seite": 2, "x": 300, "y": 700, "breite": 180, "hoehe": 50}}]}, ensure_ascii=False)
+         "position": {"seite": 2, "x": 300, "y": 95, "breite": 180, "hoehe": 50}}]}, ensure_ascii=False)
 
 
 # ================================================================ Hilfen
@@ -287,6 +293,8 @@ def _auftrag_pruefen(a: Auftrag, inhalt: bytes) -> list[str]:
     mails = [u.email.strip().lower() for u in a.unterzeichnende]
     if any(not MAIL_RE.match(m) for m in mails):
         f.append("unterzeichnende: ungültige E-Mail-Adresse")
+    if any(not MAIL_RE.match(m.strip().lower()) for m in a.beobachtende):
+        f.append("beobachtende: ungültige E-Mail-Adresse")
     if len(set(mails)) != len(mails):
         f.append("unterzeichnende: gleiche E-Mail-Adresse mehrfach")
     url = a.webhook_url or _webhook_vorgabe()
@@ -312,19 +320,24 @@ def _absender() -> str:
 def _daten(a: Auftrag) -> dict:
     """`data`-Teil für POST /documents/file."""
     d = {"initiatorAliasName": _absender(), "sendMail": MAIL, "signatureMode": a.modus, "jurisdiction": a.rechtsraum,
-         "scanPredefined": a.vordefinierte_felder}
+         "scanPredefined": a.vordefinierte_felder, **({"comment": a.nachricht} if a.nachricht else {})}
     url = a.webhook_url or _webhook_vorgabe()
     if url:
         d.update(callbackUrl=url, callbackSecret=WEBHOOK_SECRET, callbackEventTypes=list(EREIGNISSE))
     return d
 
 
-def _signee(u: Unterzeichnende) -> dict:
-    s: dict = {"email": u.email.strip(), "signOrder": u.reihenfolge}
+def _signee(u: Unterzeichnende, datei_id: str | None) -> dict:
+    """Unterschriftsfelder gelten je Datei des Dokuments (``files[].fileId`` aus der Antwort beim Hochladen)."""
+    felder: dict = {}
     if u.position:
+        if not datei_id:
+            raise DeepsignFehler(502, "Deepsign nennt keine fileId, das Unterschriftsfeld lässt sich nicht setzen")
         p = u.position
-        s["autographPosition"] = {"pageNumber": p.seite, "x": p.x, "y": p.y, "width": p.breite, "height": p.hoehe}
-    return s
+        felder[datei_id] = {"autographPositions": [
+            {"pageNumber": p.seite, "x": p.x, "y": p.y, "width": p.breite, "height": p.hoehe}]}
+    return {"signeeType": "sign", "email": u.email.strip(), "signOrder": u.reihenfolge, "language": "de",
+            "fileSignatureFields": felder}
 
 
 def _schritt(name: str, ok: bool, **mehr) -> dict:
@@ -366,8 +379,9 @@ def dokument_anlegen(datei: UploadFile = File(..., description="PDF, höchstens 
             "sha256": hashlib.sha256(inhalt).hexdigest(), "modus": a.modus, "rechtsraum": a.rechtsraum,
             "webhook": bool(a.webhook_url or _webhook_vorgabe()), "starten": a.starten,
             "unterzeichnende": [{"nr": i + 1, "reihenfolge": u.reihenfolge, "position": bool(u.position)}
-                                for i, u in enumerate(a.unterzeichnende)]}
-    aufrufe = ["POST /documents/file"] + ["POST /documents/{id}/signees"] * len(a.unterzeichnende)
+                                for i, u in enumerate(a.unterzeichnende)], "beobachtende": len(a.beobachtende)}
+    aufrufe = ["POST /documents/file"] + ["POST /documents/{id}/signees"] * len(a.unterzeichnende) \
+        + ["POST /documents/{id}/observers"] * len(a.beobachtende)
     if a.starten:
         aufrufe += ["PUT /documents/{id}/start", "GET /documents/{id}"]
     if probelauf:
@@ -381,18 +395,29 @@ def dokument_anlegen(datei: UploadFile = File(..., description="PDF, höchstens 
     if not dok_id:
         raise HTTPException(502, "Deepsign hat keine documentId zurückgegeben")
     schritte = [_schritt("hochladen", True, dokument_id=dok_id)]
+    datei_id = next((str(x["fileId"]) for x in d.get("files") or [] if isinstance(x, dict) and x.get("fileId")), None)
     ergebnis = []
+
+    def abbruch(schritt: str, nr: int, e: Exception) -> JSONResponse:
+        schritte.append(_schritt(schritt, False, nr=nr, fehler=str(e)))
+        schritte.append(_rueckbau(c, dok_id))
+        return JSONResponse({"probelauf": False, "vollstaendig": False, **plan, "dokument_id": dok_id,
+                             "schritte": schritte}, status_code=409)
+
     for i, u in enumerate(a.unterzeichnende):
         try:
-            s = c.unterzeichnende_hinzufuegen(dok_id, _signee(u))
+            s = c.unterzeichnende_hinzufuegen(dok_id, _signee(u, datei_id))
         except (DeepsignFehler, NichtGefunden) as e:
-            schritte.append(_schritt("unterzeichnende", False, nr=i + 1, fehler=str(e)))
-            schritte.append(_rueckbau(c, dok_id))
-            return JSONResponse({"probelauf": False, "vollstaendig": False, **plan, "dokument_id": dok_id,
-                                 "schritte": schritte}, status_code=409)
+            return abbruch("unterzeichnende", i + 1, e)
         ergebnis.append({"nr": i + 1, "signee_id": s.get("signeeId"), "reihenfolge": u.reihenfolge,
                          "status": SIGNEE_DE.get(s.get("signStatus"), s.get("signStatus"))})
         schritte.append(_schritt("unterzeichnende", True, nr=i + 1))
+    for i, mail in enumerate(a.beobachtende):
+        try:
+            c.beobachtende_hinzufuegen(dok_id, mail.strip())
+        except (DeepsignFehler, NichtGefunden) as e:
+            return abbruch("beobachtende", i + 1, e)
+        schritte.append(_schritt("beobachtende", True, nr=i + 1))
     antwort = {"probelauf": False, **plan, "dokument_id": dok_id, "unterzeichnende": ergebnis}
     if a.starten:
         schritte += _starten(c, dok_id)
@@ -620,7 +645,8 @@ import sys as _sys  # noqa: E402
 
 if str(Path(__file__).resolve().parents[3]) not in _sys.path:
     _sys.path.append(str(Path(__file__).resolve().parents[3]))
-from shared.fremd_api import Anmeldung, FremdApi, Verbindung, endpunkte_laden  # noqa: E402
+from shared import katalog  # noqa: E402
+from shared.fremd_api import Anmeldung, FremdApi, Verbindung, endpunkte_laden, saetze  # noqa: E402
 
 KONTO_URL = "https://deepcloud.swiss/api/v1"
 
@@ -644,6 +670,85 @@ THEMEN += [
 ]
 direkt = FremdApi(praefix=PRAEFIX, system="Deepsign", verbindung=_direkt_verbindung, log=log)
 direkt.routen(app, ENDPUNKTE_DIREKT)
+katalog.einbinden(app, direkt, Path(__file__).resolve().parent / "schnittstelle.tsv")
+
+
+# ================================================================ Auf der DeepSign-Seite vorbereiten
+
+def _seite_link(dokument_id: str) -> str:
+    """Kurzlebiger Link auf die DeepSign-Seite; die Antwort ist die Adresse als Text oder JSON-Zeichenkette."""
+    url = direkt.holen("POST", f"/documents/{dokument_id}/document-access-url",
+                       "/documents/{document_id}/document-access-url", roh=True).strip(' \n\r\t"').replace("\\/", "/")
+    if not url.startswith("https://"):
+        raise HTTPException(502, "Deepsign hat keinen Link geliefert")
+    return url
+
+
+@app.post("/api/v1/documents/prepare", tags=["Dokumente"], status_code=201,
+          summary="PDF als Entwurf hochladen und Link zur DeepSign-Seite holen",
+          openapi_extra={"x-eduksx": {"id": "document-prepare", "danger": True,
+                                      "note": "Unterzeichnende, Felder und Start setzt die Person dann bei DeepSign. Der Link gilt "
+                                              "etwa 5 Minuten und gibt volle Kontrolle über das Dokument: nicht weitergeben."}})
+def vorbereiten(datei: UploadFile = File(..., description="PDF, höchstens 40 MB, ohne AHV-Nummer"),
+                titel: str = Form("", max_length=120, description="neutraler Titel ohne Namen; leer = Dateiname"),
+                nachricht: str = Form("", max_length=2000, description="Text in der Einladung"),
+                modus: Literal["timestamp", "advanced", "qualified"] = Form("advanced"),
+                rechtsraum: Literal["zertes", "eidas"] = Form("zertes"),
+                probelauf: bool = Query(False, description="nur prüfen, nichts an Deepsign senden"), _=Depends(schreib_check)):
+    inhalt = datei.file.read(MAX_BYTES + 1)
+    name = titel.strip() or re.sub(r"\.pdf$", "", datei.filename or "", flags=re.I).strip()
+    fehler = [t for ok, t in ((inhalt.startswith(b"%PDF-"), "Datei ist kein PDF"), (len(inhalt) <= MAX_BYTES, "PDF grösser als 40 MB (Grenze von Deepsign)"),
+                              (len(name) >= 3, "Titel fehlt"), ("@" not in name and not AHV.search(name), "Titel muss neutral sein (keine E-Mail-Adresse, keine AHV-Nummer)")) if not ok]
+    if fehler:
+        raise HTTPException(400, {"meldung": "Eingabe ungültig – nichts an Deepsign gesendet", "fehler": fehler})
+    if probelauf:
+        return JSONResponse({"probelauf": True, "titel": name, "bytes": len(inhalt), "geaendert": False}, status_code=200)
+    d = client().hochladen(_dateiname(name), inhalt, {
+        "documentName": name, "initiatorAliasName": _absender(), "sendMail": MAIL, "signatureMode": modus, "jurisdiction": rechtsraum,
+        **({"comment": nachricht.strip()} if nachricht.strip() else {})})
+    dok_id = str(d.get("documentId") or "")
+    if not ID_RE.match(dok_id):
+        raise HTTPException(502, "Deepsign hat keine documentId zurückgegeben")
+    try:
+        link, hinweis = _seite_link(dok_id), None
+    except HTTPException as f:  # der Entwurf besteht schon: ID nicht verlieren
+        link, hinweis = None, f"Entwurf angelegt, aber kein Link: {f.detail}. Später mit POST /api/v1/documents/{{id}}/edit-link holen."
+    return JSONResponse({"probelauf": False, "dokument_id": dok_id, "status": "entwurf", "link": link, "hinweis": hinweis},
+                        status_code=201, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/v1/service-user/link", tags=["Konto"], summary="Link, um in DeepAdmin einen Service-Benutzer zu erstellen",
+         openapi_extra={"x-eduksx": {"id": "service-user-link", "note": "Mit dem DeepCloud-Konto der Schule anmelden und den Zugriff bestätigen. "
+                                                                        "Benutzername und Passwort zeigt DeepAdmin nur einmal."}})
+def service_benutzer(umgebung: Literal["produktion", "test"] = Query("produktion")) -> dict:
+    kunde = config_aus_env().client_id
+    if not kunde:
+        raise HTTPException(409, "Zuerst die Client-ID von DeepCloud eintragen")
+    admin = "https://admin.int.deepbox.swiss" if umgebung == "test" else "https://admin.deepbox.swiss"
+    return {"link": f"{admin}/third-party-connection/?" + urlencode(
+        {"response_type": "service_account", "client_id": kunde, "response_mode": "copy_paste"})}
+
+
+@app.get("/api/v1/overview/signature-options", tags=["Konto"], summary="Signaturstufen, Identifikation und Siegel, lesbar zusammengestellt",
+         openapi_extra={"x-eduksx": {"id": "overview-signature-options"}})
+def signatur_angebot(jurisdiction: Literal["zertes", "eidas"] = Query("zertes")) -> dict:
+    stufen_de = {"timestamp": "Einfach (Zeitstempel)", "advanced": "Fortgeschritten", "qualified": "Qualifiziert"}
+    dienst_de = {"ras": "MobileID", "did": "DeepID"}
+    raum_de = {"zertes": "Schweiz (ZertES)", "eidas": "EU (eIDAS)"}
+    stufen = []
+    angebot = direkt.holen("GET", "/available-modes")
+    for stufe, raeume in (angebot if isinstance(angebot, dict) else {}).items():
+        for raum, dienste in (raeume.items() if isinstance(raeume, dict) and raeume else [(None, [])]):
+            stufen.append({"mode": stufe, "name": stufen_de.get(stufe, stufe), "jurisdiction": raum, "jurisdiction_name": raum_de.get(raum or "", raum),
+                           "identification": [dienst_de.get(x, x) for x in dienste or [] if isinstance(x, str)]})
+    identifikation = {}
+    for stufe in ("advanced", "qualified"):
+        d = direkt.holen("GET", "/users/me/available-authority-services", abfrage={"signatureMode": stufe, "jurisdiction": jurisdiction})
+        identifikation[stufe] = [{"service": s, "name": dienst_de.get(s, s), "available": not (isinstance(i, dict) and i.get("available") is False)}
+                                 for s, i in (d if isinstance(d, dict) else {}).items()]
+    siegel = [{"id": s.get("sealId"), "key": s.get("sealKey"), "name": s.get("displayName") or s.get("name")}
+              for s in saetze(direkt.holen("GET", "/users/me/seals"), "seals")]
+    return {"modes": stufen, "identification": identifikation, "seals": siegel}
 
 
 # Plugin-Beschreibung für Testplattform und Intranet (GET /plugin.json, #42). Fehlt shared/ (z. B. im Docker-Image),

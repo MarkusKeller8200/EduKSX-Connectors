@@ -1,0 +1,1425 @@
+# System: Jamf Pro API und Classic API
+# Quelle: https://developer.jamf.com/jamf-pro/openapi/jamf-pro-api.json https://developer.jamf.com/jamf-pro/openapi/classic-api.json
+# Stand: 2026-12-23
+# Erzeugt mit werkzeuge/schnittstellen.py, nicht von Hand ändern
+GET	/JSSResource/accounts	lesen+schuetzenswert	Finds all accounts			
+DELETE	/JSSResource/accounts/groupid/{id}	schreiben+loeschen+schuetzenswert	Deletes a group by ID			
+GET	/JSSResource/accounts/groupid/{id}	lesen+schuetzenswert	Finds groups by ID			
+POST	/JSSResource/accounts/groupid/{id}	schreiben+schuetzenswert	Creates a new group by ID	xml		
+PUT	/JSSResource/accounts/groupid/{id}	schreiben+schuetzenswert	Updates an existing group by ID	xml		
+DELETE	/JSSResource/accounts/groupname/{name}	schreiben+loeschen+schuetzenswert	Deletes a group by name			
+GET	/JSSResource/accounts/groupname/{name}	lesen+schuetzenswert	Finds groups by name			
+PUT	/JSSResource/accounts/groupname/{name}	schreiben+schuetzenswert	Updates an existing group by name	xml		
+DELETE	/JSSResource/accounts/userid/{id}	schreiben+loeschen+schuetzenswert	Deletes an account by ID			
+GET	/JSSResource/accounts/userid/{id}	lesen+schuetzenswert	Finds accounts by ID			
+POST	/JSSResource/accounts/userid/{id}	schreiben+schuetzenswert	Creates a new account by ID	xml		
+PUT	/JSSResource/accounts/userid/{id}	schreiben+schuetzenswert	Updates an existing account by ID	xml		
+DELETE	/JSSResource/accounts/username/{name}	schreiben+loeschen+schuetzenswert	Deletes an account by name			
+GET	/JSSResource/accounts/username/{name}	lesen+schuetzenswert	Finds accounts by name			
+PUT	/JSSResource/accounts/username/{name}	schreiben+schuetzenswert	Updates an existing account by name	xml		
+GET	/JSSResource/activationcode	lesen	[veraltet] Finds the Jamf Pro activation code			
+PUT	/JSSResource/activationcode	schreiben	[veraltet] Updates the Jamf Pro activation code	xml		organization_name,code
+GET	/JSSResource/advancedcomputersearches	lesen	Finds all advanced computer searches			
+DELETE	/JSSResource/advancedcomputersearches/id/{id}	schreiben+loeschen	Deletes a computer search by ID			
+GET	/JSSResource/advancedcomputersearches/id/{id}	lesen	Finds computer searches by ID			
+POST	/JSSResource/advancedcomputersearches/id/{id}	schreiben	Creates a new advanced computer search	xml		
+PUT	/JSSResource/advancedcomputersearches/id/{id}	schreiben	Updates an existing advanced computer search by ID	xml		
+DELETE	/JSSResource/advancedcomputersearches/name/{name}	schreiben+loeschen	Deletes a computer search by name			
+GET	/JSSResource/advancedcomputersearches/name/{name}	lesen	Finds advanced computer searches by name			
+PUT	/JSSResource/advancedcomputersearches/name/{name}	schreiben	Updates an existing advanced computer search by name	xml		
+GET	/JSSResource/advancedmobiledevicesearches	lesen	Finds all advanced mobile device searches			
+DELETE	/JSSResource/advancedmobiledevicesearches/id/{id}	schreiben+loeschen	Deletes a mobile device search by ID			
+GET	/JSSResource/advancedmobiledevicesearches/id/{id}	lesen	Finds mobile device searches by ID			
+POST	/JSSResource/advancedmobiledevicesearches/id/{id}	schreiben	Creates a new advanced mobile device search	xml		
+PUT	/JSSResource/advancedmobiledevicesearches/id/{id}	schreiben	Updates an existing advanced mobile device search by ID	xml		
+DELETE	/JSSResource/advancedmobiledevicesearches/name/{name}	schreiben+loeschen	Deletes a mobile device search by name			
+GET	/JSSResource/advancedmobiledevicesearches/name/{name}	lesen	Finds advanced mobile device searches by name			
+PUT	/JSSResource/advancedmobiledevicesearches/name/{name}	schreiben	Updates an existing advanced mobile device search by name	xml		
+GET	/JSSResource/advancedusersearches	lesen	Finds all advanced user searches			
+DELETE	/JSSResource/advancedusersearches/id/{id}	schreiben+loeschen	Deletes a user search by ID			
+GET	/JSSResource/advancedusersearches/id/{id}	lesen	Finds user searches by ID			
+POST	/JSSResource/advancedusersearches/id/{id}	schreiben	Creates a new advanced user search by ID	xml		
+PUT	/JSSResource/advancedusersearches/id/{id}	schreiben	Updates an existing advanced user search by ID	xml		
+DELETE	/JSSResource/advancedusersearches/name/{name}	schreiben+loeschen	Deletes a user search by Name			
+GET	/JSSResource/advancedusersearches/name/{name}	lesen	Finds user searches by name			
+PUT	/JSSResource/advancedusersearches/name/{name}	schreiben	Updates an existing advanced user search by name	xml		
+GET	/JSSResource/allowedfileextensions	lesen	Finds the allowed file extensions			
+GET	/JSSResource/allowedfileextensions/extension/{extension}	lesen	Finds an allowed file extension value by name			
+DELETE	/JSSResource/allowedfileextensions/id/{id}	schreiben+loeschen	Deletes an allowed file extension value by ID			
+GET	/JSSResource/allowedfileextensions/id/{id}	lesen	Finds an allowed file extension value by ID			
+POST	/JSSResource/allowedfileextensions/id/{id}	schreiben	Creates a new allowed file extension value by ID	xml		
+GET	/JSSResource/buildings	lesen	Finds all buildings			
+DELETE	/JSSResource/buildings/id/{id}	schreiben+loeschen	Deletes a building by ID			
+GET	/JSSResource/buildings/id/{id}	lesen	Finds buildings by ID			
+POST	/JSSResource/buildings/id/{id}	schreiben	Creates a new building	xml		
+PUT	/JSSResource/buildings/id/{id}	schreiben	Updates an existing building by ID	xml		
+DELETE	/JSSResource/buildings/name/{name}	schreiben+loeschen	Deletes a building by name			
+GET	/JSSResource/buildings/name/{name}	lesen	Finds buildings by name			
+PUT	/JSSResource/buildings/name/{name}	schreiben	Updates an existing building by name	xml		
+GET	/JSSResource/byoprofiles	lesen	Finds all personal device profiles			
+DELETE	/JSSResource/byoprofiles/id/{id}	schreiben+loeschen	Deletes a personal device profile by ID			
+GET	/JSSResource/byoprofiles/id/{id}	lesen	Finds personal device profile by ID			
+POST	/JSSResource/byoprofiles/id/{id}	schreiben	Creates a personal device profile by ID	xml		
+PUT	/JSSResource/byoprofiles/id/{id}	schreiben	Updates a personal device profile by ID	xml		
+DELETE	/JSSResource/byoprofiles/name/{name}	schreiben+loeschen	Deletes a personal device profile by name			
+GET	/JSSResource/byoprofiles/name/{name}	lesen	Finds a personal device profile by name			
+PUT	/JSSResource/byoprofiles/name/{name}	schreiben	Updates a personal device profile by name	xml		
+GET	/JSSResource/categories	lesen	Finds all categories			
+DELETE	/JSSResource/categories/id/{id}	schreiben+loeschen	Deletes a category by ID			
+GET	/JSSResource/categories/id/{id}	lesen	Finds categories by ID			
+POST	/JSSResource/categories/id/{id}	schreiben	Creates a new category by ID	xml		
+PUT	/JSSResource/categories/id/{id}	schreiben	Updates an existing category by ID	xml		
+DELETE	/JSSResource/categories/name/{name}	schreiben+loeschen	Deletes a category by name			
+GET	/JSSResource/categories/name/{name}	lesen	Finds categories by name			
+PUT	/JSSResource/categories/name/{name}	schreiben	Updates an existing category by name	xml		
+GET	/JSSResource/classes	lesen	Finds all classes			
+DELETE	/JSSResource/classes/id/{id}	schreiben+loeschen	Deletes a class by ID			
+GET	/JSSResource/classes/id/{id}	lesen	Finds classes by ID			
+POST	/JSSResource/classes/id/{id}	schreiben	Creates a new class by ID	xml		
+PUT	/JSSResource/classes/id/{id}	schreiben	Updates an existing class by ID	xml		
+DELETE	/JSSResource/classes/name/{name}	schreiben+loeschen	Deletes a class by name			
+GET	/JSSResource/classes/name/{name}	lesen	Finds classes by name			
+PUT	/JSSResource/classes/name/{name}	schreiben	Updates an existing class by name	xml		
+DELETE	/JSSResource/commandflush	schreiben+loeschen	Flushes commands based on information specified in an XML file	xml		status*,mobile_devices
+DELETE	/JSSResource/commandflush/{idtype}/id/{id}/status/{status}	schreiben+loeschen	Flushes commands for devices			
+GET	/JSSResource/computerapplications/application/{application}	lesen	Finds computer applications by name			
+GET	/JSSResource/computerapplications/application/{application}/inventory/{inventory}	lesen	Finds computer applications by name with additional display fields			
+GET	/JSSResource/computerapplications/application/{application}/version/{version}	lesen	Finds computer applications by name and version			
+GET	/JSSResource/computerapplications/application/{application}/version/{version}/inventory/{inventory}	lesen	Finds computer applications by name and version			
+GET	/JSSResource/computerapplicationusage/id/{id}/{start_date}_{end_date}	lesen+schuetzenswert	Finds computer application usage by computer ID			
+GET	/JSSResource/computerapplicationusage/macaddress/{macaddress}/{start_date}_{end_date}	lesen+schuetzenswert	Finds computer application usage by computer MAC address			
+GET	/JSSResource/computerapplicationusage/name/{name}/{start_date}_{end_date}	lesen+schuetzenswert	Finds computer application usage by computer name			
+GET	/JSSResource/computerapplicationusage/serialnumber/{serialnumber}/{start_date}_{end_date}	lesen+schuetzenswert	Finds computer application usage by computer serial number			
+GET	/JSSResource/computerapplicationusage/udid/{udid}/{start_date}_{end_date}	lesen+schuetzenswert	Finds computer application usage by computer UDID			
+GET	/JSSResource/computercheckin	lesen	Finds the Jamf Pro computer checkin information			
+PUT	/JSSResource/computercheckin	schreiben	Updates the Jamf Pro computer checkin information	xml		check_in_frequency,create_startup_script,log_startup_event,check_for_policies_at_startup,ensure_ssh_is_enabled,create_login_logout_hooks,log_username,check_for_policies_at_login_logout,display_status_to_user
+GET	/JSSResource/computercommands	lesen	Finds all computer commands			
+POST	/JSSResource/computercommands/command/{command}	schreiben+loeschen	Creates a new computer command using command name	xml		
+POST	/JSSResource/computercommands/command/{command}/action/{action}/id/{id}	schreiben+loeschen	Creates a new computer command with a command specific action. Commands supported: ScheduleOSUpdate (deprecated on 2022-10-17)	xml		
+POST	/JSSResource/computercommands/command/{command}/id/{id}	schreiben+loeschen	Creates a new computer command using command name and device IDs	xml		
+GET	/JSSResource/computercommands/name/{name}	lesen	Finds all computer commands by name			
+GET	/JSSResource/computercommands/uuid/{uuid}	lesen	Finds a computer command by UUID			
+GET	/JSSResource/computerextensionattributes	lesen	Finds all computer extension attributes			
+DELETE	/JSSResource/computerextensionattributes/id/{id}	schreiben+loeschen	Deletes a computer extension attribute by ID			
+GET	/JSSResource/computerextensionattributes/id/{id}	lesen	Finds computer extension attributes by ID			
+POST	/JSSResource/computerextensionattributes/id/{id}	schreiben	Creates a new computer extension attribute by ID	xml		
+PUT	/JSSResource/computerextensionattributes/id/{id}	schreiben	Updates an existing computer extension attribute by ID	xml		
+DELETE	/JSSResource/computerextensionattributes/name/{name}	schreiben+loeschen	Deletes a computer extension attribute by name			
+GET	/JSSResource/computerextensionattributes/name/{name}	lesen	Finds computer extension attributes by name			
+PUT	/JSSResource/computerextensionattributes/name/{name}	schreiben	Updates an existing computer extension attribute by name	xml		
+GET	/JSSResource/computergroups	lesen	Finds all computer groups			
+DELETE	/JSSResource/computergroups/id/{id}	schreiben+loeschen	Deletes a computer group by ID			
+GET	/JSSResource/computergroups/id/{id}	lesen	Finds computer groups by ID			
+POST	/JSSResource/computergroups/id/{id}	schreiben	Creates a new computer group by ID	xml		
+PUT	/JSSResource/computergroups/id/{id}	schreiben	Updates an existing computer group by ID	xml		
+DELETE	/JSSResource/computergroups/name/{name}	schreiben+loeschen	Deletes a computer group by name			
+GET	/JSSResource/computergroups/name/{name}	lesen	Finds computer groups by name			
+PUT	/JSSResource/computergroups/name/{name}	schreiben	Updates an existing computer group by name	xml		
+GET	/JSSResource/computerhardwaresoftwarereports/id/{id}/{start_date}_{end_date}	lesen	Finds hardware/software reports by computer ID			
+GET	/JSSResource/computerhardwaresoftwarereports/id/{id}/{start_date}_{end_date}/subset/{subset}	lesen	Finds a subset of hardware/software reports by computer ID			
+GET	/JSSResource/computerhardwaresoftwarereports/macaddress/{macaddress}/{start_date}_{end_date}	lesen	Finds hardware/software reports by computer MAC address			
+GET	/JSSResource/computerhardwaresoftwarereports/macaddress/{macaddress}/{start_date}_{end_date}/subset/{subset}	lesen	Finds a subset of hardware/software reports by computer MAC address			
+GET	/JSSResource/computerhardwaresoftwarereports/name/{name}/{start_date}_{end_date}	lesen	Finds hardware/software reports by computer name			
+GET	/JSSResource/computerhardwaresoftwarereports/name/{name}/{start_date}_{end_date}/subset/{subset}	lesen	Finds a subset of hardware/software reports by computer name			
+GET	/JSSResource/computerhardwaresoftwarereports/serialnumber/{serialnumber}/{start_date}_{end_date}	lesen	Finds hardware/software reports by computer serial number			
+GET	/JSSResource/computerhardwaresoftwarereports/serialnumber/{serialnumber}/{start_date}_{end_date}/subset/{subset}	lesen	Finds a subset of hardware/software reports by computer serial number			
+GET	/JSSResource/computerhardwaresoftwarereports/udid/{udid}/{start_date}_{end_date}	lesen	Finds hardware/software reports by computer UDID			
+GET	/JSSResource/computerhardwaresoftwarereports/udid/{udid}/{start_date}_{end_date}/subset/{subset}	lesen	Finds a subset of hardware/software reports by computer UDID			
+GET	/JSSResource/computerhistory/id/{id}	lesen+schuetzenswert	Finds computer history by ID			
+GET	/JSSResource/computerhistory/id/{id}/subset/{subset}	lesen+schuetzenswert	Finds a subset of computer history data by ID			
+GET	/JSSResource/computerhistory/macaddress/{macaddress}	lesen+schuetzenswert	Finds computer history by MAC address			
+GET	/JSSResource/computerhistory/macaddress/{macaddress}/subset/{subset}	lesen+schuetzenswert	Finds a subset of computer history data by MAC address			
+GET	/JSSResource/computerhistory/name/{name}	lesen+schuetzenswert	Finds computer history by name			
+GET	/JSSResource/computerhistory/name/{name}/subset/{subset}	lesen+schuetzenswert	Finds a subset of computer history data by name			
+GET	/JSSResource/computerhistory/serialnumber/{serialnumber}	lesen+schuetzenswert	Finds computer history by serial number			
+GET	/JSSResource/computerhistory/serialnumber/{serialnumber}/subset/{subset}	lesen+schuetzenswert	Finds a subset of computer history data by serial number			
+GET	/JSSResource/computerhistory/udid/{udid}	lesen+schuetzenswert	Finds computer history by UDID			
+GET	/JSSResource/computerhistory/udid/{udid}/subset/{subset}	lesen+schuetzenswert	Finds a subset of computer history data by UDID			
+GET	/JSSResource/computerinventorycollection	lesen	Finds the Jamf Pro computer inventory collection information			
+PUT	/JSSResource/computerinventorycollection	schreiben	Updates the Jamf Pro computer inventory collection information	xml		local_user_accounts,home_directory_sizes,hidden_accounts,printers,active_services,mobile_device_app_purchasing_info,computer_location_information,package_receipts,available_software_updates,inclue_applications,inclue_fonts,inclue_plugins,applications,fonts,plugins
+GET	/JSSResource/computerinvitations	lesen	Finds all computer invitations			
+DELETE	/JSSResource/computerinvitations/id/{id}	schreiben+loeschen+versand	Deletes a computer invitation by id			
+GET	/JSSResource/computerinvitations/id/{id}	lesen	Finds computer invitations by id			
+POST	/JSSResource/computerinvitations/id/{id}	schreiben+versand	Creates a new computer invitation by id	xml		
+DELETE	/JSSResource/computerinvitations/invitation/{invitation}	schreiben+loeschen+versand	Deletes a computer invitation by invitation			
+GET	/JSSResource/computerinvitations/invitation/{invitation}	lesen	Finds computer invitations by invitation			
+POST	/JSSResource/computerinvitations/invitation/{invitation}	schreiben+versand	Creates a new computer invitation by invitation	xml		
+GET	/JSSResource/computermanagement/id/{id}	lesen	Finds computer management information by ID			
+GET	/JSSResource/computermanagement/id/{id}/patchfilter/{filter}	lesen	Display patch management information for a computer and filter			
+GET	/JSSResource/computermanagement/id/{id}/subset/{subset}	lesen	Finds a subset of computer management information by ID			
+GET	/JSSResource/computermanagement/id/{id}/username/{username}	lesen	Finds management information for a computer and username			
+GET	/JSSResource/computermanagement/id/{id}/username/{username}/subset/{subset}	lesen	Finds a subset of management information for a computer and username			
+GET	/JSSResource/computermanagement/macaddress/{macaddress}	lesen	Finds computer management information by MAC address			
+GET	/JSSResource/computermanagement/macaddress/{macaddress}/patchfilter/{filter}	lesen	Display patch management information for a computer and filter			
+GET	/JSSResource/computermanagement/macaddress/{macaddress}/subset/{subset}	lesen	Finds a subset of computer management information by MAC address			
+GET	/JSSResource/computermanagement/macaddress/{macaddress}/username/{username}	lesen	Finds management information for a computer and username			
+GET	/JSSResource/computermanagement/macaddress/{macaddress}/username/{username}/subset/{subset}	lesen	Finds a subset of management information for a computer and username			
+GET	/JSSResource/computermanagement/name/{name}	lesen	Finds computer management information by name			
+GET	/JSSResource/computermanagement/name/{name}/patchfilter/{filter}	lesen	Display patch management information for a computer and filter			
+GET	/JSSResource/computermanagement/name/{name}/subset/{subset}	lesen	Finds a subset of computer management information by name			
+GET	/JSSResource/computermanagement/name/{name}/username/{username}	lesen	Finds management information for a computer and username			
+GET	/JSSResource/computermanagement/name/{name}/username/{username}/subset/{subset}	lesen	Finds a subset of management information for a computer and username			
+GET	/JSSResource/computermanagement/serialnumber/{serialnumber}	lesen	Finds computer management information by serial number			
+GET	/JSSResource/computermanagement/serialnumber/{serialnumber}/patchfilter/{filter}	lesen	Display patch management information for a computer and filter			
+GET	/JSSResource/computermanagement/serialnumber/{serialnumber}/subset/{subset}	lesen	Finds a subset of computer management information by serial number			
+GET	/JSSResource/computermanagement/serialnumber/{serialnumber}/username/{username}	lesen	Finds management information for a computer and username			
+GET	/JSSResource/computermanagement/serialnumber/{serialnumber}/username/{username}/subset/{subset}	lesen	Finds a subset of management information for a computer and username			
+GET	/JSSResource/computermanagement/udid/{udid}	lesen	Finds computer management information by UDID			
+GET	/JSSResource/computermanagement/udid/{udid}/patchfilter/{filter}	lesen	Display patch management information for a computer and filter			
+GET	/JSSResource/computermanagement/udid/{udid}/subset/{subset}	lesen	Finds a subset of computer management information by UDID			
+GET	/JSSResource/computermanagement/udid/{udid}/username/{username}	lesen	Finds management information for a computer and username			
+GET	/JSSResource/computermanagement/udid/{udid}/username/{username}/subset/{subset}	lesen	Finds a subset of management information for a computer and username			
+GET	/JSSResource/computerreports	lesen	Finds all computer reports			
+GET	/JSSResource/computerreports/id/{id}	lesen	Finds computer reports by id			
+GET	/JSSResource/computerreports/name/{name}	lesen	Finds computer reports by name			
+GET	/JSSResource/computers	lesen	[veraltet] Finds all computers			
+DELETE	/JSSResource/computers/id/{id}	schreiben+loeschen	Deletes a computer by ID			
+GET	/JSSResource/computers/id/{id}	lesen	[veraltet] Finds computers by ID			
+POST	/JSSResource/computers/id/{id}	schreiben	Creates a computer	xml		
+PUT	/JSSResource/computers/id/{id}	schreiben	[veraltet] Updates an existing computer by ID	xml		
+GET	/JSSResource/computers/id/{id}/subset/{subset}	lesen	[veraltet] Finds a subset of information for a computer			
+DELETE	/JSSResource/computers/macaddress/{macaddress}	schreiben+loeschen	[veraltet] Deletes a computer by MAC address			
+GET	/JSSResource/computers/macaddress/{macaddress}	lesen	[veraltet] Finds computers by MAC address			
+PUT	/JSSResource/computers/macaddress/{macaddress}	schreiben	[veraltet] Updates an existing computer by MAC address	xml		
+GET	/JSSResource/computers/macaddress/{macaddress}/subset/{subset}	lesen	[veraltet] Finds a subset of data for computers by MAC address			
+GET	/JSSResource/computers/match/name/{matchname}	lesen	[veraltet] Searches for computers that match the provided name parameter			
+GET	/JSSResource/computers/match/{match}	lesen	[veraltet] Searches for computers that match the provided parameter			
+DELETE	/JSSResource/computers/name/{name}	schreiben+loeschen	[veraltet] Deletes a computer by name			
+GET	/JSSResource/computers/name/{name}	lesen	[veraltet] Finds the first computer with the given name			
+PUT	/JSSResource/computers/name/{name}	schreiben	[veraltet] Updates an existing computer by name	xml		
+GET	/JSSResource/computers/name/{name}/subset/{subset}	lesen	[veraltet] Finds a subset of data for the first computer with the given name			
+DELETE	/JSSResource/computers/serialnumber/{serialnumber}	schreiben+loeschen	[veraltet] Deletes a computer by serial number			
+GET	/JSSResource/computers/serialnumber/{serialnumber}	lesen	[veraltet] Finds computers by serial number			
+PUT	/JSSResource/computers/serialnumber/{serialnumber}	schreiben	[veraltet] Updates an existing computer by serial number	xml		
+GET	/JSSResource/computers/serialnumber/{serialnumber}/subset/{subset}	lesen	[veraltet] Finds a subset of data for computers by serial number			
+GET	/JSSResource/computers/subset/basic	lesen	[veraltet] Finds basic information for all computers			
+DELETE	/JSSResource/computers/udid/{udid}	schreiben+loeschen	[veraltet] Deletes a computer by UDID			
+GET	/JSSResource/computers/udid/{udid}	lesen	[veraltet] Finds computers by UDID			
+PUT	/JSSResource/computers/udid/{udid}	schreiben	[veraltet] Updates an existing computer by UDID	xml		
+GET	/JSSResource/computers/udid/{udid}/subset/{subset}	lesen	[veraltet] Finds a subset of data for computers by UDID			
+GET	/JSSResource/departments	lesen	Finds all departments			
+DELETE	/JSSResource/departments/id/{id}	schreiben+loeschen	Deletes a department by ID			
+GET	/JSSResource/departments/id/{id}	lesen	Finds departments by ID			
+POST	/JSSResource/departments/id/{id}	schreiben	Creates a new department by ID	xml		
+PUT	/JSSResource/departments/id/{id}	schreiben	Updates an existing department by ID	xml		
+DELETE	/JSSResource/departments/name/{name}	schreiben+loeschen	Deletes a department by name			
+GET	/JSSResource/departments/name/{name}	lesen	Finds departments by name			
+PUT	/JSSResource/departments/name/{name}	schreiben	Updates an existing department by name	xml		
+GET	/JSSResource/directorybindings	lesen	Finds all directory bindings			
+DELETE	/JSSResource/directorybindings/id/{id}	schreiben+loeschen	Deletes a directory binding by ID			
+GET	/JSSResource/directorybindings/id/{id}	lesen	Finds directory bindings by ID			
+POST	/JSSResource/directorybindings/id/{id}	schreiben	Creates a new directory binding by ID	xml		
+PUT	/JSSResource/directorybindings/id/{id}	schreiben	Updates an existing directory binding by ID	xml		
+DELETE	/JSSResource/directorybindings/name/{name}	schreiben+loeschen	Deletes a directory binding by name			
+GET	/JSSResource/directorybindings/name/{name}	lesen	Finds directory bindings by name			
+PUT	/JSSResource/directorybindings/name/{name}	schreiben	Updates an existing directory binding by name	xml		
+GET	/JSSResource/diskencryptionconfigurations	lesen	Finds all disk encryption configurations			
+DELETE	/JSSResource/diskencryptionconfigurations/id/{id}	schreiben+loeschen	Deletes a disk encryption configuration by ID			
+GET	/JSSResource/diskencryptionconfigurations/id/{id}	lesen	Finds disk encryption configurations by ID			
+POST	/JSSResource/diskencryptionconfigurations/id/{id}	schreiben	Creates a new disk encryption configuration by ID	xml		
+PUT	/JSSResource/diskencryptionconfigurations/id/{id}	schreiben	Updates an existing disk encryption configuration by ID	xml		
+DELETE	/JSSResource/diskencryptionconfigurations/name/{name}	schreiben+loeschen	Deletes a disk encryption configuration by name			
+GET	/JSSResource/diskencryptionconfigurations/name/{name}	lesen	Finds disk encryption configurations by name			
+PUT	/JSSResource/diskencryptionconfigurations/name/{name}	schreiben	Updates an existing disk encryption configuration by name	xml		
+GET	/JSSResource/distributionpoints	lesen	Finds all distribution points			
+DELETE	/JSSResource/distributionpoints/id/{id}	schreiben+loeschen	Deletes a distribution point by ID			
+GET	/JSSResource/distributionpoints/id/{id}	lesen	Finds distribution points by ID			
+POST	/JSSResource/distributionpoints/id/{id}	schreiben	Creates a new distribution point by ID	xml		
+PUT	/JSSResource/distributionpoints/id/{id}	schreiben	Updates an existing distribution point by ID	xml		
+DELETE	/JSSResource/distributionpoints/name/{name}	schreiben+loeschen	Deletes a distribution point by name			
+GET	/JSSResource/distributionpoints/name/{name}	lesen	Finds distribution points by name			
+PUT	/JSSResource/distributionpoints/name/{name}	schreiben	Updates an existing distribution point by name	xml		
+GET	/JSSResource/dockitems	lesen	Finds all dock items			
+DELETE	/JSSResource/dockitems/id/{id}	schreiben+loeschen	Deletes a dock item by ID			
+GET	/JSSResource/dockitems/id/{id}	lesen	Finds dock items by ID			
+POST	/JSSResource/dockitems/id/{id}	schreiben	Creates a new dock item by ID	xml		
+PUT	/JSSResource/dockitems/id/{id}	schreiben	Updates an existing dock item by ID	xml		
+DELETE	/JSSResource/dockitems/name/{name}	schreiben+loeschen	Deletes a dock item by name			
+GET	/JSSResource/dockitems/name/{name}	lesen	Finds dock items by name			
+PUT	/JSSResource/dockitems/name/{name}	schreiben	Updates an existing dock item by name	xml		
+GET	/JSSResource/ebooks	lesen	Finds all ebooks			
+DELETE	/JSSResource/ebooks/id/{id}	schreiben+loeschen	Deletes an ebook by ID			
+GET	/JSSResource/ebooks/id/{id}	lesen	Finds ebooks by ID			
+POST	/JSSResource/ebooks/id/{id}	schreiben	Creates a new ebook by ID	xml		
+PUT	/JSSResource/ebooks/id/{id}	schreiben	Updates an existing ebook by ID	xml		
+GET	/JSSResource/ebooks/id/{id}/subset/{subset}	lesen	Finds a subset of data for an ebook by ID			
+DELETE	/JSSResource/ebooks/name/{name}	schreiben+loeschen	Deletes an ebook by name			
+GET	/JSSResource/ebooks/name/{name}	lesen	Finds ebooks by name			
+PUT	/JSSResource/ebooks/name/{name}	schreiben	Updates an existing ebook by name	xml		
+GET	/JSSResource/ebooks/name/{name}/subset/{subset}	lesen	Finds a subset of data for ebooks by name			
+POST	/JSSResource/fileuploads/{resource}/{idType}/{id}	schreiben+dokumente	Creates file attachments in Jamf Pro	xml	FORCE_IPA_UPLOAD	
+GET	/JSSResource/gsxconnection	lesen	Finds the Jamf Pro GSX connection information			
+PUT	/JSSResource/gsxconnection	schreiben	Updates the Jamf Pro GSX connection information	xml		enabled,username,account_number,region,uri
+GET	/JSSResource/healthcarelistener	lesen	Find all Healthcare Listeners			
+GET	/JSSResource/healthcarelistener/id/{id}	lesen	Finds healthcare listener by ID			
+PUT	/JSSResource/healthcarelistener/id/{id}	schreiben	Updates an existing healthcare listener by ID	xml		
+GET	/JSSResource/healthcarelistenerrule	lesen	Find all Healthcare Listener rules			
+GET	/JSSResource/healthcarelistenerrule/id/{id}	lesen	Finds Healthcare Listener rules by ID			
+POST	/JSSResource/healthcarelistenerrule/id/{id}	schreiben	Creates a new Healthcare Listener rule	xml		
+PUT	/JSSResource/healthcarelistenerrule/id/{id}	schreiben	Updates an existing Healthcare Listener rule by ID	xml		
+GET	/JSSResource/ibeacons	lesen	Finds all iBeacon regions			
+DELETE	/JSSResource/ibeacons/id/{id}	schreiben+loeschen	Deletes an iBeacon region by ID			
+GET	/JSSResource/ibeacons/id/{id}	lesen	Finds iBeacon regions by ID			
+POST	/JSSResource/ibeacons/id/{id}	schreiben	Creates a new iBeacon region by ID	xml		
+PUT	/JSSResource/ibeacons/id/{id}	schreiben	Updates an existing iBeacon region by ID	xml		
+DELETE	/JSSResource/ibeacons/name/{name}	schreiben+loeschen	Deletes an iBeacon region by name			
+GET	/JSSResource/ibeacons/name/{name}	lesen	Finds iBeacon regions by name			
+PUT	/JSSResource/ibeacons/name/{name}	schreiben	Updates an existing iBeacon region by name	xml		
+GET	/JSSResource/infrastructuremanager	lesen	Find all Infrastructure Managers			
+GET	/JSSResource/infrastructuremanager/id/{id}	lesen	Finds infrastructure manager by ID			
+PUT	/JSSResource/infrastructuremanager/id/{id}	schreiben	Updates an existing infrastructure manager by ID	xml		
+GET	/JSSResource/jsonwebtokenconfigurations	lesen	Finds all JSON Web Token configurations			
+DELETE	/JSSResource/jsonwebtokenconfigurations/id/{id}	schreiben+loeschen	Deletes a JSON Web Token configuration by ID			
+GET	/JSSResource/jsonwebtokenconfigurations/id/{id}	lesen	Find JSON Web Token configuration by ID			
+POST	/JSSResource/jsonwebtokenconfigurations/id/{id}	schreiben	Creates a new JSON Web Token configuration by ID	xml		
+PUT	/JSSResource/jsonwebtokenconfigurations/id/{id}	schreiben	Updates an existing JSON Web Token configuration by ID	xml		
+GET	/JSSResource/jssuser	lesen	[veraltet] Returns basic information about Jamf Pro, as well as privileges of the person requesting the resource. (Deprecated)			
+GET	/JSSResource/ldapservers	lesen	Finds all LDAP servers			
+DELETE	/JSSResource/ldapservers/id/{id}	schreiben+loeschen	Deletes an LDAP server by ID			
+GET	/JSSResource/ldapservers/id/{id}	lesen	Finds LDAP servers by ID			
+POST	/JSSResource/ldapservers/id/{id}	schreiben	Creates a new LDAP server by ID	xml		
+PUT	/JSSResource/ldapservers/id/{id}	schreiben	Updates an existing LDAP server by ID	xml		
+GET	/JSSResource/ldapservers/id/{id}/group/{group}	lesen	Display information for matching groups for an LDAP server			
+GET	/JSSResource/ldapservers/id/{id}/group/{group}/user/{user}	lesen	Display information about user membership in a group for an LDAP server			
+GET	/JSSResource/ldapservers/id/{id}/user/{user}	lesen	Display information for matching users for an LDAP server			
+DELETE	/JSSResource/ldapservers/name/{name}	schreiben+loeschen	Deletes an LDAP server by name			
+GET	/JSSResource/ldapservers/name/{name}	lesen	Finds LDAP servers by name			
+PUT	/JSSResource/ldapservers/name/{name}	schreiben	Updates an existing LDAP server by name	xml		
+GET	/JSSResource/ldapservers/name/{name}/group/{group}	lesen	Display information for matching groups for an LDAP server			
+GET	/JSSResource/ldapservers/name/{name}/group/{group}/user/{user}	lesen	Display information about user membership in a group for an LDAP server			
+GET	/JSSResource/ldapservers/name/{name}/user/{user}	lesen	Display information for matching users for an LDAP server			
+GET	/JSSResource/licensedsoftware	lesen	Finds all licensed software			
+DELETE	/JSSResource/licensedsoftware/id/{id}	schreiben+loeschen	Deletes licensed software by ID			
+GET	/JSSResource/licensedsoftware/id/{id}	lesen	Finds licensed software by ID			
+POST	/JSSResource/licensedsoftware/id/{id}	schreiben	Creates new licensed software by ID	xml		
+PUT	/JSSResource/licensedsoftware/id/{id}	schreiben	Updates existing licensed software by ID	xml		
+DELETE	/JSSResource/licensedsoftware/name/{name}	schreiben+loeschen	Deletes licensed software by name			
+GET	/JSSResource/licensedsoftware/name/{name}	lesen	Finds licensed software by name			
+PUT	/JSSResource/licensedsoftware/name/{name}	schreiben	Updates an existing licensed software by name	xml		
+DELETE	/JSSResource/logflush	schreiben+loeschen	Flushes a log specified in an XML file	xml		log*,log_id*,interval*,computers
+DELETE	/JSSResource/logflush/{log}/id/{id}/interval/{interval}	schreiben+loeschen	Flushes a single log for a given interval			
+DELETE	/JSSResource/logflush/{log}/interval/{interval}	schreiben+loeschen	Flushes all logs for a given interval			
+GET	/JSSResource/macapplications	lesen	Finds all mac applications			
+DELETE	/JSSResource/macapplications/id/{id}	schreiben+loeschen	Deletes a mac application by ID			
+GET	/JSSResource/macapplications/id/{id}	lesen	Finds mac applications by ID			
+POST	/JSSResource/macapplications/id/{id}	schreiben	Creates a new mac application by ID	xml		
+PUT	/JSSResource/macapplications/id/{id}	schreiben	Updates an existing mac application by ID	xml		
+GET	/JSSResource/macapplications/id/{id}/subset/{subset}	lesen	Finds a subset of date for a mac application by ID			
+DELETE	/JSSResource/macapplications/name/{name}	schreiben+loeschen	Deletes a mac application by name			
+GET	/JSSResource/macapplications/name/{name}	lesen	Finds mac applications by name			
+PUT	/JSSResource/macapplications/name/{name}	schreiben	Updates an existing mac application by name	xml		
+GET	/JSSResource/macapplications/name/{name}/subset/{subset}	lesen	Finds a subset of data for mac applications by name			
+GET	/JSSResource/mobiledeviceapplications	lesen	Finds all mobile device applications			
+DELETE	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}	schreiben+loeschen	Deletes a mobile device application by bundle ID			
+GET	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}	lesen	Finds mobile device applications by bundle ID			
+PUT	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}	schreiben	Updates an existing mobile device application by bundle ID	xml		
+DELETE	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}/version/{version}	schreiben+loeschen	Deletes a mobile device application by bundle ID and version			
+GET	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}/version/{version}	lesen	Finds mobile device applications by bundle ID and version			
+PUT	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}/version/{version}	schreiben	Updates an existing mobile device application by bundle ID and version	xml		
+DELETE	/JSSResource/mobiledeviceapplications/id/{id}	schreiben+loeschen	Deletes a mobile device application by ID			
+GET	/JSSResource/mobiledeviceapplications/id/{id}	lesen	Finds mobile device applications by ID			
+POST	/JSSResource/mobiledeviceapplications/id/{id}	schreiben	Creates a new mobile device application by ID	xml		
+PUT	/JSSResource/mobiledeviceapplications/id/{id}	schreiben	Updates an existing mobile device application by ID	xml		
+GET	/JSSResource/mobiledeviceapplications/id/{id}/subset/{subset}	lesen	Finds a subset of data for a mobile device application by ID			
+DELETE	/JSSResource/mobiledeviceapplications/name/{name}	schreiben+loeschen	Deletes a mobile device application by name			
+GET	/JSSResource/mobiledeviceapplications/name/{name}	lesen	Finds mobile device applications by name			
+PUT	/JSSResource/mobiledeviceapplications/name/{name}	schreiben	Updates an existing mobile device application by name	xml		
+GET	/JSSResource/mobiledeviceapplications/name/{name}/subset/{subset}	lesen	Finds a subset of data for mobile device applications by name			
+GET	/JSSResource/mobiledevicecommands	lesen	Finds all mobile device commands			
+POST	/JSSResource/mobiledevicecommands/command	schreiben+loeschen	Creates a new mobile device command	xml		general,mobile_devices
+POST	/JSSResource/mobiledevicecommands/command/DeviceName/{device_name}/id/{id_list}	schreiben+loeschen	[veraltet] Creates a new command to set the name of a mobile device. (DeviceName Deprecated on 2024-06-27)	xml		
+POST	/JSSResource/mobiledevicecommands/command/ScheduleOSUpdate/{install_action}/id/{id_list}	schreiben+loeschen	Creates a new command to request that a mobile device update its OS. Command and mobile device list specified in URL. Device will be updated	xml		
+POST	/JSSResource/mobiledevicecommands/command/ScheduleOSUpdate/{install_action}/{product_version}/id/{id_list}	schreiben+loeschen	Creates a new command to request that a mobile device update its OS. Command and mobile device list specified in URL. Mixing iOS and tvOS de	xml		
+GET	/JSSResource/mobiledevicecommands/command/{command}	lesen	Finds all mobile device commands for specified command			
+POST	/JSSResource/mobiledevicecommands/command/{command}/id/{id_list}	schreiben+loeschen	Creates a new mobile device command	xml		
+GET	/JSSResource/mobiledevicecommands/name/{name}	lesen	Finds all mobile device commands by command name			
+GET	/JSSResource/mobiledevicecommands/uuid/{uuid}	lesen	Finds a mobile device command by UUID			
+GET	/JSSResource/mobiledeviceconfigurationprofiles	lesen	Finds all mobile device configuration profiles			
+DELETE	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	schreiben+loeschen	Deletes a mobile device configuration profile by ID			
+GET	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	lesen	Finds mobile device configuration profiles by ID			
+POST	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	schreiben	Creates a new mobile device configuration profile by ID	xml		
+PUT	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	schreiben	Updates an existing mobile device configuration profile by ID	xml		
+GET	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}/subset/{subset}	lesen	Finds a subset of data for a mobile device configuration profile by ID			
+DELETE	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}	schreiben+loeschen	Deletes a mobile device configuration profile by name			
+GET	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}	lesen	Finds mobile device configuration profiles by name			
+PUT	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}	schreiben	Updates an existing mobile device configuration profile by name	xml		
+GET	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}/subset/{subset}	lesen	Finds a subset of data for mobile device configuration profiles by name			
+GET	/JSSResource/mobiledeviceenrollmentprofiles	lesen	Finds all mobile device enrollment profiles			
+DELETE	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	schreiben+loeschen	Deletes a mobile device enrollment profile by ID			
+GET	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	lesen	Finds mobile device enrollment profiles by ID			
+POST	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	schreiben	Creates a new mobile device enrollment profile by ID	xml		
+PUT	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	schreiben	Updates an existing mobile device enrollment profile by ID	xml		
+GET	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}/subset/{subset}	lesen	Finds a subset of data for an enrollment profile			
+DELETE	/JSSResource/mobiledeviceenrollmentprofiles/invitation/{invitation}	schreiben+loeschen	Deletes a mobile device enrollment profile by invitation			
+GET	/JSSResource/mobiledeviceenrollmentprofiles/invitation/{invitation}	lesen	Finds mobile device enrollment profiles by invitation			
+PUT	/JSSResource/mobiledeviceenrollmentprofiles/invitation/{invitation}	schreiben	Updates an existing mobile device enrollment profile by invitation	xml		
+DELETE	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}	schreiben+loeschen	Deletes a mobile device enrollment profile by name			
+GET	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}	lesen	Finds mobile device enrollment profiles by name			
+PUT	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}	schreiben	Updates an existing mobile device enrollment profile by name	xml		
+GET	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}/subset/{subset}	lesen	Finds a subset of data for mobile device enrollment profiles by name			
+GET	/JSSResource/mobiledeviceextensionattributes	lesen	Finds all mobile device extension attributes			
+DELETE	/JSSResource/mobiledeviceextensionattributes/id/{id}	schreiben+loeschen	Deletes a mobile device extension attribute by ID			
+GET	/JSSResource/mobiledeviceextensionattributes/id/{id}	lesen	Finds mobile device extension attributes by ID			
+POST	/JSSResource/mobiledeviceextensionattributes/id/{id}	schreiben	Creates a new mobile device extension attribute by ID	xml		
+PUT	/JSSResource/mobiledeviceextensionattributes/id/{id}	schreiben	Updates an existing mobile device extension attribute by ID	xml		
+DELETE	/JSSResource/mobiledeviceextensionattributes/name/{name}	schreiben+loeschen	Deletes a mobile device extension attribute by name			
+GET	/JSSResource/mobiledeviceextensionattributes/name/{name}	lesen	Finds mobiledeviceextensionattributes by name			
+PUT	/JSSResource/mobiledeviceextensionattributes/name/{name}	schreiben	Updates an existing mobile device extension attribute by name	xml		
+GET	/JSSResource/mobiledevicegroups	lesen	Finds all mobile device groups			
+DELETE	/JSSResource/mobiledevicegroups/id/{id}	schreiben+loeschen	Deletes a mobile device group by ID			
+GET	/JSSResource/mobiledevicegroups/id/{id}	lesen	Finds mobile device groups by ID			
+POST	/JSSResource/mobiledevicegroups/id/{id}	schreiben	Creates a new mobile device group by ID	xml		
+PUT	/JSSResource/mobiledevicegroups/id/{id}	schreiben	Updates an existing mobile device group by ID	xml		
+DELETE	/JSSResource/mobiledevicegroups/name/{name}	schreiben+loeschen	Deletes a mobile device group by name			
+GET	/JSSResource/mobiledevicegroups/name/{name}	lesen	Finds mobile device groups by name			
+PUT	/JSSResource/mobiledevicegroups/name/{name}	schreiben	Updates an existing mobile device group by name	xml		
+GET	/JSSResource/mobiledevicehistory/id/{id}	lesen+schuetzenswert	Finds mobile device history by ID			
+GET	/JSSResource/mobiledevicehistory/id/{id}/subset/{subset}	lesen+schuetzenswert	finds a subset of data for a mobile device history			
+GET	/JSSResource/mobiledevicehistory/macaddress/{macaddress}	lesen+schuetzenswert	Finds mobile device history by wifi mac address			
+GET	/JSSResource/mobiledevicehistory/macaddress/{macaddress}/subset/{subset}	lesen+schuetzenswert	Finds a subset of data for mobile device history by wifi mac address			
+GET	/JSSResource/mobiledevicehistory/name/{name}	lesen+schuetzenswert	Finds mobile device history by name			
+GET	/JSSResource/mobiledevicehistory/name/{name}/subset/{subset}	lesen+schuetzenswert	Finds a subset of data for mobile device history by name			
+GET	/JSSResource/mobiledevicehistory/serialnumber/{serialnumber}	lesen+schuetzenswert	Finds mobile device history by serial number			
+GET	/JSSResource/mobiledevicehistory/serialnumber/{serialnumber}/subset/{subset}	lesen+schuetzenswert	Finds a subset of data for mobile device history by serial number			
+GET	/JSSResource/mobiledevicehistory/udid/{udid}	lesen+schuetzenswert	Finds mobile device history by UDID			
+GET	/JSSResource/mobiledevicehistory/udid/{udid}/subset/{subset}	lesen+schuetzenswert	Finds a subset of data for mobile device history by UDID			
+GET	/JSSResource/mobiledeviceinvitations	lesen	Finds all mobile device invitations			
+DELETE	/JSSResource/mobiledeviceinvitations/id/{id}	schreiben+loeschen+versand	Deletes a mobile device invitation by id			
+GET	/JSSResource/mobiledeviceinvitations/id/{id}	lesen	Finds mobile device invitations by id			
+POST	/JSSResource/mobiledeviceinvitations/id/{id}	schreiben+versand	Creates a new mobile device invitation by id	xml		
+DELETE	/JSSResource/mobiledeviceinvitations/invitation/{invitation}	schreiben+loeschen+versand	Deletes a mobile device invitation by invitation			
+GET	/JSSResource/mobiledeviceinvitations/invitation/{invitation}	lesen	Finds mobile device invitations by invitation			
+POST	/JSSResource/mobiledeviceinvitations/invitation/{invitation}	schreiben+versand	Creates a new mobile device invitation by invitation	xml		
+GET	/JSSResource/mobiledeviceprovisioningprofiles	lesen	Finds all mobile device provisioning profiles			
+DELETE	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	schreiben+loeschen	Deletes a mobile device provisioning profiles by id			
+GET	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	lesen	Finds a mobile device provisioning profiles by id			
+POST	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	schreiben	Creates a mobile device provisioning profiles by id	xml		
+PUT	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	schreiben	Updates an existing mobile device provisioning profiles by id	xml		
+DELETE	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	schreiben+loeschen	Deletes a mobile device provisioning profiles by name			
+GET	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	lesen	Finds a mobile device provisioning profiles by name			
+POST	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	schreiben	Creates a mobile device provisioning profiles by name	xml		
+PUT	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	schreiben	Updates an existing mobile device provisioning profiles by name	xml		
+DELETE	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	schreiben+loeschen	Deletes a mobile device provisioning profiles by uuid			
+GET	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	lesen	Finds a mobile device provisioning profiles by uuid			
+POST	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	schreiben	Creates a mobile device provisioning profiles by uuid	xml		
+PUT	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	schreiben	Updates an existing mobile device provisioning profiles by uuid	xml		
+GET	/JSSResource/mobiledevices	lesen	Finds all mobile devices			
+DELETE	/JSSResource/mobiledevices/id/{id}	schreiben+loeschen	Deletes a mobile device by ID			
+GET	/JSSResource/mobiledevices/id/{id}	lesen	Finds mobile devices by ID			
+POST	/JSSResource/mobiledevices/id/{id}	schreiben	Creates a new mobile device by ID	xml		
+PUT	/JSSResource/mobiledevices/id/{id}	schreiben	Updates an existing mobile device by ID	xml		
+GET	/JSSResource/mobiledevices/id/{id}/subset/{subset}	lesen	Finds a subset of data for a mobile device			
+DELETE	/JSSResource/mobiledevices/macaddress/{macaddress}	schreiben+loeschen	Deletes a mobile device by Mac address			
+GET	/JSSResource/mobiledevices/macaddress/{macaddress}	lesen	Finds mobile devices by Mac address			
+PUT	/JSSResource/mobiledevices/macaddress/{macaddress}	schreiben	Updates an existing mobile device by Mac address	xml		
+GET	/JSSResource/mobiledevices/macaddress/{macaddress}/subset/{subset}	lesen	Finds a subset of data for mobile devices by Mac address			
+GET	/JSSResource/mobiledevices/match/{match}	lesen	Searches for mobile devices that match the provided parameter			
+DELETE	/JSSResource/mobiledevices/name/{name}	schreiben+loeschen	Deletes a mobile device by name			
+GET	/JSSResource/mobiledevices/name/{name}	lesen	Finds mobile devices by name			
+PUT	/JSSResource/mobiledevices/name/{name}	schreiben	Updates an existing mobile device by name	xml		
+GET	/JSSResource/mobiledevices/name/{name}/subset/{subset}	lesen	Finds a subset of data for mobile devices by name			
+DELETE	/JSSResource/mobiledevices/serialnumber/{serialnumber}	schreiben+loeschen	Deletes a mobile device by serial number			
+GET	/JSSResource/mobiledevices/serialnumber/{serialnumber}	lesen	Finds mobile devices by serial number			
+PUT	/JSSResource/mobiledevices/serialnumber/{serialnumber}	schreiben	Updates an existing mobile device by serial number	xml		
+GET	/JSSResource/mobiledevices/serialnumber/{serialnumber}/subset/{subset}	lesen	Finds a subset of data for mobile devices by serial number			
+DELETE	/JSSResource/mobiledevices/udid/{udid}	schreiben+loeschen	Deletes a mobile device by UDID			
+GET	/JSSResource/mobiledevices/udid/{udid}	lesen	Finds mobile devices by UDID			
+PUT	/JSSResource/mobiledevices/udid/{udid}	schreiben	Updates an existing mobile device by UDID	xml		
+GET	/JSSResource/mobiledevices/udid/{udid}/subset/{subset}	lesen	Finds a subset of data for mobile devices by UDID			
+GET	/JSSResource/networksegments	lesen	Finds all network segments			
+DELETE	/JSSResource/networksegments/id/{id}	schreiben+loeschen	Deletes a network segment by ID			
+GET	/JSSResource/networksegments/id/{id}	lesen	Finds network segments by ID			
+POST	/JSSResource/networksegments/id/{id}	schreiben	Creates a new network segment by ID	xml		
+PUT	/JSSResource/networksegments/id/{id}	schreiben	Updates an existing network segment by ID	xml		
+DELETE	/JSSResource/networksegments/name/{name}	schreiben+loeschen	Deletes a network segment by name			
+GET	/JSSResource/networksegments/name/{name}	lesen	Finds network segments by name			
+PUT	/JSSResource/networksegments/name/{name}	schreiben	Updates an existing network segment by name	xml		
+GET	/JSSResource/osxconfigurationprofiles	lesen	Finds all OS X configuration profiles			
+DELETE	/JSSResource/osxconfigurationprofiles/id/{id}	schreiben+loeschen	Deletes a OS X configuration profile by ID			
+GET	/JSSResource/osxconfigurationprofiles/id/{id}	lesen	Finds OS X configuration profiles by ID			
+POST	/JSSResource/osxconfigurationprofiles/id/{id}	schreiben	Creates a new OS X configuration profile by ID	xml		
+PUT	/JSSResource/osxconfigurationprofiles/id/{id}	schreiben	Updates an existing OS X configuration profile by ID	xml		
+GET	/JSSResource/osxconfigurationprofiles/id/{id}/subset/{subset}	lesen	Finds a subset of data for an OS X configuration profile			
+DELETE	/JSSResource/osxconfigurationprofiles/name/{name}	schreiben+loeschen	Deletes a OS X configuration profile by name			
+GET	/JSSResource/osxconfigurationprofiles/name/{name}	lesen	Finds OS X configuration profiles by name			
+PUT	/JSSResource/osxconfigurationprofiles/name/{name}	schreiben	Updates an existing OS X configuration profile by name	xml		
+GET	/JSSResource/osxconfigurationprofiles/name/{name}/subset/{subset}	lesen	Finds a subset of data for OS X configuration profiles by name			
+GET	/JSSResource/packages	lesen	Finds all packages			
+DELETE	/JSSResource/packages/id/{id}	schreiben+loeschen	Deletes a package by ID			
+GET	/JSSResource/packages/id/{id}	lesen	Finds packages by ID			
+POST	/JSSResource/packages/id/{id}	schreiben	Creates a new package by ID	xml		
+PUT	/JSSResource/packages/id/{id}	schreiben	Updates an existing package by ID	xml		
+DELETE	/JSSResource/packages/name/{name}	schreiben+loeschen	Deletes a package by name			
+GET	/JSSResource/packages/name/{name}	lesen	Finds packages by name			
+PUT	/JSSResource/packages/name/{name}	schreiben	Updates an existing package by name	xml		
+GET	/JSSResource/patchavailabletitles/sourceid/{id}	lesen	Finds all available title from a source by ID			
+GET	/JSSResource/patches	lesen	[veraltet] Finds all patches (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurations".			
+DELETE	/JSSResource/patches/id/{id}	schreiben+loeschen	[veraltet] Deletes a Patch Software Title by ID (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi			
+GET	/JSSResource/patches/id/{id}	lesen	[veraltet] Finds patches by ID (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurations/{id}".)			
+POST	/JSSResource/patches/id/{id}	schreiben	[veraltet] Creates a patch software title (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurati	xml		
+PUT	/JSSResource/patches/id/{id}	schreiben	[veraltet] Updates a Patch Software Title by ID (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi	xml		
+GET	/JSSResource/patches/id/{id}/version/{version}	lesen	[veraltet] Display computers on a specific version (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-co			
+DELETE	/JSSResource/patches/name/{name}	schreiben+loeschen	[veraltet] Deletes a Patch Software Title by name (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-con			
+GET	/JSSResource/patches/name/{name}	lesen	[veraltet] Finds the first patch with the name provided (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-tit			
+PUT	/JSSResource/patches/name/{name}	schreiben	[veraltet] Updates a Patch Software Title by name (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-con	xml		
+GET	/JSSResource/patches/name/{name}/version/{version}	lesen	[veraltet] Display computers on a specific version (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-co			
+GET	/JSSResource/patchexternalsources	lesen	Finds all patch external sources			
+DELETE	/JSSResource/patchexternalsources/id/{id}	schreiben+loeschen	Deletes a patch external source by ID			
+GET	/JSSResource/patchexternalsources/id/{id}	lesen	Finds a patch external source by ID			
+POST	/JSSResource/patchexternalsources/id/{id}	schreiben	Create a new patch external source by ID	xml		
+PUT	/JSSResource/patchexternalsources/id/{id}	schreiben	Updates a patch external source by ID	xml		
+GET	/JSSResource/patchexternalsources/name/{name}	lesen	Finds the first patch external source with the name provided			
+POST	/JSSResource/patchexternalsources/name/{name}	schreiben	Create a new patch external source by name	xml		
+PUT	/JSSResource/patchexternalsources/name/{name}	schreiben	Updates a patch external source by name	xml		
+GET	/JSSResource/patchinternalsources	lesen	Finds all patch internal sources			
+GET	/JSSResource/patchinternalsources/id/{id}	lesen	Finds a patch internal source by ID			
+GET	/JSSResource/patchinternalsources/name/{name}	lesen	Finds the first patch internal source with the name provided			
+GET	/JSSResource/patchpolicies	lesen	[veraltet] Finds all patch policies. (Deprecated). Please transition use to Jamf Pro API endpoint "/v2/patch-policies".			
+DELETE	/JSSResource/patchpolicies/id/{id}	schreiben+loeschen	Deletes a patch policy by ID			
+GET	/JSSResource/patchpolicies/id/{id}	lesen	Finds a patch policy by ID			
+PUT	/JSSResource/patchpolicies/id/{id}	schreiben	Updates an existing patch policy by ID	xml		
+GET	/JSSResource/patchpolicies/id/{id}/subset/{subset}	lesen	Display subsets of information for a patch policy			
+GET	/JSSResource/patchpolicies/softwaretitleconfig/id/{softwaretitleconfigid}	lesen	[veraltet] Finds all patch policies by patch software title configuration ID (Deprecated). Please transition use to Jamf Pro API endpoint "/			
+POST	/JSSResource/patchpolicies/softwaretitleconfig/id/{softwaretitleconfigid}	schreiben	Create a new patch policy associated with a patch software title configuration ID	xml		
+GET	/JSSResource/patchreports/patchsoftwaretitleid/{id}	lesen	[veraltet] Finds patch reports by patch software title ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-t			
+GET	/JSSResource/patchreports/patchsoftwaretitleid/{id}/version/{version}	lesen	[veraltet] Display computers for a specific version of a patch report. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patc			
+GET	/JSSResource/patchsoftwaretitles	lesen	[veraltet] Finds all patch software titles. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurat			
+DELETE	/JSSResource/patchsoftwaretitles/id/{id}	schreiben+loeschen	[veraltet] Deletes a patch software title by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi			
+GET	/JSSResource/patchsoftwaretitles/id/{id}	lesen	[veraltet] Finds a patch software titles by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-config			
+POST	/JSSResource/patchsoftwaretitles/id/{id}	schreiben	[veraltet] Creates new patch software title by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-con	xml		
+PUT	/JSSResource/patchsoftwaretitles/id/{id}	schreiben	[veraltet] Updates a patch software title by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi	xml		
+GET	/JSSResource/peripherals	lesen	Finds all peripherals			
+DELETE	/JSSResource/peripherals/id/{id}	schreiben+loeschen	Deletes a peripheral by ID			
+GET	/JSSResource/peripherals/id/{id}	lesen	Finds peripherals by ID			
+POST	/JSSResource/peripherals/id/{id}	schreiben	Creates a new peripheral by ID	xml		
+PUT	/JSSResource/peripherals/id/{id}	schreiben	Updates an existing peripheral by ID	xml		
+GET	/JSSResource/peripherals/id/{id}/subset/{subset}	lesen	Finds a subset of data for a peripheral			
+GET	/JSSResource/peripheraltypes	lesen	Finds all peripheral types			
+DELETE	/JSSResource/peripheraltypes/id/{id}	schreiben+loeschen	Deletes a peripheral by ID			
+GET	/JSSResource/peripheraltypes/id/{id}	lesen	Finds peripheral types by ID			
+POST	/JSSResource/peripheraltypes/id/{id}	schreiben	Creates a new peripheral by ID	xml		
+PUT	/JSSResource/peripheraltypes/id/{id}	schreiben	Updates an existing peripheral by ID	xml		
+GET	/JSSResource/policies	lesen	Finds all policies			
+GET	/JSSResource/policies/category/{category}	lesen	Finds all policies by category			
+GET	/JSSResource/policies/createdBy/{createdBy}	lesen	Finds all policies by type			
+DELETE	/JSSResource/policies/id/{id}	schreiben+loeschen	Deletes a policy by ID			
+GET	/JSSResource/policies/id/{id}	lesen	Finds policies by ID			
+POST	/JSSResource/policies/id/{id}	schreiben	Creates a new policy by ID	xml		
+PUT	/JSSResource/policies/id/{id}	schreiben	Updates an existing policy by ID	xml		
+GET	/JSSResource/policies/id/{id}/subset/{subset}	lesen	Finds a subset of data for a policy			
+DELETE	/JSSResource/policies/name/{name}	schreiben+loeschen	Deletes a policy by name			
+GET	/JSSResource/policies/name/{name}	lesen	Finds policies by name			
+PUT	/JSSResource/policies/name/{name}	schreiben	Updates an existing policy by name	xml		
+GET	/JSSResource/policies/name/{name}/subset/{subset}	lesen	Finds a subset of data for policies by name			
+GET	/JSSResource/printers	lesen	Finds all printers			
+DELETE	/JSSResource/printers/id/{id}	schreiben+loeschen	Deletes a printer by ID			
+GET	/JSSResource/printers/id/{id}	lesen	Finds printers by ID			
+POST	/JSSResource/printers/id/{id}	schreiben	Creates a new printer by ID	xml		
+PUT	/JSSResource/printers/id/{id}	schreiben	Updates an existing printer by ID	xml		
+DELETE	/JSSResource/printers/name/{name}	schreiben+loeschen	Deletes a printer by name			
+GET	/JSSResource/printers/name/{name}	lesen	Finds printers by name			
+PUT	/JSSResource/printers/name/{name}	schreiben	Updates an existing printer by name	xml		
+GET	/JSSResource/removablemacaddresses	lesen	Finds all removable Mac addresses			
+DELETE	/JSSResource/removablemacaddresses/id/{id}	schreiben+loeschen	Deletes a removable Mac address by ID			
+GET	/JSSResource/removablemacaddresses/id/{id}	lesen	Finds removable Mac addresses by ID			
+POST	/JSSResource/removablemacaddresses/id/{id}	schreiben	Creates a new removable Mac address by ID	xml		
+PUT	/JSSResource/removablemacaddresses/id/{id}	schreiben	Updates an existing removable Mac address by ID	xml		
+DELETE	/JSSResource/removablemacaddresses/name/{name}	schreiben+loeschen	Deletes a removable Mac address by name			
+GET	/JSSResource/removablemacaddresses/name/{name}	lesen	Finds removable Mac addresses by name			
+PUT	/JSSResource/removablemacaddresses/name/{name}	schreiben	Updates an existing removable Mac address by name	xml		
+GET	/JSSResource/restrictedsoftware	lesen	Finds all restricted software			
+DELETE	/JSSResource/restrictedsoftware/id/{id}	schreiben+loeschen	Deletes a restricted software by ID			
+GET	/JSSResource/restrictedsoftware/id/{id}	lesen	Finds restricted software by ID			
+POST	/JSSResource/restrictedsoftware/id/{id}	schreiben	Creates a new restricted software by ID	xml		
+PUT	/JSSResource/restrictedsoftware/id/{id}	schreiben	Updates an existing restricted software by ID	xml		
+DELETE	/JSSResource/restrictedsoftware/name/{name}	schreiben+loeschen	Deletes a restricted software by name			
+GET	/JSSResource/restrictedsoftware/name/{name}	lesen	Finds restricted software by name			
+PUT	/JSSResource/restrictedsoftware/name/{name}	schreiben	Updates an existing restricted software by name	xml		
+GET	/JSSResource/savedsearches	lesen	[veraltet] Finds all saved searches (Deprecated - use advancedcomputersearches, advancedmobiledevicesearches and advancedusersearches)			
+GET	/JSSResource/savedsearches/id/{id}	lesen	[veraltet] Finds saved searches by ID (Deprecated - use advancedcomputersearches, advancedmobiledevicesearches and advancedusersearches)			
+GET	/JSSResource/savedsearches/name/{name}	lesen	[veraltet] Finds saved searches by name (Deprecated - use advancedcomputersearches, advancedmobiledevicesearches and advancedusersearches)			
+GET	/JSSResource/scripts	lesen	Finds all scripts			
+DELETE	/JSSResource/scripts/id/{id}	schreiben+loeschen	Deletes a script by ID			
+GET	/JSSResource/scripts/id/{id}	lesen	Finds scripts by ID			
+POST	/JSSResource/scripts/id/{id}	schreiben	Creates a new script by ID	xml		
+PUT	/JSSResource/scripts/id/{id}	schreiben	Updates an existing script by ID	xml		
+DELETE	/JSSResource/scripts/name/{name}	schreiben+loeschen	Deletes a script by name			
+GET	/JSSResource/scripts/name/{name}	lesen	Finds scripts by name			
+PUT	/JSSResource/scripts/name/{name}	schreiben	Updates an existing script by name	xml		
+GET	/JSSResource/sites	lesen	Finds all sites			
+DELETE	/JSSResource/sites/id/{id}	schreiben+loeschen	Deletes a site by ID			
+GET	/JSSResource/sites/id/{id}	lesen	Finds sites by ID			
+POST	/JSSResource/sites/id/{id}	schreiben	Creates a new site by ID	xml		
+PUT	/JSSResource/sites/id/{id}	schreiben	Updates an existing site by ID	xml		
+DELETE	/JSSResource/sites/name/{name}	schreiben+loeschen	Deletes a site by name			
+GET	/JSSResource/sites/name/{name}	lesen	Finds sites by name			
+PUT	/JSSResource/sites/name/{name}	schreiben	Updates an existing site by name	xml		
+GET	/JSSResource/smtpserver	lesen	Finds the Jamf Pro SMTP server information			
+PUT	/JSSResource/smtpserver	schreiben	Updates the Jamf Pro SMTP server information	xml		enabled,host,port,timeout,authorization_required,username,password,ssl,tls,send_from_name,send_from_email
+GET	/JSSResource/softwareupdateservers	lesen	Finds all software update servers			
+DELETE	/JSSResource/softwareupdateservers/id/{id}	schreiben+loeschen	Deletes a software update server by ID			
+GET	/JSSResource/softwareupdateservers/id/{id}	lesen	Finds software update servers by ID			
+POST	/JSSResource/softwareupdateservers/id/{id}	schreiben	Creates a new software update server by ID	xml		
+PUT	/JSSResource/softwareupdateservers/id/{id}	schreiben	Updates an existing software update server by ID	xml		
+DELETE	/JSSResource/softwareupdateservers/name/{name}	schreiben+loeschen	Deletes a software update server by name			
+GET	/JSSResource/softwareupdateservers/name/{name}	lesen	Finds software update servers by name			
+PUT	/JSSResource/softwareupdateservers/name/{name}	schreiben	Updates an existing software update server by name	xml		
+GET	/JSSResource/userextensionattributes	lesen	Finds all user extension attributes			
+DELETE	/JSSResource/userextensionattributes/id/{id}	schreiben+loeschen	Deletes a user extension attribute by ID			
+GET	/JSSResource/userextensionattributes/id/{id}	lesen	Finds user extension attributes by ID			
+POST	/JSSResource/userextensionattributes/id/{id}	schreiben	Creates a new user extension attribute by ID	xml		
+PUT	/JSSResource/userextensionattributes/id/{id}	schreiben	Updates an existing user extension attribute by ID	xml		
+DELETE	/JSSResource/userextensionattributes/name/{name}	schreiben+loeschen	Deletes a user extension attribute by name			
+GET	/JSSResource/userextensionattributes/name/{name}	lesen	Finds user extension attributes by name			
+PUT	/JSSResource/userextensionattributes/name/{name}	schreiben	Updates an existing user extension attribute by name	xml		
+GET	/JSSResource/usergroups	lesen	Finds all user groups			
+DELETE	/JSSResource/usergroups/id/{id}	schreiben+loeschen	Deletes user groups by ID			
+GET	/JSSResource/usergroups/id/{id}	lesen	Finds user groups by ID			
+POST	/JSSResource/usergroups/id/{id}	schreiben	Creates user groups by ID	xml		
+PUT	/JSSResource/usergroups/id/{id}	schreiben	Updates user groups by ID	xml		
+DELETE	/JSSResource/usergroups/name/{name}	schreiben+loeschen	Deletes user groups by name			
+GET	/JSSResource/usergroups/name/{name}	lesen	Finds user groups by name			
+PUT	/JSSResource/usergroups/name/{name}	schreiben	Updates user groups by name	xml		
+GET	/JSSResource/users	lesen	Finds all users			
+DELETE	/JSSResource/users/email/{email}	schreiben+loeschen	Deletes a user by email address			
+GET	/JSSResource/users/email/{email}	lesen	Finds users by email address			
+PUT	/JSSResource/users/email/{email}	schreiben	Updates an existing user by email address	xml		
+DELETE	/JSSResource/users/id/{id}	schreiben+loeschen	Deletes a user by ID			
+GET	/JSSResource/users/id/{id}	lesen	Finds users by ID			
+POST	/JSSResource/users/id/{id}	schreiben	Creates a new user by ID	xml		
+PUT	/JSSResource/users/id/{id}	schreiben	Updates an existing user by ID	xml		
+DELETE	/JSSResource/users/name/{name}	schreiben+loeschen	Deletes a user by name			
+GET	/JSSResource/users/name/{name}	lesen	Finds users by name			
+PUT	/JSSResource/users/name/{name}	schreiben	Updates an existing user by name	xml		
+GET	/JSSResource/vppaccounts	lesen	Finds all VPP Accounts			
+DELETE	/JSSResource/vppaccounts/id/{id}	schreiben+loeschen	Deletes a VPP account by ID			
+GET	/JSSResource/vppaccounts/id/{id}	lesen	Finds VPP Account by ID			
+POST	/JSSResource/vppaccounts/id/{id}	schreiben	Creates a new VPP account by ID	xml		
+PUT	/JSSResource/vppaccounts/id/{id}	schreiben	Updates a VPP account by ID	xml		
+GET	/JSSResource/vppassignments	lesen	Finds all VPP Assignments			
+DELETE	/JSSResource/vppassignments/id/{id}	schreiben+loeschen	Deletes a VPP assignment by ID			
+GET	/JSSResource/vppassignments/id/{id}	lesen	Finds VPP Assignment by ID			
+POST	/JSSResource/vppassignments/id/{id}	schreiben	Creates a new VPP assignment by ID	xml		
+PUT	/JSSResource/vppassignments/id/{id}	schreiben	Updates a VPP assignment by ID	xml		
+GET	/JSSResource/vppinvitations	lesen	Finds all VPP Invitations			
+DELETE	/JSSResource/vppinvitations/id/{id}	schreiben+loeschen	Deletes a VPP invitation by ID			
+GET	/JSSResource/vppinvitations/id/{id}	lesen	Finds a VPP Invitation by ID			
+POST	/JSSResource/vppinvitations/id/{id}	schreiben	Creates a new VPP invitation by ID	xml		
+PUT	/JSSResource/vppinvitations/id/{id}	schreiben	Updates a VPP invitation by ID	xml		
+GET	/JSSResource/vppinvitations/id/{id}/subset/{subset}	lesen	Finds a subset of data for a VPP invitation			
+GET	/JSSResource/webhooks	lesen	Finds all webhooks			
+DELETE	/JSSResource/webhooks/id/{id}	schreiben+loeschen	Deletes a webhook by ID			
+GET	/JSSResource/webhooks/id/{id}	lesen	Finds webhooks by ID			
+POST	/JSSResource/webhooks/id/{id}	schreiben	Creates a new webhook by ID	xml		
+PUT	/JSSResource/webhooks/id/{id}	schreiben	Updates an existing webhook by ID	xml		
+DELETE	/JSSResource/webhooks/name/{name}	schreiben+loeschen	Deletes a webhook by name			
+GET	/JSSResource/webhooks/name/{name}	lesen	Finds webhooks by name			
+PUT	/JSSResource/webhooks/name/{name}	schreiben	Updates an existing webhook by name	xml		
+GET	/api/auth	lesen	[veraltet] Get all the Authorization details associated with the current api			
+POST	/api/auth/current	schreiben	[veraltet] Get the authorization details associated with the current API token			
+POST	/api/auth/invalidateToken	gesperrt	liefert oder beendet Zugriffstoken; die Anmeldung übernimmt der Service ([veraltet] Invalidate current token)			
+POST	/api/auth/keepAlive	gesperrt	liefert oder beendet Zugriffstoken; die Anmeldung übernimmt der Service ([veraltet] Invalidate existing token and generates new token)			
+GET	/api/devices/extensionAttributes	lesen	Get Mobile Device Extension Attribute values placed in select paramter		select	
+GET	/api/ldap/groups	lesen	Retrieve the configured access groups that contain the text in the search param		q	
+GET	/api/ldap/servers	lesen	Retrieve all Servers including LDAP and Cloud Identity Providers.			
+GET	/api/preview/computers	lesen	Return a list of Computers		page,size,pagesize,page-size,sort	
+POST	/api/self-service/branding/images	schreiben+dokumente	Upload an image	datei		file*
+POST	/api/settings/issueTomcatSslCertificate	schreiben	Generate a SSL Certificate using Jamf Certificate Authority			
+GET	/api/settings/obj/policyProperties	lesen	[veraltet] Get Policy Properties object			
+PUT	/api/settings/obj/policyProperties	schreiben	[veraltet] Update Policy Properties object			isPoliciesRequireNetworkStateChange,isAllowNetworkStateChangeTriggers
+GET	/api/startup-status	lesen	Retrieve information about application startup			
+GET	/api/user	lesen	Return all Jamf Pro user acounts			
+POST	/api/user/updateSession	schreiben	Update values in the User's current session			currentSiteId
+GET	/api/v1/account-groups	lesen	Get account groups		page,page-size,sort,filter	
+GET	/api/v1/account-groups/{id}	lesen	Gets the account group.			
+GET	/api/v1/accounts	lesen+schuetzenswert	Get user accounts		page,page-size,sort,filter	
+POST	/api/v1/accounts	schreiben+schuetzenswert	Adds new account.			plainPassword,username,realname,email,phone,ldapServerId,distinguishedName,siteId,accessLevel,privilegeLevel,changePasswordOnNextLogin,accountStatus,accountType,ropfMigrationScope
+DELETE	/api/v1/accounts/{id}	schreiben+loeschen+schuetzenswert	Deletes the user account.			
+GET	/api/v1/accounts/{id}	lesen+schuetzenswert	Gets the user account.			
+PUT	/api/v1/accounts/{id}	schreiben+schuetzenswert	Updates the user account.			plainPassword,username,realname,email,phone,ldapServerId,distinguishedName,siteId,accessLevel,privilegeLevel,changePasswordOnNextLogin,accountStatus,accountType,ropfMigrationScope
+GET	/api/v1/action-logs	lesen	List action logs		page,page-size,sort,filter	
+GET	/api/v1/action-logs/{id}	lesen	Get action log detail			
+GET	/api/v1/action-logs/{id}/devices	lesen	Get per-device breakdown for an action log		page,page-size,sort	
+PUT	/api/v1/activation-code	schreiben	Updates Activation Code			activationCode*
+GET	/api/v1/activation-code/history	lesen	Get Activation Code history object		page,page-size,sort,filter	
+POST	/api/v1/activation-code/history	schreiben	Add Activation Code object note			note*
+POST	/api/v1/activation-code/history/export	lesen+dokumente	Export history object collection in specified format for Activation Code		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+PATCH	/api/v1/activation-code/organization-name	schreiben	Updates Organization Name			organizationName*
+GET	/api/v1/adue-session-token-settings	lesen	Retrieve the Account Driven User Enrollment Session Token Settings			
+PUT	/api/v1/adue-session-token-settings	schreiben	Update Account Driven User Enrollment Session Token Settings.			enabled,expirationIntervalDays,expirationIntervalSeconds
+GET	/api/v1/advanced-mobile-device-searches	lesen	Get Advanced Search objects			
+POST	/api/v1/advanced-mobile-device-searches	schreiben	Create Advanced Search object			name*,criteria,displayFields,siteId
+GET	/api/v1/advanced-mobile-device-searches/choices	lesen	Get Mobile Device Advanced Search criteria choices		criteria*,site,contains	
+POST	/api/v1/advanced-mobile-device-searches/delete-multiple	schreiben+loeschen	Remove specified Advanced Search objects			ids
+DELETE	/api/v1/advanced-mobile-device-searches/{id}	schreiben+loeschen	Remove specified Advanced Search object			
+GET	/api/v1/advanced-mobile-device-searches/{id}	lesen	Get specified Advanced Search object			
+PUT	/api/v1/advanced-mobile-device-searches/{id}	schreiben	Get specified Advanced Search object			name*,criteria,displayFields,siteId
+GET	/api/v1/advanced-user-content-searches	lesen	Get All Advanced User Content Search objects			
+POST	/api/v1/advanced-user-content-searches	schreiben	Create Advanced User Content Search object			name*,criteria,displayFields,siteId
+DELETE	/api/v1/advanced-user-content-searches/{id}	schreiben+loeschen	Remove specified Advanced User Content Search object			
+GET	/api/v1/advanced-user-content-searches/{id}	lesen	Get Specified Advanced User Content Search object			
+PUT	/api/v1/advanced-user-content-searches/{id}	schreiben	Get Specified Advanced User Content Search object			name*,criteria,displayFields,siteId
+GET	/api/v1/api-integrations	lesen	Get the current API Integrations		page,page-size,sort,filter	
+POST	/api/v1/api-integrations	schreiben	Create API integration object			authorizationScopes*,displayName*,enabled,accessTokenLifetimeSeconds
+DELETE	/api/v1/api-integrations/{id}	schreiben+loeschen	Remove specified API integration			
+GET	/api/v1/api-integrations/{id}	lesen	Get specified API integration object			
+PUT	/api/v1/api-integrations/{id}	schreiben	Update specified API integration object			authorizationScopes*,displayName*,enabled,accessTokenLifetimeSeconds
+POST	/api/v1/api-integrations/{id}/client-credentials	schreiben+schuetzenswert	Create client credentials for specified API integration			
+GET	/api/v1/api-role-privileges	lesen	Get the current Jamf API Role Privileges			
+GET	/api/v1/api-role-privileges/search	lesen	Search the current Jamf API Role Privileges		name*,limit	
+GET	/api/v1/api-roles	lesen	Get the current Jamf API Roles		page,page-size,sort,filter	
+POST	/api/v1/api-roles	schreiben	Create a new API role			displayName*,privileges*
+DELETE	/api/v1/api-roles/{id}	schreiben+loeschen	Delete API Integrations Role			
+GET	/api/v1/api-roles/{id}	lesen	Get the specific Jamf API Role			
+PUT	/api/v1/api-roles/{id}	schreiben	Update API Integrations Role			displayName*,privileges*
+GET	/api/v1/apns-client-push-status	lesen	Search for clients with push notifications disabled		page,page-size,sort,filter	
+POST	/api/v1/apns-client-push-status/enable-all-clients	schreiben	Enable push notifications for all clients			
+GET	/api/v1/apns-client-push-status/enable-all-clients/status	lesen	Get status of enable all clients request			
+POST	/api/v1/apns-client-push-status/enable-client	schreiben	Enable push notifications for a single client			managementId*
+GET	/api/v1/app-request/form-input-fields	lesen	Search for Form Input Fields			
+POST	/api/v1/app-request/form-input-fields	schreiben	Create Form Input Field record			title*,description,priority*
+PUT	/api/v1/app-request/form-input-fields	schreiben	Replace all Form Input Fields			title*,description,priority*
+DELETE	/api/v1/app-request/form-input-fields/{id}	schreiben+loeschen	Remove specified Form Input Field record			
+GET	/api/v1/app-request/form-input-fields/{id}	lesen	Get specified Form Input Field object			
+PUT	/api/v1/app-request/form-input-fields/{id}	schreiben	Update specified Form Input Field object			title*,description,priority*
+GET	/api/v1/app-request/settings	lesen	Get Applicastion Request Settings			
+PUT	/api/v1/app-request/settings	schreiben	Update Application Request Settings			isEnabled,appStoreLocale,requesterUserGroupId,approverEmails
+GET	/api/v1/app-store-country-codes	lesen	Return a list of Countries and the associated Codes			
+GET	/api/v1/auth	lesen	Get all the Authorization details associated with the current api			
+POST	/api/v1/auth/invalidate-token	gesperrt	liefert oder beendet Zugriffstoken; die Anmeldung übernimmt der Service (Invalidate current token)			
+POST	/api/v1/auth/keep-alive	gesperrt	liefert oder beendet Zugriffstoken; die Anmeldung übernimmt der Service (Invalidate existing token and generates new token)			
+POST	/api/v1/auth/token	gesperrt	liefert oder beendet Zugriffstoken; die Anmeldung übernimmt der Service (Create a token based on other authentication details (basic, etc.))			
+GET	/api/v1/branding-images/download/{id}	lesen+dokumente	Download a self service branding image			
+GET	/api/v1/buildings	lesen	Search for sorted and paged Buildings		page,page-size,sort,filter	
+POST	/api/v1/buildings	schreiben	Create Building record			name*,streetAddress1,streetAddress2,city,stateProvince,zipPostalCode,country
+POST	/api/v1/buildings/delete-multiple	schreiben+loeschen	Delete multiple Buildings by their ids			ids
+POST	/api/v1/buildings/export	lesen+dokumente	Export Buildings collection		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+DELETE	/api/v1/buildings/{id}	schreiben+loeschen	Remove specified Building record			
+GET	/api/v1/buildings/{id}	lesen	Get specified Building object			
+PUT	/api/v1/buildings/{id}	schreiben	Update specified Building object			name*,streetAddress1,streetAddress2,city,stateProvince,zipPostalCode,country
+GET	/api/v1/buildings/{id}/history	lesen	Get specified Building History object		page,page-size,sort,filter	
+POST	/api/v1/buildings/{id}/history	schreiben	Add specified Building history object notes			note*
+POST	/api/v1/buildings/{id}/history/export	lesen+dokumente	Export history object collection in specified format for specified Buildings		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+GET	/api/v1/cache-settings	lesen	Get Cache Settings			
+PUT	/api/v1/cache-settings	schreiben	Update Cache Settings			name,cacheType*,timeToLiveSeconds*,timeToIdleSeconds,directoryTimeToLiveSeconds,ehcacheMaxBytesLocalHeap,cacheUniqueId*,elasticache,memcachedEndpoints*
+GET	/api/v1/categories	lesen	Get Category objects		page,page-size,sort,filter	
+POST	/api/v1/categories	schreiben	Create Category record			name*,priority*
+POST	/api/v1/categories/delete-multiple	schreiben+loeschen	Delete multiple Categories by their IDs			ids
+DELETE	/api/v1/categories/{id}	schreiben+loeschen	Remove specified Category record			
+GET	/api/v1/categories/{id}	lesen	Get specified Category object			
+PUT	/api/v1/categories/{id}	schreiben	Update specified Category object			name*,priority*
+GET	/api/v1/categories/{id}/history	lesen	Get specified Category history object		page,page-size,sort,filter	
+POST	/api/v1/categories/{id}/history	schreiben	Add specified Category history object notes			note*
+GET	/api/v1/classic-ldap/{id}	lesen	Get mappings for OnPrem Ldap configuration with given id.			
+POST	/api/v1/cloud-azure	schreiben	Create Azure Cloud Identity Provider configuration			cloudIdPCommon*,server*
+GET	/api/v1/cloud-azure/defaults/mappings	lesen	[veraltet] Get default mappings			
+GET	/api/v1/cloud-azure/defaults/server-configuration	lesen	Get default server configuration			
+DELETE	/api/v1/cloud-azure/{id}	schreiben+loeschen	Delete Cloud Identity Provider configuration.			
+GET	/api/v1/cloud-azure/{id}	lesen	Get Azure Cloud Identity Provider configuration with given ID.			
+PUT	/api/v1/cloud-azure/{id}	schreiben	Update Azure Cloud Identity Provider configuration			cloudIdPCommon*,server*
+DELETE	/api/v1/cloud-distribution-point	schreiben+loeschen	Delete cloud distribution point.			
+GET	/api/v1/cloud-distribution-point	lesen	Get the cloud distribution point Details.			
+PATCH	/api/v1/cloud-distribution-point	schreiben	Update specific fields on a cloud distribution point			cdnType*,master,username*,password*,directory,uploadUrl,downloadUrl,secondaryAuthRequired,secondaryAuthStatusCode,secondaryAuthTimeToLive,requireSignedUrls,keyPairId,expirationSeconds,privateKey
+POST	/api/v1/cloud-distribution-point	schreiben	Create cloud distribution point			cdnType*,master,username*,password*,directory,uploadUrl,downloadUrl,secondaryAuthRequired,secondaryAuthStatusCode,secondaryAuthTimeToLive,requireSignedUrls,keyPairId,expirationSeconds,privateKey
+POST	/api/v1/cloud-distribution-point/fail-upload/{id}	schreiben	Marks a specific file upload as failed for the currently configured cloud distribution point.		file-name*,type*	
+GET	/api/v1/cloud-distribution-point/files	lesen	Get the cloud distribution point Inventory files details		page,page-size,sort,filter	
+GET	/api/v1/cloud-distribution-point/history	lesen	Get cloud distribution point history details		page,page-size,sort,filter	
+POST	/api/v1/cloud-distribution-point/history	schreiben	Add specified cloud distribution point history object notes			note*
+POST	/api/v1/cloud-distribution-point/refresh-inventory	schreiben	Updates inventory data for the currently configured cloud distribution point.		file-name	
+GET	/api/v1/cloud-distribution-point/test-connection	lesen	Get the cloud distribution point test connection details.			
+GET	/api/v1/cloud-distribution-point/upload-capability	lesen	Finds specific information for the currently configured cloud distribution point.			
+GET	/api/v1/cloud-idp	lesen	Get information about all Cloud Identity Providers configurations.		page,page-size,sort	
+POST	/api/v1/cloud-idp/export	lesen+dokumente	Export Cloud Identity Providers collection		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+GET	/api/v1/cloud-idp/{id}	lesen	Get Cloud Identity Provider configuration with given ID.			
+GET	/api/v1/cloud-idp/{id}/history	lesen	Get Cloud Identity Provider history		page,page-size,sort,filter	
+POST	/api/v1/cloud-idp/{id}/history	schreiben	Add Cloud Identity Provider history note			note*
+POST	/api/v1/cloud-idp/{id}/test-group	schreiben	Get group test search			groupname*
+POST	/api/v1/cloud-idp/{id}/test-user	schreiben	Get user test search			username*
+POST	/api/v1/cloud-idp/{id}/test-user-membership	schreiben	Get membership test search			username*,groupname*
+GET	/api/v1/cloud-information	lesen	Retrieve information related to cloud setup.			
+GET	/api/v1/computer-extension-attributes	lesen	Retrieve Computer Extension Attributes.		page,page-size,sort,filter	
+POST	/api/v1/computer-extension-attributes	schreiben	Create Computer Extension Attribute.			name*,description,dataType*,enabled,inventoryDisplayType*,inputType*,scriptContents,popupMenuChoices,ldapAttributeMapping,ldapExtensionAttributeAllowed,manageExistingData
+POST	/api/v1/computer-extension-attributes/delete-multiple	schreiben+loeschen	Delete multiple Computer Extension Attribute at once.			ids
+GET	/api/v1/computer-extension-attributes/templates	lesen	Retrieve All Computer Extension Attributes Templates.		page,page-size,sort,filter	
+GET	/api/v1/computer-extension-attributes/templates/{id}	lesen	Get specified Computer Extension Attribute Template object.			
+POST	/api/v1/computer-extension-attributes/upload	schreiben+dokumente	Upload Computer Extension Attribute.	datei		file*
+DELETE	/api/v1/computer-extension-attributes/{id}	schreiben+loeschen	Remove specified Computer Extension Attribute.			
+GET	/api/v1/computer-extension-attributes/{id}	lesen	Get specified Computer Extension Attribute object.			
+PUT	/api/v1/computer-extension-attributes/{id}	schreiben	Update specified Computer Extension Attribute object.			name*,description,dataType*,enabled,inventoryDisplayType*,inputType*,scriptContents,popupMenuChoices,ldapAttributeMapping,ldapExtensionAttributeAllowed,manageExistingData
+GET	/api/v1/computer-extension-attributes/{id}/data-dependency	lesen	Get smart group/advance search dependent objects for a specified computer extension attribute			
+GET	/api/v1/computer-extension-attributes/{id}/download	lesen+dokumente	Download the specified Computer Extension Attribute.			
+GET	/api/v1/computer-extension-attributes/{id}/history	lesen	Get specified Computer Extension Attribute History object		page,page-size,sort,filter	
+POST	/api/v1/computer-extension-attributes/{id}/history	schreiben	Add specified Computer Extension Attribute history object notes			note*
+GET	/api/v1/computer-groups	lesen	Returns the list of all computer groups			
+POST	/api/v1/computer-inventory/{id}/erase	schreiben+loeschen	[veraltet] Erase a computer			pin
+POST	/api/v1/computer-inventory/{id}/remove-mdm-profile	schreiben+loeschen	[veraltet] Remove a computer's MDM profile			
+GET	/api/v1/computers-inventory	lesen	[veraltet] Return paginated Computer Inventory records		section,page,page-size,sort,filter	
+POST	/api/v1/computers-inventory	schreiben	[veraltet] Create Computer Inventory record			udid,general,applications,storage,configurationProfiles,printers,services,localUserAccounts,certificates,plugins,packageReceipts,fonts,security,softwareUpdates,purchasing,userAndLocation,hardware,operatingSystem
+GET	/api/v1/computers-inventory-detail/{id}	lesen	[veraltet] Return all sections of a computer			
+PATCH	/api/v1/computers-inventory-detail/{id}	schreiben	[veraltet] Update specific fields on a computer			udid,general,purchasing,userAndLocation,hardware,operatingSystem,extensionAttributes
+GET	/api/v1/computers-inventory/filevault	lesen+schuetzenswert	[veraltet] Return paginated FileVault information for all computers		page,page-size	
+DELETE	/api/v1/computers-inventory/{id}	schreiben+loeschen	[veraltet] Remove specified Computer record			
+GET	/api/v1/computers-inventory/{id}	lesen	[veraltet] Return General section of a Computer		section	
+POST	/api/v1/computers-inventory/{id}/attachments	schreiben+dokumente	[veraltet] Upload attachment and assign to computer	datei		file*
+DELETE	/api/v1/computers-inventory/{id}/attachments/{attachmentId}	schreiben+loeschen+dokumente	[veraltet] Remove attachment			
+GET	/api/v1/computers-inventory/{id}/attachments/{attachmentId}	lesen+dokumente	[veraltet] Download attachment file			
+GET	/api/v1/computers-inventory/{id}/filevault	lesen+schuetzenswert	[veraltet] Return FileVault information for a specific computer			
+GET	/api/v1/computers-inventory/{id}/view-device-lock-pin	lesen+schuetzenswert	[veraltet] Return a computer's Device Lock PIN			
+GET	/api/v1/computers-inventory/{id}/view-recovery-lock-password	lesen+schuetzenswert	[veraltet] Return a Computers Recovery Lock Password			
+POST	/api/v1/computers/{id}/recalculate-smart-groups	schreiben	Recalculate a smart group for the given id			
+GET	/api/v1/conditional-access/device-compliance-information/computer/{deviceId}	lesen	Get compliance information for a single computer device			
+GET	/api/v1/conditional-access/device-compliance-information/mobile/{deviceId}	lesen	Get compliance information for a single mobile device			
+GET	/api/v1/conditional-access/device-compliance/feature-toggle	lesen	Retrieves Status of the Feature Toggle			
+GET	/api/v1/csa/tenant-id	lesen	Returns the CSA tenant ID.			
+DELETE	/api/v1/csa/token	schreiben+loeschen+schuetzenswert	Delete the CSA token exchange - This will disable Jamf Pro's ability to authenticate with cloud-hosted services			
+GET	/api/v1/csa/token	lesen+schuetzenswert	Get details regarding the CSA token exchange			
+GET	/api/v1/dashboard	lesen	Get all the dashboard setup information			
+POST	/api/v1/dashboard/toggle	schreiben	Add or remove an object to the Jamf Pro dashboard			objectId*,objectType*,enabled*
+GET	/api/v1/ddm/{clientManagementId}/status-items	lesen	Retrieve the Status Items from the latest Status Report for a device			
+GET	/api/v1/ddm/{clientManagementId}/status-items/{key}	lesen	Retrieve a Status Item from the latest Status Report for a device			
+POST	/api/v1/ddm/{clientManagementId}/sync	schreiben	Force a device DDM sync			
+GET	/api/v1/departments	lesen	Search for Departments		page,page-size,sort,filter	
+POST	/api/v1/departments	schreiben	Create department record			name*
+POST	/api/v1/departments/delete-multiple	schreiben+loeschen	Deletes all departments by ids passed in body			ids
+DELETE	/api/v1/departments/{id}	schreiben+loeschen	Remove specified department record			
+GET	/api/v1/departments/{id}	lesen	Get specified Department object			
+PUT	/api/v1/departments/{id}	schreiben	Update specified department object			name*
+GET	/api/v1/departments/{id}/history	lesen	Get specified Department history object		page,page-size,sort,filter	
+POST	/api/v1/departments/{id}/history	schreiben	Add specified Department history object notes			note*
+POST	/api/v1/deploy-package	schreiben	Deploy packages using MDM		verbose	manifest*,installAsManaged,devices,groupId
+GET	/api/v1/device-communication-settings	lesen	Retrieves all settings for device communication			
+PUT	/api/v1/device-communication-settings	schreiben	Update device communication settings			autoRenewMobileDeviceMdmProfileWhenCaRenewed,autoRenewMobileDeviceMdmProfileWhenDeviceIdentityCertExpiring,autoRenewComputerMdmProfileWhenCaRenewed,autoRenewComputerMdmProfileWhenDeviceIdentityCertExpiring,mdmProfileMobileDeviceExpirationLimitInDays,mdmProfileComputerExpirationLimitInDays
+GET	/api/v1/device-communication-settings/history	lesen	Get Device Communication settings history		page,page-size,sort,filter	
+POST	/api/v1/device-communication-settings/history	schreiben	Add Device Communication Settings history notes			note*
+GET	/api/v1/device-enrollments	lesen	Read all sorted and paged Device Enrollment instances		page,page-size,sort	
+GET	/api/v1/device-enrollments/public-key	lesen	Retrieve the Jamf Pro Device Enrollment public key			
+GET	/api/v1/device-enrollments/syncs	lesen	Get all instance sync states for all Device Enrollment Instances			
+POST	/api/v1/device-enrollments/upload-token	schreiben+schuetzenswert	Create a Device Enrollment Instance with the supplied Token			tokenFileName,encodedToken
+DELETE	/api/v1/device-enrollments/{id}	schreiben+loeschen	Delete a Device Enrollment Instance with the supplied id			
+GET	/api/v1/device-enrollments/{id}	lesen	Retrieve a Device Enrollment Instance with the supplied id			
+PUT	/api/v1/device-enrollments/{id}	schreiben	Update a Device Enrollment Instance with the supplied id			name*,supervisionIdentityId,siteId
+GET	/api/v1/device-enrollments/{id}/devices	lesen	Retrieve a list of Devices assigned to the supplied id			
+POST	/api/v1/device-enrollments/{id}/disown	schreiben	Disown devices from the given Device Enrollment Instance			devices
+GET	/api/v1/device-enrollments/{id}/history	lesen	Get sorted and paged Device Enrollment history objects		page,page-size,sort,filter	
+POST	/api/v1/device-enrollments/{id}/history	schreiben	Add Device Enrollment history object notes			note*
+GET	/api/v1/device-enrollments/{id}/syncs	lesen	Get all instance sync states for a single Device Enrollment Instance			
+GET	/api/v1/device-enrollments/{id}/syncs/latest	lesen	Get the latest sync state for a single Device Enrollment Instance			
+PUT	/api/v1/device-enrollments/{id}/upload-token	schreiben+schuetzenswert	Update a Device Enrollment Instance with the supplied Token			tokenFileName,encodedToken
+GET	/api/v1/devices/{id}/groups	lesen	Return a list of groups for a device			
+GET	/api/v1/directory-cache/sync-status	lesen	Get the state of the directory cache sync in progress			
+POST	/api/v1/directory-cache/sync/group	schreiben	Force a refresh of one directory group		directory-service-id*,group-name*	
+POST	/api/v1/directory-cache/sync/user	schreiben	Force a refresh of one directory user		directory-service-id*,username*	
+GET	/api/v1/distribution-points	lesen	Finds all Distribution Points		page,page-size,sort,filter	
+POST	/api/v1/distribution-points	schreiben	Create distribution point			name*,serverName*,principal,backupDistributionPointId,sshUsername,sshPassword,localPathToShare,fileSharingConnectionType*,shareName,workgroup,port,readWriteUsername,readWritePassword,readOnlyUsername,readOnlyPassword,httpsEnabled,httpsPort,httpsContext,httpsSecurityType,httpsUsername,httpsPassword,enableLoadBalancing
+POST	/api/v1/distribution-points/delete-multiple	schreiben+loeschen	Delete multiple distribution points at once			ids
+DELETE	/api/v1/distribution-points/{id}	schreiben+loeschen	Remove specified distribution point			
+GET	/api/v1/distribution-points/{id}	lesen	Get specified distribution point			
+PATCH	/api/v1/distribution-points/{id}	schreiben	Update specified distribution point object			name*,serverName*,principal,backupDistributionPointId,sshUsername,sshPassword,localPathToShare,fileSharingConnectionType*,shareName,workgroup,port,readWriteUsername,readWritePassword,readOnlyUsername,readOnlyPassword,httpsEnabled,httpsPort,httpsContext,httpsSecurityType,httpsUsername,httpsPassword,enableLoadBalancing
+PUT	/api/v1/distribution-points/{id}	schreiben	Update specified distribution point object			name*,serverName*,principal,backupDistributionPointId,sshUsername,sshPassword,localPathToShare,fileSharingConnectionType*,shareName,workgroup,port,readWriteUsername,readWritePassword,readOnlyUsername,readOnlyPassword,httpsEnabled,httpsPort,httpsContext,httpsSecurityType,httpsUsername,httpsPassword,enableLoadBalancing
+GET	/api/v1/distribution-points/{id}/history	lesen	Get specified distribution point History object		page,page-size,sort,filter	
+POST	/api/v1/distribution-points/{id}/history	schreiben	Add specified distribution point History object notes			note*
+POST	/api/v1/dock-items	schreiben	Create a DockItem			name*,type*,path*
+DELETE	/api/v1/dock-items/{id}	schreiben+loeschen	Delete a DockItem at the specified id			
+GET	/api/v1/dock-items/{id}	lesen	Retrieve a full dockItem object			
+PUT	/api/v1/dock-items/{id}	schreiben	Replace the dockItem at the id with the supplied information			name*,type*,path*
+GET	/api/v1/dss-declarations/{declarationId}	lesen	Retrieve an existing declaration			
+GET	/api/v1/ebooks	lesen	Get Ebook object		page,page-size,sort	
+GET	/api/v1/ebooks/{id}	lesen	Get specified Ebook object			
+GET	/api/v1/ebooks/{id}/scope	lesen	Get specified scope of Ebook object			
+POST	/api/v1/enrollment-customization/parse-markdown	schreiben	Parse the given string as markdown text and return Html output			markdown
+GET	/api/v1/enrollment-customization/{id}/all	lesen	Get all Panels for single Enrollment Customization			
+DELETE	/api/v1/enrollment-customization/{id}/all/{panel-id}	schreiben+loeschen	Delete a single Panel from an Enrollment Customization			
+GET	/api/v1/enrollment-customization/{id}/all/{panel-id}	lesen	Get a single Panel for a single Enrollment Customization			
+POST	/api/v1/enrollment-customization/{id}/ldap	schreiben	Create an LDAP Panel for a single Enrollment Customization			displayName*,rank*,usernameLabel*,passwordLabel*,title*,backButtonText*,continueButtonText*,ldapGroupAccess
+DELETE	/api/v1/enrollment-customization/{id}/ldap/{panel-id}	schreiben+loeschen	Delete an LDAP single panel from an Enrollment Customization			
+GET	/api/v1/enrollment-customization/{id}/ldap/{panel-id}	lesen	Get a single LDAP panel for a single Enrollment Customization			
+PUT	/api/v1/enrollment-customization/{id}/ldap/{panel-id}	schreiben	Update a single LDAP Panel for a single Enrollment Customization			displayName*,rank*,usernameLabel*,passwordLabel*,title*,backButtonText*,continueButtonText*,ldapGroupAccess
+POST	/api/v1/enrollment-customization/{id}/sso	schreiben	Create an SSO Panel for a single Enrollment Customization			displayName*,rank*,isUseJamfConnect*,longNameAttribute*,shortNameAttribute*,isGroupEnrollmentAccessEnabled*,groupEnrollmentAccessName*
+DELETE	/api/v1/enrollment-customization/{id}/sso/{panel-id}	schreiben+loeschen	Delete a single SSO Panel from an Enrollment Customization			
+GET	/api/v1/enrollment-customization/{id}/sso/{panel-id}	lesen	Get a single SSO Panel for a single Enrollment Customization			
+PUT	/api/v1/enrollment-customization/{id}/sso/{panel-id}	schreiben	Update a single SSO Panel for a single Enrollment Customization			displayName*,rank*,isUseJamfConnect*,longNameAttribute*,shortNameAttribute*,isGroupEnrollmentAccessEnabled*,groupEnrollmentAccessName*
+POST	/api/v1/enrollment-customization/{id}/text	schreiben	Create a Text Panel for a single Enrollment Customization			displayName*,rank*,body*,subtext,title*,backButtonText*,continueButtonText*
+DELETE	/api/v1/enrollment-customization/{id}/text/{panel-id}	schreiben+loeschen	Delete a Text single Panel from an Enrollment Customization			
+GET	/api/v1/enrollment-customization/{id}/text/{panel-id}	lesen	Get a single Text Panel for a single Enrollment Customization			
+PUT	/api/v1/enrollment-customization/{id}/text/{panel-id}	schreiben	Update a single Text Panel for a single Enrollment Customization			displayName*,rank*,body*,subtext,title*,backButtonText*,continueButtonText*
+GET	/api/v1/enrollment-customization/{id}/text/{panel-id}/markdown	lesen	Get the markdown output of a single Text Panel for a single Enrollment			
+GET	/api/v1/groups	lesen	[veraltet] Returns group information for all Mobile Device and Computer groups		page,page-size,sort,filter	
+DELETE	/api/v1/groups/{id}	schreiben+loeschen	[veraltet] Delete a group by platform UUID			
+GET	/api/v1/groups/{id}	lesen	[veraltet] Returns group information for the given platform UUID			
+PATCH	/api/v1/groups/{id}	schreiben	[veraltet] Update a group by platform UUID			groupName,groupDescription,criteria,assignments
+GET	/api/v1/gsx-connection	lesen	Finds the Jamf Pro GSX Connection information			
+PATCH	/api/v1/gsx-connection	schreiben	Updates Jamf Pro GSX Connection information			enabled,username,serviceAccountNo,shipToNo,token,gsxKeystore
+PUT	/api/v1/gsx-connection	schreiben	Updates Jamf Pro GSX Connection information			enabled*,username*,serviceAccountNo*,shipToNo,token*,gsxKeystore*
+GET	/api/v1/gsx-connection/history	lesen	Get specified GSX Connection History object		page,page-size,sort,filter	
+POST	/api/v1/gsx-connection/history	schreiben	Add specified GSX Connection history object notes			note*
+POST	/api/v1/gsx-connection/test	schreiben+versand	Test functionality of an GSX Connection			
+GET	/api/v1/health-check	lesen	Get Jamf Pro API status			
+GET	/api/v1/health-status	lesen	Retrieve request acceptance ratios for this Jamf Pro node			
+POST	/api/v1/icon	schreiben+dokumente	Upload an icon	datei		file*
+GET	/api/v1/icon/download/{id}	lesen+dokumente	Download a self service icon		res,scale	
+GET	/api/v1/icon/{id}	lesen	Get an icon			
+GET	/api/v1/impact-alert-notification-settings	lesen	Get Impact Alert Notification Settings			
+PUT	/api/v1/impact-alert-notification-settings	schreiben	Update Impact Alert Notification Settings			scopeableObjectsAlertEnabled*,scopeableObjectsConfirmationCodeEnabled*,deployableObjectsAlertEnabled*,deployableObjectsConfirmationCodeEnabled*
+GET	/api/v1/inventory-information	lesen	Get statistics about managed/unmanaged devices and computers in the inventory			
+GET	/api/v1/jamf-connect	lesen	Get the Jamf Connect settings that you have access to see			
+GET	/api/v1/jamf-connect/config-profiles	lesen	Search for config profiles linked to Jamf Connect		page,page-size,sort,filter	
+PUT	/api/v1/jamf-connect/config-profiles/{id}	schreiben	Update the way the Jamf Connect app gets updated on computers within scope of the associated configuration profile.			version,autoDeploymentType
+GET	/api/v1/jamf-connect/deployments/{id}/tasks	lesen	Search for deployment tasks for a config profile linked to Jamf Connect		page,page-size,sort,filter	
+POST	/api/v1/jamf-connect/deployments/{id}/tasks/retry	schreiben	Request a retry of Connect install tasks			ids
+GET	/api/v1/jamf-connect/history	lesen	Get Jamf Connect history		page,page-size,sort,filter	
+POST	/api/v1/jamf-connect/history	schreiben	Add Jamf Connect history notes			note*
+POST	/api/v1/jamf-management-framework/redeploy/{id}	schreiben	Redeploy Jamf Management Framework			
+GET	/api/v1/jamf-package	lesen	Get the packages for a given Jamf application		application*	
+GET	/api/v1/jamf-pro-server-url	lesen	Get Jamf Pro Server URL settings			
+PUT	/api/v1/jamf-pro-server-url	schreiben	Update Jamf Pro Server URL settings			url*
+GET	/api/v1/jamf-pro-server-url/history	lesen	Get Jamf Pro Server URL settings history		page,size,pagesize,page-size,sort	
+POST	/api/v1/jamf-pro-server-url/history	schreiben	Add Jamf Pro Server URL settings history notes			note*
+GET	/api/v1/jamf-pro-version	lesen	Return information about the Jamf Pro including the current version			
+DELETE	/api/v1/jamf-protect	schreiben+loeschen	Delete Jamf Protect API registration.			
+GET	/api/v1/jamf-protect	lesen	Jamf Protect integration settings			
+PUT	/api/v1/jamf-protect	schreiben	Jamf Protect integration settings			autoInstall
+GET	/api/v1/jamf-protect/deployments/{id}/tasks	lesen	Search for deployment tasks for a config profile linked to Jamf Protect		page,page-size,sort,filter	
+POST	/api/v1/jamf-protect/deployments/{id}/tasks/retry	schreiben	Request a retry of Protect install tasks			ids
+GET	/api/v1/jamf-protect/history	lesen	Get Jamf Protect history		page,page-size,sort,filter	
+POST	/api/v1/jamf-protect/history	schreiben	Add Jamf Protect history notes			note*
+GET	/api/v1/jamf-protect/plans	lesen	Get all of the previously synced Jamf Protect Plans with information about their associated configuration profile		page,page-size,sort,filter	
+POST	/api/v1/jamf-protect/plans/sync	schreiben	Sync Plans with Jamf Protect			
+POST	/api/v1/jamf-protect/register	schreiben	Register a Jamf Protect API configuration with Jamf Pro			protectUrl*,clientId*,password*
+GET	/api/v1/jamf-remote-assist/session	lesen+schuetzenswert	Gets session history items.			
+GET	/api/v1/jamf-remote-assist/session/{id}	lesen+schuetzenswert	Gets single session history item.			
+GET	/api/v1/jcds/files	lesen	[veraltet] Retrieve a list of files and file metadata from the Jamf Cloud Distribution Service			
+POST	/api/v1/jcds/files	schreiben	[veraltet] Initiate an upload to the Jamf Cloud Distribution Service			
+DELETE	/api/v1/jcds/files/{fileName}	schreiben+loeschen	[veraltet] Delete a file from the Jamf Cloud Distribution Service			
+GET	/api/v1/jcds/files/{fileName}	lesen	[veraltet] Retrieve a download URL for a specific file from the Jamf Cloud Distribution Service			
+POST	/api/v1/jcds/refresh-inventory	schreiben	[veraltet] Refreshes the inventory and status of uploads in Jamf Pro. This will update the status of uploads in the Jamf Pro database and al		file-name	
+POST	/api/v1/jcds/renew-credentials	schreiben+schuetzenswert	[veraltet] Renew credentials for an upload to the Jamf Cloud Distribution Service			
+GET	/api/v1/last-login	lesen	Get the date of the last login event			
+POST	/api/v1/ldap-keystore/verify	lesen	Validate keystore for Cloud Identity Provider secure connection			password*,fileBytes*,fileName*
+GET	/api/v1/ldap/groups	lesen	Retrieve the configured access groups that contain the text in the search param		q	
+GET	/api/v1/ldap/ldap-servers	lesen	Retrieve all LDAP Servers.			
+GET	/api/v1/ldap/servers	lesen	Retrieve all Servers including LDAP and Cloud Identity Providers.			
+GET	/api/v1/locales	lesen	Return locales that can be used in other features			
+GET	/api/v1/log-flushing	lesen	Get log flushing settings			
+GET	/api/v1/log-flushing/task	lesen	Get log flushing tasks			
+POST	/api/v1/log-flushing/task	schreiben+loeschen	Queue a log flushing task			qualifier*,retentionPeriod*,retentionPeriodUnit*
+DELETE	/api/v1/log-flushing/task/{id}	schreiben+loeschen	Cancels a log flushing task			
+GET	/api/v1/log-flushing/task/{id}	lesen	Get log flushing task			
+GET	/api/v1/login-customization	lesen	Get current login disclaimer settings			
+PUT	/api/v1/login-customization	schreiben	Update current login disclaimer settings.			includeCustomDisclaimer*,disclaimerHeading,disclaimerMainText,actionText
+GET	/api/v1/m2m/tenant-id	lesen	Returns the M2M-sourced tenant ID.			
+GET	/api/v1/macos-managed-software-updates/available-updates	lesen	[veraltet] Retrieve available MacOs Managed Software Updates			
+POST	/api/v1/macos-managed-software-updates/send-updates	schreiben	[veraltet] Send MacOs Managed Software Updates			deviceIds,groupId,maxDeferrals,version,skipVersionVerification,applyMajorUpdate,updateAction,forceRestart,priority
+GET	/api/v1/managed-software-updates/available-updates	lesen	Retrieve available macOS, iOS, tvOS, and visionOS Managed Software Updates			
+GET	/api/v1/managed-software-updates/plans	lesen	Retrieve Managed Software Update Plans		page,page-size,sort,filter	
+POST	/api/v1/managed-software-updates/plans	schreiben	Create a Managed Software Update Plan			devices*,config*
+GET	/api/v1/managed-software-updates/plans/feature-toggle	lesen	Retrieve current value of the Feature Toggle			
+PUT	/api/v1/managed-software-updates/plans/feature-toggle	schreiben	Updates Feature Toggle Value			toggle*
+POST	/api/v1/managed-software-updates/plans/feature-toggle/abandon	schreiben	Force stops any ongoing or stalled feature-toggle processes			
+GET	/api/v1/managed-software-updates/plans/feature-toggle/status	lesen	Retrieves background status of the Feature Toggle			
+POST	/api/v1/managed-software-updates/plans/group	schreiben	Create Managed Software Update Plans for a Group			group*,config*
+GET	/api/v1/managed-software-updates/plans/group/{id}	lesen	Retrieve Managed Software Update Plans for a Group		group-type*	
+GET	/api/v1/managed-software-updates/plans/{id}	lesen	Retrieve a Managed Software Update Plan			
+GET	/api/v1/managed-software-updates/plans/{id}/declarations	lesen	Retrieve all Declarations associated with a Managed Software Update Plan			
+GET	/api/v1/managed-software-updates/plans/{id}/events	lesen	Retrieve a Managed Software Update Plan Event Store			
+GET	/api/v1/managed-software-updates/update-statuses	lesen	Retrieve Managed Software Update Statuses		filter	
+GET	/api/v1/managed-software-updates/update-statuses/computer-groups/{id}	lesen	Retrieve Managed Software Update Statuses for Computer Groups			
+GET	/api/v1/managed-software-updates/update-statuses/computers/{id}	lesen	Retrieve Managed Software Update Statuses for Computers			
+GET	/api/v1/managed-software-updates/update-statuses/mobile-device-groups/{id}	lesen	Retrieve Managed Software Update Statuses for Mobile Device Groups			
+GET	/api/v1/managed-software-updates/update-statuses/mobile-devices/{id}	lesen	Retrieve Managed Software Update Statuses for Mobile Devices			
+PATCH	/api/v1/mdm-renewal/device-common-details	schreiben	Update device common details (partial update)			clientManagementId*,renewMdmProfileStartDate,mdmProfileNeedsRenewalDueToCaRenewed,mdmProfileNeedsRenewalDueToDeviceIdentityCertExpiring,mdmCheckinUrl,mdmServerUrl
+GET	/api/v1/mdm-renewal/device-common-details/{clientManagementId}	lesen	Get device common details for a client management ID			
+DELETE	/api/v1/mdm-renewal/renewal-strategies/{clientManagementId}	schreiben+loeschen	Delete MDM renewal strategies for a client management ID			
+GET	/api/v1/mdm-renewal/renewal-strategies/{clientManagementId}	lesen	Get MDM renewal errors and strategies for a client management ID			
+GET	/api/v1/mdm/commands	lesen	[veraltet] Get information about mdm commands made by Jamf Pro.		uuids,client-management-id	
+POST	/api/v1/mdm/renew-profile	schreiben	Renew MDM Profile			udids
+POST	/api/v1/mobile-device-apps/reinstall-app-config	schreiben	Reinstall App Config for Managed iOS Apps			reinstallCode
+GET	/api/v1/mobile-device-enrollment-profile/{id}/download-profile	lesen+dokumente	Retrieve the MDM Enrollment Profile			
+GET	/api/v1/mobile-device-extension-attributes	lesen	Retrieve Mobile Device Extension Attributes.		page,page-size,sort,filter	
+POST	/api/v1/mobile-device-extension-attributes	schreiben	Create Mobile Device Extension Attribute.			name*,description,dataType*,inventoryDisplayType*,inputType*,popupMenuChoices,ldapAttributeMapping,ldapExtensionAttributeAllowed
+DELETE	/api/v1/mobile-device-extension-attributes/{id}	schreiben+loeschen	Delete a Mobile Device Extension Attribute by ID.			
+GET	/api/v1/mobile-device-extension-attributes/{id}	lesen	Get specified Mobile Device Extension Attribute object.			
+PUT	/api/v1/mobile-device-extension-attributes/{id}	schreiben	Update specified Mobile Device Extension Attribute object.			name*,description,dataType*,inventoryDisplayType*,inputType*,popupMenuChoices,ldapAttributeMapping,ldapExtensionAttributeAllowed
+GET	/api/v1/mobile-device-extension-attributes/{id}/data-dependency	lesen	Get smart group dependent object for a specified mobile device extension attribute			
+GET	/api/v1/mobile-device-extension-attributes/{id}/history	lesen	Get specified Mobile Device Extension Attribute History object		page,page-size,sort,filter	
+POST	/api/v1/mobile-device-extension-attributes/{id}/history	schreiben	Add specified Mobile Device Extension Attribute history object notes			note*
+GET	/api/v1/mobile-device-groups	lesen	[veraltet] Return the list of all Mobile Device Groups			
+GET	/api/v1/mobile-device-groups/smart-group-membership/{id}	lesen	[veraltet] Get Smart Group Membership by Id		page,page-size,sort,filter	
+GET	/api/v1/mobile-device-groups/smart-groups	lesen	[veraltet] Get Smart Groups		page,page-size,sort,filter	
+POST	/api/v1/mobile-device-groups/smart-groups	schreiben	[veraltet] Create a smart group		platform	groupName*,groupDescription,siteId,criteria
+DELETE	/api/v1/mobile-device-groups/smart-groups/{id}	schreiben+loeschen	[veraltet] Remove Smart Group by Id			
+GET	/api/v1/mobile-device-groups/smart-groups/{id}	lesen	[veraltet] Get Smart Group by Id			
+PUT	/api/v1/mobile-device-groups/smart-groups/{id}	schreiben	[veraltet] Update a smart group			groupName*,groupDescription,siteId,criteria
+GET	/api/v1/mobile-device-groups/static-group-membership/{id}	lesen	[veraltet] Get Static Group Membership by Id		page,page-size,sort,filter	
+GET	/api/v1/mobile-device-groups/static-groups	lesen	[veraltet] Get Static Groups		page,page-size,sort,filter	
+POST	/api/v1/mobile-device-groups/static-groups	schreiben	[veraltet] Create membership of a static group		platform	groupName*,groupDescription,siteId,assignments
+DELETE	/api/v1/mobile-device-groups/static-groups/{id}	schreiben+loeschen	[veraltet] Remove Static Group by Id			
+GET	/api/v1/mobile-device-groups/static-groups/{id}	lesen	[veraltet] Get Static Group by Id			
+PATCH	/api/v1/mobile-device-groups/static-groups/{id}	schreiben	[veraltet] Update membership of a static group			groupName*,groupDescription,siteId,assignments
+POST	/api/v1/mobile-device-groups/{id}/erase	schreiben+loeschen	[veraltet] Erase all devices in the group			preserveDataPlan,disallowProximitySetup,clearActivationLock,returnToService
+POST	/api/v1/mobile-devices/{id}/recalculate-smart-groups	schreiben	Recalculate all smart groups for the given device id and then return count of smart groups that device fall into			
+DELETE	/api/v1/notifications	schreiben+loeschen	Dismiss all notifications			
+GET	/api/v1/notifications	lesen	Get Notifications for user and site			
+DELETE	/api/v1/notifications/{type}/{id}	schreiben+loeschen	Delete Notifications			
+POST	/api/v1/oauth/token	gesperrt	liefert oder beendet Zugriffstoken; die Anmeldung übernimmt der Service (Obtain an access token using an API Client)	formular		grant_type*,client_id*,client_secret*,scope
+GET	/api/v1/oauth2/session-tokens	gesperrt	liefert oder beendet Zugriffstoken; die Anmeldung übernimmt der Service (Retrieve the access token and user information for the current session.)			
+GET	/api/v1/oidc/direct-idp-login-url	lesen	Retrieve the URL to directly login to the IdP			
+POST	/api/v1/oidc/dispatch	schreiben	[veraltet] Provide the url to redirect for OIDC login			originalUrl*,emailAddress*
+POST	/api/v1/oidc/generate-certificate	schreiben	Generate a new keystore used for signing OIDC messages			
+GET	/api/v1/oidc/public-features	lesen	Get the public features of the OIDC configuration			
+GET	/api/v1/oidc/public-key	lesen	Get the public key of the keystore used for signing OIDC messages as a JWT			
+GET	/api/v1/onboarding	lesen	Get the current onboarding settings configuration.			
+PUT	/api/v1/onboarding	schreiben	Update the onboarding configuration.			enabled*,onboardingItems*
+GET	/api/v1/onboarding/eligible-apps	lesen	Retrieves a list of applications that are eligible to be used in an onboarding configuration		page,page-size,sort	
+GET	/api/v1/onboarding/eligible-configuration-profiles	lesen	Retrieves a list of configuration profiles that are eligible to be used in an onboarding configuration		page,page-size,sort	
+GET	/api/v1/onboarding/eligible-policies	lesen	Retrieves a list of policies that are eligible to be used in an onboarding configuration		page,page-size,sort	
+GET	/api/v1/onboarding/history	lesen	Get Onboarding history object		page,page-size,sort,filter	
+POST	/api/v1/onboarding/history	schreiben	Add Onboarding history object notes			note*
+POST	/api/v1/onboarding/history/export	lesen+dokumente	Export history object collection in specified format for Onboarding		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+GET	/api/v1/packages	lesen	Retrieve Packages		page,page-size,sort,filter	
+POST	/api/v1/packages	schreiben	Create package			packageName*,fileName*,categoryId*,info,notes,priority*,osRequirements,fillUserTemplate*,fillExistingUsers,swu,rebootRequired*,selfHealNotify,selfHealingAction,osInstall*,serialNumber,parentPackageId,basePath,suppressUpdates*,ignoreConflicts,suppressFromDock*,suppressEula*,suppressRegistration*,installLanguage,md5,sha256,sha3512,hashType,hashValue,osInstallerVersion,manifest,manifestFileName,format
+POST	/api/v1/packages/delete-multiple	schreiben+loeschen	Delete multiple packages at once			ids
+POST	/api/v1/packages/export	lesen+dokumente	Export Packages collection		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+DELETE	/api/v1/packages/{id}	schreiben+loeschen	Remove specified package			
+GET	/api/v1/packages/{id}	lesen	Get specified Package object			
+PUT	/api/v1/packages/{id}	schreiben	Update specified package object			packageName*,fileName*,categoryId*,info,notes,priority*,osRequirements,fillUserTemplate*,fillExistingUsers,swu,rebootRequired*,selfHealNotify,selfHealingAction,osInstall*,serialNumber,parentPackageId,basePath,suppressUpdates*,ignoreConflicts,suppressFromDock*,suppressEula*,suppressRegistration*,installLanguage,md5,sha256,sha3512,hashType,hashValue,osInstallerVersion,manifest,manifestFileName,format
+GET	/api/v1/packages/{id}/history	lesen	Get specified Package History object		page,page-size,sort,filter	
+POST	/api/v1/packages/{id}/history	schreiben	Add specified Package history object notes			note*
+POST	/api/v1/packages/{id}/history/export	lesen+dokumente	Export history object collection in specified format for specified Packages		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+DELETE	/api/v1/packages/{id}/manifest	schreiben+loeschen	Delete the manifest for a specified package			
+POST	/api/v1/packages/{id}/manifest	schreiben	Add a manifest to a package	datei		file*
+POST	/api/v1/packages/{id}/upload	schreiben+dokumente	Upload package	datei		file*
+GET	/api/v1/parent-app	lesen	Get the current Jamf Parent app settings			
+PUT	/api/v1/parent-app	schreiben	Update Jamf Parent app settings			timezoneId*,restrictedTimes*,deviceGroupId*,isEnabled*,allowTemplates,disassociateOnWipeAndReEnroll,allowClearPasscode,safelistedApps
+GET	/api/v1/parent-app/history	lesen	Get Jamf Parent app settings history		page,page-size,filter,sort	
+POST	/api/v1/parent-app/history	schreiben	Add Jamf Parent app settings history notes			note*
+POST	/api/v1/pki/adcs-settings	schreiben	Create AD CS Settings configuration for either inbound or outbound mode			displayName,caName,fqdn,adcsUrl,serverCert,clientCert,revocationEnabled,apiClientId,outbound
+POST	/api/v1/pki/adcs-settings/validate-certificate	lesen	Validate AD CS Settings server certificate			filename*,data*,password
+POST	/api/v1/pki/adcs-settings/validate-client-certificate	lesen	Validate AD CS Settings client certificate			filename*,data*,password
+DELETE	/api/v1/pki/adcs-settings/{id}	schreiben+loeschen	Delete AD CS Settings configuration by ID			
+GET	/api/v1/pki/adcs-settings/{id}	lesen	Get AD CS Settings configuration for the ID value			
+PATCH	/api/v1/pki/adcs-settings/{id}	schreiben	Update AD CS Settings configuration			displayName,caName,fqdn,adcsUrl,serverCert,clientCert,revocationEnabled,apiClientId,outbound
+GET	/api/v1/pki/adcs-settings/{id}/dependencies	lesen	Retrieve list of AD CS Settings dependencies			
+GET	/api/v1/pki/adcs-settings/{id}/history	lesen	Get specified AD CS Settings history object		page,page-size,sort,filter	
+POST	/api/v1/pki/adcs-settings/{id}/history	schreiben	Add specified AD CS Settings object note			note*
+GET	/api/v1/pki/certificate-authority/active	lesen	Returns X.509 details of the active Certificate Authority (CA)			
+GET	/api/v1/pki/certificate-authority/active/der	lesen	Returns X.509 of active Certificate Authority (CA) in DER format			
+GET	/api/v1/pki/certificate-authority/active/pem	lesen	Returns active Certificate Authority (CA) in PEM format			
+GET	/api/v1/pki/certificate-authority/{id}	lesen	Returns X.509 details of Certificate Authority (CA) with provided ID			
+GET	/api/v1/pki/certificate-authority/{id}/der	lesen	Returns X.509 current Certificate Authority (CA) with provided ID in DER format			
+GET	/api/v1/pki/certificate-authority/{id}/pem	lesen	Returns current Certificate Authority (CA) with provided ID in PEM format			
+POST	/api/v1/pki/digicert/trust-lifecycle-manager	schreiben	Create DigiCert Trust Lifecycle Manager configuration with client authentication via client certificate.			caName,fqdn,revocationEnabled,clientCert
+POST	/api/v1/pki/digicert/trust-lifecycle-manager/validate-client-certificate	lesen	Validate DigiCert Trust Lifecycle Manager client certificate			filename*,data*,password
+DELETE	/api/v1/pki/digicert/trust-lifecycle-manager/{id}	schreiben+loeschen	Delete DigiCert Trust Lifecycle Manager configuration			
+GET	/api/v1/pki/digicert/trust-lifecycle-manager/{id}	lesen	Retrieve DigiCert Trust Lifecycle Manager configuration			
+PATCH	/api/v1/pki/digicert/trust-lifecycle-manager/{id}	schreiben	Update DigiCert Trust Lifecycle Manager configuration			caName,fqdn,revocationEnabled,clientCert
+GET	/api/v1/pki/digicert/trust-lifecycle-manager/{id}/connection-status	lesen	Get connection status of DigiCert Trust Lifecycle Manager for a given ID			
+GET	/api/v1/pki/digicert/trust-lifecycle-manager/{id}/dependencies	lesen	Retrieve list of DigiCert Trust Lifecycle Manager Settings dependencies			
+GET	/api/v1/pki/digicert/trust-lifecycle-manager/{id}/privilege-check	lesen	Check DigiCert account permissions for certificate deployment			
+POST	/api/v1/pki/venafi	schreiben	Create a PKI configuration in Jamf Pro for Venafi			name*,proxyAddress,revocationEnabled,clientId,refreshToken
+DELETE	/api/v1/pki/venafi/{id}	schreiben+loeschen	Delete a Venafi PKI configuration from Jamf Pro			
+GET	/api/v1/pki/venafi/{id}	lesen	Retrieve a Venafi PKI configuration from Jamf Pro			
+PATCH	/api/v1/pki/venafi/{id}	schreiben	Update a Venafi PKI configuration in Jamf Pro			name*,proxyAddress,revocationEnabled,clientId,refreshToken
+GET	/api/v1/pki/venafi/{id}/connection-status	lesen	Tests the communication between Jamf Pro and a Jamf Pro PKI Proxy Server			
+GET	/api/v1/pki/venafi/{id}/dependent-profiles	lesen	Get configuration profile data using specified Venafi CA object			
+GET	/api/v1/pki/venafi/{id}/history	lesen	Get specified Venafi CA history object		page,page-size,sort,filter	
+POST	/api/v1/pki/venafi/{id}/history	schreiben	Add specified Venafi CA Object Note			note*
+GET	/api/v1/pki/venafi/{id}/jamf-public-key	lesen	Downloads a certificate used to secure communication between Jamf Pro and a Jamf Pro PKI Proxy Server			
+POST	/api/v1/pki/venafi/{id}/jamf-public-key/regenerate	schreiben	Regenerates a certificate used to secure communication between Jamf Pro and a Jamf Pro PKI Proxy Server			
+DELETE	/api/v1/pki/venafi/{id}/proxy-trust-store	schreiben+loeschen	Removes the PKI Proxy Server public key used to secure communication between Jamf Pro and a Jamf Pro PKI Proxy Server			
+GET	/api/v1/pki/venafi/{id}/proxy-trust-store	lesen	Downloads the PKI Proxy Server public key to secure communication between Jamf Pro and a Jamf Pro PKI Proxy Server			
+POST	/api/v1/pki/venafi/{id}/proxy-trust-store	schreiben	Uploads the PKI Proxy Server public key to secure communication between Jamf Pro and a Jamf Pro PKI Proxy Server	datei		
+GET	/api/v1/policy-properties	lesen	Get Policy Properties object			
+PUT	/api/v1/policy-properties	schreiben	Update Policy Properties object			policiesRequireNetworkStateChange,allowNetworkStateChangeTriggers
+GET	/api/v1/reenrollment	lesen	Get Re-enrollment object			
+PUT	/api/v1/reenrollment	schreiben	Update the Re-enrollment object			isFlushPolicyHistoryEnabled,isFlushLocationInformationEnabled,isFlushLocationInformationHistoryEnabled,isFlushExtensionAttributesEnabled,isFlushSoftwareUpdatePlansEnabled,flushMDMQueue*
+GET	/api/v1/reenrollment/history	lesen	Get Re-enrollment history object		page,size,pagesize,page-size,sort	
+POST	/api/v1/reenrollment/history	schreiben	Add specified Re-enrollment history object notes			note*
+POST	/api/v1/reenrollment/history/export	lesen+dokumente	Export reenrollment history collection		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+GET	/api/v1/remote-administration-configurations	lesen	Get information about all remote administration configurations.		page,page-size	
+POST	/api/v1/remote-administration-configurations/team-viewer	schreiben	Create Team Viewer Remote Administration connection configuration			siteId*,displayName*,scriptToken*,enabled*,sessionTimeout*
+DELETE	/api/v1/remote-administration-configurations/team-viewer/{id}	schreiben+loeschen	Delete Team Viewer Remote Administration connection configuration			
+GET	/api/v1/remote-administration-configurations/team-viewer/{id}	lesen	Get Team Viewer Remote Administration connection configuration			
+PATCH	/api/v1/remote-administration-configurations/team-viewer/{id}	schreiben	Update Team Viewer Remote Administration connection configuration			displayName,enabled,sessionTimeout,token
+GET	/api/v1/remote-administration-configurations/team-viewer/{configurationId}/sessions	lesen	Get a paginated list of sessions		page,page-size,filter	
+POST	/api/v1/remote-administration-configurations/team-viewer/{configurationId}/sessions	schreiben	Create a new session			deviceId*,deviceType*,description*
+GET	/api/v1/remote-administration-configurations/team-viewer/{configurationId}/sessions/{sessionId}	lesen	Get a session by its ID			
+POST	/api/v1/remote-administration-configurations/team-viewer/{configurationId}/sessions/{sessionId}/close	schreiben	Close a session			
+POST	/api/v1/remote-administration-configurations/team-viewer/{configurationId}/sessions/{sessionId}/resend-notification	schreiben	Resend nofications for a session			
+GET	/api/v1/remote-administration-configurations/team-viewer/{configurationId}/sessions/{sessionId}/status	lesen	Get a session status by its ID			
+GET	/api/v1/remote-administration-configurations/team-viewer/{id}/status	lesen	Get Team Viewer Remote Administration connection status			
+GET	/api/v1/return-to-service	lesen	Get all Return to Service Configurations			
+POST	/api/v1/return-to-service	schreiben	Create a Return to Service Configuration			displayName,wifiProfileId
+DELETE	/api/v1/return-to-service/{id}	schreiben+loeschen	Delete a Return To Service Configuration with the supplied id			
+GET	/api/v1/return-to-service/{id}	lesen	Retrieve a Return to Service Configuration with the supplied id			
+PUT	/api/v1/return-to-service/{id}	schreiben	Update a Return to Service Configuration			displayName,wifiProfileId
+GET	/api/v1/scheduler/jobs	lesen	Retrieve all Jamf Pro Scheduler jobs			
+GET	/api/v1/scheduler/jobs/{jobKey}/triggers	lesen	Retrieve all triggers for a Jamf Pro Scheduler job		page,page-size,sort,filter	
+GET	/api/v1/scheduler/summary	lesen	Retrieve a summary of the Jamf Pro Scheduler			
+GET	/api/v1/scripts	lesen	Search for sorted and paged Scripts		page,page-size,sort,filter	
+POST	/api/v1/scripts	schreiben	Create a Script			name*,info,notes,priority,categoryId,categoryName,parameter4,parameter5,parameter6,parameter7,parameter8,parameter9,parameter10,parameter11,osRequirements,scriptContents
+DELETE	/api/v1/scripts/{id}	schreiben+loeschen	Delete a Script at the specified id			
+GET	/api/v1/scripts/{id}	lesen	Retrieve a full script object			
+PUT	/api/v1/scripts/{id}	schreiben	Replace the script at the id with the supplied information			name*,info,notes,priority,categoryId,categoryName,parameter4,parameter5,parameter6,parameter7,parameter8,parameter9,parameter10,parameter11,osRequirements,scriptContents
+GET	/api/v1/scripts/{id}/download	lesen+dokumente	Download a text file of the Script contents			
+GET	/api/v1/scripts/{id}/history	lesen	Get specified Script history object		page,page-size,sort,filter	
+POST	/api/v1/scripts/{id}/history	schreiben	Add specified Script history object notes			note*
+GET	/api/v1/self-service-plus/feature-toggle/enabled	lesen	Determines if Self Service Plus feature toggle is enabled.			
+GET	/api/v1/self-service-plus/settings	lesen	Get Self Service Plus settings.			
+PUT	/api/v1/self-service-plus/settings	schreiben	Save Self Service Plus settings.			enabled
+GET	/api/v1/self-service/branding/ios	lesen	Search for sorted and paged iOS branding configurations		page,page-size,sort	
+POST	/api/v1/self-service/branding/ios	schreiben	Create a Self Service iOS branding configuration with the supplied			brandingName*,iconId,headerBackgroundColorCode*,menuIconColorCode*,brandingNameColorCode*,statusBarTextColor*
+DELETE	/api/v1/self-service/branding/ios/{id}	schreiben+loeschen	Delete the Self Service iOS branding configuration indicated by the provided id			
+GET	/api/v1/self-service/branding/ios/{id}	lesen	Read a single Self Service iOS branding configuration indicated by the provided id			
+PUT	/api/v1/self-service/branding/ios/{id}	schreiben	Update a Self Service iOS branding configuration with the supplied details			brandingName*,iconId,headerBackgroundColorCode*,menuIconColorCode*,brandingNameColorCode*,statusBarTextColor*
+GET	/api/v1/self-service/branding/macos	lesen	Search for sorted and paged macOS branding configurations		page,page-size,sort	
+POST	/api/v1/self-service/branding/macos	schreiben	Create a Self Service macOS branding configuration with the supplied			applicationName,brandingName,brandingNameSecondary,iconId,brandingHeaderImageId,homeHeading,homeSubheading
+DELETE	/api/v1/self-service/branding/macos/{id}	schreiben+loeschen	Delete the Self Service macOS branding configuration indicated by the provided id			
+GET	/api/v1/self-service/branding/macos/{id}	lesen	Read a single Self Service macOS branding configuration indicated by the provided id			
+PUT	/api/v1/self-service/branding/macos/{id}	schreiben	Update a Self Service macOS branding configuration with the supplied details			applicationName,brandingName,brandingNameSecondary,iconId,brandingHeaderImageId,homeHeading,homeSubheading
+GET	/api/v1/self-service/settings	lesen	Get an object representation of Self Service settings			
+PUT	/api/v1/self-service/settings	schreiben	Put an object representation of Self Service settings			installSettings,loginSettings,configurationSettings
+GET	/api/v1/self-service/settings/history	lesen	Get a page of Self Service settings history		page,page-size,sort,filter	
+POST	/api/v1/self-service/settings/history	schreiben	Add Self Service settings history notes			note*
+GET	/api/v1/service-discovery-enrollment/well-known-settings	lesen	Get service discovery well-known settings for all organizations			
+PUT	/api/v1/service-discovery-enrollment/well-known-settings	schreiben	Update service discovery well-known settings			wellKnownSettings*
+GET	/api/v1/sites	lesen	Find all sites			
+GET	/api/v1/sites/{id}/objects	lesen	Find and filter site objects for a site ID		page,page-size,sort,filter	
+GET	/api/v1/slasa	lesen	Get the status of SLASA			
+POST	/api/v1/slasa	schreiben	Accept the SLASA			
+POST	/api/v1/smart-computer-groups/{id}/recalculate	schreiben	Recalculate the smart group for the given id			
+POST	/api/v1/smart-mobile-device-groups/{id}/recalculate	schreiben	Recalculate a smart group for the given id then return the ids for the devices in the smart group			
+POST	/api/v1/smart-user-groups/{id}/recalculate	schreiben	Recalculate the smart group for the given id and then return the ids for the users in the smart group			
+GET	/api/v1/smtp-server/history	lesen	Get specified SMTP Server history object		page,page-size,sort,filter	
+POST	/api/v1/smtp-server/history	schreiben	Add SMTP Server history object notes			note*
+POST	/api/v1/smtp-server/test	schreiben+versand	Test functionality of an SMTP Server			recipientEmail*
+GET	/api/v1/sso-flow-protocols	lesen	Get the SSO Protocol of Each Flow			
+PATCH	/api/v1/sso-flow-protocols	schreiben	Update the SSO Protocol of Flows			enrollment,macOsSelfService,iosSelfServicePlus
+GET	/api/v1/sso/failover	lesen	Retrieve the current failover settings			
+POST	/api/v1/sso/failover/generate	schreiben	Regenerates failover url			
+GET	/api/v1/static-user-groups	lesen	Return a list of all Static User Groups			
+GET	/api/v1/static-user-groups/{id}	lesen	Return a specific Static User Group by id			
+GET	/api/v1/supervision-identities	lesen	Search for sorted and paged Supervision Identities		page,size,pagesize,page-size,sort	
+POST	/api/v1/supervision-identities	schreiben	Create a Supervision Identity for the supplied information			displayName*,password*
+POST	/api/v1/supervision-identities/upload	schreiben+dokumente	Upload the Supervision Identity .p12 file			displayName*,password*,certificateData
+DELETE	/api/v1/supervision-identities/{id}	schreiben+loeschen	Delete a Supervision Identity with the supplied id			
+GET	/api/v1/supervision-identities/{id}	lesen	Retrieve a Supervision Identity with the supplied id			
+PUT	/api/v1/supervision-identities/{id}	schreiben	Update a Supervision Identity with the supplied information			displayName*
+GET	/api/v1/supervision-identities/{id}/download	lesen+dokumente+schuetzenswert	Download the Supervision Identity .p12 file			
+POST	/api/v1/system/fedramp-initialize	schreiben+schuetzenswert	[veraltet] Deprecated: use POST /v2/system/fedramp-initialize instead.			activationCode*,institutionName*,configUuid*,eulaAccepted*,username*,email*,jssUrl*
+POST	/api/v1/system/initialize	schreiben+schuetzenswert	Set up fresh installed Jamf Pro Server			activationCode*,institutionName*,eulaAccepted*,username*,password*,email,jssUrl*
+POST	/api/v1/system/initialize-database-connection	schreiben+schuetzenswert	Provide Database Password during startup			password*
+POST	/api/v1/system/platform-initialize	schreiben+schuetzenswert	Set up fresh installed Jamf Pro Server for Platform			activationCode*,institutionName*,eulaAccepted*,username*,email*,jssUrl*
+GET	/api/v1/teacher-app	lesen	Get the Jamf Teacher settings that you have access to see			
+PUT	/api/v1/teacher-app	schreiben	Update a Jamf Teacher settings object			isEnabled,timezoneId,autoClear,maxRestrictionLengthSeconds,safelistedApps
+GET	/api/v1/teacher-app/history	lesen	Get Jamf Teacher app settings history		page,page-size,sort,filter	
+POST	/api/v1/teacher-app/history	schreiben	Add Jamf Teacher app settings history notes			note*
+GET	/api/v1/time-zones	lesen	Return information about the currently supported Time Zones			
+GET	/api/v1/user-sessions/active	lesen	[veraltet] Get active user sessions.			
+GET	/api/v1/user-sessions/count	lesen	[veraltet] Get count of active user sessions.			
+POST	/api/v1/user/change-password	schreiben+schuetzenswert	Changes the user account password.			currentPassword*,newPassword*
+GET	/api/v1/user/preferences/settings/{keyId}	lesen	Get the user preferences for the authenticated user and key.			
+DELETE	/api/v1/user/preferences/{keyId}	schreiben+loeschen	Remove specified setting for authenticated user			
+GET	/api/v1/user/preferences/{keyId}	lesen	Get the user setting for the authenticated user and key			
+PUT	/api/v1/user/preferences/{keyId}	schreiben	Persist the user setting			
+GET	/api/v1/users	lesen	Retrieve users with pagination and filtering		page,page-size,sort,filter,platform	
+POST	/api/v1/users	schreiben	Create a new user in inventory		platform	username,realname,email,phone,position,enableCustomPhotoUrl,customPhotoUrl,managedAppleId
+DELETE	/api/v1/users/{id}	schreiben+loeschen	Delete a user from inventory			
+GET	/api/v1/users/{id}	lesen	Retrieve a user by ID		platform	
+PUT	/api/v1/users/{id}	schreiben	Update a user in inventory			username,realname,email,phone,position,enableCustomPhotoUrl,customPhotoUrl,managedAppleId
+POST	/api/v1/users/{id}/recalculate-smart-groups	schreiben	Recalculate a smart group for the given user id and then return the count of smart groups the user falls into			
+GET	/api/v1/volume-purchasing-locations	lesen	Retrieve Volume Purchasing Locations		page,page-size,sort,filter	
+POST	/api/v1/volume-purchasing-locations	schreiben	Create a Volume Purchasing Location			name,automaticallyPopulatePurchasedContent,sendNotificationWhenNoLongerAssigned,autoRegisterManagedUsers,siteId,serviceToken*
+DELETE	/api/v1/volume-purchasing-locations/{id}	schreiben+loeschen	Delete a Volume Purchasing Location with the supplied id			
+GET	/api/v1/volume-purchasing-locations/{id}	lesen	Retrieve a Volume Purchasing Location with the supplied id			
+PATCH	/api/v1/volume-purchasing-locations/{id}	schreiben	Update a Volume Purchasing Location			name,automaticallyPopulatePurchasedContent,sendNotificationWhenNoLongerAssigned,autoRegisterManagedUsers,siteId,serviceToken
+GET	/api/v1/volume-purchasing-locations/{id}/content	lesen	Retrieve the Volume Purchasing Content for the Volume Purchasing Location with the supplied id		page,page-size,sort,filter	
+GET	/api/v1/volume-purchasing-locations/{id}/history	lesen	Get specified Volume Purchasing Location history object		page,page-size,sort,filter	
+POST	/api/v1/volume-purchasing-locations/{id}/history	schreiben	Add specified Volume Purchasing Location history object notes			note*
+POST	/api/v1/volume-purchasing-locations/{id}/reclaim	schreiben	Reclaim a Volume Purchasing Location with the supplied id			
+POST	/api/v1/volume-purchasing-locations/{id}/revoke-licenses	schreiben	Revoke licenses for a Volume Purchasing Location with the supplied id			
+GET	/api/v1/volume-purchasing-subscriptions	lesen	Retrieve Volume Purchasing Subscriptions		page,page-size,sort	
+POST	/api/v1/volume-purchasing-subscriptions	schreiben	Create a Volume Purchasing Subscription			name*,enabled,triggers,locationIds,internalRecipients,externalRecipients,siteId
+DELETE	/api/v1/volume-purchasing-subscriptions/{id}	schreiben+loeschen	Delete a Volume Purchasing Subscription with the supplied id			
+GET	/api/v1/volume-purchasing-subscriptions/{id}	lesen	Retrieve a Volume Purchasing Subscription with the supplied id			
+PUT	/api/v1/volume-purchasing-subscriptions/{id}	schreiben	Update a Volume Purchasing Subscription			name*,enabled,triggers,locationIds,internalRecipients,externalRecipients,siteId
+GET	/api/v1/volume-purchasing-subscriptions/{id}/history	lesen	Get specified Volume Purchasing Subscription history object		page,page-size,sort,filter	
+POST	/api/v1/volume-purchasing-subscriptions/{id}/history	schreiben	Add Volume Purchasing Subscription history object notes			note*
+POST	/api/v2/cloud-ldaps	schreiben	Create Cloud Identity Provider configuration			cloudIdPCommon*,server*,mappings
+GET	/api/v2/cloud-ldaps/defaults/{provider}/mappings	lesen	Get default mappings			
+GET	/api/v2/cloud-ldaps/defaults/{provider}/server-configuration	lesen	Get default server configuration			
+DELETE	/api/v2/cloud-ldaps/{id}	schreiben+loeschen	Delete Cloud Identity Provider configuration.			
+GET	/api/v2/cloud-ldaps/{id}	lesen	Get Cloud Identity Provider configuration with given id.			
+PUT	/api/v2/cloud-ldaps/{id}	schreiben	Update Cloud Identity Provider configuration			cloudIdPCommon*,server*,mappings
+GET	/api/v2/cloud-ldaps/{id}/connection/bind	lesen	Get bind connection pool statistics			
+GET	/api/v2/cloud-ldaps/{id}/connection/search	lesen	Get search connection pool statistics			
+GET	/api/v2/cloud-ldaps/{id}/connection/status	lesen	Tests the communication with the specified cloud connection			
+GET	/api/v2/cloud-ldaps/{id}/mappings	lesen	Get mappings configurations for Cloud Identity Providers server configuration.			
+PUT	/api/v2/cloud-ldaps/{id}/mappings	schreiben	Update Cloud Identity Provider mappings configuration.			userMappings*,groupMappings*,membershipMappings*
+GET	/api/v2/computer-groups/smart-group-membership/{id}	lesen	[veraltet] Get the membership of a Smart Computer Group			
+GET	/api/v2/computer-groups/smart-groups	lesen	[veraltet] Search for Smart Computer Groups		page,page-size,sort,filter	
+POST	/api/v2/computer-groups/smart-groups	schreiben	[veraltet] Create a Smart Computer Group		platform	name*,description,criteria,siteId
+DELETE	/api/v2/computer-groups/smart-groups/{id}	schreiben+loeschen	[veraltet] Remove specified Smart Computer Group			
+GET	/api/v2/computer-groups/smart-groups/{id}	lesen	[veraltet] Get Smart Computer Group by Id			
+PUT	/api/v2/computer-groups/smart-groups/{id}	schreiben	[veraltet] Update a Smart Computer Group			name*,description,criteria,siteId
+GET	/api/v2/computer-groups/static-groups	lesen	[veraltet] Search for Static Computer Groups		page,page-size,sort,filter	
+POST	/api/v2/computer-groups/static-groups	schreiben	[veraltet] Create membership of a static computer group.		platform	name*,description,siteId,assignments
+DELETE	/api/v2/computer-groups/static-groups/{id}	schreiben+loeschen	[veraltet] Remove Static Computer Group by Id			
+GET	/api/v2/computer-groups/static-groups/{id}	lesen	[veraltet] Get Static Computer Group by Id			
+PUT	/api/v2/computer-groups/static-groups/{id}	schreiben	[veraltet] Update membership of a static computer group.			name*,description,siteId,assignments
+GET	/api/v2/computer-inventory-collection-settings	lesen	Returns computer inventory settings			
+PATCH	/api/v2/computer-inventory-collection-settings	schreiben	Update computer inventory settings			computerInventoryCollectionPreferences,applicationPaths
+POST	/api/v2/computer-inventory-collection-settings/custom-path	schreiben	Create Computer Inventory Collection Settings Custom Path			scope*,path*
+DELETE	/api/v2/computer-inventory-collection-settings/custom-path/{id}	schreiben+loeschen	Delete Custom Path from Computer Inventory Collection Settings			
+GET	/api/v2/computer-prestages/scope	lesen	Get all device Scope for all Computer Prestages			
+GET	/api/v2/computer-prestages/{id}/scope	lesen	Get device Scope for a specific Computer Prestage			
+POST	/api/v2/computer-prestages/{id}/scope	schreiben	Add device Scope for a specific Computer Prestage			serialNumbers*,versionLock*
+PUT	/api/v2/computer-prestages/{id}/scope	schreiben	Replace device Scope for a specific Computer Prestage			serialNumbers*,versionLock*
+POST	/api/v2/computer-prestages/{id}/scope/delete-multiple	schreiben+loeschen	Remove device Scope for a specific Computer Prestage			serialNumbers*,versionLock*
+GET	/api/v2/computers-inventory	lesen	[veraltet] Return paginated Computer Inventory records		section,page,page-size,sort,filter	
+POST	/api/v2/computers-inventory	schreiben	[veraltet] Create Computer Inventory record			udid,general,applications,storage,security,configurationProfiles,printers,services,localUserAccounts,certificates,packageReceipts,softwareUpdates,purchasing,userAndLocation,hardware,operatingSystem
+GET	/api/v2/computers-inventory-detail/{id}	lesen	[veraltet] Return all sections of a computer			
+PATCH	/api/v2/computers-inventory-detail/{id}	schreiben	[veraltet] Update specific fields on a computer			udid,general,purchasing,userAndLocation,hardware,operatingSystem,extensionAttributes
+GET	/api/v2/computers-inventory/filevault	lesen+schuetzenswert	[veraltet] Return paginated FileVault information for all computers		page,page-size	
+DELETE	/api/v2/computers-inventory/{id}	schreiben+loeschen	[veraltet] Remove specified Computer record			
+GET	/api/v2/computers-inventory/{id}	lesen	[veraltet] Return General section of a Computer		section	
+POST	/api/v2/computers-inventory/{id}/attachments	schreiben+dokumente	[veraltet] Upload attachment and assign to computer	datei		file*
+DELETE	/api/v2/computers-inventory/{id}/attachments/{attachmentId}	schreiben+loeschen+dokumente	[veraltet] Remove attachment			
+GET	/api/v2/computers-inventory/{id}/attachments/{attachmentId}	lesen+dokumente	[veraltet] Download attachment file			
+GET	/api/v2/computers-inventory/{id}/filevault	lesen+schuetzenswert	[veraltet] Return FileVault information for a specific computer			
+GET	/api/v2/computers-inventory/{id}/view-device-lock-pin	lesen+schuetzenswert	[veraltet] Return a computer's Device Lock PIN			
+GET	/api/v2/computers-inventory/{id}/view-recovery-lock-password	lesen+schuetzenswert	[veraltet] Return a Computers Recovery Lock Password			
+GET	/api/v2/enrollment-customizations	lesen	Retrieve sorted and paged Enrollment Customizations		page,page-size,sort	
+POST	/api/v2/enrollment-customizations	schreiben	Create an Enrollment Customization			siteId*,displayName*,description*,enrollmentCustomizationBrandingSettings*
+POST	/api/v2/enrollment-customizations/images	schreiben+dokumente	Upload an image	datei		file*
+GET	/api/v2/enrollment-customizations/images/{id}	lesen	Download an enrollment customization image			
+DELETE	/api/v2/enrollment-customizations/{id}	schreiben+loeschen	Delete an Enrollment Customization with the supplied id			
+GET	/api/v2/enrollment-customizations/{id}	lesen	Retrieve an Enrollment Customization with the supplied id			
+PUT	/api/v2/enrollment-customizations/{id}	schreiben	Update an Enrollment Customization			siteId*,displayName*,description*,enrollmentCustomizationBrandingSettings*
+GET	/api/v2/enrollment-customizations/{id}/history	lesen	Get sorted and paged Enrollment Customization history objects		page,page-size,sort	
+POST	/api/v2/enrollment-customizations/{id}/history	schreiben	Add Enrollment Customization history object notes			note*
+GET	/api/v2/enrollment-customizations/{id}/prestages	lesen	Retrieve the list of Prestages using this Enrollment Customization			
+GET	/api/v2/enrollment/history	lesen	Get sorted and paged Enrollment history object		page,page-size,sort	
+POST	/api/v2/enrollment/history	schreiben	Add Enrollment history object notes			note*
+POST	/api/v2/enrollment/history/export	lesen+dokumente	Export enrollment history collection		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+GET	/api/v2/groups	lesen	Returns group information for all Mobile Device and Computer groups		page,page-size,sort,filter,division-id	
+DELETE	/api/v2/groups/{id}	schreiben+loeschen	Delete a group by platform UUID			
+GET	/api/v2/groups/{id}	lesen	Returns group information for the given platform UUID			
+PATCH	/api/v2/groups/{id}	schreiben	Update a group by platform UUID			groupName,groupDescription,criteria,assignments
+GET	/api/v2/inventory-preload/csv	lesen+dokumente	Download all Inventory Preload records			
+POST	/api/v2/inventory-preload/csv	schreiben+dokumente	Create one or more new Inventory Preload records using CSV	datei		file*
+GET	/api/v2/inventory-preload/csv-template	lesen	Download the Inventory Preload CSV template			
+POST	/api/v2/inventory-preload/csv-validate	schreiben	Validate a given CSV file	datei		file*
+GET	/api/v2/inventory-preload/ea-columns	lesen	Retrieve a list of extension attribute columns			
+POST	/api/v2/inventory-preload/export	lesen+dokumente	Export a collection of inventory preload records		export-fields,export-labels,page,page-size,sort,filter	page,pageSize,sort,filter,fields
+GET	/api/v2/inventory-preload/history	lesen	Get Inventory Preload history entries		page,page-size,sort,filter	
+POST	/api/v2/inventory-preload/history	schreiben	Add Inventory Preload history object notes			note*
+GET	/api/v2/inventory-preload/records	lesen	Return all Inventory Preload records		page,page-size,sort,filter	
+POST	/api/v2/inventory-preload/records	schreiben	Create a new Inventory Preload record using JSON			serialNumber*,deviceType*,username,fullName,emailAddress,phoneNumber,position,department,building,room,poNumber,poDate,warrantyExpiration,appleCareId,lifeExpectancy,purchasePrice,purchasingContact,purchasingAccount,leaseExpiration,barCode1,barCode2,assetTag,vendor,extensionAttributes
+POST	/api/v2/inventory-preload/records/delete-all	schreiben	Delete all Inventory Preload records			
+DELETE	/api/v2/inventory-preload/records/{id}	schreiben+loeschen	Delete an Inventory Preload record			
+GET	/api/v2/inventory-preload/records/{id}	lesen	Get an Inventory Preload record			
+PUT	/api/v2/inventory-preload/records/{id}	schreiben	Update an Inventory Preload record			serialNumber*,deviceType*,username,fullName,emailAddress,phoneNumber,position,department,building,room,poNumber,poDate,warrantyExpiration,appleCareId,lifeExpectancy,purchasePrice,purchasingContact,purchasingAccount,leaseExpiration,barCode1,barCode2,assetTag,vendor,extensionAttributes
+GET	/api/v2/jamf-package	lesen	Get the packages for a given Jamf application		application*	
+GET	/api/v2/jamf-pro-information	lesen	Get basic information about the Jamf Pro Server			
+GET	/api/v2/jamf-remote-assist/session	lesen+schuetzenswert	Gets session history items.		page,page-size,sort,filter	
+POST	/api/v2/jamf-remote-assist/session/export	lesen+dokumente+schuetzenswert	Export Jamf Remote Assist sessions history			page,pageSize,sort,filter,fields
+GET	/api/v2/jamf-remote-assist/session/{id}	lesen+schuetzenswert	Gets single session history item.			
+GET	/api/v2/local-admin-password/pending-rotations	lesen+schuetzenswert	Get a list of the current devices and usernames with pending LAPS rotations			
+GET	/api/v2/local-admin-password/settings	lesen+schuetzenswert	Get the current LAPS settings.			
+PUT	/api/v2/local-admin-password/settings	schreiben+schuetzenswert	Update settings for LAPS.			autoDeployEnabled*,passwordRotationTime*,autoRotateEnabled*,autoRotateExpirationTime*
+GET	/api/v2/local-admin-password/{clientManagementId}/account/{username}/audit	lesen+schuetzenswert	Get LAPS password viewed history.			
+GET	/api/v2/local-admin-password/{clientManagementId}/account/{username}/history	lesen+schuetzenswert	Get LAPS historical records for target device and username.			
+GET	/api/v2/local-admin-password/{clientManagementId}/account/{username}/password	lesen+schuetzenswert	Get current LAPS password for specified username on a client.			
+GET	/api/v2/local-admin-password/{clientManagementId}/account/{username}/{guid}/audit	lesen+schuetzenswert	Get LAPS password viewed history.			
+GET	/api/v2/local-admin-password/{clientManagementId}/account/{username}/{guid}/history	lesen+schuetzenswert	Get LAPS historical records for target device and user guid.			
+GET	/api/v2/local-admin-password/{clientManagementId}/account/{username}/{guid}/password	lesen+schuetzenswert	Get current LAPS password for specified user guid on a client.			
+GET	/api/v2/local-admin-password/{clientManagementId}/accounts	lesen+schuetzenswert	Get the LAPS capable admin accounts for a device.			
+GET	/api/v2/local-admin-password/{clientManagementId}/history	lesen+schuetzenswert	Get LAPS password viewed history, and rotation history.			
+PUT	/api/v2/local-admin-password/{clientManagementId}/set-password	schreiben+schuetzenswert	Set the LAPS password for a device.			lapsUserPasswordList
+POST	/api/v2/mdm/blank-push	schreiben	Send blank push notifications to a list of client management IDs.			clientManagementIds*
+GET	/api/v2/mdm/commands	lesen	Get information about mdm commands made by Jamf Pro.		page,page-size,sort,filter	
+POST	/api/v2/mdm/commands	schreiben	Post a command for creation and queuing			clientData,commandData
+GET	/api/v2/mobile-device-groups	lesen	Return the list of all Mobile Device Groups			
+GET	/api/v2/mobile-device-groups/smart-group-membership/{id}	lesen	Get Smart Group Membership by Id		page,page-size,sort,filter	
+GET	/api/v2/mobile-device-groups/smart-groups	lesen	Get Smart Groups		page,page-size,sort,filter	
+POST	/api/v2/mobile-device-groups/smart-groups	schreiben	Create a smart group		platform	groupName*,groupDescription,siteId,criteria
+DELETE	/api/v2/mobile-device-groups/smart-groups/{id}	schreiben+loeschen	Remove Smart Group by Id			
+GET	/api/v2/mobile-device-groups/smart-groups/{id}	lesen	Get Smart Group by Id			
+PUT	/api/v2/mobile-device-groups/smart-groups/{id}	schreiben	Update a smart group			groupName*,groupDescription,siteId,criteria
+GET	/api/v2/mobile-device-groups/static-group-membership/{id}	lesen	Get Static Group Membership by Id		page,page-size,sort,filter	
+GET	/api/v2/mobile-device-groups/static-groups	lesen	Get Static Groups		page,page-size,sort,filter	
+POST	/api/v2/mobile-device-groups/static-groups	schreiben	Create a static group		platform	groupName*,groupDescription,siteId,assignments
+DELETE	/api/v2/mobile-device-groups/static-groups/{id}	schreiben+loeschen	Remove Static Group by Id			
+GET	/api/v2/mobile-device-groups/static-groups/{id}	lesen	Get Static Group by Id			
+PATCH	/api/v2/mobile-device-groups/static-groups/{id}	schreiben	Update a static group			groupName*,groupDescription,siteId,assignments
+POST	/api/v2/mobile-device-groups/{id}/erase	schreiben+loeschen	Erase all devices in the group			preserveDataPlan,disallowProximitySetup,clearActivationLock,returnToService
+GET	/api/v2/mobile-device-prestages	lesen	[veraltet] Get sorted and paged Mobile Device Prestages		page,page-size,sort	
+POST	/api/v2/mobile-device-prestages	schreiben	[veraltet] Create a Mobile Device Prestage			displayName*,mandatory*,mdmRemovable*,supportPhoneNumber*,supportEmailAddress*,department*,defaultPrestage*,enrollmentSiteId*,keepExistingSiteMembership*,keepExistingLocationInformation*,requireAuthentication*,authenticationPrompt*,preventActivationLock*,enableDeviceBasedActivationLock*,deviceEnrollmentProgramInstanceId*,skipSetupItems,locationInformation*,purchasingInformation*,anchorCertificates,enrollmentCustomizationId,language,region,autoAdvanceSetup*,allowPairing*,multiUser*,supervised*,maximumSharedAccounts*,configureDeviceBeforeSetupAssistant*,names,sendTimezone*,timezone*,storageQuotaSizeMegabytes*,useStorageQuotaSize*,temporarySessionOnly,enforceTemporarySessionTimeout,temporarySessionTimeout,enforceUserSessionTimeout,userSessionTimeout,prestageMinimumOsTargetVersionTypeIos,minimumOsSpecificVersionIos,prestageMinimumOsTargetVersionTypeIpad,minimumOsSpecificVersionIpad,rtsEnabled,rtsConfigProfileId
+GET	/api/v2/mobile-device-prestages/scope	lesen	Get all Device Scope for all Mobile Device Prestages			
+GET	/api/v2/mobile-device-prestages/syncs	lesen	Get all Prestage sync States for all prestages			
+DELETE	/api/v2/mobile-device-prestages/{id}	schreiben+loeschen	[veraltet] Delete a Mobile Device Prestage with the supplied id			
+GET	/api/v2/mobile-device-prestages/{id}	lesen	[veraltet] Retrieve a Mobile Device Prestage with the supplied id			
+PUT	/api/v2/mobile-device-prestages/{id}	schreiben	[veraltet] Update a Mobile Device Prestage			displayName*,mandatory*,mdmRemovable*,supportPhoneNumber*,supportEmailAddress*,department*,defaultPrestage*,enrollmentSiteId*,keepExistingSiteMembership*,keepExistingLocationInformation*,requireAuthentication*,authenticationPrompt*,preventActivationLock*,enableDeviceBasedActivationLock*,deviceEnrollmentProgramInstanceId*,skipSetupItems,locationInformation*,purchasingInformation*,anchorCertificates,enrollmentCustomizationId,language,region,autoAdvanceSetup*,allowPairing*,multiUser*,supervised*,maximumSharedAccounts*,configureDeviceBeforeSetupAssistant*,names,sendTimezone*,timezone*,storageQuotaSizeMegabytes*,useStorageQuotaSize*,temporarySessionOnly,enforceTemporarySessionTimeout,temporarySessionTimeout,enforceUserSessionTimeout,userSessionTimeout,prestageMinimumOsTargetVersionTypeIos,minimumOsSpecificVersionIos,prestageMinimumOsTargetVersionTypeIpad,minimumOsSpecificVersionIpad,rtsEnabled,rtsConfigProfileId,versionLock
+GET	/api/v2/mobile-device-prestages/{id}/attachments	lesen+dokumente	[veraltet] Get attachments for a Mobile Device Prestage			
+POST	/api/v2/mobile-device-prestages/{id}/attachments	schreiben+dokumente	[veraltet] Add an attachment to a Mobile Device Prestage	datei		file*
+POST	/api/v2/mobile-device-prestages/{id}/attachments/delete-multiple	schreiben+loeschen	[veraltet] Remove an attachment for a Mobile Device Prestage			ids
+GET	/api/v2/mobile-device-prestages/{id}/history	lesen	[veraltet] Get sorted and paged Mobile Device Prestage history objects		page,page-size,sort	
+POST	/api/v2/mobile-device-prestages/{id}/history	schreiben	[veraltet] Add Mobile Device Prestage history object notes			note*
+GET	/api/v2/mobile-device-prestages/{id}/scope	lesen	Get Device Scope for a specific Mobile Device Prestage			
+POST	/api/v2/mobile-device-prestages/{id}/scope	schreiben	Add Device Scope for a specific Mobile Device Prestage			serialNumbers*,versionLock*
+PUT	/api/v2/mobile-device-prestages/{id}/scope	schreiben	Replace Device Scope for a specific Mobile Device Prestage			serialNumbers*,versionLock*
+POST	/api/v2/mobile-device-prestages/{id}/scope/delete-multiple	schreiben+loeschen	Remove Device Scope for a specific Mobile Device Prestage			serialNumbers*,versionLock*
+GET	/api/v2/mobile-device-prestages/{id}/syncs	lesen	Get all prestage sync states for a single prestage			
+GET	/api/v2/mobile-device-prestages/{id}/syncs/latest	lesen	Get the latest Sync State for a single Prestage			
+GET	/api/v2/mobile-devices	lesen	Get Mobile Device objects		page,page-size,sort	
+GET	/api/v2/mobile-devices/detail	lesen	Return paginated Mobile Device Inventory records		section,exception-handling,page,page-size,sort,filter	
+GET	/api/v2/mobile-devices/{id}	lesen	Get Mobile Device			
+PATCH	/api/v2/mobile-devices/{id}	schreiben	Update fields on a mobile device that are allowed to be modified by users			name,enforceName,assetTag,siteId,timeZone,location,updatedExtensionAttributes,ios,tvos
+GET	/api/v2/mobile-devices/{id}/detail	lesen	Get Mobile Device			
+POST	/api/v2/mobile-devices/{id}/erase	schreiben+loeschen	Erase a Mobile Device			preserveDataPlan,disallowProximitySetup,clearActivationLock,returnToService
+GET	/api/v2/mobile-devices/{id}/paired-devices	lesen	Return paginated Mobile Device Inventory records of all paired devices for the device		section,page,page-size,sort,filter	
+POST	/api/v2/mobile-devices/{id}/unmanage	schreiben+loeschen	Unmanage a Mobile Device			
+POST	/api/v2/oidc/dispatch	schreiben	Provide the url to redirect for OIDC login			originalUrl*,emailAddress*
+POST	/api/v2/patch-management-accept-disclaimer	schreiben	Accept Patch Management disclaimer			
+GET	/api/v2/patch-policies	lesen	Retrieve Patch Policies		page,page-size,sort,filter	
+GET	/api/v2/patch-policies/policy-details	lesen	Retrieve Patch Policies		page,page-size,sort,filter	
+DELETE	/api/v2/patch-policies/{id}/dashboard	schreiben+loeschen	Remove a patch policy from the dashboard			
+GET	/api/v2/patch-policies/{id}/dashboard	lesen	Return whether or not the requested patch policy is on the dashboard			
+POST	/api/v2/patch-policies/{id}/dashboard	schreiben	Add a patch policy to the dashboard			
+GET	/api/v2/patch-policies/{id}/logs	lesen	Retrieve Patch Policy Logs		page,page-size,sort,filter	
+GET	/api/v2/patch-policies/{id}/logs/eligible-retry-count	lesen	Return the count of the Patch Policy Logs for the patch policy id that are eligible for a retry attempt			
+POST	/api/v2/patch-policies/{id}/logs/retry	schreiben	Send retry attempts for specific devices			deviceIds
+POST	/api/v2/patch-policies/{id}/logs/retry-all	schreiben	Send retry attempts for all devices			
+GET	/api/v2/patch-policies/{id}/logs/{deviceId}	lesen	Retrieves a single Patch Policy Log			
+GET	/api/v2/patch-policies/{id}/logs/{deviceId}/details	lesen	Return attempt details for a specific log			
+GET	/api/v2/patch-software-title-configurations	lesen	[veraltet] Retrieve Patch Software Title Configurations			
+POST	/api/v2/patch-software-title-configurations	schreiben	[veraltet] Create Patch Software Title Configurations			displayName*,categoryId,siteId,uiNotifications,emailNotifications,softwareTitleId*,extensionAttributes
+DELETE	/api/v2/patch-software-title-configurations/{id}	schreiben+loeschen	[veraltet] Delete Patch Software Title Configurations with the supplied id			
+GET	/api/v2/patch-software-title-configurations/{id}	lesen	[veraltet] Retrieve Patch Software Title Configurations with the supplied id			
+PATCH	/api/v2/patch-software-title-configurations/{id}	schreiben	[veraltet] Update Patch Software Title Configurations			displayName,categoryId,siteId,uiNotifications,emailNotifications,softwareTitleId,packages,extensionAttributes
+DELETE	/api/v2/patch-software-title-configurations/{id}/dashboard	schreiben+loeschen	[veraltet] Remove a software title configuration from the dashboard			
+GET	/api/v2/patch-software-title-configurations/{id}/dashboard	lesen	[veraltet] Return whether or not the requested software title configuration is on the dashboard			
+POST	/api/v2/patch-software-title-configurations/{id}/dashboard	schreiben	[veraltet] Add a software title configuration to the dashboard			
+GET	/api/v2/patch-software-title-configurations/{id}/definitions	lesen	[veraltet] Retrieve Patch Software Title Definitions with the supplied id		page,page-size,sort,filter	
+GET	/api/v2/patch-software-title-configurations/{id}/dependencies	lesen	[veraltet] Retrieve list of Patch Software Title Configuration Dependencies			
+GET	/api/v2/patch-software-title-configurations/{id}/export-report	lesen+dokumente	[veraltet] Export Patch Reporting Data		filter,columns-to-export*	
+GET	/api/v2/patch-software-title-configurations/{id}/extension-attributes	lesen	[veraltet] Retrieve Software Title Extension Attributes with the supplied id			
+GET	/api/v2/patch-software-title-configurations/{id}/history	lesen	[veraltet] Get specified Patch Software Title Configuration history object		page,page-size,sort,filter	
+POST	/api/v2/patch-software-title-configurations/{id}/history	schreiben	[veraltet] Add Patch Software Title Configuration history object notes			note*
+GET	/api/v2/patch-software-title-configurations/{id}/patch-report	lesen	[veraltet] Retrieve Patch Software Title Configuration Patch Report		page,page-size,sort,filter	
+GET	/api/v2/patch-software-title-configurations/{id}/patch-summary	lesen	[veraltet] Return Active Patch Summary			
+GET	/api/v2/patch-software-title-configurations/{id}/patch-summary/versions	lesen	[veraltet] Returns patch versions			
+GET	/api/v2/smtp-server	lesen	Finds the Jamf Pro SMTP Server information			
+PUT	/api/v2/smtp-server	schreiben	Updates Jamf Pro SMTP Server information		oauth-state	enabled*,authenticationType*,connectionSettings,senderSettings*,basicAuthCredentials,graphApiCredentials,googleMailCredentials
+GET	/api/v2/smtp-server/allowed-auth-types	lesen	Get allowed SMTP authentication types			
+DELETE	/api/v2/sso/cert	schreiben+loeschen	Delete the currently configured certificate used by SSO			
+GET	/api/v2/sso/cert	lesen	Retrieve the certificate currently configured for use with SSO			
+POST	/api/v2/sso/cert	schreiben	Jamf Pro will generate a new certificate and use it to sign SSO			
+PUT	/api/v2/sso/cert	schreiben	Update the certificate used by Jamf Pro to sign SSO requests to the identify provider			keystorePassword*,keystoreFile*,keystoreFileName*,keys,key*,password*,type*,keystoreSetupType
+GET	/api/v2/sso/cert/download	lesen+dokumente	Download the certificate currently configured for use with Jamf Pro's SSO configuration			
+POST	/api/v2/sso/cert/parse	lesen	Parse the certificate to get details about certificate type and keys needed to upload certificate file			keystorePassword*,keystoreFile*,keystoreFileName*
+POST	/api/v2/system/fedramp-initialize	schreiben+schuetzenswert	Set up a fresh installed Jamf Pro Server for FedRAMP (v2, self-registering Keycloak config)			activationCode,institutionName*,eulaAccepted*,username*,email*,jssUrl*,discoveryUrl*,clientId*,clientSecret,privateKeyJwt,productUsernameClaim,productUserMapping,scopes
+GET	/api/v2/user-sessions/active	lesen	Get active user sessions.			
+GET	/api/v2/user-sessions/count	lesen	Get count of active user sessions.			
+GET	/api/v3/account-preferences	lesen	Get Jamf Pro account preferences			
+PATCH	/api/v3/account-preferences	schreiben	Update Jamf Pro account preferences			language*,dateFormat*,timezone*,resultsPerPage*,userInterfaceDisplayTheme*,disableRelativeDates*,disablePageLeaveCheck*,disableTablePagination*,showDirectoryGroupUuidColumn*,disableShortcutsTooltips*,configProfilesSortingMethod*,computerSearchMethod*,computerApplicationSearchMethod*,computerApplicationUsageSearchMethod*,computerSoftwareUpdateSearchMethod,computerLocalUserAccountSearchMethod*,computerPackageReceiptSearchMethod*,computerPrinterSearchMethod*,computerPeripheralSearchMethod,computerServiceSearchMethod*,mobileDeviceSearchMethod*,mobileDeviceAppSearchMethod*,userSearchMethod*,userAllContentSearchMethod*,userMobileDeviceAppSearchMethod*,userMacAppStoreAppSearchMethod*,userEbookSearchMethod*
+GET	/api/v3/check-in	lesen	Get Client Check-In settings			
+PUT	/api/v3/check-in	schreiben	Update Client Check-In object			checkInFrequency,createHooks,hookLog,hookPolicies,createStartupScript,startupLog,startupPolicies,startupSsh,enableLocalConfigurationProfiles
+GET	/api/v3/check-in/history	lesen	Get Client Check-In history object		page,page-size,sort,filter	
+POST	/api/v3/check-in/history	schreiben	Add a Note to Client Check-In History			note*
+GET	/api/v3/computer-groups/smart-group-membership/{id}	lesen	Get the membership of a Smart Computer Group			
+GET	/api/v3/computer-groups/smart-groups	lesen	Search for Smart Computer Groups		page,page-size,sort,filter	
+POST	/api/v3/computer-groups/smart-groups	schreiben	Create a Smart Computer Group		platform	name*,description,criteria,siteId
+DELETE	/api/v3/computer-groups/smart-groups/{id}	schreiben+loeschen	Remove specified Smart Computer Group			
+GET	/api/v3/computer-groups/smart-groups/{id}	lesen	Get Smart Computer Group by Id			
+PUT	/api/v3/computer-groups/smart-groups/{id}	schreiben	Update a Smart Computer Group			name*,description,criteria,siteId
+GET	/api/v3/computer-groups/static-groups	lesen	Search for Static Computer Groups		page,page-size,sort,filter	
+POST	/api/v3/computer-groups/static-groups	schreiben	Create membership of a static computer group.		platform	name*,description,siteId,assignments
+DELETE	/api/v3/computer-groups/static-groups/{id}	schreiben+loeschen	Remove Static Computer Group by Id			
+GET	/api/v3/computer-groups/static-groups/{id}	lesen	Get Static Computer Group by Id			
+PUT	/api/v3/computer-groups/static-groups/{id}	schreiben	Update membership of a static computer group.			name*,description,siteId,assignments
+GET	/api/v3/computer-prestages	lesen	Get sorted and paged Computer Prestages		page,page-size,sort	
+POST	/api/v3/computer-prestages	schreiben	Create a Computer Prestage			displayName*,mandatory*,mdmRemovable*,supportPhoneNumber*,supportEmailAddress*,department*,defaultPrestage*,enrollmentSiteId*,keepExistingSiteMembership*,keepExistingLocationInformation*,requireAuthentication*,authenticationPrompt*,preventActivationLock*,enableDeviceBasedActivationLock*,deviceEnrollmentProgramInstanceId*,skipSetupItems,locationInformation*,purchasingInformation*,anchorCertificates,enrollmentCustomizationId,language,region,autoAdvanceSetup*,installProfilesDuringSetup*,prestageInstalledProfileIds*,customPackageIds*,customPackageDistributionPointId*,enableRecoveryLock,recoveryLockPasswordType,rotateRecoveryLockPassword,prestageMinimumOsTargetVersionType,minimumOsSpecificVersion,pssoEnabled,platformSsoAppBundleId,profileUrl,pssoConfigProfileId,manifestUrl,accountSettings,recoveryLockPassword
+DELETE	/api/v3/computer-prestages/{id}	schreiben+loeschen	Delete a Computer Prestage with the supplied id			
+GET	/api/v3/computer-prestages/{id}	lesen	Retrieve a Computer Prestage with the supplied id			
+PUT	/api/v3/computer-prestages/{id}	schreiben	Update a Computer Prestage			displayName*,mandatory*,mdmRemovable*,supportPhoneNumber*,supportEmailAddress*,department*,defaultPrestage*,enrollmentSiteId*,keepExistingSiteMembership*,keepExistingLocationInformation*,requireAuthentication*,authenticationPrompt*,preventActivationLock*,enableDeviceBasedActivationLock*,deviceEnrollmentProgramInstanceId*,skipSetupItems,locationInformation*,purchasingInformation*,anchorCertificates,enrollmentCustomizationId,language,region,autoAdvanceSetup*,installProfilesDuringSetup*,prestageInstalledProfileIds*,customPackageIds*,customPackageDistributionPointId*,enableRecoveryLock,recoveryLockPasswordType,rotateRecoveryLockPassword,prestageMinimumOsTargetVersionType,minimumOsSpecificVersion,pssoEnabled,platformSsoAppBundleId,profileUrl,pssoConfigProfileId,manifestUrl,accountSettings,recoveryLockPassword,versionLock
+GET	/api/v3/computers-inventory	lesen	[veraltet] Return paginated Computer Inventory records		section,page,page-size,sort,filter	
+POST	/api/v3/computers-inventory	schreiben	[veraltet] Create Computer Inventory record			udid,general,applications,storage,security,configurationProfiles,printers,services,localUserAccounts,certificates,packageReceipts,softwareUpdates,purchasing,userAndLocation,hardware,operatingSystem
+GET	/api/v3/computers-inventory-detail/{id}	lesen	[veraltet] Return all sections of a computer			
+PATCH	/api/v3/computers-inventory-detail/{id}	schreiben	[veraltet] Update specific fields on a computer			udid,general,purchasing,userAndLocation,hardware,operatingSystem,extensionAttributes
+GET	/api/v3/computers-inventory/filevault	lesen+schuetzenswert	[veraltet] Return paginated FileVault information for all computers		page,page-size	
+DELETE	/api/v3/computers-inventory/{id}	schreiben+loeschen	[veraltet] Remove specified Computer record			
+GET	/api/v3/computers-inventory/{id}	lesen	[veraltet] Return General section of a Computer		section	
+POST	/api/v3/computers-inventory/{id}/attachments	schreiben+dokumente	[veraltet] Upload attachment and assign to computer	datei		file*
+DELETE	/api/v3/computers-inventory/{id}/attachments/{attachmentId}	schreiben+loeschen+dokumente	[veraltet] Remove attachment			
+GET	/api/v3/computers-inventory/{id}/attachments/{attachmentId}	lesen+dokumente	[veraltet] Download attachment file			
+GET	/api/v3/computers-inventory/{id}/filevault	lesen+schuetzenswert	[veraltet] Return FileVault information for a specific computer			
+GET	/api/v3/computers-inventory/{id}/view-device-lock-pin	lesen+schuetzenswert	[veraltet] Return a computer's Device Lock PIN			
+GET	/api/v3/computers-inventory/{id}/view-recovery-lock-password	lesen+schuetzenswert	[veraltet] Return a Computers Recovery Lock Password			
+GET	/api/v3/enrollment/access-groups	lesen	Retrieve the configured LDAP groups configured for User-Initiated Enrollment.		page,page-size,sort,all-users-option-first	
+POST	/api/v3/enrollment/access-groups	schreiben	Add the configured LDAP group for User-Initiated Enrollment.			groupId*,ldapServerId*,name*,siteId,enterpriseEnrollmentEnabled,personalEnrollmentEnabled,accountDrivenUserEnrollmentEnabled,requireEula
+DELETE	/api/v3/enrollment/access-groups/{id}	schreiben+loeschen	Delete an LDAP group's access to user initiated Enrollment.			
+GET	/api/v3/enrollment/access-groups/{id}	lesen	Retrieve the configured LDAP groups configured for User-Initiated Enrollment			
+PUT	/api/v3/enrollment/access-groups/{id}	schreiben	Modify the configured LDAP groups configured for User-Initiated Enrollment. Only exiting Access Groups can be updated.			groupId*,ldapServerId*,name*,siteId,enterpriseEnrollmentEnabled,personalEnrollmentEnabled,accountDrivenUserEnrollmentEnabled,requireEula
+GET	/api/v3/enrollment/filtered-language-codes	lesen	Retrieve the list of languages and corresponding ISO 639-1 Codes but only those not already added to Enrollment			
+GET	/api/v3/enrollment/language-codes	lesen	Retrieve the list of languages and corresponding ISO 639-1 Codes			
+GET	/api/v3/enrollment/languages	lesen	Get an array of the language codes that have Enrollment messaging		page,page-size,sort	
+POST	/api/v3/enrollment/languages/delete-multiple	schreiben+loeschen	Delete multiple configured languages from User-Initiated Enrollment settings			ids
+DELETE	/api/v3/enrollment/languages/{languageId}	schreiben+loeschen	Delete the Enrollment messaging for a language			
+GET	/api/v3/enrollment/languages/{languageId}	lesen	Retrieve the Enrollment messaging for a language			
+PUT	/api/v3/enrollment/languages/{languageId}	schreiben	Edit Enrollment messaging for a language			languageCode,name,title,loginDescription,username,password,loginButton,deviceClassDescription,deviceClassPersonal,deviceClassPersonalDescription,deviceClassEnterprise,deviceClassEnterpriseDescription,deviceClassButton,personalEula,enterpriseEula,eulaButton,siteDescription,certificateText,certificateButton,certificateProfileName,certificateProfileDescription,userEnrollmentText,userEnrollmentButton,userEnrollmentProfileName,userEnrollmentProfileDescription,enterpriseText,enterpriseButton,enterpriseProfileName,enterpriseProfileDescription,enterprisePending,quickAddText,quickAddButton,quickAddName,quickAddPending,completeMessage,failedMessage,tryAgainButton,checkNowButton,checkEnrollmentMessage,logoutButton
+GET	/api/v3/mobile-device-prestages	lesen	Get sorted and paged Mobile Device Prestages		page,page-size,sort	
+POST	/api/v3/mobile-device-prestages	schreiben	Create a Mobile Device Prestage			displayName*,mandatory*,mdmRemovable*,supportPhoneNumber*,supportEmailAddress*,department*,defaultPrestage*,enrollmentSiteId*,keepExistingSiteMembership*,keepExistingLocationInformation*,requireAuthentication*,authenticationPrompt*,preventActivationLock*,enableDeviceBasedActivationLock*,deviceEnrollmentProgramInstanceId*,skipSetupItems,locationInformation*,purchasingInformation*,anchorCertificates,enrollmentCustomizationId,language,region,autoAdvanceSetup*,allowPairing*,multiUser*,supervised*,maximumSharedAccounts*,configureDeviceBeforeSetupAssistant*,names,sendTimezone*,timezone*,storageQuotaSizeMegabytes*,useStorageQuotaSize*,temporarySessionOnly,enforceTemporarySessionTimeout,temporarySessionTimeout,enforceUserSessionTimeout,userSessionTimeout,prestageMinimumOsTargetVersionTypeIos,minimumOsSpecificVersionIos,prestageMinimumOsTargetVersionTypeIpad,minimumOsSpecificVersionIpad,rtsEnabled,rtsConfigProfileId,preserveManagedApps,installAppsDuringEnrollment,doNotUseProfileFromBackup
+DELETE	/api/v3/mobile-device-prestages/{id}	schreiben+loeschen	Delete a Mobile Device Prestage with the supplied id			
+GET	/api/v3/mobile-device-prestages/{id}	lesen	Retrieve a Mobile Device Prestage with the supplied id			
+PUT	/api/v3/mobile-device-prestages/{id}	schreiben	Update a Mobile Device Prestage			displayName*,mandatory*,mdmRemovable*,supportPhoneNumber*,supportEmailAddress*,department*,defaultPrestage*,enrollmentSiteId*,keepExistingSiteMembership*,keepExistingLocationInformation*,requireAuthentication*,authenticationPrompt*,preventActivationLock*,enableDeviceBasedActivationLock*,deviceEnrollmentProgramInstanceId*,skipSetupItems,locationInformation*,purchasingInformation*,anchorCertificates,enrollmentCustomizationId,language,region,autoAdvanceSetup*,allowPairing*,multiUser*,supervised*,maximumSharedAccounts*,configureDeviceBeforeSetupAssistant*,names,sendTimezone*,timezone*,storageQuotaSizeMegabytes*,useStorageQuotaSize*,temporarySessionOnly,enforceTemporarySessionTimeout,temporarySessionTimeout,enforceUserSessionTimeout,userSessionTimeout,prestageMinimumOsTargetVersionTypeIos,minimumOsSpecificVersionIos,prestageMinimumOsTargetVersionTypeIpad,minimumOsSpecificVersionIpad,rtsEnabled,rtsConfigProfileId,preserveManagedApps,installAppsDuringEnrollment,doNotUseProfileFromBackup,versionLock
+GET	/api/v3/mobile-device-prestages/{id}/attachments	lesen+dokumente	Get attachments for a Mobile Device Prestage			
+POST	/api/v3/mobile-device-prestages/{id}/attachments	schreiben+dokumente	Add an attachment to a Mobile Device Prestage	datei		file*
+POST	/api/v3/mobile-device-prestages/{id}/attachments/delete-multiple	schreiben+loeschen	Remove an attachment for a Mobile Device Prestage			ids
+GET	/api/v3/mobile-device-prestages/{id}/history	lesen	Get sorted and paged Mobile Device Prestage history objects		page,page-size,sort	
+POST	/api/v3/mobile-device-prestages/{id}/history	schreiben	Add Mobile Device Prestage history object notes			note*
+GET	/api/v3/patch-software-title-configurations	lesen	Retrieve Patch Software Title Configurations			
+POST	/api/v3/patch-software-title-configurations	schreiben	Create Patch Software Title Configurations			displayName*,categoryId,siteId,uiNotifications,emailNotifications,softwareTitleId*,extensionAttributes
+DELETE	/api/v3/patch-software-title-configurations/{id}	schreiben+loeschen	Delete Patch Software Title Configurations with the supplied id			
+GET	/api/v3/patch-software-title-configurations/{id}	lesen	Retrieve Patch Software Title Configurations with the supplied id			
+PATCH	/api/v3/patch-software-title-configurations/{id}	schreiben	Update Patch Software Title Configurations			displayName,categoryId,siteId,uiNotifications,emailNotifications,softwareTitleId,packages,extensionAttributes
+DELETE	/api/v3/patch-software-title-configurations/{id}/dashboard	schreiben+loeschen	Remove a software title configuration from the dashboard			
+GET	/api/v3/patch-software-title-configurations/{id}/dashboard	lesen	Return whether or not the requested software title configuration is on the dashboard			
+POST	/api/v3/patch-software-title-configurations/{id}/dashboard	schreiben	Add a software title configuration to the dashboard			
+GET	/api/v3/patch-software-title-configurations/{id}/definitions	lesen	Retrieve Patch Software Title Definitions with the supplied id		page,page-size,sort,filter	
+GET	/api/v3/patch-software-title-configurations/{id}/dependencies	lesen	Retrieve list of Patch Software Title Configuration Dependencies			
+GET	/api/v3/patch-software-title-configurations/{id}/export-report	lesen+dokumente	Export Patch Reporting Data		filter,columns-to-export*	
+GET	/api/v3/patch-software-title-configurations/{id}/extension-attributes	lesen	Retrieve Software Title Extension Attributes with the supplied id			
+GET	/api/v3/patch-software-title-configurations/{id}/history	lesen	Get specified Patch Software Title Configuration history object		page,page-size,sort,filter	
+POST	/api/v3/patch-software-title-configurations/{id}/history	schreiben	Add Patch Software Title Configuration history object notes			note*
+GET	/api/v3/patch-software-title-configurations/{id}/patch-report	lesen	Retrieve Patch Software Title Configuration Patch Report		page,page-size,sort,filter	
+GET	/api/v3/patch-software-title-configurations/{id}/patch-summary	lesen	Return Active Patch Summary			
+GET	/api/v3/patch-software-title-configurations/{id}/patch-summary/versions	lesen	Returns patch versions			
+GET	/api/v3/sso	lesen	Retrieve the current Single Sign On configuration settings			
+PUT	/api/v3/sso	schreiben	Updates the current Single Sign On configuration settings			configurationType*,oidcSettings*,samlSettings*,ssoForEnrollmentEnabled,ssoBypassAllowed*,ssoEnabled*,ssoForMacOsSelfServiceEnabled,enrollmentSsoForAccountDrivenEnrollmentEnabled*,enrollmentSsoConfig,groupEnrollmentAccessEnabled*,groupEnrollmentAccessName
+GET	/api/v3/sso/dependencies	lesen	Retrieve the list of Enrollment Customizations using SSO			
+POST	/api/v3/sso/disable	schreiben	Disable SSO			
+GET	/api/v3/sso/history	lesen	Get SSO history object		page,page-size,sort,filter	
+POST	/api/v3/sso/history	schreiben	Add SSO history object notes			note*
+GET	/api/v3/sso/metadata/download	lesen+dokumente	Download the Jamf Pro SAML metadata file			
+GET	/api/v3/sso/oidc-broker-config	lesen	Get the OIDC broker configuration			
+PUT	/api/v3/sso/oidc-broker-config	schreiben	Update the OIDC broker configuration			clientAuthMethod*,productUsernameClaim,productUserMapping*,discoveryUrl*,clientId*,scopes*,clientSecret,privateKeyJwt,enabled*
+GET	/api/v4/computers-inventory	lesen	Return paginated Computer Inventory records		section,page,page-size,sort,filter	
+POST	/api/v4/computers-inventory	schreiben	Create Computer Inventory record			udid,general,applications,storage,security,configurationProfiles,services,hardware,localUserAccounts,certificates,packageReceipts,userAndLocation,purchasing,operatingSystem,softwareUpdates,printers
+GET	/api/v4/computers-inventory-detail/{id}	lesen	Return all sections of a computer			
+PATCH	/api/v4/computers-inventory-detail/{id}	schreiben	Update specific fields on a computer			udid,general,purchasing,userAndLocation,hardware,operatingSystem,extensionAttributes
+GET	/api/v4/computers-inventory/filevault	lesen+schuetzenswert	Return paginated FileVault information for all computers		page,page-size	
+DELETE	/api/v4/computers-inventory/{id}	schreiben+loeschen	Remove specified Computer record			
+GET	/api/v4/computers-inventory/{id}	lesen	Return General section of a Computer		section	
+POST	/api/v4/computers-inventory/{id}/attachments	schreiben+dokumente	Upload attachment and assign to computer	datei		file*
+DELETE	/api/v4/computers-inventory/{id}/attachments/{attachmentId}	schreiben+loeschen+dokumente	Remove attachment			
+GET	/api/v4/computers-inventory/{id}/attachments/{attachmentId}	lesen+dokumente	Download attachment file			
+POST	/api/v4/computers-inventory/{id}/erase	schreiben+loeschen	Erase a computer			pin
+GET	/api/v4/computers-inventory/{id}/filevault	lesen+schuetzenswert	Return FileVault information for a specific computer			
+POST	/api/v4/computers-inventory/{id}/remove-mdm-profile	schreiben+loeschen	Remove a computer's MDM profile			
+GET	/api/v4/computers-inventory/{id}/view-device-lock-pin	lesen+schuetzenswert	Return a computer's Device Lock PIN			
+GET	/api/v4/computers-inventory/{id}/view-recovery-lock-password	lesen+schuetzenswert	Return a Computers Recovery Lock Password			
+GET	/api/v4/enrollment	lesen	Get Enrollment object and Re-enrollment settings			
+PUT	/api/v4/enrollment	schreiben	Update Enrollment object			installSingleProfile,signingMdmProfileEnabled,mdmSigningCertificate,restrictReenrollment,flushLocationInformation,flushLocationHistoryInformation,flushPolicyHistory,flushExtensionAttributes,flushSoftwareUpdatePlans,flushMdmCommandsOnReenroll,macOsEnterpriseEnrollmentEnabled,managementUsername*,createManagementAccount,hideManagementAccount,allowSshOnlyManagementAccount,ensureSshRunning,launchSelfService,mdmSigningCertificateDetails,iosEnterpriseEnrollmentEnabled,iosPersonalEnrollmentEnabled,accountDrivenUserEnrollmentEnabled,accountDrivenDeviceIosEnrollmentEnabled,accountDrivenDeviceMacosEnrollmentEnabled,accountDrivenUserVisionosEnrollmentEnabled,accountDrivenDeviceVisionosEnrollmentEnabled,maidUsernameMergeEnabled
+GET	/api/v4/enrollment/access-management	lesen	Get Access Management settings			
+POST	/api/v4/enrollment/access-management	schreiben	Configure Access Management settings			automatedDeviceEnrollmentServerUuid

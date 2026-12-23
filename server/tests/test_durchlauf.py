@@ -11,13 +11,13 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from test_dienst import GUID, PASSWORT, CmiWeb, Escola, client, slplaner, uhr  # noqa: F401 – Fixtures
+from test_dienst import GUID, ORIGINAL, PASSWORT, CmiWeb, Escola, client, original_auswahl, slplaner, uhr  # noqa: F401 – Fixtures
 from dienst import anmeldung, basis
 from shared import ausgehend
 
 APIS = Path(__file__).resolve().parents[2] / "apis"
 WEGE = [(c.name, a.id) for c in anmeldung.CONNECTORS.values() for a in c.arten]
-EINTRAG = {"id": "1", "name": "Muster", "title": "Muster", "vorname": "Lea", "email": "lea@schule.example", "guid": GUID}
+EINTRAG = {"id": "1", "name": "Muster", "title": "Muster", "vorname": "Lea", "email": "lea@schule.example", "guid": GUID, "tenant_id": "m1", "company_id": "f1"}
 ANGABEN = {"base_url": "https://schule.example", "benutzer": "lea@schule.example", "passwort": PASSWORT,
            "entra_tenant_id": GUID, "tenant_id": GUID}
 PERSON = {"vorname": "Mia", "nachname": "Muster", "art": "person", "email": "mia@schule.example", "rolle": "lehrperson",
@@ -88,6 +88,8 @@ def test_system_ganz_durchspielen(client: TestClient, monkeypatch: pytest.Monkey
     fremd = {(e["methode"], f"/{name}{e['pfad']}"): e["fremd"] for e in json.loads(tabelle.read_text("utf-8"))} if tabelle.exists() else {}
     for e in client.get(f"/api/v1/connectors/{name}/endpoints").json()["endpunkte"]:
         werte = {p["name"]: p.get("example") for p in e.get("params") or []}
+        if "/original/" in e["path"]:
+            continue  # gleich darunter mit echten Aufrufen des Herstellers
         ersatz = {n: str(werte.get(n) or (GUID if name == "cmi" else "1")).replace("/", "") for n in re.findall(r"\{(\w+)\}", e["path"])}
         noetig = {p["name"]: p.get("example") or "1" for p in e.get("params") or [] if p.get("required") and p["name"] not in ersatz}
         formular = e.get("form") or []
@@ -106,6 +108,18 @@ def test_system_ganz_durchspielen(client: TestClient, monkeypatch: pytest.Monkey
             muster = re.compile(".*" + re.sub(r"\\\{\w+\\\}", "[^/]+", re.escape(ziel.rstrip("/"))) + "/?")
             if not any(m == e["method"] and muster.fullmatch(p) for m, p in fern.rufe):
                 fehler.append(f"{was}: ruft {fern.rufe} statt {ziel}")
+
+    for a, pfad in original_auswahl(name, 150) if name in ORIGINAL else ():
+        fern.rufe.clear()
+        r = client.request(a.methode, pfad, headers=h, **({} if a.methode in ("GET", "DELETE") else {"json": {}}))
+        was = f"{a.methode} {a.pfad}"
+        pruefen(r, was)
+        ziel = "/" + re.sub(r"\{[^{}]+\}", "1", a.pfad.partition("/")[2] if a.host else a.pfad.lstrip("/"))
+        if "gesperrt" in a.rechte:
+            if r.status_code != 403 or fern.rufe:
+                fehler.append(f"{was}: gesperrt, aber {r.status_code}")
+        elif r.status_code >= 300 or len(fern.rufe) != 1 or fern.rufe[0][0] != a.methode or not fern.rufe[0][1].rstrip("/").endswith(ziel.rstrip("/")):
+            fehler.append(f"{was}: {r.status_code} {r.text[:80]} ruft {fern.rufe}")
 
     assert not fehler, "\n".join(fehler)
     assert client.delete("/api/v1/sessions/current", headers=h).status_code == 204

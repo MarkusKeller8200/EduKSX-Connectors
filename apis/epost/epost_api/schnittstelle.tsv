@@ -1,0 +1,210 @@
+# System: KLARA Public API mit ePost
+# Quelle: https://api.stoplight.io/projects/cHJqOjIwNjk2NQ/branches/production/export/openapi.yaml
+# Stand: 2026-12-23
+# Erzeugt mit werkzeuge/schnittstellen.py, nicht von Hand ändern
+GET	/core/latest/accounting/accounts	lesen	[veraltet] List Klara master chart-of-account rows.		legal-form	
+GET	/core/latest/accounting/accounts/account-displaying	lesen	[veraltet] List the account-displaying picker rows for the authenticated company.		legal-form	
+GET	/core/latest/accounting/accounts/by-code/{accountCode}	lesen	[veraltet] Resolve a Klara master account by its chart-of-account code.		legal-form	
+GET	/core/latest/accounting/booking-types	lesen	[veraltet] List Klara master accounting booking types.			
+GET	/core/latest/accounting/business-case-templates	lesen	[veraltet] List Klara master accounting business-case templates.		limit,offset,orderColumns,sort-field	
+GET	/core/latest/accounting/business-case-templates/{businessCaseTemplateId}	lesen	[veraltet] Read a single Klara master accounting business-case template by id.			
+GET	/core/latest/accounting/business-cases	lesen	[veraltet] Hydrate a business case from a template id for the authenticated company.		businessCaseTemplateId*,dateForFilteringCompanyVat,dateForFilteringFiscalYear	
+GET	/core/latest/accounting/business-cases/v2	lesen	[veraltet] Hydrate a business case from a template id, scoped to a single snippet.		businessCaseTemplateId*,dateForFilteringCompanyVat,dateForFilteringFiscalYear,group-insurance-by-insurer,snippet-id,snippet-value	
+GET	/core/latest/accounting/business-cases/{businessCaseId}	lesen	[veraltet] Read a persisted business-case instance by its id for the authenticated company.			
+GET	/core/latest/accounting/companies/current	lesen	[veraltet] Get the accounting configuration of the authenticated company.			
+GET	/core/latest/accounting/companies/current/business-case-templates	lesen	[veraltet] List business-case templates available to the authenticated company, grouped by financial-year period.			
+GET	/core/latest/accounting/companies/current/financial-years	lesen	[veraltet] List active financial-year periods of the authenticated company.			
+GET	/core/latest/accounting/currencies/exchange-rate	lesen	[veraltet] Get the CHF exchange rate for a currency on a given date.		exchange-date*,from-currency-code*	
+GET	/core/latest/accounting/master-vats	lesen	[veraltet] List the master VAT catalog used by Klara Accounting.		code,current-period,default-vat,includeHiddenVatCase,limit,offset	
+GET	/core/latest/accounting/master-vats/current	lesen	[veraltet] List the master VAT rows valid for today.			
+GET	/core/latest/accounting/master-vats/{masterVatId}	lesen	[veraltet] Resolve a master VAT catalog row by its numeric id.			
+GET	/core/latest/accounting/vat-profile	lesen	[veraltet] Get the authenticated company's VAT reporting profile.		date	
+GET	/core/latest/accounting/vat-suggestions	lesen	[veraltet] Suggest ready-to-use VAT case / rate / account bundles for a booking line.		accountCode*,amount,amountKind,date,direction*,vatCase	
+GET	/core/latest/accounting/vat-types	lesen	[veraltet] List Klara master VAT-type catalogue rows.			
+GET	/core/latest/accounting/vat-types/{vatTypeId}	lesen	[veraltet] Resolve a Klara master VAT-type row by its numeric id.			
+GET	/core/latest/article-categories	lesen	Get all categories		active-status,keyword,limit,offset,search-key	
+POST	/core/latest/article-categories	schreiben	Create a new category			nameDE*,nameEN,nameFR,nameIT,active,_links
+DELETE	/core/latest/article-categories/{category-id}	schreiben+loeschen	Delete category by Id			
+GET	/core/latest/article-categories/{category-id}	lesen	Get category by id			
+PUT	/core/latest/article-categories/{category-id}	schreiben	Update category by Id			nameDE*,nameEN,nameFR,nameIT,active,_links
+POST	/core/latest/article-categories/{category-id}/assign-to-articles	schreiben	Assign category to articles			articleIdsForOnlineShop,articleIdsForBooking,articleIdsForPos
+GET	/core/latest/article-filters	lesen	Search article filters		active-status,keyword,limit,offset,search-key	
+POST	/core/latest/article-filters	schreiben	Create a article filter			nameDE*,nameEN,nameFR,nameIT,order,active,_links
+DELETE	/core/latest/article-filters/{filter-id}	schreiben+loeschen	Delete article filter by id			
+GET	/core/latest/article-filters/{filter-id}	lesen	Get article filter by id			
+PUT	/core/latest/article-filters/{filter-id}	schreiben	Update article filter by id			nameDE*,nameEN,nameFR,nameIT,order,active,_links
+POST	/core/latest/article-filters/{filter-id}/assign-to-articles	schreiben	Assign filter to articles			assignedPosArticleIds,assignedOnlineShopArticleIds,assignedBookingArticleIds
+GET	/core/latest/articles	lesen	Returns article list of a company		limit,offset,product-type	
+POST	/core/latest/articles	schreiben	Create a new article			nameDE*,nameEN,nameFR,nameIT,descriptionDE,descriptionEN,descriptionFR,descriptionIT,extendedDescriptionDE,extendedDescriptionEN,extendedDescriptionFR,extendedDescriptionIT,unitDE*,unitEN,unitFR,unitIT,barcode,usePos,pricePeriods,options,isArticleSet,articleSetName,defaultQuantity,accountingTags*,articleNumber*,hasVariant,includedInArticleSets,sellInOnlineShop,isAdultArticle,productType*,posCategories,posFilters,onlineShopCategories,onlineShopFilters,bookingCategories,searchTags,shippingInfo,_links,vats,numberType
+GET	/core/latest/articles/article-and-variants	lesen	Returns list of articles and treat a variant combination same as an article		include-quantity,limit,offset,sell-in-booking,sell-in-online-shop,use-pos	
+GET	/core/latest/articles/article-numbers	lesen	Find articles by article numbers		article-numbers,export-vat,price-date,should-validate-vat	
+POST	/core/latest/articles/bulk	schreiben	Create articles			nameDE*,nameEN,nameFR,nameIT,descriptionDE,descriptionEN,descriptionFR,descriptionIT,extendedDescriptionDE,extendedDescriptionEN,extendedDescriptionFR,extendedDescriptionIT,unitDE*,unitEN,unitFR,unitIT,barcode,usePos,pricePeriods,options,isArticleSet,articleSetName,defaultQuantity,accountingTags*,articleNumber*,hasVariant,includedInArticleSets,sellInOnlineShop,isAdultArticle,productType*,posCategories,posFilters,onlineShopCategories,onlineShopFilters,bookingCategories,searchTags,shippingInfo,_links,vats,numberType
+GET	/core/latest/articles/search	lesen	Free-text search across sellable articles		export-vat,keyword,limit,offset,price-date,search-key,should-validate-vat	
+DELETE	/core/latest/articles/{article-id}	schreiben+loeschen	Delete an article			
+GET	/core/latest/articles/{article-id}	lesen	Get article by article id			
+PUT	/core/latest/articles/{article-id}	schreiben	Update an existing article			nameDE*,nameEN,nameFR,nameIT,descriptionDE,descriptionEN,descriptionFR,descriptionIT,extendedDescriptionDE,extendedDescriptionEN,extendedDescriptionFR,extendedDescriptionIT,unitDE*,unitEN,unitFR,unitIT,barcode,usePos,pricePeriods,options,isArticleSet,articleSetName,defaultQuantity,accountingTags*,articleNumber*,hasVariant,includedInArticleSets,sellInOnlineShop,isAdultArticle,productType*,posCategories,posFilters,onlineShopCategories,onlineShopFilters,bookingCategories,searchTags,shippingInfo,_links,vats,numberType
+GET	/core/latest/articles/{article-id}/article-set-items	lesen	Get list of items from article set			
+POST	/core/latest/articles/{article-id}/images	schreiben+dokumente	Add an image to an article	datei		file
+DELETE	/core/latest/articles/{article-id}/images/{image-id}	schreiben+loeschen+dokumente	Delete an article image			
+GET	/core/latest/articles/{article-id}/images/{image-id}	lesen+dokumente	Get the content of an article image			
+PUT	/core/latest/articles/{article-id}/images/{image-id}	schreiben+dokumente	Update an article image	datei		file
+GET	/core/latest/articles/{article-id}/variants	lesen	Get variants of an article			
+GET	/core/latest/articles/{article-id}/variants/{variant-id}	lesen	Get variants of an article with id			
+GET	/core/latest/bank-reconciliation/open-positions	lesen	[veraltet] List the bank-reconciliation open positions of the authenticated company.		action,booking-type-codes,crdr-type,credit-card-not-reconciled,general-search,invoice-date,partner,payment-date,payment-date-from,payment-date-to,position-status,search-key,tags	
+GET	/core/latest/barcode-print/file/export/hrmdat	lesen+dokumente+schuetzenswert	Get barcode print for active/provisional employees in S.PAY tenants		is-generate-all-tenants	
+GET	/core/latest/barcode-print/file/export/hrmdat-out	lesen+dokumente+schuetzenswert	Get barcode print for inactive employees in S.PAY tenants		is-generate-all-tenants	
+POST	/core/latest/billing	schreiben+versand	Send billing from SPS	datei		file
+POST	/core/latest/bookings	schreiben	[veraltet] Create a new manual booking for the authenticated company.		autoCalculateVat,confirmDontMindClosingFiscalYear,ignore-unsubscripted-dates	id,companyId,documentDate*,bookingDate*,documentIds,businessCase,snippets,bookingStatus,internalComment,relatedBookingHeaderLinks,bookingDetails*,invoiceNumber,orderManagementInvoiceLink,bookingTemplateId,bookingTitle,totalAmount,bookingTypeCode
+PUT	/core/latest/bookings/{id}/documents	schreiben+dokumente	[veraltet] Replace the document attachments and document date of an existing booking.		ignore-unsubscripted-dates	documentDate,documentIds
+GET	/core/latest/cities/{city-id}	lesen	Returns city details			
+POST	/core/latest/companies/{company-id}/documents	schreiben+dokumente	Upload a document for a company	datei		category*,file*
+GET	/core/latest/company-configuration/including-vat	lesen	Get the VAT inclusion setting for the authenticated company.			
+GET	/core/latest/company-vats	lesen	Returns vat list of a company			
+GET	/core/latest/customers	lesen	Returns all customers of a company			
+POST	/core/latest/customers	schreiben	Create a new customer			person,company,priceCategory,customerType*,_links
+DELETE	/core/latest/customers/{customer-id}	schreiben+loeschen	Delete a customer			
+GET	/core/latest/customers/{customer-id}	lesen	Returns a customer of a company based on given id			
+PUT	/core/latest/customers/{customer-id}	schreiben	Update an existing customer			person,company,priceCategory,customerType*,_links
+GET	/core/latest/customers/{customer-id}/additional-addresses	lesen	Gets all additional addresses of a customer			
+POST	/core/latest/customers/{customer-id}/additional-addresses	schreiben	Creates a new customer's additional address			id,validFrom,validTo,addressLines*,addressType*,cityName*,cityZipCode,countryIso2Code*,countryIso3Code,countryNumericCode,definitionName,additionalAddress
+DELETE	/core/latest/customers/{customer-id}/additional-addresses/{address-id}	schreiben+loeschen	Delete an additional-address data by customer's id and customer's contact-id			
+PUT	/core/latest/customers/{customer-id}/additional-addresses/{address-id}	schreiben	Updates a Address			id,validFrom,validTo,addressLines*,addressType*,cityName*,cityZipCode,countryIso2Code*,countryIso3Code,countryNumericCode,definitionName,additionalAddress
+GET	/core/latest/customers/{customer-id}/contacts	lesen	Gets all contacts of a customer			
+POST	/core/latest/customers/{customer-id}/contacts	schreiben	Creates a new customer's contact			salutation,firstName*,lastName*,email,website,additionalAddressDefinition,phones,categories,onlinePlatforms,customFields,function,birthday,note
+DELETE	/core/latest/customers/{customer-id}/contacts/{contact-id}	schreiben+loeschen	Delete a CustomerContact data by customer's id and customer's contact-id			
+PUT	/core/latest/customers/{customer-id}/contacts/{contact-id}	schreiben	Updates a CustomerContact			salutation,firstName*,lastName*,email,website,additionalAddressDefinition,phones,categories,onlinePlatforms,customFields,function,birthday,note
+POST	/core/latest/emails/monitoring	schreiben	Create the email monitoring entries.			from*,documentReferenceDate,senderEndToEndId,origin,title*,senderTenantId*,recipients*
+PUT	/core/latest/emails/status	schreiben	Update email delivery.			recipientTrackingId,senderTenantId,status,errorCode,errorMessage,signed*,encrypted*
+POST	/core/latest/employee-migration	schreiben+dokumente+schuetzenswert	Migration Employee via xml file	datei		file
+GET	/core/latest/employee-migration/template	lesen+dokumente+schuetzenswert	Export employee XML template		1. data-scope,2. employees-create,3. employees-change,4. employees-reentry	
+POST	/core/latest/generic-token	gesperrt	liefert Zugriffstoken; die Anmeldung übernimmt der Service (Generate tokens to use Klara specific endpoint)	formular		username,password,grant_type,refresh_token
+POST	/core/latest/orders	schreiben+versand	The first call to send the P&S orders from SPS	datei		file
+PUT	/core/latest/orders	schreiben+versand	The second call to send the P&S orders from SPS	datei		file
+POST	/core/latest/payroll-interface-file	schreiben+dokumente+schuetzenswert	Return payroll interface file		file-format,payslip-ids,salary-run-id	
+PUT	/core/latest/print-partners/document-status	schreiben	Update the status of document			updates*
+GET	/core/latest/printer-driver/tenants	lesen	Returns all company tenants of a user who can use the printer driver			
+GET	/core/latest/pwb/hrmaec	lesen+schuetzenswert	Get employee master data in S.PAY tenants		data-scope	
+GET	/core/latest/pwb/hrmpay	lesen+schuetzenswert	Get employee salary data in S.PAY tenants		data-scope,salary-item-codes*,salary-year*	
+GET	/core/latest/pwb/hrmpfa	lesen+schuetzenswert	Get Pension fund - annual salary in S.PAY tenants		data-scope	
+GET	/core/latest/shrm-bookings	lesen+schuetzenswert	Get statistic bookings			
+GET	/core/latest/shrm-bookings/accounting-system	lesen+schuetzenswert	Get current accounting system			
+GET	/core/latest/shrm-bookings/salary-run/{salary-run-id}/booking-items	lesen+schuetzenswert	Get booking items		booking-history-version,booking-type,is-history-saved	
+GET	/core/latest/shrm-bookings/salary-run/{salary-run-id}/booking-items/FINEFIT	lesen+schuetzenswert	Get booking items for FINEFIT		booking-history-version,is-history-saved	
+PUT	/core/latest/shrm-d3/configuration	schreiben+schuetzenswert	Update encrypted key for D3 archive	formular		old-encrypted-key,new-encrypted-key*
+GET	/core/latest/shrm-d3/payslip-file	lesen+dokumente+schuetzenswert	Get payslip file in S.PAY tenants by period		data-scope,period*	
+GET	/core/latest/shrm-d3/payslip-file/{salary-run-id}	lesen+dokumente+schuetzenswert	Get payslip file in S.PAY tenants by salary run id			
+GET	/core/latest/shrm-d3/salary-run	lesen+schuetzenswert	Get salary run		data-scope,export-state	
+PUT	/core/latest/shrm-d3/salary-run/{salary-run-id}/export-state	schreiben+schuetzenswert	Update salary run export state in S.PAY tenants			
+POST	/core/latest/subscriptions	schreiben	Create subscriptions for KLARA tenants.		marketing-code	
+POST	/core/latest/tenant-dunning	schreiben	Add tenants have expired invoice to database			id,dunningLevel,dunningDate,amount
+POST	/core/latest/tenants	gesperrt	verlangt Benutzername und Passwort; Verzeichnis der Mandanten: /api/v1/overview/tenants (Returns all tenants of a user)	formular		username,password,access_token
+GET	/core/latest/time-as/file/export	lesen+dokumente+schuetzenswert	Get active/provisional employees in S.PAY tenants for TimeAS		is-generate-all-tenants	
+POST	/core/latest/token	gesperrt	liefert Zugriffstoken; die Anmeldung übernimmt der Service (Generate tokens to access other KLARA core endpoints)	formular		username,password,grant_type,tenant_id,company_id,refresh_token,subject_token,audience
+POST	/core/latest/token/by-microsoft	gesperrt	liefert Zugriffstoken; die Anmeldung übernimmt der Service (Exchange Microsoft access token for system token)	formular		microsoft_access_token,tenant_id
+GET	/core/latest/vat-cases	lesen	Returns VAT case list.		applicability	
+GET	/core/latest/vat-cases/{vat-case-id}	lesen	Get the VAT case by Id.			
+POST	/core/latest/vat-clearing-reports/{year}/{quarter}	schreiben	[veraltet] Get or recompute the VAT clearing report of a company for a given period.		recalculate	
+GET	/core/v1/accounting/accounts	lesen	List Klara master chart-of-account rows.		legal-form	
+GET	/core/v1/accounting/accounts/account-displaying	lesen	List the account-displaying picker rows for the authenticated company.		legal-form	
+GET	/core/v1/accounting/accounts/by-code/{accountCode}	lesen	Resolve a Klara master account by its chart-of-account code.		legal-form	
+GET	/core/v1/accounting/booking-types	lesen	List Klara master accounting booking types.			
+GET	/core/v1/accounting/business-case-templates	lesen	List Klara master accounting business-case templates.		limit,offset,orderColumns,sort-field	
+GET	/core/v1/accounting/business-case-templates/{businessCaseTemplateId}	lesen	Read a single Klara master accounting business-case template by id.			
+GET	/core/v1/accounting/business-cases	lesen	Hydrate a business case from a template id for the authenticated company.		businessCaseTemplateId*,dateForFilteringCompanyVat,dateForFilteringFiscalYear	
+GET	/core/v1/accounting/business-cases/v2	lesen	Hydrate a business case from a template id, scoped to a single snippet.		businessCaseTemplateId*,dateForFilteringCompanyVat,dateForFilteringFiscalYear,group-insurance-by-insurer,snippet-id,snippet-value	
+GET	/core/v1/accounting/business-cases/{businessCaseId}	lesen	Read a persisted business-case instance by its id for the authenticated company.			
+GET	/core/v1/accounting/companies/current	lesen	Get the accounting configuration of the authenticated company.			
+GET	/core/v1/accounting/companies/current/business-case-templates	lesen	List business-case templates available to the authenticated company, grouped by financial-year period.			
+GET	/core/v1/accounting/companies/current/financial-years	lesen	List active financial-year periods of the authenticated company.			
+GET	/core/v1/accounting/currencies/exchange-rate	lesen	Get the CHF exchange rate for a currency on a given date.		exchange-date*,from-currency-code*	
+GET	/core/v1/accounting/master-vats	lesen	List the master VAT catalog used by Klara Accounting.		code,current-period,default-vat,includeHiddenVatCase,limit,offset	
+GET	/core/v1/accounting/master-vats/current	lesen	List the master VAT rows valid for today.			
+GET	/core/v1/accounting/master-vats/{masterVatId}	lesen	Resolve a master VAT catalog row by its numeric id.			
+GET	/core/v1/accounting/tags	lesen	List the tags used on bookings.		include-combinations,limit,offset,search-key,sort-direction,sort-field	
+GET	/core/v1/accounting/vat-profile	lesen	Get the authenticated company's VAT reporting profile.		date	
+GET	/core/v1/accounting/vat-suggestions	lesen	Suggest ready-to-use VAT case / rate / account bundles for a booking line.		accountCode*,amount,amountKind,date,direction*,vatCase	
+GET	/core/v1/accounting/vat-types	lesen	List Klara master VAT-type catalogue rows.			
+GET	/core/v1/accounting/vat-types/{vatTypeId}	lesen	Resolve a Klara master VAT-type row by its numeric id.			
+GET	/core/v1/bank-reconciliation/open-positions	lesen	List the bank-reconciliation open positions of the authenticated company.		action,booking-type-codes,crdr-type,credit-card-not-reconciled,general-search,invoice-date,partner,payment-date,payment-date-from,payment-date-to,position-status,search-key,tags	
+GET	/core/v1/bank-transactions	lesen	List bank transactions that are not reconciled yet.		bank-account-id,booking-date-from,booking-date-to,direction,limit,offset,search-key,sort-direction,sort-field	
+GET	/core/v1/bookings	lesen	Search the journal: list bookings by text, booking date, amount or tag.		amount-from,amount-to,booking-date-from,booking-date-to,limit,offset,search-key,sort-direction,sort-field,tags	
+POST	/core/v1/bookings	schreiben	Create a new manual booking for the authenticated company.		autoCalculateVat,confirmDontMindClosingFiscalYear,ignore-unsubscripted-dates	id,companyId,documentDate*,bookingDate*,documentIds,businessCase,snippets,bookingStatus,internalComment,relatedBookingHeaderLinks,bookingDetails*,invoiceNumber,orderManagementInvoiceLink,bookingTemplateId,bookingTitle,totalAmount,bookingTypeCode
+GET	/core/v1/bookings/{bookingId}	lesen	Read one booking with all its debit and credit lines.			
+PUT	/core/v1/bookings/{id}/documents	schreiben+dokumente	Replace the document attachments and document date of an existing booking.		ignore-unsubscripted-dates	documentDate,documentIds
+GET	/core/v1/company-bank-accounts	lesen	List the bank accounts of the authenticated company.		iban-number,type	
+GET	/core/v1/customers	lesen	Search and page the customers of the caller's company.		limit,offset,search-key,status	
+GET	/core/v1/customers/{customerId}/open-positions	lesen	List the open items of one customer or supplier.		limit,offset,position-type,reference-date,search-key,sort-direction,sort-field	
+GET	/core/v1/employees/short-info	lesen+schuetzenswert	List the company's employees as short-info entries, filtered and sorted.		filter-by-status,search-key,sort-direction,sort-field,status,workplace-ids	
+GET	/core/v1/invoices	lesen	Search and page the invoices of the authenticated company.		booking-status,limit,offset,search-key,sort-direction,sort-field,status	
+POST	/core/v1/invoices	schreiben	Create a new KLARA invoice for the authenticated company.		confirmDontMindClosingFiscalYear	id,orderType,status,invoiceCode*,invoiceNumber,documentDate,paymentDate,deliveryDate,issuedDate,servicePeriodFrom,servicePeriodTo,servicePeriodPattern,vatDate,bookingDueDate,lastModified,createDate,amount,usingVAT,usingExportVat,hasCompanyVat,subject,closeAndSignature,ourReference,yourReference,companyCityAndDate,postMethod,delivery,ibanNumberCHF,ibanNumberCHW,wirAcceptanceRate,referenceNumber,qrInvoice,fromAutoInvoicing,fromInvoiceRun,invoiceType,originDistributionMethod,templateId,runHistoryId,settledAmount,bookingNumbers,businessCaseId,bookingStatus,bookingMessage,bookingSealed,fiscalYearHasCreatedAuto,createBy,order*,orderItems*,attachments,openPositionsLinkedToInvoice,documentAddress,mailingAddress,mailingContact,emailDistribution,partnerContactId,printedFileId
+PUT	/core/v1/invoices	schreiben	Update an existing DRAFT invoice for the authenticated company.		confirmDontMindClosingFiscalYear	id,orderType,status,invoiceCode*,invoiceNumber,documentDate,paymentDate,deliveryDate,issuedDate,servicePeriodFrom,servicePeriodTo,servicePeriodPattern,vatDate,bookingDueDate,lastModified,createDate,amount,usingVAT,usingExportVat,hasCompanyVat,subject,closeAndSignature,ourReference,yourReference,companyCityAndDate,postMethod,delivery,ibanNumberCHF,ibanNumberCHW,wirAcceptanceRate,referenceNumber,qrInvoice,fromAutoInvoicing,fromInvoiceRun,invoiceType,originDistributionMethod,templateId,runHistoryId,settledAmount,bookingNumbers,businessCaseId,bookingStatus,bookingMessage,bookingSealed,fiscalYearHasCreatedAuto,createBy,order*,orderItems*,attachments,openPositionsLinkedToInvoice,documentAddress,mailingAddress,mailingContact,emailDistribution,partnerContactId,printedFileId
+GET	/core/v1/invoices/next-invoice-number	lesen	Get the next available invoice number for the authenticated company.			
+GET	/core/v1/invoices/{id}	lesen	Get a single invoice by its numeric id.			
+POST	/core/v1/invoices/{id}/printed-document	lesen+dokumente	Return the invoice as a PDF (rendering it if needed).			
+POST	/core/v1/invoices/{id}/send	schreiben+versand	Send a booked invoice (smart delivery or a forced channel).		channel	
+GET	/core/v1/order-documents/filter/type-and-order-number	lesen	List order-management documents by type and order number.		order-number*,type*	
+GET	/core/v1/order-documents/{order-type}/next-document-number	lesen	Get the next document number for a given order-document type.			
+GET	/core/v1/order-numbering-configurations	lesen	Get the order-numbering configuration for a document type.		order-type	
+GET	/core/v1/orders/next-order-number	lesen	Get the next available order number for the authenticated company.			
+POST	/core/v1/payroll/contracts/{contractId}/payslips/{payslipId}/salary-items	schreiben+schuetzenswert	Add a salary item to an employee's payslip.			code*,salaryItemValues,remark
+GET	/core/v1/payroll/employees/{employeeId}/addable-salary-items	lesen+schuetzenswert	Get the salary items that can be added to an employee's payslip.		month	
+POST	/core/v1/vat-clearing-reports/{year}/{quarter}	schreiben	Get or recompute the VAT clearing report of a company for a given period.		recalculate	
+GET	/core/v2/tenants/companies	lesen	Find KLARA business company of tenant			
+POST	/core/v2/tenants/companies	schreiben	Create a KLARA business company			name*,legalForm*,phones*,emails*,addresses*,language*,corporateIdentificationNumber,foundingDate
+PUT	/core/v2/tenants/companies	schreiben	Update a KLARA business company			name*,legalForm*,phones*,emails*,addresses*,language*,corporateIdentificationNumber,foundingDate
+GET	/core/v2/tenants/individuals/profile	lesen	[PREVIEW_API] Get profile from tenant's ID			
+POST	/core/v2/tenants/individuals/profile	schreiben	[PREVIEW_API] Create profile			
+DELETE	/ebill/assets/{asset-id}	schreiben+loeschen	Delete an biller's asset.			
+GET	/ebill/assets/{asset-id}	lesen	Get the content of an biller's asset.			
+PUT	/ebill/assets/{asset-id}	schreiben	Update an existing biller's asset.	datei		file
+POST	/ebill/bill-recipients/search	lesen	Search for multiple bill recipients.			items
+GET	/ebill/billers	lesen	Get biller belong to current tenant.			
+POST	/ebill/billers	schreiben	Create a biller, each KLARA company can create 1 biller via KLARA network partner.			billerId,status*,defaultLanguage*,companyName*,sectorIds*,companyUid,billRecipientSubscriptionStatus*,accounts*,localized,billerDirectSubscriptionSupport*
+PUT	/ebill/billers	schreiben	Update an existing biller.			billerId,status*,defaultLanguage*,companyName*,sectorIds*,companyUid,billRecipientSubscriptionStatus*,accounts*,localized,billerDirectSubscriptionSupport*
+GET	/ebill/sectors	lesen	Get list of sectors.			
+GET	/epost/deliveries/monitoring	lesen	Get monitoring data for the deliveries.		delivery-id,limit,offset,sort	
+POST	/epost/onboarding	schreiben+versand	Improves users's onboarding experience and add credentials		encrypt-token	pinBrandedFolder,addingCredential
+POST	/epost/preview/delivery-channels	lesen	Creates a preview of all the available delivery channels without delivering any document.	datei	preview-option	files,largeFile,metadata
+GET	/epost/preview/delivery-channels/{preview-id}/status	lesen	Get delivery channel preview status.			
+POST	/epost/preview/delivery-prices	lesen	Creates a preview of all the available delivery channels without delivering any document.	datei	preview-option	files,largeFile,metadata
+GET	/epost/preview/delivery-prices/{preview-id}/status	lesen	Get delivery pricing preview status.			
+GET	/epost/signing/billing-allowlist	lesen	List the calling company's billing allowlist.			
+POST	/epost/signing/billing-allowlist	schreiben	Authorise an individual ePost user to bill signing requests to the calling company.			email*
+DELETE	/epost/signing/billing-allowlist/{entry-id}	schreiben+loeschen	Remove an entry from the calling company's billing allowlist.			
+GET	/epost/signing/billing-companies	lesen	List companies the authenticated user may bill a signing to.			
+GET	/epost/signing/processes	lesen	List signing processes of the calling tenant.		limit,offset,status	
+POST	/epost/signing/processes	schreiben+versand	Submit a document for signing and create a signing process.	datei		file,metadata
+GET	/epost/signing/processes/{processId}	lesen	Get a signing process — submitted data plus current signing status.			
+PATCH	/epost/signing/processes/{processId}	schreiben	Update a running signing process (ADMIN-only).			title,description,deadline,documentHandling,status
+GET	/epost/signing/processes/{processId}/document	lesen+dokumente	Download the final signed document.			
+PATCH	/epost/signing/processes/{processId}/participants/{participantId}	schreiben	Update a participant of a running signing process (ADMIN-only).			roles,hashedPrimaryCredential,hashedPrimaryValue,derivedHashedCredentials,derivedHashedValue,unhashedCredentials,allCredentialShouldMatch,sequenceIndex,signatureFields,status
+GET	/epost/v2/archives/directories	lesen	Get all folders (branded folders, unbranded folders and subfolders) in the Storage			
+GET	/epost/v2/archives/letters	lesen	Get letters in root storage or in a specific folder.		directory-id,limit,offset	
+POST	/epost/v2/archives/upload	schreiben+dokumente	Uploads a document to the ePost archive of the authenticated tenant together with its metadata.	datei		file,metadata,directoryIds
+POST	/epost/v2/deliveries	schreiben+versand	Creates a delivery and send documents for a sender.	datei		files,largeFile,metadata
+GET	/epost/v2/deliveries/{delivery-id}/status	lesen	Get Delivery status.			
+GET	/epost/v2/iletters/{iletter-id}/response-files/{response-file-id}/content	lesen+dokumente+schuetzenswert	Download a file a recipient uploaded as an answer to an iLetter.			
+GET	/epost/v2/letters	lesen	Get letters of current user.		from-date,is-business-tenant,letter-folder,letter-types*,limit,offset,read-status,senderCaseId,senderEndToEndId,senderParticipantId,senderUserId,to-date,with-reminder	
+GET	/epost/v2/letters/deleted	lesen	Get deleted letters and its remaining days to be permanently deleted.		limit,offset,sender-participant-id	
+GET	/epost/v2/letters/inbox/count	lesen	Get the inbox unread letters count of the current user.		sender-participant-id	
+POST	/epost/v2/letters/read	schreiben	Update the READ/UNREAD status for selected letters. The default status is READ.			readStatus*,letterIds*
+GET	/epost/v2/letters/search	lesen	Search for letters using keywords that can be found in the letter's title, sender's name, or content.		limit,offset,search-location,sender-participant-id,value	
+DELETE	/epost/v2/letters/{letter-id}	schreiben+loeschen	Delete letter			
+GET	/epost/v2/letters/{letter-id}	lesen	Get a letter of current user with given id.			
+POST	/epost/v2/letters/{letter-id}/accept	schreiben	Accept a letter by id.			
+PATCH	/epost/v2/letters/{letter-id}/archive	schreiben	Archive a letter from Letterbox to the root or to a specific folder in Storage.		destination-directory-id	
+GET	/epost/v2/letters/{letter-id}/content	lesen+dokumente	Get the content of a letter with given id.			
+POST	/epost/v2/letters/{letter-id}/reject	schreiben	Reject a letter by id.			
+POST	/epost/v2/letters/{letter-id}/restore	schreiben	Restore a letter being deleted from inbox by letter id.			
+GET	/epost/v2/letters/{letter-id}/thumbnail	lesen+dokumente	Get thumbnail of a letter with given id.			
+POST	/epost/v2/matching-runs	schreiben	Identity matching process.			recipients*
+GET	/epost/v2/matching-runs/processing/{matching-run-id}	lesen	Checking matching process.			
+GET	/epost/v2/matching-runs/{matching-run-id}	lesen	Get all of matching results from matching run id.			
+POST	/epost/v2/matchings	schreiben	Identity matching process.			recipients*
+GET	/epost/v2/recipients	lesen	Get hashed metadata from ePost users for matching lookup.		limit,min-timestamp,minimum-level-of-trust*,offset,primary-credential*	
+POST	/epost/v2/single-file-deliveries	schreiben+versand	[FOR TRYING OUT IN STOPLIGHT] Creates a single document delivery.	datei		files,metadata
+POST	/epost/v2/standard-matching-runs	schreiben	Standard identity matching process.			recipients*
+GET	/epost/v2/standard-matching-runs/processing/{matching-run-id}	lesen	Checking matching process.			
+GET	/epost/v2/standard-matching-runs/{matching-run-id}	lesen	Get all of matching results from matching run id.			
+POST	/epost/v2/standard-matchings	schreiben	Identity matching process. Standard version just return the user's basic information.			recipients*
+POST	/epost/v2/synchronous-deliveries	schreiben+versand	Creates a synchronous delivery to send documents for a sender and receive status immediately.	datei		files,metadata

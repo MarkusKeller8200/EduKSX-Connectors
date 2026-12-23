@@ -119,6 +119,22 @@ denselben Pfaden wie am Connector-Server. `GET /api/v1/connectors/<system>/endpo
 `GET /api/v1/connectors/<system>/openapi.json` beschreibt sie vollständig. Nicht erreichbar sind die Anmelde- und
 Webhook-Endpunkte der APIs.
 
+### Offizielle API des Herstellers
+
+Zehn Systeme bieten zusätzlich jeden Aufruf aus der offiziellen Beschreibung unter seinem Originalpfad an (Entra, Jamf,
+ePost, Confluence, Inventory360, Deepsign, Glossary, SBB, GeoAdmin, Schulferien). In der Oberfläche steht dafür der
+Reiter «Offizielle API».
+
+| Aufruf | Zweck |
+|---|---|
+| `GET /api/v1/connectors/<system>/original?suche=…` | Verzeichnis durchsuchen, auch ohne Sitzung (`methode`, `recht`, `ab`, `anzahl`) |
+| `/<system>/api/v1/original/<Originalpfad>` | Aufruf wie in der Herstellerdoku, z. B. `GET /entra/api/v1/original/v1.0/groups` |
+
+Jeder Aufruf nennt im Verzeichnis seine Rechte. Fehlt eines, antwortet der Service mit 403. `gesperrt` heisst: nie
+erreichbar, zum Beispiel Aufrufe, die Zugriffstoken ausgeben. Aufrufe, die nicht in der Beschreibung stehen, ergeben 404.
+Mit den Rechten `schreiben` und `loeschen` sind auch folgenreiche Aktionen möglich, etwa ein Gerät in Jamf löschen; darum
+immer zuerst `?probelauf=true`.
+
 ## Einstellungen
 
 | Variable | Vorgabe | Bedeutung |
@@ -141,7 +157,7 @@ Einträge in `DIENST_FREIGABEN` stehen mit Komma getrennt. Die Freigabe gilt sof
 | Eintrag | gilt für |
 |---|---|
 | `www.schule.example` | Escola, Jamf, Inventory360, SL-Planer, IDA an genau diesem Server; `.schule.example` für alle Unternamen |
-| `cmi:<Mandant>`, `epost:<Mandant>` | CMI, ePost mit Benutzername |
+| `cmi:<Mandant>`, `epost:<Mandant>` | CMI, ePost mit Benutzername; bei `epost:…` ist der Mandant bei der Anmeldung anzugeben, bei `epost` findet ihn der Service selbst |
 | `entra:<Tenant-ID>`, `clicktime:<Kundennummer>`, `confluence:<Site>`, `deepsign:<Client-ID>` | das jeweilige System |
 | `lmvz`, `epost` | ganzes System, weil der Anmeldeweg mit Token oder Schlüssel keine Schule nennt |
 | `*` | alles, nur für lokale Versuche |

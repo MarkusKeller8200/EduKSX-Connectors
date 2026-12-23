@@ -5,6 +5,12 @@
     "find": "GET /api/v1/find",
     "height": "GET /api/v1/height",
     "identify": "GET /api/v1/identify",
+    "original-delete": "DELETE /api/v1/original/{original}",
+    "original-get": "GET /api/v1/original/{original}",
+    "original-patch": "PATCH /api/v1/original/{original}",
+    "original-post": "POST /api/v1/original/{original}",
+    "original-put": "PUT /api/v1/original/{original}",
+    "original-verzeichnis": "GET /api/v1/original",
     "search": "GET /api/v1/search"
   }
 }

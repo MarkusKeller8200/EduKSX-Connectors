@@ -73,6 +73,16 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | PUT | `/api/v1/hardware/{inventorynumber}` | ✏️ | Hardware ändern | `PUT /api/2.0/assets/hardware/{inventorynumber}` |
 | PUT | `/api/v1/software/{id}` | ✏️ | Software ändern (z. B. Zuweisung) | `PUT /api/2.0/assets/software/{id}` |
 
+### Offizielle API unter Originalpfaden
+
+Alle 186 Aufrufe der offiziellen Beschreibung stehen in `inventory360_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
 ## Besonderheiten
 
 - Token unverändert in der Kopfzeile `Authorization` (laut API-2.0-Referenz ohne «Bearer»); Kopfzeile und Präfix
@@ -87,3 +97,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#227) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 42 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
+| 0.3.0 | 23.12.2026 | Alle 186 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330) |

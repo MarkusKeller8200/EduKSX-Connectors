@@ -1,0 +1,394 @@
+# System: Confluence Cloud REST API v2 und v1
+# Quelle: https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json https://dac-static.atlassian.com/cloud/confluence/swagger.v3.json
+# Stand: 2026-12-23
+# Erzeugt mit werkzeuge/schnittstellen.py, nicht von Hand ändern
+DELETE	/wiki/api/v2/admin-key	schreiben+loeschen	Disable Admin Key			
+GET	/wiki/api/v2/admin-key	lesen	Get Admin Key			
+POST	/wiki/api/v2/admin-key	schreiben	Enable Admin Key			durationInMinutes
+GET	/wiki/api/v2/app/properties	lesen	Get Forge app properties.		cursor,limit	
+DELETE	/wiki/api/v2/app/properties/{propertyKey}	schreiben+loeschen	Deletes a Forge app property.			
+GET	/wiki/api/v2/app/properties/{propertyKey}	lesen	Get a Forge app property by key.			
+PUT	/wiki/api/v2/app/properties/{propertyKey}	schreiben	Create or update a Forge app property.			
+GET	/wiki/api/v2/attachments	lesen	Get attachments		sort,cursor,status,mediaType,filename,limit	
+DELETE	/wiki/api/v2/attachments/{id}	schreiben+loeschen	Delete attachment		purge	
+GET	/wiki/api/v2/attachments/{id}	lesen	Get attachment by id		version,include-labels,include-properties,include-operations,include-versions,include-version,include-collaborators	
+GET	/wiki/api/v2/attachments/{id}/footer-comments	lesen	Get attachment comments		body-format,cursor,limit,sort,version	
+GET	/wiki/api/v2/attachments/{id}/labels	lesen	Get labels for attachment		prefix,sort,cursor,limit	
+GET	/wiki/api/v2/attachments/{id}/operations	lesen	Get permitted operations for attachment			
+GET	/wiki/api/v2/attachments/{attachment-id}/properties	lesen	Get content properties for attachment		key,sort,cursor,limit	
+POST	/wiki/api/v2/attachments/{attachment-id}/properties	schreiben	Create content property for attachment			key,value
+DELETE	/wiki/api/v2/attachments/{attachment-id}/properties/{property-id}	schreiben+loeschen	Delete content property for attachment by id			
+GET	/wiki/api/v2/attachments/{attachment-id}/properties/{property-id}	lesen	Get content property for attachment by id			
+PUT	/wiki/api/v2/attachments/{attachment-id}/properties/{property-id}	schreiben	Update content property for attachment by id			key,value,version
+GET	/wiki/api/v2/attachments/{id}/thumbnail/download	lesen+dokumente	Download attachment thumbnail by id		version,height,width	
+GET	/wiki/api/v2/attachments/{id}/versions	lesen	Get attachment versions		cursor,limit,sort	
+GET	/wiki/api/v2/attachments/{attachment-id}/versions/{version-number}	lesen	Get version details for attachment version			
+GET	/wiki/api/v2/blogposts	lesen	Get blog posts		id,space-id,sort,status,title,body-format,cursor,limit	
+POST	/wiki/api/v2/blogposts	schreiben	Create blog post		private	spaceId*,status,title,body,createdAt
+DELETE	/wiki/api/v2/blogposts/{id}	schreiben+loeschen	Delete blog post		purge,draft	
+GET	/wiki/api/v2/blogposts/{id}	lesen	Get blog post by id		body-format,get-draft,status,version,include-labels,include-properties,include-operations,include-likes,include-versions,include-version,include-favorited-by-current-user-status,include-webresources,include-collaborators	
+PUT	/wiki/api/v2/blogposts/{id}	schreiben	Update blog post			id*,status*,title*,spaceId,body*,version*,createdAt
+GET	/wiki/api/v2/blogposts/{id}/attachments	lesen	Get attachments for blog post		sort,cursor,status,mediaType,filename,limit	
+GET	/wiki/api/v2/blogposts/{id}/classification-level	lesen	Get blog post classification level		status	
+PUT	/wiki/api/v2/blogposts/{id}/classification-level	schreiben	Update blog post classification level			id*,status*
+POST	/wiki/api/v2/blogposts/{id}/classification-level/reset	schreiben	Reset blog post classification level			status*
+GET	/wiki/api/v2/blogposts/{id}/custom-content	lesen	Get custom content by type in blog post		type*,sort,cursor,limit,body-format	
+GET	/wiki/api/v2/blogposts/{id}/footer-comments	lesen	Get footer comments for blog post		body-format,status,sort,cursor,limit	
+GET	/wiki/api/v2/blogposts/{id}/inline-comments	lesen	Get inline comments for blog post		body-format,status,resolution-status,sort,cursor,limit	
+GET	/wiki/api/v2/blogposts/{id}/labels	lesen	Get labels for blog post		prefix,sort,cursor,limit	
+GET	/wiki/api/v2/blogposts/{id}/likes/count	lesen	Get like count for blog post			
+GET	/wiki/api/v2/blogposts/{id}/likes/users	lesen	Get account IDs of likes for blog post		cursor,limit	
+GET	/wiki/api/v2/blogposts/{id}/operations	lesen	Get permitted operations for blog post			
+DELETE	/wiki/api/v2/blogposts/{id}/permissions	schreiben+loeschen	Delete blog post permissions		operation,principal-type,principal-id,allow-self-lockout	
+GET	/wiki/api/v2/blogposts/{id}/permissions	lesen	Get blog post permissions		operation,principal-type,principal-id,cursor,limit	
+POST	/wiki/api/v2/blogposts/{id}/permissions	schreiben	Add blog post permissions		allow-self-lockout	permissions*
+PUT	/wiki/api/v2/blogposts/{id}/permissions	schreiben	Set blog post permissions		allow-self-lockout	permissions*
+GET	/wiki/api/v2/blogposts/{blogpost-id}/properties	lesen	Get content properties for blog post		key,sort,cursor,limit	
+POST	/wiki/api/v2/blogposts/{blogpost-id}/properties	schreiben	Create content property for blog post			key,value
+DELETE	/wiki/api/v2/blogposts/{blogpost-id}/properties/{property-id}	schreiben+loeschen	Delete content property for blogpost by id			
+GET	/wiki/api/v2/blogposts/{blogpost-id}/properties/{property-id}	lesen	Get content property for blog post by id			
+PUT	/wiki/api/v2/blogposts/{blogpost-id}/properties/{property-id}	schreiben	Update content property for blog post by id			key,value,version
+POST	/wiki/api/v2/blogposts/{id}/redact	schreiben+loeschen	Redact Content in a Confluence Blog Post			createdAt*,cleanHistory,versionNumber,body,title
+GET	/wiki/api/v2/blogposts/{id}/restriction-state	lesen	Get blog post restriction state			
+PUT	/wiki/api/v2/blogposts/{id}/restriction-state	schreiben	Set blog post restriction state		allow-self-lockout	state*
+GET	/wiki/api/v2/blogposts/{id}/versions	lesen	Get blog post versions		body-format,cursor,limit,sort	
+GET	/wiki/api/v2/blogposts/{blogpost-id}/versions/{version-number}	lesen	Get version details for blog post version			
+GET	/wiki/api/v2/classification-levels	lesen	Get list of classification levels			
+GET	/wiki/api/v2/comments/{comment-id}/properties	lesen	Get content properties for comment		key,sort,cursor,limit	
+POST	/wiki/api/v2/comments/{comment-id}/properties	schreiben	Create content property for comment			key,value
+DELETE	/wiki/api/v2/comments/{comment-id}/properties/{property-id}	schreiben+loeschen	Delete content property for comment by id			
+GET	/wiki/api/v2/comments/{comment-id}/properties/{property-id}	lesen	Get content property for comment by id			
+PUT	/wiki/api/v2/comments/{comment-id}/properties/{property-id}	schreiben	Update content property for comment by id			key,value,version
+POST	/wiki/api/v2/content/convert-ids-to-types	lesen	Convert content ids to content types			contentIds*
+GET	/wiki/api/v2/custom-content	lesen	Get custom content by type		type*,id,space-id,sort,cursor,limit,body-format	
+POST	/wiki/api/v2/custom-content	schreiben	Create custom content			type*,status,spaceId,pageId,blogPostId,customContentId,title*,body*
+DELETE	/wiki/api/v2/custom-content/{id}	schreiben+loeschen	Delete custom content		purge	
+GET	/wiki/api/v2/custom-content/{id}	lesen	Get custom content by id		body-format,version,include-labels,include-properties,include-operations,include-versions,include-version,include-collaborators	
+PUT	/wiki/api/v2/custom-content/{id}	schreiben	Update custom content			id*,type*,status*,spaceId,pageId,blogPostId,customContentId,title*,body*,version*
+GET	/wiki/api/v2/custom-content/{id}/attachments	lesen	Get attachments for custom content		sort,cursor,status,mediaType,filename,limit	
+GET	/wiki/api/v2/custom-content/{id}/children	lesen	Get child custom content		cursor,limit,sort	
+GET	/wiki/api/v2/custom-content/{id}/footer-comments	lesen	Get custom content comments		body-format,cursor,limit,sort	
+GET	/wiki/api/v2/custom-content/{id}/labels	lesen	Get labels for custom content		prefix,sort,cursor,limit	
+GET	/wiki/api/v2/custom-content/{id}/operations	lesen	Get permitted operations for custom content			
+GET	/wiki/api/v2/custom-content/{custom-content-id}/properties	lesen	Get content properties for custom content		key,sort,cursor,limit	
+POST	/wiki/api/v2/custom-content/{custom-content-id}/properties	schreiben	Create content property for custom content			key,value
+DELETE	/wiki/api/v2/custom-content/{custom-content-id}/properties/{property-id}	schreiben+loeschen	Delete content property for custom content by id			
+GET	/wiki/api/v2/custom-content/{custom-content-id}/properties/{property-id}	lesen	Get content property for custom content by id			
+PUT	/wiki/api/v2/custom-content/{custom-content-id}/properties/{property-id}	schreiben	Update content property for custom content by id			key,value,version
+GET	/wiki/api/v2/custom-content/{custom-content-id}/versions	lesen	Get custom content versions		body-format,cursor,limit,sort	
+GET	/wiki/api/v2/custom-content/{custom-content-id}/versions/{version-number}	lesen	Get version details for custom content version			
+GET	/wiki/api/v2/data-policies/metadata	lesen	Get data policy metadata for the workspace			
+GET	/wiki/api/v2/data-policies/spaces	lesen	Get spaces with data policies		ids,keys,sort,cursor,limit	
+POST	/wiki/api/v2/databases	schreiben	Create database		private	spaceId*,title,parentId
+DELETE	/wiki/api/v2/databases/{id}	schreiben+loeschen	Delete database			
+GET	/wiki/api/v2/databases/{id}	lesen	Get database by id		include-collaborators,include-direct-children,include-operations,include-properties	
+GET	/wiki/api/v2/databases/{id}/ancestors	lesen	Get all ancestors of database		limit	
+GET	/wiki/api/v2/databases/{id}/classification-level	lesen	Get database classification level			
+PUT	/wiki/api/v2/databases/{id}/classification-level	schreiben	Update database classification level			id*,status*
+POST	/wiki/api/v2/databases/{id}/classification-level/reset	schreiben	Reset database classification level			status*
+GET	/wiki/api/v2/databases/{id}/descendants	lesen	Get descendants of a database		limit,depth,cursor	
+GET	/wiki/api/v2/databases/{id}/direct-children	lesen	Get direct children of a database		cursor,limit,sort	
+GET	/wiki/api/v2/databases/{id}/entries	lesen	Get entries for database		limit,cursor,sort,filter	
+PATCH	/wiki/api/v2/databases/{id}/entries	schreiben	Update entries for database			entries*
+POST	/wiki/api/v2/databases/{id}/entries	schreiben	Create entries for database			entries*
+GET	/wiki/api/v2/databases/{id}/entries/{entryId}	lesen	Get entry by id			
+GET	/wiki/api/v2/databases/{id}/fields	lesen	Get fields for database		limit,cursor	
+GET	/wiki/api/v2/databases/{id}/operations	lesen	Get permitted operations for a database			
+DELETE	/wiki/api/v2/databases/{id}/permissions	schreiben+loeschen	Delete database permissions		operation,principal-type,principal-id,allow-self-lockout	
+GET	/wiki/api/v2/databases/{id}/permissions	lesen	Get database permissions		operation,principal-type,principal-id,cursor,limit	
+POST	/wiki/api/v2/databases/{id}/permissions	schreiben	Add database permissions		allow-self-lockout	permissions*
+PUT	/wiki/api/v2/databases/{id}/permissions	schreiben	Set database permissions		allow-self-lockout	permissions*
+GET	/wiki/api/v2/databases/{id}/properties	lesen	Get content properties for database		key,sort,cursor,limit	
+POST	/wiki/api/v2/databases/{id}/properties	schreiben	Create content property for database			key,value
+DELETE	/wiki/api/v2/databases/{database-id}/properties/{property-id}	schreiben+loeschen	Delete content property for database by id			
+GET	/wiki/api/v2/databases/{database-id}/properties/{property-id}	lesen	Get content property for database by id			
+PUT	/wiki/api/v2/databases/{database-id}/properties/{property-id}	schreiben	Update content property for database by id			key,value,version
+GET	/wiki/api/v2/databases/{id}/restriction-state	lesen	Get database restriction state			
+PUT	/wiki/api/v2/databases/{id}/restriction-state	schreiben	Set database restriction state		allow-self-lockout	state*
+GET	/wiki/api/v2/databases/{id}/views	lesen	Get views for database		limit,cursor	
+POST	/wiki/api/v2/embeds	schreiben	Create Smart Link in the content tree			spaceId*,title,parentId,embedUrl
+DELETE	/wiki/api/v2/embeds/{id}	schreiben+loeschen	Delete Smart Link in the content tree			
+GET	/wiki/api/v2/embeds/{id}	lesen	Get Smart Link in the content tree by id		include-collaborators,include-direct-children,include-operations,include-properties	
+GET	/wiki/api/v2/embeds/{id}/ancestors	lesen	Get all ancestors of Smart Link in content tree		limit	
+GET	/wiki/api/v2/embeds/{id}/descendants	lesen	Get descendants of a smart link		limit,depth,cursor	
+GET	/wiki/api/v2/embeds/{id}/direct-children	lesen	Get direct children of a Smart Link		cursor,limit,sort	
+GET	/wiki/api/v2/embeds/{id}/operations	lesen	Get permitted operations for a Smart Link in the content tree			
+GET	/wiki/api/v2/embeds/{id}/properties	lesen	Get content properties for Smart Link in the content tree		key,sort,cursor,limit	
+POST	/wiki/api/v2/embeds/{id}/properties	schreiben	Create content property for Smart Link in the content tree			key,value
+DELETE	/wiki/api/v2/embeds/{embed-id}/properties/{property-id}	schreiben+loeschen	Delete content property for Smart Link in the content tree by id			
+GET	/wiki/api/v2/embeds/{embed-id}/properties/{property-id}	lesen	Get content property for Smart Link in the content tree by id			
+PUT	/wiki/api/v2/embeds/{embed-id}/properties/{property-id}	schreiben	Update content property for Smart Link in the content tree by id			key,value,version
+POST	/wiki/api/v2/folders	schreiben	Create folder			spaceId*,title,parentId
+DELETE	/wiki/api/v2/folders/{id}	schreiben+loeschen	Delete folder			
+GET	/wiki/api/v2/folders/{id}	lesen	Get folder by id		include-collaborators,include-direct-children,include-operations,include-properties	
+GET	/wiki/api/v2/folders/{id}/ancestors	lesen	Get all ancestors of folder		limit	
+GET	/wiki/api/v2/folders/{id}/descendants	lesen	Get descendants of folder		limit,depth,cursor	
+GET	/wiki/api/v2/folders/{id}/direct-children	lesen	Get direct children of a folder		cursor,limit,sort	
+GET	/wiki/api/v2/folders/{id}/operations	lesen	Get permitted operations for a folder			
+DELETE	/wiki/api/v2/folders/{id}/permissions	schreiben+loeschen	Delete folder permissions		operation,principal-type,principal-id,allow-self-lockout	
+GET	/wiki/api/v2/folders/{id}/permissions	lesen	Get folder permissions		operation,principal-type,principal-id,cursor,limit	
+POST	/wiki/api/v2/folders/{id}/permissions	schreiben	Add folder permissions		allow-self-lockout	permissions*
+PUT	/wiki/api/v2/folders/{id}/permissions	schreiben	Set folder permissions		allow-self-lockout	permissions*
+GET	/wiki/api/v2/folders/{id}/properties	lesen	Get content properties for folder		key,sort,cursor,limit	
+POST	/wiki/api/v2/folders/{id}/properties	schreiben	Create content property for folder			key,value
+DELETE	/wiki/api/v2/folders/{folder-id}/properties/{property-id}	schreiben+loeschen	Delete content property for folder by id			
+GET	/wiki/api/v2/folders/{folder-id}/properties/{property-id}	lesen	Get content property for folder by id			
+PUT	/wiki/api/v2/folders/{folder-id}/properties/{property-id}	schreiben	Update content property for folder by id			key,value,version
+GET	/wiki/api/v2/folders/{id}/restriction-state	lesen	Get folder restriction state			
+PUT	/wiki/api/v2/folders/{id}/restriction-state	schreiben	Set folder restriction state		allow-self-lockout	state*
+GET	/wiki/api/v2/footer-comments	lesen	Get footer comments		body-format,sort,cursor,limit	
+POST	/wiki/api/v2/footer-comments	schreiben	Create footer comment			blogPostId,pageId,parentCommentId,attachmentId,customContentId,body
+DELETE	/wiki/api/v2/footer-comments/{comment-id}	schreiben+loeschen	Delete footer comment			
+GET	/wiki/api/v2/footer-comments/{comment-id}	lesen	Get footer comment by id		body-format,version,include-properties,include-operations,include-likes,include-versions,include-version	
+PUT	/wiki/api/v2/footer-comments/{comment-id}	schreiben	Update footer comment			version,body,_links
+GET	/wiki/api/v2/footer-comments/{id}/children	lesen	Get children footer comments		body-format,sort,cursor,limit	
+GET	/wiki/api/v2/footer-comments/{id}/likes/count	lesen	Get like count for footer comment			
+GET	/wiki/api/v2/footer-comments/{id}/likes/users	lesen	Get account IDs of likes for footer comment		cursor,limit	
+GET	/wiki/api/v2/footer-comments/{id}/operations	lesen	Get permitted operations for footer comment			
+GET	/wiki/api/v2/footer-comments/{id}/versions	lesen	Get footer comment versions		body-format,cursor,limit,sort	
+GET	/wiki/api/v2/footer-comments/{id}/versions/{version-number}	lesen	Get version details for footer comment version			
+GET	/wiki/api/v2/inline-comments	lesen	Get inline comments		body-format,sort,cursor,limit	
+POST	/wiki/api/v2/inline-comments	schreiben	Create inline comment			blogPostId,pageId,parentCommentId,body,inlineCommentProperties
+DELETE	/wiki/api/v2/inline-comments/{comment-id}	schreiben+loeschen	Delete inline comment			
+GET	/wiki/api/v2/inline-comments/{comment-id}	lesen	Get inline comment by id		body-format,version,include-properties,include-operations,include-likes,include-versions,include-version	
+PUT	/wiki/api/v2/inline-comments/{comment-id}	schreiben	Update inline comment			version,body,resolved
+GET	/wiki/api/v2/inline-comments/{id}/children	lesen	Get children inline comments		body-format,sort,cursor,limit	
+GET	/wiki/api/v2/inline-comments/{id}/likes/count	lesen	Get like count for inline comment			
+GET	/wiki/api/v2/inline-comments/{id}/likes/users	lesen	Get account IDs of likes for inline comment		cursor,limit	
+GET	/wiki/api/v2/inline-comments/{id}/operations	lesen	Get permitted operations for inline comment			
+GET	/wiki/api/v2/inline-comments/{id}/versions	lesen	Get inline comment versions		body-format,cursor,limit,sort	
+GET	/wiki/api/v2/inline-comments/{id}/versions/{version-number}	lesen	Get version details for inline comment version			
+GET	/wiki/api/v2/labels	lesen	Get labels		label-id,prefix,cursor,sort,limit	
+GET	/wiki/api/v2/labels/{id}/attachments	lesen	Get attachments for label		sort,cursor,limit	
+GET	/wiki/api/v2/labels/{id}/blogposts	lesen	Get blog posts for label		space-id,body-format,sort,cursor,limit	
+GET	/wiki/api/v2/labels/{id}/pages	lesen	Get pages for label		space-id,body-format,sort,cursor,limit	
+GET	/wiki/api/v2/pages	lesen	Get pages		id,space-id,sort,status,title,body-format,subtype,cursor,limit	
+POST	/wiki/api/v2/pages	schreiben	Create page		embedded,private,root-level	spaceId*,status,title,parentId,body,subtype
+DELETE	/wiki/api/v2/pages/{id}	schreiben+loeschen	Delete page		purge,draft	
+GET	/wiki/api/v2/pages/{id}	lesen	Get page by id		body-format,get-draft,status,version,include-labels,include-properties,include-operations,include-likes,include-versions,include-version,include-favorited-by-current-user-status,include-webresources,include-collaborators,include-direct-children	
+PUT	/wiki/api/v2/pages/{id}	schreiben	Update page			id*,status*,title*,spaceId,parentId,ownerId,body*,version*
+GET	/wiki/api/v2/pages/{id}/ancestors	lesen	Get all ancestors of page		limit	
+GET	/wiki/api/v2/pages/{id}/attachments	lesen	Get attachments for page		sort,cursor,status,mediaType,filename,limit	
+GET	/wiki/api/v2/pages/{id}/children	lesen	[veraltet] Get child pages		cursor,limit,sort	
+GET	/wiki/api/v2/pages/{id}/classification-level	lesen	Get page classification level		status	
+PUT	/wiki/api/v2/pages/{id}/classification-level	schreiben	Update page classification level			id*,status*
+POST	/wiki/api/v2/pages/{id}/classification-level/reset	schreiben	Reset page classification level			status*
+GET	/wiki/api/v2/pages/{id}/custom-content	lesen	Get custom content by type in page		type*,sort,cursor,limit,body-format	
+GET	/wiki/api/v2/pages/{id}/descendants	lesen	Get descendants of page		limit,depth,cursor	
+GET	/wiki/api/v2/pages/{id}/direct-children	lesen	Get direct children of a page		cursor,limit,sort	
+GET	/wiki/api/v2/pages/{id}/footer-comments	lesen	Get footer comments for page		body-format,status,sort,cursor,limit	
+GET	/wiki/api/v2/pages/{id}/inline-comments	lesen	Get inline comments for page		body-format,status,resolution-status,sort,cursor,limit	
+GET	/wiki/api/v2/pages/{id}/labels	lesen	Get labels for page		prefix,sort,cursor,limit	
+GET	/wiki/api/v2/pages/{id}/likes/count	lesen	Get like count for page			
+GET	/wiki/api/v2/pages/{id}/likes/users	lesen	Get account IDs of likes for page		cursor,limit	
+GET	/wiki/api/v2/pages/{id}/operations	lesen	Get permitted operations for page			
+DELETE	/wiki/api/v2/pages/{id}/permissions	schreiben+loeschen	Delete page permissions		operation,principal-type,principal-id,allow-self-lockout	
+GET	/wiki/api/v2/pages/{id}/permissions	lesen	Get page permissions		operation,principal-type,principal-id,cursor,limit	
+POST	/wiki/api/v2/pages/{id}/permissions	schreiben	Add page permissions		allow-self-lockout	permissions*
+PUT	/wiki/api/v2/pages/{id}/permissions	schreiben	Set page permissions		allow-self-lockout	permissions*
+GET	/wiki/api/v2/pages/{page-id}/properties	lesen	Get content properties for page		key,sort,cursor,limit	
+POST	/wiki/api/v2/pages/{page-id}/properties	schreiben	Create content property for page			key,value
+DELETE	/wiki/api/v2/pages/{page-id}/properties/{property-id}	schreiben+loeschen	Delete content property for page by id			
+GET	/wiki/api/v2/pages/{page-id}/properties/{property-id}	lesen	Get content property for page by id			
+PUT	/wiki/api/v2/pages/{page-id}/properties/{property-id}	schreiben	Update content property for page by id			key,value,version
+POST	/wiki/api/v2/pages/{id}/redact	schreiben+loeschen	Redact Content in a Confluence Page			createdAt*,cleanHistory,versionNumber,body,title
+GET	/wiki/api/v2/pages/{id}/restriction-state	lesen	Get page restriction state			
+PUT	/wiki/api/v2/pages/{id}/restriction-state	schreiben	Set page restriction state		allow-self-lockout	state*
+PUT	/wiki/api/v2/pages/{id}/title	schreiben	Update page title			status*,title*
+GET	/wiki/api/v2/pages/{id}/versions	lesen	Get page versions		body-format,cursor,limit,sort	
+GET	/wiki/api/v2/pages/{page-id}/versions/{version-number}	lesen	Get version details for page version			
+DELETE	/wiki/api/v2/slides/{id}/permissions	schreiben+loeschen	Delete slide permissions		operation,principal-type,principal-id,allow-self-lockout	
+GET	/wiki/api/v2/slides/{id}/permissions	lesen	Get slide permissions		operation,principal-type,principal-id,cursor,limit	
+POST	/wiki/api/v2/slides/{id}/permissions	schreiben	Add slide permissions		allow-self-lockout	permissions*
+PUT	/wiki/api/v2/slides/{id}/permissions	schreiben	Set slide permissions		allow-self-lockout	permissions*
+GET	/wiki/api/v2/slides/{id}/restriction-state	lesen	Get slide restriction state			
+PUT	/wiki/api/v2/slides/{id}/restriction-state	schreiben	Set slide restriction state		allow-self-lockout	state*
+GET	/wiki/api/v2/space-permissions	lesen	Get available space permissions		cursor,limit	
+POST	/wiki/api/v2/space-permissions/transition/access-removals	schreiben+loeschen	Bulk remove space permission access			permissionCombinationIds*,spaceSelection*
+GET	/wiki/api/v2/space-permissions/transition/combinations	lesen	List unassigned space permission combinations		cursor,limit	
+POST	/wiki/api/v2/space-permissions/transition/combinations	schreiben	Generate space permission combinations			
+POST	/wiki/api/v2/space-permissions/transition/role-assignments	schreiben	Bulk assign space permission roles			assignments*,spaceSelection*
+GET	/wiki/api/v2/space-permissions/transition/tasks/{taskId}	lesen	Get space permission transition task status			
+GET	/wiki/api/v2/space-role-mode	lesen	Get space role mode			
+GET	/wiki/api/v2/space-roles	lesen	Get available space roles		space-id,role-type,principal-id,principal-type,cursor,limit	
+POST	/wiki/api/v2/space-roles	schreiben	Create a space role			name*,description*,spacePermissions*
+DELETE	/wiki/api/v2/space-roles/{id}	schreiben+loeschen	Delete a space role			
+GET	/wiki/api/v2/space-roles/{id}	lesen	Get space role by ID			
+PUT	/wiki/api/v2/space-roles/{id}	schreiben	Update a space role			name*,description*,spacePermissions*,anonymousReassignmentRoleId,guestReassignmentRoleId
+GET	/wiki/api/v2/spaces	lesen	Get spaces		ids,keys,type,status,labels,favorited-by,not-favorited-by,sort,description-format,include-icon,cursor,limit	
+POST	/wiki/api/v2/spaces	schreiben	Create space			name*,key,alias,description,roleAssignments,copySpaceAccessConfiguration,createPrivateSpace,templateKey
+GET	/wiki/api/v2/spaces/{id}	lesen	Get space by id		description-format,include-icon,include-operations,include-properties,include-permissions,include-role-assignments,include-labels	
+GET	/wiki/api/v2/spaces/{id}/blogposts	lesen	Get blog posts in space		sort,status,title,body-format,cursor,limit	
+DELETE	/wiki/api/v2/spaces/{id}/classification-level/default	schreiben+loeschen	Delete space default classification level			
+GET	/wiki/api/v2/spaces/{id}/classification-level/default	lesen	Get space default classification level			
+PUT	/wiki/api/v2/spaces/{id}/classification-level/default	schreiben	Update space default classification level			id*
+GET	/wiki/api/v2/spaces/{id}/content/labels	lesen	Get labels for space content		prefix,sort,cursor,limit	
+GET	/wiki/api/v2/spaces/{id}/custom-content	lesen	Get custom content by type in space		type*,cursor,limit,body-format	
+GET	/wiki/api/v2/spaces/{id}/labels	lesen	Get labels for space		prefix,sort,cursor,limit	
+GET	/wiki/api/v2/spaces/{id}/operations	lesen	Get permitted operations for space			
+GET	/wiki/api/v2/spaces/{id}/pages	lesen	Get pages in space		depth,sort,status,title,body-format,cursor,limit	
+GET	/wiki/api/v2/spaces/{id}/permissions	lesen	Get space permissions assignments		cursor,limit	
+GET	/wiki/api/v2/spaces/{space-id}/properties	lesen	Get space properties in space		key,cursor,limit	
+POST	/wiki/api/v2/spaces/{space-id}/properties	schreiben	Create space property in space			key,value
+DELETE	/wiki/api/v2/spaces/{space-id}/properties/{property-id}	schreiben+loeschen	Delete space property by id			
+GET	/wiki/api/v2/spaces/{space-id}/properties/{property-id}	lesen	Get space property by id			
+PUT	/wiki/api/v2/spaces/{space-id}/properties/{property-id}	schreiben	Update space property by id			key,value,version
+GET	/wiki/api/v2/spaces/{id}/role-assignments	lesen	Get space role assignments		role-id,role-type,principal-id,principal-type,cursor,limit	
+POST	/wiki/api/v2/spaces/{id}/role-assignments	schreiben	Set space role assignments			principal*,roleId
+GET	/wiki/api/v2/tasks	lesen	Get tasks		body-format,include-blank-tasks,status,task-id,space-id,page-id,blogpost-id,created-by,assigned-to,completed-by,created-at-from,created-at-to,due-at-from,due-at-to,completed-at-from,completed-at-to,cursor,limit	
+GET	/wiki/api/v2/tasks/{id}	lesen	Get task by id		body-format	
+PUT	/wiki/api/v2/tasks/{id}	schreiben	Update task		body-format	id,localId,spaceId,pageId,blogPostId,status*,createdBy,assignedTo,completedBy,createdAt,updatedAt,dueAt,completedAt
+POST	/wiki/api/v2/user/access/check-access-by-email	lesen+schuetzenswert	Check site access for a list of emails			emails*
+POST	/wiki/api/v2/user/access/invite-by-email	schreiben+versand	Invite a list of emails to the site			emails*
+POST	/wiki/api/v2/users-bulk	lesen	Create bulk user lookup using ids			accountIds*
+POST	/wiki/api/v2/whiteboards	schreiben	Create whiteboard		private	spaceId*,title,parentId,templateKey,locale
+DELETE	/wiki/api/v2/whiteboards/{id}	schreiben+loeschen	Delete whiteboard			
+GET	/wiki/api/v2/whiteboards/{id}	lesen	Get whiteboard by id		include-collaborators,include-direct-children,include-operations,include-properties	
+GET	/wiki/api/v2/whiteboards/{id}/ancestors	lesen	Get all ancestors of whiteboard		limit	
+GET	/wiki/api/v2/whiteboards/{id}/classification-level	lesen	Get whiteboard classification level			
+PUT	/wiki/api/v2/whiteboards/{id}/classification-level	schreiben	Update whiteboard classification level			id*,status*
+POST	/wiki/api/v2/whiteboards/{id}/classification-level/reset	schreiben	Reset whiteboard classification level			status*
+GET	/wiki/api/v2/whiteboards/{id}/descendants	lesen	Get descendants of a whiteboard		limit,depth,cursor	
+GET	/wiki/api/v2/whiteboards/{id}/direct-children	lesen	Get direct children of a whiteboard		cursor,limit,sort	
+GET	/wiki/api/v2/whiteboards/{id}/operations	lesen	Get permitted operations for a whiteboard			
+DELETE	/wiki/api/v2/whiteboards/{id}/permissions	schreiben+loeschen	Delete whiteboard permissions		operation,principal-type,principal-id,allow-self-lockout	
+GET	/wiki/api/v2/whiteboards/{id}/permissions	lesen	Get whiteboard permissions		operation,principal-type,principal-id,cursor,limit	
+POST	/wiki/api/v2/whiteboards/{id}/permissions	schreiben	Add whiteboard permissions		allow-self-lockout	permissions*
+PUT	/wiki/api/v2/whiteboards/{id}/permissions	schreiben	Set whiteboard permissions		allow-self-lockout	permissions*
+GET	/wiki/api/v2/whiteboards/{id}/properties	lesen	Get content properties for whiteboard		key,sort,cursor,limit	
+POST	/wiki/api/v2/whiteboards/{id}/properties	schreiben	Create content property for whiteboard			key,value
+DELETE	/wiki/api/v2/whiteboards/{whiteboard-id}/properties/{property-id}	schreiben+loeschen	Delete content property for whiteboard by id			
+GET	/wiki/api/v2/whiteboards/{whiteboard-id}/properties/{property-id}	lesen	Get content property for whiteboard by id			
+PUT	/wiki/api/v2/whiteboards/{whiteboard-id}/properties/{property-id}	schreiben	Update content property for whiteboard by id			key,value,version
+GET	/wiki/api/v2/whiteboards/{id}/restriction-state	lesen	Get whiteboard restriction state			
+PUT	/wiki/api/v2/whiteboards/{id}/restriction-state	schreiben	Set whiteboard restriction state		allow-self-lockout	state*
+GET	/wiki/rest/api/analytics/content/{contentId}/viewers	lesen	Get viewers		fromDate	
+GET	/wiki/rest/api/analytics/content/{contentId}/views	lesen	Get views		fromDate	
+GET	/wiki/rest/api/audit	lesen+schuetzenswert	Get audit records		startDate,endDate,searchString,start,limit	
+POST	/wiki/rest/api/audit	schreiben+schuetzenswert	Create audit record			author,remoteAddress*,creationDate,summary,description,category,sysAdmin,affectedObject,changedValues,associatedObjects
+GET	/wiki/rest/api/audit/export	lesen+dokumente+schuetzenswert	Export audit records		startDate,endDate,searchString,format	
+GET	/wiki/rest/api/audit/retention	lesen+schuetzenswert	Get retention period			
+PUT	/wiki/rest/api/audit/retention	schreiben+schuetzenswert	Set retention period			number*,units*
+GET	/wiki/rest/api/audit/since	lesen+schuetzenswert	Get audit records for time period		number,units,searchString,start,limit	
+GET	/wiki/rest/api/content-states	lesen	Get Custom Content States			
+POST	/wiki/rest/api/content/archive	schreiben+loeschen	Archive pages			pages,suppressNotifications
+POST	/wiki/rest/api/content/blueprint/instance/{draftId}	schreiben	Publish legacy draft		status,expand	version*,title*,type*,status,space,ancestors
+PUT	/wiki/rest/api/content/blueprint/instance/{draftId}	schreiben	Publish shared draft		status,expand	version*,title*,type*,status,space,ancestors
+GET	/wiki/rest/api/content/search	lesen	Search content by CQL		cql*,cqlcontext,expand,cursor,limit	
+POST	/wiki/rest/api/content/{id}/child/attachment	schreiben+dokumente	Create attachment	datei	status	file*,comment,minorEdit*
+PUT	/wiki/rest/api/content/{id}/child/attachment	schreiben+dokumente	Create or update attachment	datei	status	file*,comment,minorEdit*
+PUT	/wiki/rest/api/content/{id}/child/attachment/{attachmentId}	schreiben	Update attachment properties			id*,type*,status,title,container,metadata,extensions,version*
+POST	/wiki/rest/api/content/{id}/child/attachment/{attachmentId}/data	schreiben+dokumente	Update attachment data	datei		file*,comment,minorEdit*
+GET	/wiki/rest/api/content/{id}/child/attachment/{attachmentId}/download	lesen+dokumente	Get URI to download attachment		version,status	
+POST	/wiki/rest/api/content/{id}/copy	schreiben	Copy single page		expand	copyAttachments,copyPermissions,copyProperties,copyLabels,copyCustomContents,destination*,pageTitle,body
+GET	/wiki/rest/api/content/{id}/descendant	lesen	[veraltet] Get content descendants		expand	
+GET	/wiki/rest/api/content/{id}/descendant/{type}	lesen	[veraltet] Get content descendants by type		depth,expand,start,limit	
+GET	/wiki/rest/api/content/{id}/history/{version}/macro/id/{macroId}	lesen	Get macro body by macro ID			
+GET	/wiki/rest/api/content/{id}/history/{version}/macro/id/{macroId}/convert/async/{to}	lesen	Get macro body by macro ID and convert representation Asynchronously		expand,allowCache,spaceKeyContext,embeddedContentRender	
+GET	/wiki/rest/api/content/{id}/history/{version}/macro/id/{macroId}/convert/{to}	lesen	Get macro body by macro ID and convert the representation synchronously		expand,spaceKeyContext,embeddedContentRender	
+DELETE	/wiki/rest/api/content/{id}/label	schreiben+loeschen	Remove label from content using query parameter		name*	
+POST	/wiki/rest/api/content/{id}/label	schreiben	Add labels to content			
+DELETE	/wiki/rest/api/content/{id}/label/{label}	schreiben+loeschen	Remove label from content			
+PUT	/wiki/rest/api/content/{pageId}/move/{position}/{targetId}	schreiben	Move a page to a new location relative to a target page			
+GET	/wiki/rest/api/content/{id}/notification/child-created	lesen	Get watches for page		start,limit	
+GET	/wiki/rest/api/content/{id}/notification/created	lesen	Get watches for space		start,limit	
+DELETE	/wiki/rest/api/content/{id}/pageTree	schreiben+loeschen	Delete page tree			
+POST	/wiki/rest/api/content/{id}/pagehierarchy/copy	schreiben	Copy page hierarchy			copyAttachments,copyPermissions,copyProperties,copyLabels,copyCustomContents,copyDescendants,destinationPageId*,titleOptions
+POST	/wiki/rest/api/content/{id}/permission/check	lesen	Check content permissions			subject*,operation*
+DELETE	/wiki/rest/api/content/{id}/restriction	schreiben+loeschen	[veraltet] Delete restrictions		expand	
+GET	/wiki/rest/api/content/{id}/restriction	lesen	[veraltet] Get restrictions		expand,start,limit	
+POST	/wiki/rest/api/content/{id}/restriction	schreiben	[veraltet] Add restrictions		expand	
+PUT	/wiki/rest/api/content/{id}/restriction	schreiben	[veraltet] Update restrictions		expand	
+GET	/wiki/rest/api/content/{id}/restriction/byOperation	lesen	[veraltet] Get restrictions by operation		expand	
+GET	/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}	lesen	[veraltet] Get restrictions for operation		expand,start,limit	
+DELETE	/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}/byGroupId/{groupId}	schreiben+loeschen	[veraltet] Remove group from content restriction			
+GET	/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}/byGroupId/{groupId}	lesen	[veraltet] Get content restriction status for group			
+PUT	/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}/byGroupId/{groupId}	schreiben	[veraltet] Add group to content restriction			
+DELETE	/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}/user	schreiben+loeschen	[veraltet] Remove user from content restriction		key,username,accountId	
+GET	/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}/user	lesen	[veraltet] Get content restriction status for user		key,username,accountId	
+PUT	/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}/user	schreiben	[veraltet] Add user to content restriction		key,username,accountId	
+DELETE	/wiki/rest/api/content/{id}/state	schreiben+loeschen	Removes the content state of a content and publishes a new version.		status	
+GET	/wiki/rest/api/content/{id}/state	lesen	Get content state		status	
+PUT	/wiki/rest/api/content/{id}/state	schreiben	Set the content state of a content and publishes a new version of the content.		status*	name,color,id
+GET	/wiki/rest/api/content/{id}/state/available	lesen	Gets available content states for content.			
+POST	/wiki/rest/api/content/{id}/version	schreiben	Restore content version		expand	operationKey*,params*
+DELETE	/wiki/rest/api/content/{id}/version/{versionNumber}	schreiben+loeschen	Delete content version			
+GET	/wiki/rest/api/contentbody/convert/async/bulk/tasks	lesen	Get asynchronous content body conversion task result in bulk		ids*	
+POST	/wiki/rest/api/contentbody/convert/async/bulk/tasks	lesen	Create asynchronous content body conversion tasks in bulk			conversionInputs
+GET	/wiki/rest/api/contentbody/convert/async/{id}	lesen	Get asynchronously converted content body from the id or the current status of the task.			
+POST	/wiki/rest/api/contentbody/convert/async/{to}	lesen	Asynchronously convert content body		expand,spaceKeyContext,contentIdContext,allowCache,embeddedContentRender	value*,representation*
+GET	/wiki/rest/api/group	lesen	Get groups		start,limit,accessType	
+POST	/wiki/rest/api/group	schreiben	Create new user group			name*
+DELETE	/wiki/rest/api/group/by-id	schreiben+loeschen	Delete user group		id*	
+GET	/wiki/rest/api/group/by-id	lesen	Get group		id*	
+GET	/wiki/rest/api/group/picker	lesen	Search groups by partial query		query*,start,limit,shouldReturnTotalSize	
+DELETE	/wiki/rest/api/group/userByGroupId	schreiben+loeschen	Remove member from group using group id		groupId*,accountId*,key,username	
+POST	/wiki/rest/api/group/userByGroupId	schreiben	Add member to group by groupId		groupId*	accountId*
+GET	/wiki/rest/api/group/{groupId}/membersByGroupId	lesen	Get group members		start,limit,shouldReturnTotalSize,expand	
+GET	/wiki/rest/api/label	lesen	Get label information		name*,type,start,limit	
+GET	/wiki/rest/api/longtask	lesen	Get long-running tasks		key,start,limit	
+GET	/wiki/rest/api/longtask/{id}	lesen	Get long-running task			
+GET	/wiki/rest/api/relation/{relationName}/from/{sourceType}/{sourceKey}/to/{targetType}	lesen	Find target entities related to a source entity		sourceStatus,targetStatus,sourceVersion,targetVersion,expand,start,limit	
+DELETE	/wiki/rest/api/relation/{relationName}/from/{sourceType}/{sourceKey}/to/{targetType}/{targetKey}	schreiben+loeschen	Delete relationship		sourceStatus,targetStatus,sourceVersion,targetVersion	
+GET	/wiki/rest/api/relation/{relationName}/from/{sourceType}/{sourceKey}/to/{targetType}/{targetKey}	lesen	Find relationship from source to target		sourceStatus,targetStatus,sourceVersion,targetVersion,expand	
+PUT	/wiki/rest/api/relation/{relationName}/from/{sourceType}/{sourceKey}/to/{targetType}/{targetKey}	schreiben	Create relationship		sourceStatus,targetStatus,sourceVersion,targetVersion	
+GET	/wiki/rest/api/relation/{relationName}/to/{targetType}/{targetKey}/from/{sourceType}	lesen	Find source entities related to a target entity		sourceStatus,targetStatus,sourceVersion,targetVersion,expand,start,limit	
+GET	/wiki/rest/api/search	lesen	Search content		cql*,cqlcontext,cursor,next,prev,limit,start,includeArchivedSpaces,excludeCurrentSpaces,excerpt,sitePermissionTypeFilter,_,expand	
+GET	/wiki/rest/api/search/user	lesen	Search users		cql*,start,limit,expand,sitePermissionTypeFilter	
+GET	/wiki/rest/api/settings/lookandfeel	lesen	Get look and feel settings		spaceKey	
+PUT	/wiki/rest/api/settings/lookandfeel	schreiben	Select look and feel settings			spaceKey*,lookAndFeelType*
+DELETE	/wiki/rest/api/settings/lookandfeel/custom	schreiben+loeschen	Reset look and feel settings		spaceKey	
+POST	/wiki/rest/api/settings/lookandfeel/custom	schreiben	Update look and feel settings		spaceKey	headings*,links*,menus*,header*,horizontalHeader,content*,bordersAndDividers*,spaceReference
+GET	/wiki/rest/api/settings/systemInfo	lesen	Get system info			
+GET	/wiki/rest/api/settings/theme	lesen	Get themes		start,limit	
+GET	/wiki/rest/api/settings/theme/selected	lesen	Get global theme			
+GET	/wiki/rest/api/settings/theme/{themeKey}	lesen	Get theme			
+POST	/wiki/rest/api/space	schreiben	Create space			name*,key,alias,description,permissions
+POST	/wiki/rest/api/space/_private	schreiben	Create private space			name*,key,alias,description,permissions
+DELETE	/wiki/rest/api/space/{spaceKey}	schreiben+loeschen	Delete space			
+PUT	/wiki/rest/api/space/{spaceKey}	schreiben	Update space			name,description,homepage,type,status
+DELETE	/wiki/rest/api/space/{spaceKey}/label	schreiben+loeschen	Remove label from a space		name*,prefix	
+GET	/wiki/rest/api/space/{spaceKey}/label	lesen	Get Space Labels		prefix,start,limit	
+POST	/wiki/rest/api/space/{spaceKey}/label	schreiben	Add labels to a space			prefix*,name*
+POST	/wiki/rest/api/space/{spaceKey}/permission	schreiben	Add new permission to space			subject*,operation*,_links
+POST	/wiki/rest/api/space/{spaceKey}/permission/custom-content	schreiben	Add new custom content permission to space			subject*,operations*
+DELETE	/wiki/rest/api/space/{spaceKey}/permission/{id}	schreiben+loeschen	Remove a space permission			
+GET	/wiki/rest/api/space/{spaceKey}/settings	lesen	Get space settings			
+PUT	/wiki/rest/api/space/{spaceKey}/settings	schreiben	Update space settings			routeOverrideEnabled,contentMode
+GET	/wiki/rest/api/space/{spaceKey}/state	lesen	Get space suggested content states			
+GET	/wiki/rest/api/space/{spaceKey}/state/content	lesen	Get content in space with given content state		state-id*,expand,limit,start	
+GET	/wiki/rest/api/space/{spaceKey}/state/settings	lesen	Get content state settings for space			
+DELETE	/wiki/rest/api/space/{spaceKey}/theme	schreiben+loeschen	Reset space theme			
+GET	/wiki/rest/api/space/{spaceKey}/theme	lesen	Get space theme			
+PUT	/wiki/rest/api/space/{spaceKey}/theme	schreiben	Set space theme			themeKey*
+GET	/wiki/rest/api/space/{spaceKey}/watch	lesen	Get space watchers		start,limit	
+POST	/wiki/rest/api/template	schreiben	Create content template			name*,templateType*,body*,description,labels,space
+PUT	/wiki/rest/api/template	schreiben	Update content template			templateId*,name*,templateType*,body*,description,labels,space
+GET	/wiki/rest/api/template/blueprint	lesen	Get blueprint templates		spaceKey,start,limit,expand	
+GET	/wiki/rest/api/template/page	lesen	Get content templates		spaceKey,start,limit,expand	
+DELETE	/wiki/rest/api/template/{contentTemplateId}	schreiben+loeschen	Remove template			
+GET	/wiki/rest/api/template/{contentTemplateId}	lesen	Get content template		expand	
+GET	/wiki/rest/api/user	lesen	Get user		accountId*,expand	
+GET	/wiki/rest/api/user/anonymous	lesen	Get anonymous user		expand	
+GET	/wiki/rest/api/user/bulk	lesen	Get multiple users using ids		accountId*,expand	
+GET	/wiki/rest/api/user/current	lesen	Get current user		expand	
+GET	/wiki/rest/api/user/email	lesen+schuetzenswert	Get user email address		accountId*	
+GET	/wiki/rest/api/user/email/bulk	lesen+schuetzenswert	Get user email addresses in batch		accountId*	
+GET	/wiki/rest/api/user/memberof	lesen	Get group memberships for user		accountId*,start,limit	
+DELETE	/wiki/rest/api/user/watch/content/{contentId}	schreiben+loeschen	Remove content watcher		key,username,accountId	
+GET	/wiki/rest/api/user/watch/content/{contentId}	lesen	Get content watch status		key,username,accountId	
+POST	/wiki/rest/api/user/watch/content/{contentId}	schreiben	Add content watcher		key,username,accountId	
+DELETE	/wiki/rest/api/user/watch/label/{labelName}	schreiben+loeschen	Remove label watcher		key,username,accountId	
+GET	/wiki/rest/api/user/watch/label/{labelName}	lesen	Get label watch status		key,username,accountId	
+POST	/wiki/rest/api/user/watch/label/{labelName}	schreiben	Add label watcher		key,username,accountId	
+DELETE	/wiki/rest/api/user/watch/space/{spaceKey}	schreiben+loeschen	Remove space watch		key,username,accountId	
+GET	/wiki/rest/api/user/watch/space/{spaceKey}	lesen	Get space watch status		key,username,accountId	
+POST	/wiki/rest/api/user/watch/space/{spaceKey}	schreiben	Add space watcher		key,username,accountId	
+GET	/wiki/rest/api/user/{userId}/property	lesen	Get user properties		start,limit	
+DELETE	/wiki/rest/api/user/{userId}/property/{key}	schreiben+loeschen	Delete user property			
+GET	/wiki/rest/api/user/{userId}/property/{key}	lesen	Get user property			
+POST	/wiki/rest/api/user/{userId}/property/{key}	schreiben	Create user property by key			value*
+PUT	/wiki/rest/api/user/{userId}/property/{key}	schreiben	Update user property			value*
+DELETE	/wiki/rest/atlassian-connect/1/app/module/dynamic	gesperrt	nur für Connect-Apps, nicht mit einem API-Token (Remove modules)		moduleKey*	
+GET	/wiki/rest/atlassian-connect/1/app/module/dynamic	gesperrt	nur für Connect-Apps, nicht mit einem API-Token (Get modules)			
+POST	/wiki/rest/atlassian-connect/1/app/module/dynamic	gesperrt	nur für Connect-Apps, nicht mit einem API-Token (Register modules)	datei		modules*

@@ -88,7 +88,7 @@ class FakeDeepsign:
             i = self.neu(status="draft")
             self.docs[i]["documentName"] = self.dateiname_upload
             return httpx.Response(200, json={"documentId": i, "documentStatus": "draft",
-                                             "documentUrl": f"https://files.test/x?doc={i}&t=gueltig"})
+                                             "files": [{"fileId": "datei-1"}]})
         if pfad == "overview" and m == "GET":
             st = req.url.params.get("filterDocumentStatus")
             docs = [d for d in self.docs.values() if not st or d["documentStatus"] == st]
@@ -111,9 +111,13 @@ class FakeDeepsign:
                 return httpx.Response(400, json={"message": "Invalid signee"})
             body = json.loads(req.content)
             s = {"signeeId": str(uuid.uuid4()), "email": body["email"], "signStatus": "on-hold",
-                 "signOrder": body.get("signOrder"), "autographPosition": body.get("autographPosition")}
+                 "signOrder": body.get("signOrder"), "felder": body["fileSignatureFields"]}
+            assert body["signeeType"] == "sign"
             d["signees"].append(s)
             return httpx.Response(200, json={"signeeId": s["signeeId"], "signStatus": "on-hold"})
+        if teile[2:] == ["observers"] and m == "POST":
+            d.setdefault("observers", []).append(json.loads(req.content)["email"])
+            return httpx.Response(201, json={"observerId": "b1"})
         if teile[2:] == ["start"] and m == "PUT":
             if not self.start_ignorieren:
                 d["documentStatus"] = "in-progress"
@@ -235,7 +239,9 @@ def test_anlegen_mit_unterzeichnenden_und_kontrolle(fake, api):
     assert fake.daten_upload == {"initiatorAliasName": "Sekundarschule Bülach", "sendMail": "others",
                                  "signatureMode": "advanced", "jurisdiction": "zertes", "scanPredefined": False}
     assert fake.dateiname_upload.endswith("Ref. 3F2A.pdf")
-    assert doc["signees"][0]["autographPosition"] == {"pageNumber": 2, "x": 60, "y": 700, "width": 180, "height": 50}
+    assert doc["signees"][0]["felder"] == {"datei-1": {"autographPositions": [
+        {"pageNumber": 2, "x": 60, "y": 700, "width": 180, "height": 50}]}}
+    assert doc["signees"][1]["felder"] == {}
     assert [s["signOrder"] for s in doc["signees"]] == [1, 2]
     assert MAIL_KLP not in r.text
 
@@ -244,6 +250,14 @@ def test_anlegen_und_starten(fake, api):
     d = anlegen(api, starten=True).json()
     assert d["vollstaendig"] and d["status"] == "zur_unterschrift"
     assert fake.docs[d["dokument_id"]]["documentStatus"] == "in-progress"
+
+
+def test_anlegen_mit_nachricht_und_beobachtenden(fake, api):
+    d = anlegen(api, nachricht="Bitte bis Freitag.", beobachtende=["sekretariat@sekbuelach.example"], modus="timestamp").json()
+    assert d["vollstaendig"] and d["beobachtende"] == 1
+    assert fake.docs[d["dokument_id"]]["observers"] == ["sekretariat@sekbuelach.example"]
+    assert fake.daten_upload["comment"] == "Bitte bis Freitag." and fake.daten_upload["signatureMode"] == "timestamp"
+    assert anlegen(api, beobachtende=["keine-adresse"]).status_code == 400
 
 
 def test_anlegen_mit_webhook(fake, api):
@@ -569,3 +583,45 @@ def test_direkt_umschlag_datei_multipart(monkeypatch, direkt):
     req = fake.fachaufrufe()[-1]
     assert b'name="file"; filename="b.pdf"' in req.content and b'name="data"' in req.content
     assert b'{"scanPredefined": true}' in req.content
+
+
+# ================================================================ Auf der DeepSign-Seite vorbereiten
+
+@pytest.fixture
+def deepsign_seite(monkeypatch):
+    antworten = {
+        "/available-modes": {"timestamp": {}, "advanced": {"zertes": ["ras", "did"]}},
+        "/users/me/available-authority-services": {"ras": {"available": True}, "did": {"available": False}},
+        "/users/me/seals": [{"sealId": "s1", "displayName": "Schule"}]}
+
+    def fern(r):
+        pfad = r.url.path.split("/api/v1")[-1]
+        if pfad.endswith("/document-access-url"):
+            return httpx.Response(200, json="https://sign.example/d?t=1")
+        return httpx.Response(200, json=antworten.get(pfad, {"access_token": "t", "expires_in": 60}))
+
+    for n, w in (("CLIENT_ID", "cid"), ("CLIENT_SECRET", "s"), ("BENUTZER", "b"), ("PASSWORT", "p")):
+        monkeypatch.setenv("DEEPSIGN_" + n, w)
+    monkeypatch.setenv("DEEPSIGN_SCHREIBEN", "1")
+    monkeypatch.setattr(A.direkt, "transport", httpx.MockTransport(fern))
+    A.direkt.zuruecksetzen()
+    yield
+    A.direkt.zuruecksetzen()
+
+
+def test_vorbereiten_liefert_link(fake, api, deepsign_seite):
+    r = api.post("/api/v1/documents/prepare", files={"datei": ("Formular.pdf", PDF, "application/pdf")}, data={"modus": "timestamp"})
+    assert r.status_code == 201 and r.json()["link"] == "https://sign.example/d?t=1" and r.headers["cache-control"] == "no-store"
+    assert fake.daten_upload["documentName"] == "Formular" and fake.docs[r.json()["dokument_id"]]["documentStatus"] == "draft"
+    n = len(fake.schreibaufrufe())
+    r = api.post("/api/v1/documents/prepare?probelauf=true", files={"datei": ("Formular.pdf", PDF, "application/pdf")})
+    assert r.status_code == 200 and len(fake.schreibaufrufe()) == n
+    assert api.post("/api/v1/documents/prepare", files={"datei": ("a.txt", b"x", "text/plain")}).status_code == 400
+
+
+def test_service_benutzer_und_angebot(fake, api, deepsign_seite):
+    assert api.get("/api/v1/service-user/link?umgebung=test").json()["link"] == \
+        "https://admin.int.deepbox.swiss/third-party-connection/?response_type=service_account&client_id=cid&response_mode=copy_paste"
+    d = api.get("/api/v1/overview/signature-options").json()
+    assert [(m["mode"], m["identification"]) for m in d["modes"]] == [("timestamp", []), ("advanced", ["MobileID", "DeepID"])]
+    assert [x["available"] for x in d["identification"]["qualified"]] == [True, False] and d["seals"][0]["name"] == "Schule"
