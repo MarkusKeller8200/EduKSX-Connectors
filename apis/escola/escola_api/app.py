@@ -231,6 +231,11 @@ class Aenderung(BaseModel):
                                    '{"natel": "079 000 00 01", "geburtstag": "01.01.2013", "nationality_id": "Schweiz"}')
 
 
+def _nicht_gefunden(e: KeyError) -> str:
+    """Text der Ausnahme; ``str(KeyError)`` setzte ihn in Anführungszeichen."""
+    return str(e.args[0]) if e.args else "nicht gefunden"
+
+
 def _config_from_env() -> EscolaConfig:
     units = {}
     for part in os.getenv("ESCOLA_SCHULEINHEITEN", "1:Hinterbirch,2:Mettmenriet").split(","):
@@ -535,7 +540,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             d = c.person(pid, kategorie, abschnitte.split(",") if abschnitte else None, optionen,
                          _an("GESUNDHEIT"), _an("SENSIBEL_ZEIGEN"))
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         if format == "csv":
             rows = [{"abschnitt": f["abschnitt"], "name": f["name"], "label": f["label"], "typ": f["typ"],
                      "wert": f.get("text", f["wert"]), "rohwert": f["wert"], "schreibbar": f["schreibbar"]}
@@ -551,7 +556,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             res = c.person_schreiben(pid, body.felder, kategorie, probelauf, _an("GESUNDHEIT"))
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         if res.get("fehler"):
             return JSONResponse(status_code=422, content=res)
         return res
@@ -681,7 +686,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             return c.schueler_austritt(pid, body.datum, body.wegzugsdatum, body.wegzugsgemeinde, body.sofort_deaktivieren)
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
@@ -700,7 +705,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             rows = c.arbeitsgruppe_stundenplan(working_group_id)
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         return out(rows, format, f"stundenplan_ag_{working_group_id}")
 
     @app.get("/api/v1/students/{pid}/working-groups", dependencies=deps, tags=["Arbeitsgruppen"])
@@ -744,7 +749,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             return fn()
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
 
@@ -801,7 +806,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             rows = c.zeugnisse(pid)
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         rows = [z for z in rows if (not schuljahr or z["schuljahr"] == schuljahr) and (not nur_definitiv or z["definitiv"])]
         return out([{k: v for k, v in z.items() if k != "url"} for z in rows], format, f"zeugnisse_{pid}")
 
@@ -812,7 +817,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             z, pdf = c.zeugnis_pdf(pid, report_card_id)
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         except RuntimeError as e:
             raise HTTPException(502, _allgemein(502, e))
         name = (z["datei"] or f"Zeugnis_{pid}") + ".pdf"
@@ -957,7 +962,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             return fn()
         except KeyError as e:
-            raise HTTPException(404, str(e.args[0]) if e.args else "nicht gefunden")
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
@@ -1066,7 +1071,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             return fn()
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
 
@@ -1098,7 +1103,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             return c.app_status(pid)
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
 
     @app.post("/api/v1/import/validate", dependencies=deps, tags=["Schuljahr vorbereiten"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def import_pruefen(body: ImportListe, format: Format = F, c: EscolaClient = Depends(get_client)):
@@ -1199,6 +1204,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             return c.ahv_setzen(pid, body.ahv, body.ueberschreiben, probelauf=probelauf)
         except KonfliktFehler as e:
             return _konflikt(e)
+        except KeyError as e:
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
 
@@ -1210,6 +1217,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             return c.schulmail_setzen(pid, probelauf=probelauf)
         except KonfliktFehler as e:
             return _konflikt(e)
+        except KeyError as e:
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
 
@@ -1222,6 +1231,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                                      rollen_ausgetreten=body.rollen_ausgetreten)
         except KonfliktFehler as e:
             return _konflikt(e)
+        except KeyError as e:
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
 
@@ -1233,6 +1244,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             return c.rollen_ausgetreten(pid, probelauf)
         except KonfliktFehler as e:
             return _konflikt(e)
+        except KeyError as e:
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
 
@@ -1256,7 +1269,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             r = c.person_rollen(pid)
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         return r if alle else [x for x in r if x["zugewiesen"]]
 
     @app.patch("/api/v1/persons/{pid}/roles", dependencies=deps, tags=["Rollen"])
@@ -1269,7 +1282,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         try:
             res = c.person_rollen_setzen(pid, body.hinzufuegen, body.entfernen, probelauf)
         except KeyError as e:
-            raise HTTPException(404, str(e))
+            raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:
             raise HTTPException(400, str(e))
         if res.get("fehler"):

@@ -14,9 +14,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Sechs neue APIs:** SBB (#318), Schulferien (#319), GeoAdmin (#320), Glossary (#321), IDA (#322, vorbereitet) und
   Confluence (#325).
   **Übernahme nötig:** Der Connector-Server bindet sie erst mit `<NAME>_API_KEY` ein (`einrichten.sh` ergänzt die Schlüssel).
-- **Entra-API 0.3.0 (#323):** Benutzer:innen anlegen und ändern, Folgeseiten mit `$skiptoken`.
+- **Entra-API 0.3.0 (#323):** Benutzer:innen anlegen und ändern, Termine eines Kalenders, Folgeseiten mit `$skiptoken`.
 
 ### Behoben
+- **Fehlerformat am Connector-Server (#317):** Unerwartete Fehler und Störungen am Fremdsystem kamen dort als Text «Internal Server
+  Error» (500) statt im gemeinsamen Format. Jetzt gelten auch hier `application/problem+json` und die Status 502 bis 504.
+- **Escola-API (#317):** Schulmail setzen, Austritt und AHV-Nummer melden eine unbekannte Person als 404 statt 500.
 - **Escola-Stundenplan-Abgleich (#317):** Eine leere Liste mit `loeschen: true` hätte den ganzen Stundenplan der Klasse gelöscht
   und wird jetzt abgelehnt (400). Unbekannte Klasse oder Zelle liefert 404 statt 500.
 - **Störungen am Fremdsystem (#317):** Zeitüberschreitung (504), nicht erreichbar (503) und unlesbare oder unerwartete

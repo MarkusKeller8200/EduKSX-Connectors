@@ -68,6 +68,7 @@ class Art:
     abmelden: Callable[[Sitzung], None] | None = None
     halten: Callable[[Sitzung], bool] | None = None
     zwei_faktor: bool = False
+    basisdienste: bool = True  # False: nur der erweiterte Modus bringt etwas
 
 
 @dataclass(frozen=True)
@@ -413,7 +414,7 @@ CONNECTORS: dict[str, Connector] = {c.name: c for c in (
     Connector("lmvz", (
         Art("token", "LMVZ Digital mit Zugriffstoken", (Feld("digital_token", "Zugriffstoken", "password"),), _fremd(),
             "Inoffizielle Schnittstelle aus einer Aufzeichnung (Oktober 2026)."),
-        Art("ohne", "Nur öffentlicher Shop", (), _fremd())), ("schreiben",)),
+        Art("ohne", "Nur öffentlicher Shop", (), _fremd(), "Nur die Artikelseiten, im erweiterten Modus.", basisdienste=False)), ("schreiben",)),
     Connector("ida", (
         Art("token", "IDA mit Zugriffstoken", (Feld("base_url", "Adresse", "url"), Feld("token", "Token", "password")),
             _fremd("/up"), "IDA bietet die meisten Endpunkte noch nicht an."),), ("schreiben",)),

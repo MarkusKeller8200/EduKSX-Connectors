@@ -114,6 +114,27 @@ def test_eingebundene_api_uebernimmt_die_request_id_und_protokoll_ohne_schluesse
     assert client.get("/health").status_code == 404, "der Server führt sein eigenes /health"
 
 
+def test_fehler_in_eingebundener_api_im_gemeinsamen_format(caplog) -> None:
+    """Ohne eigene Antwort der inneren Schicht käme «Internal Server Error» als Text, auch bei Störungen am Fremdsystem."""
+    api = FastAPI()
+    vertrag.einrichten(api, "probe", "1.0.0")
+
+    adresse = "https://fremd.example/Muster"
+
+    @api.get("/langsam")
+    def langsam() -> None:
+        raise httpx.ReadTimeout(adresse)
+
+    server = FastAPI()
+    server.mount("/probe", api)
+    vertrag.einrichten(server, "connectors", health=False)
+    with caplog.at_level(logging.INFO, logger="connectors.anfrage"):
+        r = TestClient(server).get("/probe/langsam")
+    assert r.status_code == 504 and r.headers["content-type"] == vertrag.FEHLERTYP
+    assert r.json()["request_id"] == r.headers["x-request-id"] and "Muster" not in r.text + caplog.text
+    assert [z.levelname for z in caplog.records] == ["ERROR", "INFO"]
+
+
 # ------------------------------------------------------------------------------- Schlüssel und Abruflimit (#248)
 def _api_mit_umgebung(monkeypatch, aktuell: str = "neu-und-lang-genug", vorher: str = "") -> TestClient:
     """API «probe», die ihren Schlüssel wie die echten APIs selbst prüft (X-API-Key gegen PROBE_API_KEY)."""

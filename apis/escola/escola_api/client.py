@@ -1976,7 +1976,7 @@ class EscolaClient:
         """Eltern/Bezugspersonen einer Schülerin / eines Schülers."""
         with self._lock:
             data = self._ref_rpc("getGuardianReferenceStructsRpc", {}, schueler_id)
-        return [self._bezug(x, "kind") for x in data or []]
+        return [self._bezug(ausgehend.objekt(x), "kind") for x in data or []]
 
     # ------------------------------------------------------------------ Schuljahr vorbereiten (WF-11 ff.)
     def klassenlisten(self, schuljahr: int = 0, schulhaus: str | None = None, refresh: bool = False) -> list[dict]:
@@ -2211,7 +2211,7 @@ class EscolaClient:
         """Alle Kinder, mit denen eine Bezugsperson verknüpft ist."""
         with self._lock:
             data = self._ref_rpc("getGuardianReferenceStructsAtGuardianSideRpc", {}, bezugsperson_id)
-        return [self._bezug(x, "eltern") for x in data or []]
+        return [self._bezug(ausgehend.objekt(x), "eltern") for x in data or []]
 
     def bezugsperson_verknuepfen(self, schueler_id: int, person_id: int, funktion=None, sorgerecht: str = "sorgeberechtigt",
                                  abholberechtigt: bool = True) -> dict:

@@ -33,7 +33,7 @@ def client(monkeypatch, fake):
 
 def test_status(client):
     d = client.get("/api/v1/status", headers=K).json()
-    assert d["konfiguriert"] is True and d["endpunkte"] == 9 and "geheim-2" not in str(d)
+    assert d["konfiguriert"] is True and d["endpunkte"] == 10 and "geheim-2" not in str(d)
 
 
 def test_tenant_fehlt(monkeypatch, fake):
@@ -57,7 +57,7 @@ def test_token_mit_scope_und_odata_parameter(client, fake):
 
 
 def test_lesen_schreibt_nicht(client, fake):
-    assert lesen_schreibt_nicht(client, A.ENDPUNKTE, fake) == 6
+    assert lesen_schreibt_nicht(client, A.ENDPUNKTE, fake) == 7
 
 
 def test_schreiben_gesperrt(client, fake):

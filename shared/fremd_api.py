@@ -192,6 +192,8 @@ class FremdClient:
             return {}
         if a.art == "kopfzeile":
             if not a.token:
+                if sitzung.aktuell() is not None:  # Einstellungen des Servers sagen der angemeldeten Person nichts
+                    raise AnmeldungFehlt("Dieser Aufruf braucht eine Anmeldung mit Zugriffstoken")
                 raise AnmeldungFehlt(f"Für diesen Aufruf fehlt die Anmeldung ({a.token_name})")
             praefix = "" if a.praefix.lower() in ("", "none") else a.praefix + " "
             return {a.kopfzeile: praefix + a.token}

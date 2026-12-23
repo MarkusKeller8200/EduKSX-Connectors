@@ -258,7 +258,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
             "name": name, "titel": str(info["titel"]).removesuffix("-API"), "version": info["version"],
             "beschreibung": p.get("beschreibung"), "datenhinweis": p.get("data_notice"), "stand": p.get("status"),
             "hinweis": c.hinweis or None, "rechte": [{"id": r, "text": RECHTE_TEXT[r]} for r in c.rechte],
-            "anmeldung": [{"id": a.id, "titel": a.titel, "hinweis": a.hinweis or None, "zwei_faktor": a.zwei_faktor,
+            "anmeldung": [{"id": a.id, "titel": a.titel, "hinweis": a.hinweis or None, "zwei_faktor": a.zwei_faktor, "basisdienste": a.basisdienste,
                            "felder": [f.beschreibung() for f in a.felder]} for a in c.arten],
             "basisdienste": basis.verzeichnis(name)}
 
@@ -408,7 +408,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
 
     @app.get("/api/v1/services", tags=["Basisdienste"], summary="Basisdienste dieser Sitzung")
     async def dienste(s: Wartend) -> dict:
-        return {"connector": s.connector, "dienste": basis.verzeichnis(s.connector, s.rechte)}
+        return {"connector": s.connector, "dienste": basis.verzeichnis(s.connector, s.rechte, s.art)}
 
     @app.get("/api/v1/services/users", tags=["Basisdienste"], summary="Personen auflisten")
     async def personen(r: R, q: Q = None, limit: Grenze = 500,

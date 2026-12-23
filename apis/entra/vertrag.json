@@ -7,6 +7,7 @@
     "groups": "GET /api/v1/groups",
     "organization": "GET /api/v1/organization",
     "user": "GET /api/v1/users/{id}",
+    "user-calendar": "GET /api/v1/users/{id}/events",
     "user-create": "POST /api/v1/users",
     "user-groups": "GET /api/v1/users/{id}/groups",
     "user-update": "PATCH /api/v1/users/{id}",

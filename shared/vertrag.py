@@ -357,8 +357,8 @@ class Vertrag:
         try:
             await self.app(scope, receive, senden)
         except Exception as e:
-            if not aussen:
-                raise  # die äusserste Schicht protokolliert
+            # Auch eine eingebundene API antwortet hier selbst: Starlette legt um jede App eine eigene Schicht, die sonst
+            # «Internal Server Error» als Text sendet, bevor die äusserste Schicht den Fehler sieht.
             # Unerwarteter Fehler (#259): Stellen im Code ja, Text der Ausnahme nur mit Schalter. Ohne diesen Zweig
             # schriebe uvicorn die Ausnahme samt Text (bei httpx mit Adresse) ins Protokoll.
             stellen = "".join(traceback.format_tb(e.__traceback__)[-6:]).rstrip()

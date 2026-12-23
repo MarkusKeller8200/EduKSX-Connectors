@@ -17,7 +17,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
   live geprüft.**
 - **Keine offizielle Schnittstelle**: Shop-Seiten (HTML) und die interne REST-Schnittstelle von LMVZ Digital stammen
   aus einer Aufzeichnung mit dem API-Recorder (Oktober 2026) und können sich ohne Vorwarnung ändern.
-- Nicht übernommen: «Passwort-Funktion» (Zweck unklar).
+- Nicht übernommen: «Passwort-Funktion» (`/rest/benutzer/password`): Zweck unklar, im Plugin als «nicht verwenden» gesperrt.
 
 ## Einrichten
 

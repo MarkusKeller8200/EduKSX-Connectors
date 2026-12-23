@@ -317,7 +317,8 @@ function arbeitsbereich(c, s) {
     h('p', {}, symbol('erfolg'), `Angemeldet. Erlaubt: ${rechte}. Endet spätestens um ${spaetestens} Uhr.`),
     h('button', { type: 'button', class: 'knopf umriss', onclick: () => abmelden(c.name) }, 'Abmelden'));
   const flaeche = h('div', { class: 'stapel', role: 'tabpanel', id: 'flaeche', tabindex: '-1' });
-  const dienste = c.basisdienste.filter((d) => ANSICHTEN[d.id]);
+  const ohneDienste = c.anmeldung.some((a) => a.id === s.zustand.art && !a.basisdienste);
+  const dienste = ohneDienste ? [] : c.basisdienste.filter((d) => ANSICHTEN[d.id]);
   const reiter = [...dienste.map((d) => [d.titel, () => dienstAnsicht(c, s, d)]), ['Alle Endpunkte', () => endpunktAnsicht(c, s)]];
   const knoepfe = reiter.map(([text], i) => h('button', { type: 'button', role: 'tab', 'aria-controls': 'flaeche',
     onclick: () => oeffnen(i), onkeydown: (e) => {

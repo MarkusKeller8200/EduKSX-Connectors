@@ -443,12 +443,18 @@ async def _deepsign_datei(r: Rufer, dokument: str, person: str | None) -> tuple[
     return await r.datei(f"/api/v1/documents/{teil(dokument)}/signed")
 
 
+def _deepsign_titel(dateiname: str) -> str:
+    """Titel aus dem Dateinamen; Deepsign verlangt mindestens drei Zeichen."""
+    ohne = re.sub(r"\.pdf$", "", dateiname, flags=re.I).strip()
+    return ohne if len(ohne) >= 3 else f"Dokument {ohne}".strip()
+
+
 async def _deepsign_ablegen(r: Rufer, d: Datei, person: str | None, ordner: str | None, titel: str | None,
                             probelauf: bool) -> dict:
     """Entwurf zur Unterschrift; ``person`` = E-Mail der unterzeichnenden Person. Gestartet wird nichts."""
     if not person or "@" not in person:
         raise Abgewiesen(400, "Deepsign: Bitte die E-Mail der unterzeichnenden Person angeben (person)")
-    auftrag = json.dumps({"titel": titel or re.sub(r"\.pdf$", "", d.name, flags=re.I),
+    auftrag = json.dumps({"titel": titel or _deepsign_titel(d.name),
                           "unterzeichnende": [{"email": person}], "starten": False}, ensure_ascii=False)
     inhalt, art = _multipart(d, {"auftrag": auftrag})
     e = await r.json("POST", "/api/v1/documents", {"probelauf": probelauf}, None, inhalt, art)
@@ -651,10 +657,13 @@ PERSON_HINWEIS = {"escola": "ID der Schüler:in", "cmi": "GUID des Kontakts oder
                   "deepsign": "E-Mail der unterzeichnenden Person"}
 
 
-def verzeichnis(connector: str, rechte: Iterable[str] | None = None) -> list[dict]:
-    """Basisdienste eines Connectors; mit ``rechte`` auch, ob diese Sitzung sie verwenden darf."""
+def verzeichnis(connector: str, rechte: Iterable[str] | None = None, art: str = "") -> list[dict]:
+    """Basisdienste eines Connectors; mit ``rechte`` auch, ob diese Sitzung sie verwenden darf. Leer, wenn der
+    Anmeldeweg ``art`` keine bietet."""
     from .anmeldung import CONNECTORS
 
+    if any(a.id == art and not a.basisdienste for a in CONNECTORS[connector].arten):
+        return []
     aus = []
     for name in DIENSTE.get(connector, {}):
         methode, pfad, titel = AUFRUFE[name]
