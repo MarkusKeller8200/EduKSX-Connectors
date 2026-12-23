@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs
@@ -15,7 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dienst import anmeldung, basis  # noqa: E402
 from dienst.app import create_app  # noqa: E402
 from dienst.speicher import Speicher  # noqa: E402
-from shared.sitzung import aktuell  # noqa: E402
+from shared import ausgehend  # noqa: E402
+from shared.sitzung import Sitzung, aktuell  # noqa: E402
 
 PASSWORT = "sehr-geheimes-Passwort-1"
 GUID = "11111111-2222-4333-8444-555555555555"
@@ -475,3 +477,65 @@ def test_oberflaeche_mit_strenger_richtlinie(client: TestClient) -> None:
         assert client.get(pfad).status_code == 200
     js = client.get("/app.js").text
     assert "localStorage" not in js and "sessionStorage" not in js and "innerHTML" not in js
+
+
+# ----------------------------------------------------------------------------------------------- Rechte über alle Endpunkte
+ZUGANG_DIREKT = {"BASE_URL": "https://schule.example", "SCHULEINHEITEN": "1:A", "MANDANT": "schule", "TOKEN": "t",
+                 "DIGITAL_TOKEN": "t", "CLIENT_ID": "a", "CLIENT_SECRET": "b", "BENUTZER": "c", "PASSWORT": "d"}
+
+
+@pytest.mark.parametrize("name", sorted(anmeldung.CONNECTORS))
+def test_ohne_recht_schreibt_kein_endpunkt(client: TestClient, monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """Jeder schreibende Endpunkt jeder API antwortet einer nur lesenden Sitzung mit 403 und ruft nichts auf."""
+    gerufen: list[str] = []
+
+    def fern(_: object, r: httpx.Request) -> httpx.Response:
+        gerufen.append(f"{r.method} {r.url.path}")
+        return httpx.Response(200, json={})
+
+    monkeypatch.setattr(ausgehend.GeprueftesZiel, "handle_request", fern)
+    offen = []
+    for e in client.get(f"/api/v1/connectors/{name}/endpoints").json()["endpunkte"]:
+        if e["method"] == "GET" or e.get("effect") == "read":
+            continue
+        s = Sitzung(name, anmeldung.CONNECTORS[name].arten[0].id, ZUGANG_DIREKT, [], "erweitert")
+        if name == "escola":
+            from escola_api.client import EscolaClient, EscolaConfig
+            s.setzen("client", EscolaClient(EscolaConfig(base_url="https://schule.example/", schuleinheiten={1: "A"})))
+        s.status = "angemeldet"
+        token = client.app.state.speicher.anlegen(s, "test")
+        felder = e.get("form") or []
+        senden: dict = {"content": b"%PDF-1.4"}
+        if e.get("body") is not None:
+            senden = {"json": e["body"]}
+        elif felder:
+            senden = {"files": {f["name"]: ("a.pdf", b"%PDF-1.4", "application/pdf") for f in felder if f.get("type") == "file"},
+                      "data": {f["name"]: "{}" for f in felder if f.get("type") != "file"}}
+        pfad = re.sub(r"\{[^}]+\}", GUID if name in ("cmi", "entra", "epost", "ida") else "1",
+                      e["path"].replace("{day}", "A"))
+        abfrage = {p["name"]: p.get("example") or p.get("default") or "1" for p in e.get("params") or []
+                   if p.get("in") == "query" and p.get("required")}
+        if e.get("probelauf"):
+            abfrage["probelauf"] = "false"
+        if e["path"].endswith("/persons") and isinstance(e.get("body"), dict):
+            senden = {"json": {**e["body"], "rolle": "lehrperson"}}
+        gerufen.clear()
+        r = client.request(e["method"], pfad, params=abfrage, headers={"Authorization": f"Bearer {token}"}, **senden)
+        if r.status_code != 403 or gerufen:
+            offen.append((e["method"], e["path"], r.status_code, r.text[:150], list(gerufen)))
+        client.delete("/api/v1/sessions/current", headers={"Authorization": f"Bearer {token}"})
+    assert not offen, "\n".join(map(str, offen))
+
+
+def test_escola_stundenplan_abgleich_loescht_nur_mit_recht_und_nie_alles(client: TestClient) -> None:
+    from escola_api.client import EscolaClient, EscolaConfig
+
+    pfad = "/escola/api/v1/classes/1/timetable/matching?probelauf=false"
+    eintrag = {"tag": "A", "lektion_id": 1, "fach_id": 2}
+    for rechte, eintraege, status in ((["schreiben"], [eintrag], 403), (["schreiben", "loeschen"], [], 400)):
+        s = Sitzung("escola", "web", ZUGANG_DIREKT, rechte, "erweitert")
+        s.setzen("client", EscolaClient(EscolaConfig(base_url="https://schule.example/", schuleinheiten={1: "A"})))
+        s.status = "angemeldet"
+        k = {"Authorization": f"Bearer {client.app.state.speicher.anlegen(s, 'test')}"}
+        r = client.post(pfad, json={"eintraege": eintraege, "loeschen": True}, headers=k)
+        assert r.status_code == status, r.text

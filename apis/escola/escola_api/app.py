@@ -523,7 +523,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     schalter = {n: flag("ESCOLA_" + n) for n in ("SCHREIBEN", "GESUNDHEIT", "SENSIBEL_ZEIGEN", "DOKUMENTE", "ZEUGNISSE")}
 
     def _an(name: str) -> bool:
-        return sitzung.schalter("escola", name, schalter[name]) if sitzung else schalter[name]
+        vorgabe = schalter.get(name, True)  # LOESCHEN gibt es nur als Recht einer Sitzung
+        return sitzung.schalter("escola", name, vorgabe) if sitzung else vorgabe
 
     def _geschuetzt() -> bool:
         """Zugang gesichert: API-Key des Servers oder Sitzung des öffentlichen Dienstes."""
@@ -556,6 +557,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return res
 
     def _schreib_check(probelauf: bool = False):
+        if not _an("SCHREIBEN") and not probelauf and _sitzung_aktiv():
+            raise HTTPException(403, "Diese Sitzung darf nur lesen (Recht «schreiben» bei der Anmeldung wählen)")
         if not _an("SCHREIBEN") and not probelauf:
             raise HTTPException(403, "Schreiben ist deaktiviert (ESCOLA_SCHREIBEN=1 setzen)")
         if _an("SCHREIBEN") and not _geschuetzt() and not probelauf:
@@ -953,6 +956,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     def _st(fn):
         try:
             return fn()
+        except KeyError as e:
+            raise HTTPException(404, str(e.args[0]) if e.args else "nicht gefunden")
         except ValueError as e:
             raise HTTPException(400, str(e))
         except RuntimeError as e:
@@ -996,6 +1001,10 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         Standard ist **Probelauf** (nur Plan). Mit `probelauf=false` werden fehlende Einträge angelegt,
         abweichende geändert und – nur mit `loeschen: true` – überzählige gelöscht. Fehler → nichts geschrieben."""
         _schreib_check(probelauf)
+        if body.loeschen and not body.eintraege:
+            raise HTTPException(400, "Leerer Soll-Stundenplan mit «loeschen»: Einen ganzen Stundenplan löscht diese API nicht")
+        if body.loeschen and not probelauf and _sitzung_aktiv() and not _an("LOESCHEN"):
+            raise HTTPException(403, "Diese Sitzung darf nicht löschen (Recht «loeschen» bei der Anmeldung wählen)")
         return _st(lambda: c.stundenplan_abgleich(class_id, [e.model_dump() for e in body.eintraege],
                                                   body.loeschen, probelauf))
 

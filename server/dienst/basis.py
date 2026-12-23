@@ -324,6 +324,9 @@ async def _clicktime_person_neu(r: Rufer, p: PersonNeu, probelauf: bool) -> dict
     e = await r.json("POST", "/api/v1/employees", {"probelauf": probelauf}, [{
         "employee_no": p.nummer, "first_name": p.vorname, "last_name": p.nachname, "email": p.email,
         "username": p.email, "department_number": p.abteilung}])
+    for x in e if isinstance(e, list) else [e]:  # Sammelaufruf: ein Fehler kann auch in einer Antwort mit 200 stehen
+        if isinstance(x, dict) and _feld(x, "error", "errors"):
+            raise Abgewiesen(409, "ClickTime hat die Person nicht angelegt, bitte die Angaben prüfen")
     return {**_angelegt({}, p, probelauf), "id": None if probelauf else str(p.nummer)}
 
 

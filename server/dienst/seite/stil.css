@@ -87,7 +87,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 45%, transparent);
 .endpunkte { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .endpunktliste { display: grid; gap: .75rem; position: sticky; top: 1rem; }
 .endpunktliste > .treffer { max-height: 70vh; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .5rem; }
-.endpunktliste h3 { font-size: var(--text-xs); font-weight: 500; color: var(--muted-foreground); padding: .5rem .5rem .25rem; }
+.endpunktliste h2 { font-size: var(--text-xs); font-weight: 500; color: var(--muted-foreground); padding: .5rem .5rem .25rem; }
 .endpunktliste ul { list-style: none; }
 .endpunktliste button { width: 100%; display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: .5rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: .375rem .5rem; border-radius: var(--radius-md); cursor: pointer; }
 .endpunktliste button:hover { background: var(--accent); }

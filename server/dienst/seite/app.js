@@ -441,10 +441,12 @@ async function lesen(c, d, a, formular, ziel) {
     ...tabelle(r, a.liste, aktionen)];
 }
 
+const ARTEN = { schueler: 'Schüler:in', mitarbeitende: 'Mitarbeitende', person: 'Person', address: 'Adresse', zipcode: 'Ort', gg25: 'Gemeinde' };
 function anzeige(k, v) {
   if (v === null || v === undefined || v === '') return '';
   if (typeof v === 'boolean') return v ? 'Ja' : 'Nein';
   if (Array.isArray(v)) return v.join(', ');
+  if (k === 'art' && ARTEN[v]) return ARTEN[v];
   const t = String(v);
   if (/^\d{4}-\d{2}-\d{2}T/.test(t)) return new Date(t.replace(/([+-]\d{2})(\d{2})$/, '$1:$2')).toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' });
   if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t.split('-').reverse().join('.');
@@ -457,8 +459,8 @@ function tabelle(r, name, aktionen = []) {
   if (!zeilen.length) return [meldung('info', 'Keine Einträge gefunden. Die Suche anpassen oder leer lassen.')];
   const spalten = Object.keys(zeilen[0]).filter((k) => k !== 'url' && zeilen.some((z) => z[k] !== null && z[k] !== '' && !(Array.isArray(z[k]) && !z[k].length)));
   const csv = () => {
-    const feld = (v) => { const t = anzeige('', v); return `"${(/^[=+\-@\t]/.test(t) ? `'${t}` : t).replaceAll('"', '""')}"`; };
-    const text = [spalten.map((k) => feld(NAMEN[k] || k)), ...zeilen.map((z) => spalten.map((k) => feld(z[k])))].map((x) => x.join(';')).join('\r\n');
+    const feld = (v, k = '') => { const t = anzeige(k, v); return `"${(/^[=+\-@\t]/.test(t) ? `'${t}` : t).replaceAll('"', '""')}"`; };
+    const text = [spalten.map((k) => feld(NAMEN[k] || k)), ...zeilen.map((z) => spalten.map((k) => feld(z[k], k)))].map((x) => x.join(';')).join('\r\n');
     speichern(new Blob([`\ufeff${text}`], { type: 'text/csv;charset=utf-8' }), `${r.connector}-${name}.csv`);
   };
   const melden = h('div', { role: 'status' });
@@ -494,7 +496,7 @@ async function endpunktAnsicht(c, s) {
     const worte = suche.toLowerCase().split(/\s+/).filter(Boolean);
     const treffer = alle.filter((e) => { const t = `${e.method} ${e.path} ${e.label} ${e.group || ''}`.toLowerCase(); return worte.every((w) => t.includes(w)); });
     const gruppen = Map.groupBy ? Map.groupBy(treffer, (e) => e.group || 'Weitere') : treffer.reduce((m, e) => m.set(e.group || 'Weitere', [...(m.get(e.group || 'Weitere') || []), e]), new Map());
-    liste.replaceChildren(...(treffer.length ? [...gruppen].flatMap(([g, es]) => [h('h3', {}, g), h('ul', {}, es.map((e) => h('li', {}, h('button', { type: 'button', 'aria-current': e === aktiv ? 'true' : null,
+    liste.replaceChildren(...(treffer.length ? [...gruppen].flatMap(([g, es]) => [h('h2', {}, g), h('ul', {}, es.map((e) => h('li', {}, h('button', { type: 'button', 'aria-current': e === aktiv ? 'true' : null,
       onclick: (ev) => { aktiv = e; liste.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current')); ev.currentTarget.setAttribute('aria-current', 'true'); detail.replaceChildren(endpunkt(e)); } },
     h('span', { class: 'methode' }, e.method), h('span', {}, ohneMarken(e.label))))))]) : [h('p', { class: 'gedaempft' }, 'Kein Endpunkt passt zur Suche.')]));
   };
