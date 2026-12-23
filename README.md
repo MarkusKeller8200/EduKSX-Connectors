@@ -68,6 +68,11 @@ Siehe [docs/konventionen.md](docs/konventionen.md) – kurz:
 - Endpunktpfade englisch unter `/api/v1/` (Vertrag 2.0, `docs/PFADE-ZUORDNUNG-2026-12.md`), Feldnamen wie im Fremdsystem, IDs immer die des Fremdsystems.
 - Tests laufen ohne Netzwerk gegen gekürzte, pseudonymisierte Antworten des Fremdsystems.
 
+## Lokal in Docker starten (alle Systeme)
+
+`start-docker.bat` (Windows) bzw. `start-docker.command` (macOS, Linux) baut den Connector-Service als Docker-Image,
+startet ihn und öffnet <http://localhost:8096>. Einzelheiten: [docs/OEFFENTLICHER-SERVICE.md](docs/OEFFENTLICHER-SERVICE.md#mit-docker).
+
 ## Lokal starten (Beispiel Escola)
 
 Einfachster Weg: Repo auschecken und die Startdatei doppelklicken.

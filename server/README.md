@@ -10,6 +10,9 @@ die Testplattform DEV, getrennt vom Intranet (`sekbuelach-dev` bleibt bei «nur 
 | `dienst` | öffentlicher Service (`server/dienst`), Anmeldung mit dem eigenen Konto am Fremdsystem; ohne Zugangsdaten und ohne Verbindung zu `connectors` | ausgeschaltet; mit `COMPOSE_PROFILES=oeffentlich` unter `CONNECTORS_DIENST_HOST` |
 | `traefik` | HTTPS mit Let's Encrypt, leitet HTTP auf HTTPS um | Ports 80 und 443 |
 
+Auf dem eigenen Rechner läuft `dienst` allein mit `start-docker.bat` bzw. `start-docker.command`
+(`compose.lokal.yaml`, [Anleitung](../docs/OEFFENTLICHER-SERVICE.md#mit-docker)).
+
 Ein Worker, weil die Escola-Sitzung im Speicher liegt. Die Testplattform ruft die APIs über das interne Netz auf
 (`http://connectors:8080/<api>`); die API-Keys kennen nur die beiden Container.
 
