@@ -13,6 +13,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   ausgeschaltet (Profil `oeffentlich`). Angeboten werden zuerst nur Systeme ohne Personendaten (`DIENST_CONNECTORS`), an den
   übrigen meldet sich nur an, wer zu einer freigegebenen Schule gehört (`DIENST_FREIGABEN`). Seiten «Datenschutz» und
   «Rechtliches» sind als Entwurf eingebaut. Anleitung: `docs/OEFFENTLICHER-SERVICE.md`.
+- **Ganze offizielle Schnittstellen (#330):** Entra (18'275 Aufrufe), Jamf (1'421), Confluence (390), ePost (206),
+  Inventory360 (186), Deepsign (53), GeoAdmin (38), SBB (22), Glossary (15) und Schulferien (10) sind unter den Originalpfaden
+  des Herstellers erreichbar (`/api/v1/original/…`), mit durchsuchbarem Verzeichnis, Rechten je Aufruf und eigenem Reiter
+  «Offizielle API» in der Oberfläche des Service.
+- **Abläufe der Intranet-Plugins (#330):** ClickTime (Monatsblatt samt PDF, Salden, Sollzeit, Änderungen seit Abschluss,
+  Stempeln, Person anlegen), Entra (Personenliste, per E-Mail in eine Gruppe), Jamf (Geräte je Person, zuweisen), LMVZ
+  (Artikel, Lizenzübersicht, Passwort-Funktion), ePost (Mandanten, Posteingang, Versand), Deepsign (Entwurf auf der
+  DeepSign-Seite, Beobachtende, Nachricht) und Escola (Adressliste lesen). Vergleich: `docs/VERGLEICH-INTRANET.md`.
 - **Lokal in Docker starten (#328):** `start-docker.bat` (Windows) und `start-docker.command` (macOS, Linux) bauen den
   Connector-Service als Image, starten ihn und öffnen <http://localhost:8096>; erreichbar nur vom eigenen Rechner.
 - **Sechs neue APIs:** SBB (#318), Schulferien (#319), GeoAdmin (#320), Glossary (#321), IDA (#322, vorbereitet) und
@@ -21,6 +29,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Entra-API 0.3.0 (#323):** Benutzer:innen anlegen und ändern, Termine eines Kalenders, Folgeseiten mit `$skiptoken`.
 
 ### Behoben
+- **Deepsign-API 0.5.0 (#330):** Unterschriftsfelder gehen je Datei mit (`fileSignatureFields`), das PDF kommt aus
+  `files[].fileUrl`, wie es die offizielle Beschreibung verlangt. **Übernahme nötig:** `y` zählt ab dem unteren Rand.
+- **Prüfung von Servernamen (#327):** läuft auch bei sehr langen Eingaben in gleichbleibender Zeit.
 - **Fehlerformat am Connector-Server (#317):** Unerwartete Fehler und Störungen am Fremdsystem kamen dort als Text «Internal Server
   Error» (500) statt im gemeinsamen Format. Jetzt gelten auch hier `application/problem+json` und die Status 502 bis 504.
 - **Escola-API (#317):** Schulmail setzen, Austritt und AHV-Nummer melden eine unbekannte Person als 404 statt 500.

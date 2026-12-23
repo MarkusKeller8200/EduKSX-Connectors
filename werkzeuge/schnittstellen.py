@@ -40,6 +40,7 @@ class System:
     gesperrt: tuple[tuple[str, str], ...] = ()       # (Ausdruck, Grund)
     ohne_parameter: str = r"(?!)"                    # Parameter, die bei jedem Aufruf gleich sind
     felder: bool = True                              # Felder des Inhalts aufnehmen
+    xml: str = r"(?!)"                               # Inhalt ist XML, auch wo die Beschreibung keinen nennt
     zusatz: tuple[Zeile, ...] = ()                   # dokumentiert, fehlt aber in der maschinenlesbaren Beschreibung
     nur: str = ""                                    # nur Aufrufe «METHODE Pfad», auf die dieser Ausdruck passt
     kopf: dict[str, str] = field(default_factory=dict)
@@ -79,7 +80,8 @@ SYSTEME: dict[str, System] = {
                         r"^POST .*/messages/\{[^/]+\}/replies$|^POST /v1.0/invitations$|^POST .*/(threads|conversations)$|"
                         r"^POST .*/posts/\{[^/]+\}/(reply|forward)$|^POST .*/(events|calendarView)$|"
                         r"^POST .*/events/\{[^/]+\}/(cancel|accept|decline|tentativelyAccept|forward)$|"
-                        r"^POST .*/simulations$|^POST .*/calls$|^PATCH .*/events/\{[^/]+\}$|^DELETE .*/events/\{[^/]+\}$"),
+                        r"^POST .*/simulations$|^POST .*/calls$|^PATCH .*/events/\{[^/]+\}$|^DELETE .*/events/\{[^/]+\}$|"
+                        r"^(POST|PATCH|DELETE) .*/bookingBusinesses/.*/appointments(/|$)|^POST .*/registrations(/\{[^/]+\}/cancel|\(.*\)/cancel)?$"),
             ("schuetzenswert", r"/(mailFolders|messages|chats|mailboxes|calls|callRecords|onlineMeetings|transcripts|recordings|presence|"
                                r"presences|signIns|directoryAudits|auditLogs|riskyUsers|riskDetections|identityProtection|"
                                r"authentication|deviceLocalCredentials|recoveryKeys|subjectRightsRequests|ediscoveryCases|"
@@ -114,7 +116,7 @@ SYSTEME: dict[str, System] = {
     "jamf": System(
         (("https://developer.jamf.com/jamf-pro/openapi/jamf-pro-api.json", "/api"),
          ("https://developer.jamf.com/jamf-pro/openapi/classic-api.json", "/JSSResource")),
-        "Jamf Pro API und Classic API",
+        "Jamf Pro API und Classic API", xml=r"^(POST|PUT) /JSSResource/",
         lesend=r"/export$|/cert/parse$|/ldap-keystore/verify$|/auth$|/validate|/preview",
         regeln=(("loeschen", r"/erase$|/unmanage$|/remove-mdm-profile$|/delete-multiple$|/log-flushing/task$|"
                              r"^POST /JSSResource/(computer|mobiledevice)commands/"),
@@ -245,6 +247,8 @@ def openapi(text: str, vor: str, s: System) -> Iterator[Zeile]:
             art = "" if not inhalt or any("json" in a for a in inhalt) else \
                 "datei" if any(a.startswith(("multipart", "application/octet", "image", "*/*", "text/csv")) for a in inhalt) else \
                 "xml" if any("xml" in a for a in inhalt) else "formular" if any("form-url" in a for a in inhalt) else "datei"
+            if re.search(s.xml, f"{m.upper()} {vor}{pfad}"):
+                art = "xml"
             felder = _felder(spec, next(iter(inhalt.values())).get("schema")) if inhalt and s.felder else []
             titel = o.get("summary") or o.get("description") or o.get("operationId") or ""
             if o.get("deprecated"):

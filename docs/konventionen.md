@@ -136,7 +136,13 @@ ClickTime, Entra, Jamf, Inventory360, ePost, LMVZ), gibt es den Baukasten `share
   `?probelauf=true`, Protokoll nur mit Pfad-Muster. Fachliche Zusatzprüfungen je Endpunkt über `pruefungen`
   (z. B. erlaubte MDM-Befehle bei Jamf, Versand-Schalter bei ePost).
 - Abläufe mit mehreren Schritten, Neulesen und Vergleich gehören weiterhin in eigene, fachliche Endpunkte (wie bei
-  Escola, CMI, Deepsign).
+  Escola, CMI, Deepsign). Bei Durchreiche-APIs stehen sie in `<system>_api/ablaeufe.py` und rufen das Fremdsystem nur über
+  `FremdApi.holen(…)` auf; so gelten Anmeldung, Schalter und Probelauf auch dort.
+- Die ganze offizielle Schnittstelle liegt als `<system>_api/schnittstelle.tsv` bei und wird von `shared/katalog.py` unter
+  `/api/v1/original/…` angeboten. Die Datei nie von Hand ändern, sondern mit `werkzeuge/schnittstellen.py` neu erzeugen;
+  Regeln für Rechte und Sperren stehen dort je System. Nach einer Aktualisierung die Änderung an den Rechten prüfen.
+- Schalter am Connector-Server für diese Aufrufe: `<SYSTEM>_SCHREIBEN`, `_LOESCHEN`, `_DOKUMENTE`, `_VERSAND` und
+  `_SCHUETZENSWERT`, je `1`; ohne Eintrag gesperrt.
 - Tests mit `shared/fremd_testhilfe.py`: jeder Endpunkt erreicht den richtigen Fremdpfad, Lesen schreibt nicht,
   Schreiben ohne Schalter → 403, Probelauf sendet nichts.
 

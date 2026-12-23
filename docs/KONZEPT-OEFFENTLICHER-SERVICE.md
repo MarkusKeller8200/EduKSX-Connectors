@@ -46,6 +46,7 @@ Umstellung der Intranet-Plugins.
 | E15 | Entra | App-Registrierung / Microsoft-Konto / beides | beides; Anmeldung mit Microsoft-Konto als eigenes Issue (#326) | BESCHLOSSEN 23.12.2026 | Offen |
 | E16 | PHP-Client (EduKSX-Connectors-Client #8) | jetzt / später | nach dem Merge und dem Test mit echten Konten | BESCHLOSSEN 23.12.2026 | Offen |
 | E17 | Test mit echten Konten | – | Projektverantwortliche:r meldet sich selbst an, zuerst nur lesend; Zugangsdaten gehen nie in den Chat | BESCHLOSSEN 23.12.2026 | Offen |
+| E18 | Umfang der APIs | nur Alltag / ganze Schnittstelle | alles aus den offiziellen Beschreibungen, mindestens alle Funktionen der Intranet-Plugins (`docs/VERGLEICH-INTRANET.md`) | BESCHLOSSEN 23.12.2026 | Im Test |
 
 ## 4. Umsetzung
 
@@ -56,6 +57,7 @@ Umstellung der Intranet-Plugins.
 | Anmeldung | `server/dienst/anmeldung.py` | Anmeldewege und Felder je System, Login, zweiter Faktor |
 | Kante | `server/dienst/kante.py` | prüft Token, Modus und Rechte vor jedem Aufruf, entfernt fremde Kopfzeilen, setzt Schutzköpfe |
 | Basisdienste | `server/dienst/basis.py` | einheitliche Felder über den Endpunkten der APIs |
+| Offizielle Aufrufe | `shared/katalog.py`, `<system>_api/schnittstelle.tsv` | jeder beschriebene Aufruf unter dem Originalpfad, mit Rechten je Aufruf |
 | Oberfläche | `server/dienst/seite/` | Webseite ohne Bauschritt, Tokens aus `@eduksx/ui` 0.13.0 |
 
 ### Sicherheit
@@ -87,6 +89,10 @@ Umstellung der Intranet-Plugins.
   Entscheid zu E1.
 - LMVZ verlangt das Zugriffstoken aus dem angemeldeten Browser; ein eigener Login ist nicht aufgezeichnet.
 - IDA hat noch keine Schnittstelle.
+- Für Escola, CMI, SL-Planer und LMVZ gibt es keine öffentliche, vollständige Beschreibung. Umgesetzt ist, was aufgezeichnet
+  oder als Dokument vorliegt.
+- Die Einstufung der Rechte je Originalaufruf folgt Regeln aus Pfad und Methode (`werkzeuge/schnittstellen.py`), nicht einer
+  Prüfung jedes einzelnen der rund 20'600 Aufrufe.
 
 ## 5. Issues
 
@@ -97,8 +103,10 @@ Umstellung der Intranet-Plugins.
 | #325 | Confluence (ICT-Wiki) | In Arbeit |
 | #323 | Entra: Benutzer:innen anlegen und ändern | In Arbeit |
 | #326 | Entra: Anmeldung mit Microsoft-Konto (`triage`) | Offen |
+| #330 | Ganze offizielle Schnittstellen und Abläufe der Intranet-Plugins | Im Test |
 | #301 | DSFA | Offen |
 
 ## 6. Verlauf
 
 - 2026-12-23: Konzept angelegt, erste Fassung gebaut; 17 offene Fragen entschieden (E5–E17), Freigabeliste und Vorgabe ohne Personendaten umgesetzt.
+- 2026-12-23: E18, ganze offizielle Schnittstellen und Abläufe der Intranet-Plugins (#330).

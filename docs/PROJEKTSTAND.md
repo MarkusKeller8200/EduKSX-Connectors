@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-23 (Nacht): Ganze offizielle Schnittstellen von zehn Systemen und alle Funktionen der Intranet-Plugins (#330),
+> `docs/VERGLEICH-INTRANET.md`. Als Nächstes: Test mit echten Konten, zuerst nur lesend.
+>
 > Stand 2026-12-23: Öffentlicher Service gebaut (`server/dienst`, #317), fünf neue APIs (#318–#322), Entra legt
 > Benutzer:innen an (#323). Status: Im Test. Der öffentliche Betrieb ist ausgeschaltet; Entscheide E1–E17 im Konzept.
 >

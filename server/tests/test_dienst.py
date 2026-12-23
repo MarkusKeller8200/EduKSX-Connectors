@@ -865,3 +865,30 @@ def test_escola_stundenplan_abgleich_loescht_nur_mit_recht_und_nie_alles(client:
         k = {"Authorization": f"Bearer {client.app.state.speicher.anlegen(s, 'test')}"}
         r = client.post(pfad, json={"eintraege": eintraege, "loeschen": True}, headers=k)
         assert r.status_code == status, r.text
+
+
+def test_verzeichnis_der_offiziellen_api(client: TestClient) -> None:
+    pfad = "/api/v1/connectors/{}/original"
+    alle = client.get(pfad.format("entra"), params={"anzahl": 5}).json()
+    assert len(alle["aufrufe"]) == 5 and alle["treffer"] > 1000
+    treffer = client.get(pfad.format("entra"), params={"suche": "groups members", "methode": "GET"}).json()
+    assert 0 < treffer["treffer"] < alle["treffer"]
+    assert all(a["methode"] == "GET" for a in treffer["aufrufe"])
+    assert client.get(pfad.format("entra"), params={"ab": 10**6}).json()["aufrufe"] == []
+    for name in ("cmi", "gibt-es-nicht"):
+        assert client.get(pfad.format(name)).status_code == 404
+    assert client.get("/api/v1/connectors/entra").json()["original"] is True
+
+
+def test_escola_adressliste_geht_ohne_schreibrecht(client: TestClient) -> None:
+    from escola_api.client import EscolaClient, EscolaConfig
+
+    s = Sitzung("escola", "web", ZUGANG_DIREKT, [], "erweitert")
+    s.setzen("client", EscolaClient(EscolaConfig(base_url="https://schule.example/", schuleinheiten={1: "A"})))
+    s.status = "angemeldet"
+    k = {"Authorization": f"Bearer {client.app.state.speicher.anlegen(s, 'test')}"}
+    liste = "Name;Vorname;E-Mail Geschäft;Rollen\nMuster;Anna;anna@schule.example;Lehrpersonen\n".encode()
+    pfad = "/escola/api/v1/employees/address-list?dateiname=a.csv"
+    assert client.post(pfad, content=liste).status_code == 401
+    r = client.post(pfad, content=liste, headers=k)
+    assert r.status_code == 200 and r.json()["personen"][0]["last_name"] == "Muster", r.text

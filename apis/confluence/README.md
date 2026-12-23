@@ -58,6 +58,16 @@ Jeder Aufruf braucht `X-API-Key`, sobald `CONFLUENCE_API_KEY` gesetzt ist. Param
 Löschen legt in den Papierkorb; endgültiges Löschen gibt es hier nicht. Beim Herunterladen leitet Atlassian auf einen
 Medienserver um; die API folgt nur Adressen von Atlassian und schickt die Anmeldung nicht an einen anderen Server mit.
 
+### Offizielle API unter Originalpfaden
+
+Alle 390 Aufrufe der offiziellen Beschreibung stehen in `confluence_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
 ## Datenschutz
 
 Namen, E-Mail-Adressen und Gruppen der Personen mit Zugang; Seiten und Anhänge können beliebige Daten enthalten. Die API speichert nichts und protokolliert keine Titel, Suchbegriffe oder Kennungen.

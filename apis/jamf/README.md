@@ -41,6 +41,26 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | PATCH | `/api/v1/mobile-devices/{id}` | ✏️ | Mobilgerät ändern (Zuweisung) | `PATCH /api/v2/mobile-devices/{id}` |
 | POST | `/api/v1/mdm-commands` | ✏️ | MDM-Befehl senden | `POST /api/v2/mdm/commands` |
 
+### Offizielle API unter Originalpfaden
+
+Alle 1'421 Aufrufe der offiziellen Beschreibung stehen in `jamf_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
+### Zusammengesetzte Abläufe (aus dem Intranet-Plugin)
+
+| Methode | Pfad | Zugriff | Zweck |
+|---|---|---|---|
+| GET | `/api/v1/overview/persons/{person}/devices` | 🔓 | Geräte einer Person (iPads und Macs) |
+| GET | `/api/v1/overview/mobile-devices` | 🔓 | Übersicht der iPads (alle Seiten) |
+| GET | `/api/v1/overview/counts` | 🔓 | Anzahl iPads, verwaltete iPads und Macs |
+| POST | `/api/v1/overview/mobile-devices/{serial}/refresh` | ✏️ | Inventar eines iPads neu abfragen |
+| PUT | `/api/v1/overview/mobile-devices/{serial}/user` | ✏️ | iPad einer Person zuweisen |
+
 ## Besonderheiten
 
 - Token per Client Credentials an `{base}/api/v1/oauth/token` (`JAMF_TOKEN_PFAD`), nur im Speicher.

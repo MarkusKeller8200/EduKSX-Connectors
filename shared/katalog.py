@@ -225,7 +225,7 @@ def einbinden(app: FastAPI, fa: Any, datei: Path, pruefung: Pruefung | None = No
         if kopf.get("accept", "*/*") == "*/*":
             kopf.pop("accept", None)
         if roh:
-            kopf.setdefault("content-type", "application/json")
+            kopf.setdefault("content-type", "application/xml" if a.inhalt == "xml" else "application/json")
         else:
             kopf.pop("content-type", None)
 

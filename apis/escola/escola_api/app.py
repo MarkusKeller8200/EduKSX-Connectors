@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from starlette.concurrency import run_in_threadpool
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import JSONResponse, Response
 
@@ -1177,6 +1178,31 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             return _konflikt(e)
         except ValueError as e:
             raise HTTPException(400, str(e))
+
+    @app.post("/api/v1/employees/address-list", dependencies=deps, tags=["Mitarbeitende"],
+              summary="Escola-Adressliste (.xlsx oder .csv) lesen",
+              openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
+    async def mitarbeitende_adressliste(
+            request: Request, dateiname: str = Query(..., max_length=255, description="mit Endung .xlsx oder .csv"),
+            privat: bool = Query(False, description="auch private Adresse, Telefon und Notfallkontakt"),
+            behoerden: bool = Query(False, description="auch Personen, die nur Behörden- oder RPK-Rollen haben"),
+            schulhaeuser: str | None = Query(None, max_length=500, description="Namen mit Komma; ergibt `schools` je Person aus den Rollen")):
+        """Liest den Datei-Export «Adressliste» aus Escola und gibt die Mitarbeitenden zurück, z. B. für einen Import
+        in ein anderes System. Rohdaten im Body. Kein Zugriff auf Escola, die Datei wird nicht gespeichert, nicht
+        benötigte Spalten werden verworfen."""
+        from . import adressliste as AL
+        inhalt = bytearray()
+        async for teil in request.stream():
+            inhalt += teil
+            if len(inhalt) > AL.MAX_BYTES:
+                raise HTTPException(413, f"Die Datei ist grösser als {AL.MAX_BYTES // 1024 // 1024} MB.")
+        if not inhalt:
+            raise HTTPException(400, "Leere Datei")
+        try:
+            return await run_in_threadpool(AL.lesen, bytes(inhalt), dateiname, privat, behoerden,
+                                           schulhaeuser.split(",") if schulhaeuser else None)
+        except AL.DateiFehler as e:
+            raise HTTPException(422, str(e))
 
     @app.get("/api/v1/search/persons", dependencies=deps, tags=["Mitarbeitende"])
     def personen_suche(ahv: str | None = None, email: str | None = None, refresh: bool = Query(False),

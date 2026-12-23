@@ -92,6 +92,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 45%, transparent);
 .endpunktliste button { width: 100%; display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: .5rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: .375rem .5rem; border-radius: var(--radius-md); cursor: pointer; }
 .endpunktliste button:hover { background: var(--accent); }
 .endpunktliste button[aria-current="true"] { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
+.endpunktliste .pfad { display: block; }
+.endpunktliste button.mehr { display: block; color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 .methode { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.5rem; }
 .pfad { font-family: var(--font-mono); font-size: var(--text-xs); overflow-wrap: anywhere; color: var(--muted-foreground); }
 pre { margin: 0; padding: 1rem; max-height: 32rem; overflow: auto; background: var(--console); color: var(--console-foreground); border-radius: var(--radius-lg); font: var(--text-xs) / 1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }

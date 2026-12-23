@@ -65,7 +65,7 @@ _z("Dokumente", "GET /api/v1/students/{pid}/documents", "GET /api/v1/students/{p
    "POST /api/v1/students/{pid}/documents/{folder_id}", "DELETE /api/v1/students/{pid}/documents/{file_id}")
 _z("Zeugnisse", "GET /api/v1/students/{pid}/report-cards", "GET /api/v1/students/{pid}/report-cards/{report_card_id}/pdf",
    "GET /api/v1/classes/{class_id}/report-cards")
-_z("Mitarbeitende", "POST /api/v1/employees", "GET /api/v1/search/persons", "GET /api/v1/help/school-mail", "PUT /api/v1/persons/{pid}/ahv",
+_z("Mitarbeitende", "POST /api/v1/employees", "POST /api/v1/employees/address-list", "GET /api/v1/search/persons", "GET /api/v1/help/school-mail", "PUT /api/v1/persons/{pid}/ahv",
    "POST /api/v1/persons/{pid}/school-mail", "POST /api/v1/persons/{pid}/departure", "POST /api/v1/persons/{pid}/roles/departed")
 _z("Personen und Rollen", "GET /api/v1/persons/roles", "GET /api/v1/persons", "POST /api/v1/persons", "POST /api/v1/persons/{pid}/deactivate",
    "POST /api/v1/persons/{pid}/activate", "GET /api/v1/persons/{pid}", "PATCH /api/v1/persons/{pid}", "GET /api/v1/roles",

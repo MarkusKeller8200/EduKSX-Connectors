@@ -31,22 +31,26 @@ dauerhaft speichern. Welche Endpunkte Personendaten berühren, führen die Durch
 | `clicktime` | ClickTime (Zeiterfassung) | Arbeitszeiten, Salden, Angaben zu Mitarbeitenden | lesen und schreiben | – | Im Test |
 | `cmi` | CMI Schule | Kontakte, Schüler-, Personal- und Klassendossiers, Zeugnisse | lesen und schreiben | schützenswerte Felder nur mit `CMI_SCHUETZENSWERT=1` | Im Test |
 | `deepsign` | Deepsign (DeepCloud AG) | Dokumente zur Unterschrift, E-Mail-Adressen der Unterzeichnenden | senden und abholen | Titel ohne E-Mail-Adresse und ohne AHV-Nummer; Rückmeldungen per Webhook | Im Test |
-| `entra` | Microsoft Graph | Namen, E-Mail, Funktionen, Gruppen und Mitglieder | lesen; Gruppenmitglied hinzufügen | – | Im Test |
+| `entra` | Microsoft Graph | Namen, E-Mail, Funktionen, Gruppen und Mitglieder | lesen und schreiben | über Originalpfade der ganze Mandant (auch Postfächer, Dateien, Chats), soweit die App-Registrierung es zulässt; nur nötige Berechtigungen vergeben | Im Test |
 | `epost` | ePost / KLARA | Namen, Adressen, E-Mail und Mobilnummern der Empfänger:innen | senden | Versand nur mit `EPOST_VERSAND` | Im Test |
 | `escola` | Escola-Schulverwaltung | Schüler:innen, Eltern, Mitarbeitende | lesen und schreiben | AHV, IBAN und BIC gelten als sensibel; Gesundheit, Zeugnisse und Dokumente je eigener Schalter | Im Test |
-| `inventory360` | Hardware-Inventar | Zuordnung von Geräten zu Personen | lesen | – | Im Test |
-| `jamf` | Jamf Pro | Seriennummern, zugewiesene Personen | lesen; Gerät zuweisen, Inventarbefehl | – | Im Test |
+| `inventory360` | Hardware-Inventar | Zuordnung von Geräten zu Personen | lesen und schreiben | – | Im Test |
+| `jamf` | Jamf Pro | Seriennummern, zugewiesene Personen, Standorte | lesen und schreiben | Schlüssel und Kennwörter nur mit `JAMF_SCHUETZENSWERT`; Rolle des API-Kontos knapp halten | Im Test |
 | `lmvz` | LMVZ-Webshop und LMVZ Digital | Benutzer, Gruppen und Beitrittscodes von Schüler:innen und Lehrpersonen | lesen und schreiben | inoffizielle Schnittstelle | Im Test |
 | `glossary` | EduKSX-Glossary | keine; Vorschläge ohne Namen | lesen; Vorschlag senden | – | Im Test |
 | `ida` | IDA (Lizenz- und Geräteportal) | Personen, Geräte, Lizenzen | lesen | Schnittstelle fehlt noch | Offen |
 | `sbb`, `schulferien`, `geoadmin` | öffentliche Daten (transport.opendata.ch, data.sbb.ch, OpenHolidays, geo.admin.ch) | keine; Suchbegriffe wie Adressen gehen an das System | lesen | nie Privatadressen von Schüler:innen suchen | Im Test |
-| `confluence` | Confluence Cloud (Atlassian) | Namen, E-Mail und Gruppen der Personen mit Zugang; Seiten und Anhänge mit beliebigem Inhalt | lesen und schreiben | Betreiber ausserhalb der Schweiz; Löschen nur in den Papierkorb | Im Test |
+| `confluence` | Confluence Cloud (Atlassian) | Namen, E-Mail und Gruppen der Personen mit Zugang; Seiten und Anhänge mit beliebigem Inhalt | lesen und schreiben | Betreiber ausserhalb der Schweiz; Löschen in den Papierkorb, über Originalpfade auch endgültig | Im Test |
 | `slplaner` | SL-Planer | Personen- und Anstellungsdaten, Pensen | lesen | Personaldossier nur mit `SLPLANER_PERSONALDOSSIER` | Im Test |
 
 Weg der Daten: Abnehmer → Connector-Server (internes Netz, ohne veröffentlichte Ports) → Fremdsystem und zurück.
 Öffentlicher Service (`server/dienst`, ausgeschaltet): Person → Service → Fremdsystem und zurück, mit dem Konto der Person.
 Keine Datenbank, keine Dateien; Sitzungen, Zugriffstoken und kurze Zwischenspeicher liegen nur im Arbeitsspeicher und
 enden mit der Sitzung (`docs/KONZEPT-OEFFENTLICHER-SERVICE.md`).
+
+Offizielle Aufrufe unter `/api/v1/original/…` tragen ihre Rechte in `schnittstelle.tsv`; Dokumente, Versand und besonders
+schützenswerte Angaben haben je einen eigenen Schalter (`<SYSTEM>_DOKUMENTE`, `_VERSAND`, `_SCHUETZENSWERT`) und sind ohne
+Eintrag gesperrt. Die Escola-Adressliste wird nur im Arbeitsspeicher gelesen; private Angaben kommen nur auf Verlangen mit.
 
 Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt ist; Löschen braucht zusätzlich
 `<SYSTEM>_LOESCHEN=1`. Schreibende Endpunkte kennen den Probelauf (`?probelauf=true`).

@@ -352,7 +352,8 @@ function arbeitsbereich(c, s) {
   const flaeche = h('div', { class: 'stapel', role: 'tabpanel', id: 'flaeche', tabindex: '-1' });
   const ohneDienste = c.anmeldung.some((a) => a.id === s.zustand.art && !a.basisdienste);
   const dienste = ohneDienste ? [] : c.basisdienste.filter((d) => ANSICHTEN[d.id]);
-  const reiter = [...dienste.map((d) => [d.titel, () => dienstAnsicht(c, s, d)]), ['Alle Endpunkte', () => endpunktAnsicht(c, s)]];
+  const reiter = [...dienste.map((d) => [d.titel, () => dienstAnsicht(c, s, d)]), [c.original ? 'Endpunkte' : 'Alle Endpunkte', () => endpunktAnsicht(c, s)],
+    ...(c.original ? [['Offizielle API', () => originalAnsicht(c, s)]] : [])];
   const knoepfe = reiter.map(([text], i) => h('button', { type: 'button', role: 'tab', 'aria-controls': 'flaeche',
     onclick: () => oeffnen(i), onkeydown: (e) => {
       const ziel = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: reiter.length - 1 }[e.key];
@@ -518,7 +519,7 @@ function tabelle(r, name, aktionen = []) {
 }
 
 // --------------------------------------------------------------------------------------------- Alle Endpunkte
-async function endpunktAnsicht(c, s) {
+function erweitern(c, s) {
   if (s.zustand.modus !== 'erweitert') {
     const knopf = h('button', { type: 'button', class: 'knopf', onclick: () => beschaeftigt(knopf, async () => {
       s.zustand = { ...s.zustand, ...await mitSitzung('PATCH', '/api/v1/sessions/current', { json: { modus: 'erweitert' } }) };
@@ -526,23 +527,115 @@ async function endpunktAnsicht(c, s) {
     }) }, 'Erweiterten Modus einschalten');
     return h('div', { class: 'stapel' }, h('p', {}, `Im erweiterten Modus steht jeder Endpunkt von ${c.titel} zur Verfügung. Es gelten dieselben Rechte wie bei der Anmeldung.`), h('div', { class: 'knoepfe' }, knopf));
   }
-  if (!zustand.endpunkte.has(c.name)) zustand.endpunkte.set(c.name, (await senden('GET', `/api/v1/connectors/${c.name}/endpoints`)).endpunkte);
-  const alle = zustand.endpunkte.get(c.name);
-  const detail = h('div', { class: 'stapel' }, h('p', { class: 'gedaempft' }, 'Links einen Endpunkt wählen.'));
+  return null;
+}
+/** Zweispaltige Ansicht: links Suche und Trefferliste, rechts der gewählte Aufruf. `suchen` liefert Gruppen [Titel, Einträge]. */
+function auswahlAnsicht(label, eintrag, detailVon) {
+  const detail = h('div', { class: 'stapel' }, h('p', { class: 'gedaempft' }, 'Zuerst einen Endpunkt aus der Liste wählen.'));
   const liste = h('div', { class: 'treffer' });
   let aktiv = null;
+  const waehle = (e, knopf) => {
+    aktiv = e;
+    liste.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current'));
+    knopf.setAttribute('aria-current', 'true');
+    detail.replaceChildren(detailVon(e));
+    if (matchMedia('(max-width: 60rem)').matches) detail.scrollIntoView({ block: 'start' });
+  };
+  const fuellen = (gruppen, fuss) => liste.replaceChildren(...(gruppen.length ? gruppen.flatMap(([g, es]) => [g && h('h2', {}, g), h('ul', {}, es.map((e) => h('li', {},
+    h('button', { type: 'button', 'aria-current': e === aktiv ? 'true' : null, onclick: (ev) => waehle(e, ev.currentTarget) }, ...eintrag(e)))))])
+    : [h('p', { class: 'gedaempft' }, 'Kein Endpunkt passt zur Suche.')]).filter(Boolean), ...(fuss ? [fuss] : []));
+  const suche = eingabe({ name: 'suche', label, pflicht: true });
+  const feld = suche.querySelector('input');
+  return { feld, fuellen, liste, ansicht: (...mehr) => h('div', { class: 'endpunkte' }, h('div', { class: 'endpunktliste' }, suche, ...mehr, liste), detail) };
+}
+async function endpunktAnsicht(c, s) {
+  const zuerst = erweitern(c, s);
+  if (zuerst) return zuerst;
+  if (!zustand.endpunkte.has(c.name)) zustand.endpunkte.set(c.name, (await senden('GET', `/api/v1/connectors/${c.name}/endpoints`)).endpunkte);
+  const alle = zustand.endpunkte.get(c.name).filter((e) => !e.path.includes('/api/v1/original'));
+  const a = auswahlAnsicht(`Suche in ${alle.length} Endpunkten`, (e) => [h('span', { class: 'methode' }, e.method), h('span', {}, ohneMarken(e.label))], endpunkt);
   const zeigen = (suche) => {
     const worte = suche.toLowerCase().split(/\s+/).filter(Boolean);
     const treffer = alle.filter((e) => { const t = `${e.method} ${e.path} ${e.label} ${e.group || ''}`.toLowerCase(); return worte.every((w) => t.includes(w)); });
     const gruppen = Map.groupBy ? Map.groupBy(treffer, (e) => e.group || 'Weitere') : treffer.reduce((m, e) => m.set(e.group || 'Weitere', [...(m.get(e.group || 'Weitere') || []), e]), new Map());
-    liste.replaceChildren(...(treffer.length ? [...gruppen].flatMap(([g, es]) => [h('h2', {}, g), h('ul', {}, es.map((e) => h('li', {}, h('button', { type: 'button', 'aria-current': e === aktiv ? 'true' : null,
-      onclick: (ev) => { aktiv = e; liste.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current')); ev.currentTarget.setAttribute('aria-current', 'true'); detail.replaceChildren(endpunkt(e)); } },
-    h('span', { class: 'methode' }, e.method), h('span', {}, ohneMarken(e.label))))))]) : [h('p', { class: 'gedaempft' }, 'Kein Endpunkt passt zur Suche.')]));
+    a.fuellen([...gruppen]);
   };
-  const suche = eingabe({ name: 'suche', label: `Suche in ${alle.length} Endpunkten`, pflicht: true });
-  suche.querySelector('input').addEventListener('input', (e) => zeigen(e.target.value));
+  a.feld.addEventListener('input', () => zeigen(a.feld.value));
   zeigen('');
-  return h('div', { class: 'endpunkte' }, h('div', { class: 'endpunktliste' }, suche, liste), detail);
+  return a.ansicht();
+}
+
+/** Jeder offizielle Aufruf des Herstellers unter seinem Originalpfad; gesucht wird im Dienst, weil die Listen gross sind. */
+async function originalAnsicht(c, s) {
+  const zuerst = erweitern(c, s);
+  if (zuerst) return zuerst;
+  const holen = (suche, ab = 0) => senden('GET', `/api/v1/connectors/${c.name}/original`, { abfrage: [['suche', suche], ['ab', ab], ['anzahl', 60]] });
+  const anfang = await holen('');
+  const zahl = (n) => n.toLocaleString('de-CH');
+  const a = auswahlAnsicht(`Suche in ${zahl(anfang.gesamt)} offiziellen Aufrufen`, (e) => [h('span', { class: 'methode' }, e.methode), h('span', {}, e.titel || e.pfad, h('span', { class: 'pfad' }, e.pfad))],
+    (e) => originalAufruf(e, s, c));
+  let lauf = 0;
+  let geladen = [];
+  const zeigen = (d) => {
+    geladen = [...geladen, ...d.aufrufe];
+    const rest = d.treffer - geladen.length;
+    const mehr = rest > 0 && h('button', { type: 'button', class: 'mehr', onclick: async () => { const nr = lauf; const n = await holen(a.feld.value, geladen.length); if (nr === lauf) zeigen(n); } }, `Weitere anzeigen (noch ${zahl(rest)})`);
+    a.fuellen(geladen.length ? [[`${zahl(d.treffer)} Treffer`, geladen]] : [], mehr);
+  };
+  zeigen(anfang);
+  let warte;
+  a.feld.addEventListener('input', () => {
+    clearTimeout(warte);
+    const nr = ++lauf;
+    warte = setTimeout(async () => {
+      try { const d = await holen(a.feld.value.trim()); if (nr === lauf) { geladen = []; zeigen(d); a.liste.scrollTop = 0; } } catch (f) { if (nr === lauf) a.liste.replaceChildren(meldung('fehler', f.message)); }
+    }, 250);
+  });
+  return a.ansicht();
+}
+/** Eintrag aus dem Verzeichnis des Herstellers als Endpunkt für das Formular. */
+function originalAufruf(e, s, c) {
+  const fehlt = e.rechte.filter((r) => r !== 'lesen' && !s.zustand.rechte.includes(r));
+  if (e.rechte.includes('gesperrt')) return h('div', { class: 'stapel' }, h('div', { class: 'titel' }, h('h2', {}, 'Gesperrter Aufruf'), h('p', { class: 'pfad' }, `${e.methode} ${e.pfad}`)), meldung('info', e.titel));
+  const hinweis = fehlt.length > 0 && meldung('info', `Dafür braucht die Sitzung: ${fehlt.map((r) => RECHT_KURZ[r]).join(', ')}. `,
+    h('button', { type: 'button', class: 'knopf link', onclick: () => abmelden(c.name) }, 'Abmelden und neu anmelden'));
+  const schreibt = e.rechte.some((r) => ['schreiben', 'loeschen', 'versand'].includes(r));
+  const inhalt = e.methode !== 'GET' && (e.methode !== 'DELETE' || e.felder.length > 0 || e.inhalt !== 'json') ? { art: e.inhalt, felder: e.felder } : null;
+  return endpunkt({ method: e.methode, path: e.aufruf, label: e.titel || e.pfad, effect: schreibt ? 'write' : 'read', probelauf: schreibt, inhalt, hinweis, params: e.parameter.map((p) => ({ name: p.name, in: 'query', required: p.pflicht })),
+    zusatz: true });
+}
+const INHALTE = { json: ['JSON', 'application/json'], xml: ['XML', 'application/xml'], formular: ['Formular (name=wert, eine Angabe pro Zeile)', 'application/x-www-form-urlencoded'], datei: ['Datei', ''] };
+/** Felder für den Inhalt eines offiziellen Aufrufs; die Beschreibungen nennen die Art nicht immer richtig, darum wählbar. */
+function inhaltsFelder(i) {
+  const pflicht = i.felder.filter((f) => f.pflicht).map((f) => f.name);
+  const namen = i.felder.map((f) => f.name + (f.pflicht ? '*' : '')).join(', ');
+  const vorlage = { json: pflicht.length ? JSON.stringify(Object.fromEntries(pflicht.map((n) => [n, ''])), null, 2) : '', formular: pflicht.map((n) => `${n}=`).join('\n') }[i.art] || '';
+  const text = eingabe({ name: 'inhalt', label: 'Inhalt', typ: 'textarea', pflicht: false, vorgabe: vorlage, hilfe: namen && `Felder (* Pflicht): ${namen}` });
+  const datei = [eingabe({ name: 'inhalt-datei', label: 'Datei', typ: 'file' }),
+    eingabe({ name: 'inhalt-teil', label: 'Name des Formularteils', vorgabe: (i.felder.find((f) => /file/i.test(f.name)) || {}).name || '', hilfe: 'leer = Datei ohne Formular senden' })];
+  const art = eingabe({ name: 'inhalt-art', label: 'Art des Inhalts', pflicht: true, vorgabe: i.art, auswahl: Object.entries(INHALTE).map(([wert, [label]]) => ({ wert, label })) });
+  const wahl = art.querySelector('select');
+  const zeigen = () => { text.hidden = wahl.value === 'datei'; datei.forEach((d) => { d.hidden = wahl.value !== 'datei'; }); };
+  wahl.addEventListener('change', zeigen);
+  zeigen();
+  return [art, ...datei, text];
+}
+function inhaltLesen(formular) {
+  const el = formular.elements;
+  const art = el['inhalt-art'].value;
+  const text = el.inhalt.value.trim();
+  if (art === 'datei') {
+    const d = el['inhalt-datei'].files[0];
+    const teil = el['inhalt-teil'].value.trim();
+    if (!d || !teil) return d ? { inhalt: d } : {};
+    const f = new FormData();
+    f.append(teil, d);
+    return { inhalt: f };
+  }
+  if (!text) return {};
+  if (art === 'json') { try { return { json: JSON.parse(text) }; } catch { throw new Fehler(0, 'Der Inhalt ist kein gültiges JSON.'); } }
+  if (art === 'formular') return { inhalt: new URLSearchParams(text.split('\n').filter((z) => z.trim()).map((z) => { const n = z.indexOf('='); return n < 0 ? [z.trim(), ''] : [z.slice(0, n).trim(), z.slice(n + 1).trim()]; })) };
+  return { inhalt: new Blob([text], { type: INHALTE[art][1] }) };
 }
 const ohneMarken = (t) => t.replaceAll('`', '').replaceAll('**', '');
 function werteliste(p) {
@@ -558,7 +651,10 @@ function endpunkt(e) {
   const felder = params.map((p) => eingabe({ name: `p:${p.name}`, label: p.name, pflicht: Boolean(p.required), hilfe: p.help, beispiel: p.example, vorgabe: p.default,
     auswahl: werteliste(p) }));
   const teile = (e.form || []).map((f) => eingabe({ name: `t:${f.name}`, label: f.name, typ: f.type === 'file' ? 'file' : 'text', pflicht: Boolean(f.required), hilfe: f.help, vorgabe: '' }));
-  if (e.body !== undefined) teile.push(eingabe({ name: 'body', label: 'Inhalt (JSON)', typ: 'textarea', pflicht: false, vorgabe: JSON.stringify(e.body, null, 2) }));
+  if (e.zusatz) felder.push(eingabe({ name: 'weitere', label: 'Weitere Parameter', hilfe: 'wie in der Adresse: name=wert&name=wert' }));
+  if (e.inhalt) teile.push(...inhaltsFelder(e.inhalt));
+  else if (e.zusatz) { /* ohne Inhalt */ }
+  else if (e.body !== undefined) teile.push(eingabe({ name: 'body', label: 'Inhalt (JSON)', typ: 'textarea', pflicht: false, vorgabe: JSON.stringify(e.body, null, 2) }));
   else if (!e.form && ['POST', 'PUT', 'PATCH'].includes(e.method)) teile.push(eingabe({ name: 'roh', label: 'Datei als Inhalt', typ: 'file' }));
   const senk = h('button', { class: 'knopf' }, 'Senden');
   formular.append(...[(felder.length || teile.length) > 0 && h('div', { class: 'eingaben' }, felder, teile), e.probelauf && haken('probelauf', 'Probelauf', 'Zeigt nur, was geschehen würde.', true), h('div', { class: 'knoepfe' }, senk)].filter(Boolean));
@@ -575,8 +671,10 @@ function endpunkt(e) {
           if (inPfad.includes(p.name)) pfad = pfad.replace(`{${p.name}}`, encodeURIComponent(w));
           else if (w !== '') abfrage.push([p.name, w]);
         }
+        if (e.zusatz) abfrage.push(...new URLSearchParams(formular.elements.weitere.value.trim().replace(/^\?/, '')));
         if (e.probelauf) abfrage.push(['probelauf', formular.elements.probelauf.checked]);
-        if (e.form) {
+        if (e.inhalt) Object.assign(mehr, inhaltLesen(formular));
+        else if (e.form) {
           mehr.inhalt = new FormData();
           for (const f of e.form) {
             const x = formular.elements[`t:${f.name}`];
@@ -593,7 +691,7 @@ function endpunkt(e) {
     });
   });
   return h('div', { class: 'stapel' }, h('div', { class: 'titel' }, h('h2', {}, ohneMarken(e.label)), h('p', { class: 'pfad' }, `${e.method} ${e.path}`)), e.note && h('p', {}, ohneMarken(e.note)),
-    e.status === 'planned' && meldung('warnung', 'Das System bietet diesen Endpunkt noch nicht an oder er ist nicht geprüft.'),
+    e.hinweis, e.status === 'planned' && meldung('warnung', 'Das System bietet diesen Endpunkt noch nicht an oder er ist nicht geprüft.'),
     schreibt && meldung('warnung', 'Dieser Aufruf ändert Daten im System.'), formular, antwort);
 }
 async function antwortZeigen(r, ms) {

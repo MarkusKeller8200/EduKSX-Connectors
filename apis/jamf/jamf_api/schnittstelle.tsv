@@ -5,81 +5,81 @@
 GET	/JSSResource/accounts	lesen+schuetzenswert	Finds all accounts			
 DELETE	/JSSResource/accounts/groupid/{id}	schreiben+loeschen+schuetzenswert	Deletes a group by ID			
 GET	/JSSResource/accounts/groupid/{id}	lesen+schuetzenswert	Finds groups by ID			
-POST	/JSSResource/accounts/groupid/{id}	schreiben+schuetzenswert	Creates a new group by ID			
-PUT	/JSSResource/accounts/groupid/{id}	schreiben+schuetzenswert	Updates an existing group by ID			
+POST	/JSSResource/accounts/groupid/{id}	schreiben+schuetzenswert	Creates a new group by ID	xml		
+PUT	/JSSResource/accounts/groupid/{id}	schreiben+schuetzenswert	Updates an existing group by ID	xml		
 DELETE	/JSSResource/accounts/groupname/{name}	schreiben+loeschen+schuetzenswert	Deletes a group by name			
 GET	/JSSResource/accounts/groupname/{name}	lesen+schuetzenswert	Finds groups by name			
-PUT	/JSSResource/accounts/groupname/{name}	schreiben+schuetzenswert	Updates an existing group by name			
+PUT	/JSSResource/accounts/groupname/{name}	schreiben+schuetzenswert	Updates an existing group by name	xml		
 DELETE	/JSSResource/accounts/userid/{id}	schreiben+loeschen+schuetzenswert	Deletes an account by ID			
 GET	/JSSResource/accounts/userid/{id}	lesen+schuetzenswert	Finds accounts by ID			
-POST	/JSSResource/accounts/userid/{id}	schreiben+schuetzenswert	Creates a new account by ID			
-PUT	/JSSResource/accounts/userid/{id}	schreiben+schuetzenswert	Updates an existing account by ID			
+POST	/JSSResource/accounts/userid/{id}	schreiben+schuetzenswert	Creates a new account by ID	xml		
+PUT	/JSSResource/accounts/userid/{id}	schreiben+schuetzenswert	Updates an existing account by ID	xml		
 DELETE	/JSSResource/accounts/username/{name}	schreiben+loeschen+schuetzenswert	Deletes an account by name			
 GET	/JSSResource/accounts/username/{name}	lesen+schuetzenswert	Finds accounts by name			
-PUT	/JSSResource/accounts/username/{name}	schreiben+schuetzenswert	Updates an existing account by name			
+PUT	/JSSResource/accounts/username/{name}	schreiben+schuetzenswert	Updates an existing account by name	xml		
 GET	/JSSResource/activationcode	lesen	[veraltet] Finds the Jamf Pro activation code			
 PUT	/JSSResource/activationcode	schreiben	[veraltet] Updates the Jamf Pro activation code	xml		organization_name,code
 GET	/JSSResource/advancedcomputersearches	lesen	Finds all advanced computer searches			
 DELETE	/JSSResource/advancedcomputersearches/id/{id}	schreiben+loeschen	Deletes a computer search by ID			
 GET	/JSSResource/advancedcomputersearches/id/{id}	lesen	Finds computer searches by ID			
-POST	/JSSResource/advancedcomputersearches/id/{id}	schreiben	Creates a new advanced computer search			
-PUT	/JSSResource/advancedcomputersearches/id/{id}	schreiben	Updates an existing advanced computer search by ID			
+POST	/JSSResource/advancedcomputersearches/id/{id}	schreiben	Creates a new advanced computer search	xml		
+PUT	/JSSResource/advancedcomputersearches/id/{id}	schreiben	Updates an existing advanced computer search by ID	xml		
 DELETE	/JSSResource/advancedcomputersearches/name/{name}	schreiben+loeschen	Deletes a computer search by name			
 GET	/JSSResource/advancedcomputersearches/name/{name}	lesen	Finds advanced computer searches by name			
-PUT	/JSSResource/advancedcomputersearches/name/{name}	schreiben	Updates an existing advanced computer search by name			
+PUT	/JSSResource/advancedcomputersearches/name/{name}	schreiben	Updates an existing advanced computer search by name	xml		
 GET	/JSSResource/advancedmobiledevicesearches	lesen	Finds all advanced mobile device searches			
 DELETE	/JSSResource/advancedmobiledevicesearches/id/{id}	schreiben+loeschen	Deletes a mobile device search by ID			
 GET	/JSSResource/advancedmobiledevicesearches/id/{id}	lesen	Finds mobile device searches by ID			
-POST	/JSSResource/advancedmobiledevicesearches/id/{id}	schreiben	Creates a new advanced mobile device search			
-PUT	/JSSResource/advancedmobiledevicesearches/id/{id}	schreiben	Updates an existing advanced mobile device search by ID			
+POST	/JSSResource/advancedmobiledevicesearches/id/{id}	schreiben	Creates a new advanced mobile device search	xml		
+PUT	/JSSResource/advancedmobiledevicesearches/id/{id}	schreiben	Updates an existing advanced mobile device search by ID	xml		
 DELETE	/JSSResource/advancedmobiledevicesearches/name/{name}	schreiben+loeschen	Deletes a mobile device search by name			
 GET	/JSSResource/advancedmobiledevicesearches/name/{name}	lesen	Finds advanced mobile device searches by name			
-PUT	/JSSResource/advancedmobiledevicesearches/name/{name}	schreiben	Updates an existing advanced mobile device search by name			
+PUT	/JSSResource/advancedmobiledevicesearches/name/{name}	schreiben	Updates an existing advanced mobile device search by name	xml		
 GET	/JSSResource/advancedusersearches	lesen	Finds all advanced user searches			
 DELETE	/JSSResource/advancedusersearches/id/{id}	schreiben+loeschen	Deletes a user search by ID			
 GET	/JSSResource/advancedusersearches/id/{id}	lesen	Finds user searches by ID			
-POST	/JSSResource/advancedusersearches/id/{id}	schreiben	Creates a new advanced user search by ID			
-PUT	/JSSResource/advancedusersearches/id/{id}	schreiben	Updates an existing advanced user search by ID			
+POST	/JSSResource/advancedusersearches/id/{id}	schreiben	Creates a new advanced user search by ID	xml		
+PUT	/JSSResource/advancedusersearches/id/{id}	schreiben	Updates an existing advanced user search by ID	xml		
 DELETE	/JSSResource/advancedusersearches/name/{name}	schreiben+loeschen	Deletes a user search by Name			
 GET	/JSSResource/advancedusersearches/name/{name}	lesen	Finds user searches by name			
-PUT	/JSSResource/advancedusersearches/name/{name}	schreiben	Updates an existing advanced user search by name			
+PUT	/JSSResource/advancedusersearches/name/{name}	schreiben	Updates an existing advanced user search by name	xml		
 GET	/JSSResource/allowedfileextensions	lesen	Finds the allowed file extensions			
 GET	/JSSResource/allowedfileextensions/extension/{extension}	lesen	Finds an allowed file extension value by name			
 DELETE	/JSSResource/allowedfileextensions/id/{id}	schreiben+loeschen	Deletes an allowed file extension value by ID			
 GET	/JSSResource/allowedfileextensions/id/{id}	lesen	Finds an allowed file extension value by ID			
-POST	/JSSResource/allowedfileextensions/id/{id}	schreiben	Creates a new allowed file extension value by ID			
+POST	/JSSResource/allowedfileextensions/id/{id}	schreiben	Creates a new allowed file extension value by ID	xml		
 GET	/JSSResource/buildings	lesen	Finds all buildings			
 DELETE	/JSSResource/buildings/id/{id}	schreiben+loeschen	Deletes a building by ID			
 GET	/JSSResource/buildings/id/{id}	lesen	Finds buildings by ID			
-POST	/JSSResource/buildings/id/{id}	schreiben	Creates a new building			
-PUT	/JSSResource/buildings/id/{id}	schreiben	Updates an existing building by ID			
+POST	/JSSResource/buildings/id/{id}	schreiben	Creates a new building	xml		
+PUT	/JSSResource/buildings/id/{id}	schreiben	Updates an existing building by ID	xml		
 DELETE	/JSSResource/buildings/name/{name}	schreiben+loeschen	Deletes a building by name			
 GET	/JSSResource/buildings/name/{name}	lesen	Finds buildings by name			
-PUT	/JSSResource/buildings/name/{name}	schreiben	Updates an existing building by name			
+PUT	/JSSResource/buildings/name/{name}	schreiben	Updates an existing building by name	xml		
 GET	/JSSResource/byoprofiles	lesen	Finds all personal device profiles			
 DELETE	/JSSResource/byoprofiles/id/{id}	schreiben+loeschen	Deletes a personal device profile by ID			
 GET	/JSSResource/byoprofiles/id/{id}	lesen	Finds personal device profile by ID			
-POST	/JSSResource/byoprofiles/id/{id}	schreiben	Creates a personal device profile by ID			
-PUT	/JSSResource/byoprofiles/id/{id}	schreiben	Updates a personal device profile by ID			
+POST	/JSSResource/byoprofiles/id/{id}	schreiben	Creates a personal device profile by ID	xml		
+PUT	/JSSResource/byoprofiles/id/{id}	schreiben	Updates a personal device profile by ID	xml		
 DELETE	/JSSResource/byoprofiles/name/{name}	schreiben+loeschen	Deletes a personal device profile by name			
 GET	/JSSResource/byoprofiles/name/{name}	lesen	Finds a personal device profile by name			
-PUT	/JSSResource/byoprofiles/name/{name}	schreiben	Updates a personal device profile by name			
+PUT	/JSSResource/byoprofiles/name/{name}	schreiben	Updates a personal device profile by name	xml		
 GET	/JSSResource/categories	lesen	Finds all categories			
 DELETE	/JSSResource/categories/id/{id}	schreiben+loeschen	Deletes a category by ID			
 GET	/JSSResource/categories/id/{id}	lesen	Finds categories by ID			
-POST	/JSSResource/categories/id/{id}	schreiben	Creates a new category by ID			
-PUT	/JSSResource/categories/id/{id}	schreiben	Updates an existing category by ID			
+POST	/JSSResource/categories/id/{id}	schreiben	Creates a new category by ID	xml		
+PUT	/JSSResource/categories/id/{id}	schreiben	Updates an existing category by ID	xml		
 DELETE	/JSSResource/categories/name/{name}	schreiben+loeschen	Deletes a category by name			
 GET	/JSSResource/categories/name/{name}	lesen	Finds categories by name			
-PUT	/JSSResource/categories/name/{name}	schreiben	Updates an existing category by name			
+PUT	/JSSResource/categories/name/{name}	schreiben	Updates an existing category by name	xml		
 GET	/JSSResource/classes	lesen	Finds all classes			
 DELETE	/JSSResource/classes/id/{id}	schreiben+loeschen	Deletes a class by ID			
 GET	/JSSResource/classes/id/{id}	lesen	Finds classes by ID			
-POST	/JSSResource/classes/id/{id}	schreiben	Creates a new class by ID			
-PUT	/JSSResource/classes/id/{id}	schreiben	Updates an existing class by ID			
+POST	/JSSResource/classes/id/{id}	schreiben	Creates a new class by ID	xml		
+PUT	/JSSResource/classes/id/{id}	schreiben	Updates an existing class by ID	xml		
 DELETE	/JSSResource/classes/name/{name}	schreiben+loeschen	Deletes a class by name			
 GET	/JSSResource/classes/name/{name}	lesen	Finds classes by name			
-PUT	/JSSResource/classes/name/{name}	schreiben	Updates an existing class by name			
+PUT	/JSSResource/classes/name/{name}	schreiben	Updates an existing class by name	xml		
 DELETE	/JSSResource/commandflush	schreiben+loeschen	Flushes commands based on information specified in an XML file	xml		status*,mobile_devices
 DELETE	/JSSResource/commandflush/{idtype}/id/{id}/status/{status}	schreiben+loeschen	Flushes commands for devices			
 GET	/JSSResource/computerapplications/application/{application}	lesen	Finds computer applications by name			
@@ -94,27 +94,27 @@ GET	/JSSResource/computerapplicationusage/udid/{udid}/{start_date}_{end_date}	le
 GET	/JSSResource/computercheckin	lesen	Finds the Jamf Pro computer checkin information			
 PUT	/JSSResource/computercheckin	schreiben	Updates the Jamf Pro computer checkin information	xml		check_in_frequency,create_startup_script,log_startup_event,check_for_policies_at_startup,ensure_ssh_is_enabled,create_login_logout_hooks,log_username,check_for_policies_at_login_logout,display_status_to_user
 GET	/JSSResource/computercommands	lesen	Finds all computer commands			
-POST	/JSSResource/computercommands/command/{command}	schreiben+loeschen	Creates a new computer command using command name			
-POST	/JSSResource/computercommands/command/{command}/action/{action}/id/{id}	schreiben+loeschen	Creates a new computer command with a command specific action. Commands supported: ScheduleOSUpdate (deprecated on 2022-10-17)			
-POST	/JSSResource/computercommands/command/{command}/id/{id}	schreiben+loeschen	Creates a new computer command using command name and device IDs			
+POST	/JSSResource/computercommands/command/{command}	schreiben+loeschen	Creates a new computer command using command name	xml		
+POST	/JSSResource/computercommands/command/{command}/action/{action}/id/{id}	schreiben+loeschen	Creates a new computer command with a command specific action. Commands supported: ScheduleOSUpdate (deprecated on 2022-10-17)	xml		
+POST	/JSSResource/computercommands/command/{command}/id/{id}	schreiben+loeschen	Creates a new computer command using command name and device IDs	xml		
 GET	/JSSResource/computercommands/name/{name}	lesen	Finds all computer commands by name			
 GET	/JSSResource/computercommands/uuid/{uuid}	lesen	Finds a computer command by UUID			
 GET	/JSSResource/computerextensionattributes	lesen	Finds all computer extension attributes			
 DELETE	/JSSResource/computerextensionattributes/id/{id}	schreiben+loeschen	Deletes a computer extension attribute by ID			
 GET	/JSSResource/computerextensionattributes/id/{id}	lesen	Finds computer extension attributes by ID			
-POST	/JSSResource/computerextensionattributes/id/{id}	schreiben	Creates a new computer extension attribute by ID			
-PUT	/JSSResource/computerextensionattributes/id/{id}	schreiben	Updates an existing computer extension attribute by ID			
+POST	/JSSResource/computerextensionattributes/id/{id}	schreiben	Creates a new computer extension attribute by ID	xml		
+PUT	/JSSResource/computerextensionattributes/id/{id}	schreiben	Updates an existing computer extension attribute by ID	xml		
 DELETE	/JSSResource/computerextensionattributes/name/{name}	schreiben+loeschen	Deletes a computer extension attribute by name			
 GET	/JSSResource/computerextensionattributes/name/{name}	lesen	Finds computer extension attributes by name			
-PUT	/JSSResource/computerextensionattributes/name/{name}	schreiben	Updates an existing computer extension attribute by name			
+PUT	/JSSResource/computerextensionattributes/name/{name}	schreiben	Updates an existing computer extension attribute by name	xml		
 GET	/JSSResource/computergroups	lesen	Finds all computer groups			
 DELETE	/JSSResource/computergroups/id/{id}	schreiben+loeschen	Deletes a computer group by ID			
 GET	/JSSResource/computergroups/id/{id}	lesen	Finds computer groups by ID			
-POST	/JSSResource/computergroups/id/{id}	schreiben	Creates a new computer group by ID			
-PUT	/JSSResource/computergroups/id/{id}	schreiben	Updates an existing computer group by ID			
+POST	/JSSResource/computergroups/id/{id}	schreiben	Creates a new computer group by ID	xml		
+PUT	/JSSResource/computergroups/id/{id}	schreiben	Updates an existing computer group by ID	xml		
 DELETE	/JSSResource/computergroups/name/{name}	schreiben+loeschen	Deletes a computer group by name			
 GET	/JSSResource/computergroups/name/{name}	lesen	Finds computer groups by name			
-PUT	/JSSResource/computergroups/name/{name}	schreiben	Updates an existing computer group by name			
+PUT	/JSSResource/computergroups/name/{name}	schreiben	Updates an existing computer group by name	xml		
 GET	/JSSResource/computerhardwaresoftwarereports/id/{id}/{start_date}_{end_date}	lesen	Finds hardware/software reports by computer ID			
 GET	/JSSResource/computerhardwaresoftwarereports/id/{id}/{start_date}_{end_date}/subset/{subset}	lesen	Finds a subset of hardware/software reports by computer ID			
 GET	/JSSResource/computerhardwaresoftwarereports/macaddress/{macaddress}/{start_date}_{end_date}	lesen	Finds hardware/software reports by computer MAC address			
@@ -140,10 +140,10 @@ PUT	/JSSResource/computerinventorycollection	schreiben	Updates the Jamf Pro comp
 GET	/JSSResource/computerinvitations	lesen	Finds all computer invitations			
 DELETE	/JSSResource/computerinvitations/id/{id}	schreiben+loeschen+versand	Deletes a computer invitation by id			
 GET	/JSSResource/computerinvitations/id/{id}	lesen	Finds computer invitations by id			
-POST	/JSSResource/computerinvitations/id/{id}	schreiben+versand	Creates a new computer invitation by id			
+POST	/JSSResource/computerinvitations/id/{id}	schreiben+versand	Creates a new computer invitation by id	xml		
 DELETE	/JSSResource/computerinvitations/invitation/{invitation}	schreiben+loeschen+versand	Deletes a computer invitation by invitation			
 GET	/JSSResource/computerinvitations/invitation/{invitation}	lesen	Finds computer invitations by invitation			
-POST	/JSSResource/computerinvitations/invitation/{invitation}	schreiben+versand	Creates a new computer invitation by invitation			
+POST	/JSSResource/computerinvitations/invitation/{invitation}	schreiben+versand	Creates a new computer invitation by invitation	xml		
 GET	/JSSResource/computermanagement/id/{id}	lesen	Finds computer management information by ID			
 GET	/JSSResource/computermanagement/id/{id}/patchfilter/{filter}	lesen	Display patch management information for a computer and filter			
 GET	/JSSResource/computermanagement/id/{id}/subset/{subset}	lesen	Finds a subset of computer management information by ID			
@@ -175,204 +175,204 @@ GET	/JSSResource/computerreports/name/{name}	lesen	Finds computer reports by nam
 GET	/JSSResource/computers	lesen	[veraltet] Finds all computers			
 DELETE	/JSSResource/computers/id/{id}	schreiben+loeschen	Deletes a computer by ID			
 GET	/JSSResource/computers/id/{id}	lesen	[veraltet] Finds computers by ID			
-POST	/JSSResource/computers/id/{id}	schreiben	Creates a computer			
-PUT	/JSSResource/computers/id/{id}	schreiben	[veraltet] Updates an existing computer by ID			
+POST	/JSSResource/computers/id/{id}	schreiben	Creates a computer	xml		
+PUT	/JSSResource/computers/id/{id}	schreiben	[veraltet] Updates an existing computer by ID	xml		
 GET	/JSSResource/computers/id/{id}/subset/{subset}	lesen	[veraltet] Finds a subset of information for a computer			
 DELETE	/JSSResource/computers/macaddress/{macaddress}	schreiben+loeschen	[veraltet] Deletes a computer by MAC address			
 GET	/JSSResource/computers/macaddress/{macaddress}	lesen	[veraltet] Finds computers by MAC address			
-PUT	/JSSResource/computers/macaddress/{macaddress}	schreiben	[veraltet] Updates an existing computer by MAC address			
+PUT	/JSSResource/computers/macaddress/{macaddress}	schreiben	[veraltet] Updates an existing computer by MAC address	xml		
 GET	/JSSResource/computers/macaddress/{macaddress}/subset/{subset}	lesen	[veraltet] Finds a subset of data for computers by MAC address			
 GET	/JSSResource/computers/match/name/{matchname}	lesen	[veraltet] Searches for computers that match the provided name parameter			
 GET	/JSSResource/computers/match/{match}	lesen	[veraltet] Searches for computers that match the provided parameter			
 DELETE	/JSSResource/computers/name/{name}	schreiben+loeschen	[veraltet] Deletes a computer by name			
 GET	/JSSResource/computers/name/{name}	lesen	[veraltet] Finds the first computer with the given name			
-PUT	/JSSResource/computers/name/{name}	schreiben	[veraltet] Updates an existing computer by name			
+PUT	/JSSResource/computers/name/{name}	schreiben	[veraltet] Updates an existing computer by name	xml		
 GET	/JSSResource/computers/name/{name}/subset/{subset}	lesen	[veraltet] Finds a subset of data for the first computer with the given name			
 DELETE	/JSSResource/computers/serialnumber/{serialnumber}	schreiben+loeschen	[veraltet] Deletes a computer by serial number			
 GET	/JSSResource/computers/serialnumber/{serialnumber}	lesen	[veraltet] Finds computers by serial number			
-PUT	/JSSResource/computers/serialnumber/{serialnumber}	schreiben	[veraltet] Updates an existing computer by serial number			
+PUT	/JSSResource/computers/serialnumber/{serialnumber}	schreiben	[veraltet] Updates an existing computer by serial number	xml		
 GET	/JSSResource/computers/serialnumber/{serialnumber}/subset/{subset}	lesen	[veraltet] Finds a subset of data for computers by serial number			
 GET	/JSSResource/computers/subset/basic	lesen	[veraltet] Finds basic information for all computers			
 DELETE	/JSSResource/computers/udid/{udid}	schreiben+loeschen	[veraltet] Deletes a computer by UDID			
 GET	/JSSResource/computers/udid/{udid}	lesen	[veraltet] Finds computers by UDID			
-PUT	/JSSResource/computers/udid/{udid}	schreiben	[veraltet] Updates an existing computer by UDID			
+PUT	/JSSResource/computers/udid/{udid}	schreiben	[veraltet] Updates an existing computer by UDID	xml		
 GET	/JSSResource/computers/udid/{udid}/subset/{subset}	lesen	[veraltet] Finds a subset of data for computers by UDID			
 GET	/JSSResource/departments	lesen	Finds all departments			
 DELETE	/JSSResource/departments/id/{id}	schreiben+loeschen	Deletes a department by ID			
 GET	/JSSResource/departments/id/{id}	lesen	Finds departments by ID			
-POST	/JSSResource/departments/id/{id}	schreiben	Creates a new department by ID			
-PUT	/JSSResource/departments/id/{id}	schreiben	Updates an existing department by ID			
+POST	/JSSResource/departments/id/{id}	schreiben	Creates a new department by ID	xml		
+PUT	/JSSResource/departments/id/{id}	schreiben	Updates an existing department by ID	xml		
 DELETE	/JSSResource/departments/name/{name}	schreiben+loeschen	Deletes a department by name			
 GET	/JSSResource/departments/name/{name}	lesen	Finds departments by name			
-PUT	/JSSResource/departments/name/{name}	schreiben	Updates an existing department by name			
+PUT	/JSSResource/departments/name/{name}	schreiben	Updates an existing department by name	xml		
 GET	/JSSResource/directorybindings	lesen	Finds all directory bindings			
 DELETE	/JSSResource/directorybindings/id/{id}	schreiben+loeschen	Deletes a directory binding by ID			
 GET	/JSSResource/directorybindings/id/{id}	lesen	Finds directory bindings by ID			
-POST	/JSSResource/directorybindings/id/{id}	schreiben	Creates a new directory binding by ID			
-PUT	/JSSResource/directorybindings/id/{id}	schreiben	Updates an existing directory binding by ID			
+POST	/JSSResource/directorybindings/id/{id}	schreiben	Creates a new directory binding by ID	xml		
+PUT	/JSSResource/directorybindings/id/{id}	schreiben	Updates an existing directory binding by ID	xml		
 DELETE	/JSSResource/directorybindings/name/{name}	schreiben+loeschen	Deletes a directory binding by name			
 GET	/JSSResource/directorybindings/name/{name}	lesen	Finds directory bindings by name			
-PUT	/JSSResource/directorybindings/name/{name}	schreiben	Updates an existing directory binding by name			
+PUT	/JSSResource/directorybindings/name/{name}	schreiben	Updates an existing directory binding by name	xml		
 GET	/JSSResource/diskencryptionconfigurations	lesen	Finds all disk encryption configurations			
 DELETE	/JSSResource/diskencryptionconfigurations/id/{id}	schreiben+loeschen	Deletes a disk encryption configuration by ID			
 GET	/JSSResource/diskencryptionconfigurations/id/{id}	lesen	Finds disk encryption configurations by ID			
-POST	/JSSResource/diskencryptionconfigurations/id/{id}	schreiben	Creates a new disk encryption configuration by ID			
-PUT	/JSSResource/diskencryptionconfigurations/id/{id}	schreiben	Updates an existing disk encryption configuration by ID			
+POST	/JSSResource/diskencryptionconfigurations/id/{id}	schreiben	Creates a new disk encryption configuration by ID	xml		
+PUT	/JSSResource/diskencryptionconfigurations/id/{id}	schreiben	Updates an existing disk encryption configuration by ID	xml		
 DELETE	/JSSResource/diskencryptionconfigurations/name/{name}	schreiben+loeschen	Deletes a disk encryption configuration by name			
 GET	/JSSResource/diskencryptionconfigurations/name/{name}	lesen	Finds disk encryption configurations by name			
-PUT	/JSSResource/diskencryptionconfigurations/name/{name}	schreiben	Updates an existing disk encryption configuration by name			
+PUT	/JSSResource/diskencryptionconfigurations/name/{name}	schreiben	Updates an existing disk encryption configuration by name	xml		
 GET	/JSSResource/distributionpoints	lesen	Finds all distribution points			
 DELETE	/JSSResource/distributionpoints/id/{id}	schreiben+loeschen	Deletes a distribution point by ID			
 GET	/JSSResource/distributionpoints/id/{id}	lesen	Finds distribution points by ID			
-POST	/JSSResource/distributionpoints/id/{id}	schreiben	Creates a new distribution point by ID			
-PUT	/JSSResource/distributionpoints/id/{id}	schreiben	Updates an existing distribution point by ID			
+POST	/JSSResource/distributionpoints/id/{id}	schreiben	Creates a new distribution point by ID	xml		
+PUT	/JSSResource/distributionpoints/id/{id}	schreiben	Updates an existing distribution point by ID	xml		
 DELETE	/JSSResource/distributionpoints/name/{name}	schreiben+loeschen	Deletes a distribution point by name			
 GET	/JSSResource/distributionpoints/name/{name}	lesen	Finds distribution points by name			
-PUT	/JSSResource/distributionpoints/name/{name}	schreiben	Updates an existing distribution point by name			
+PUT	/JSSResource/distributionpoints/name/{name}	schreiben	Updates an existing distribution point by name	xml		
 GET	/JSSResource/dockitems	lesen	Finds all dock items			
 DELETE	/JSSResource/dockitems/id/{id}	schreiben+loeschen	Deletes a dock item by ID			
 GET	/JSSResource/dockitems/id/{id}	lesen	Finds dock items by ID			
-POST	/JSSResource/dockitems/id/{id}	schreiben	Creates a new dock item by ID			
-PUT	/JSSResource/dockitems/id/{id}	schreiben	Updates an existing dock item by ID			
+POST	/JSSResource/dockitems/id/{id}	schreiben	Creates a new dock item by ID	xml		
+PUT	/JSSResource/dockitems/id/{id}	schreiben	Updates an existing dock item by ID	xml		
 DELETE	/JSSResource/dockitems/name/{name}	schreiben+loeschen	Deletes a dock item by name			
 GET	/JSSResource/dockitems/name/{name}	lesen	Finds dock items by name			
-PUT	/JSSResource/dockitems/name/{name}	schreiben	Updates an existing dock item by name			
+PUT	/JSSResource/dockitems/name/{name}	schreiben	Updates an existing dock item by name	xml		
 GET	/JSSResource/ebooks	lesen	Finds all ebooks			
 DELETE	/JSSResource/ebooks/id/{id}	schreiben+loeschen	Deletes an ebook by ID			
 GET	/JSSResource/ebooks/id/{id}	lesen	Finds ebooks by ID			
-POST	/JSSResource/ebooks/id/{id}	schreiben	Creates a new ebook by ID			
-PUT	/JSSResource/ebooks/id/{id}	schreiben	Updates an existing ebook by ID			
+POST	/JSSResource/ebooks/id/{id}	schreiben	Creates a new ebook by ID	xml		
+PUT	/JSSResource/ebooks/id/{id}	schreiben	Updates an existing ebook by ID	xml		
 GET	/JSSResource/ebooks/id/{id}/subset/{subset}	lesen	Finds a subset of data for an ebook by ID			
 DELETE	/JSSResource/ebooks/name/{name}	schreiben+loeschen	Deletes an ebook by name			
 GET	/JSSResource/ebooks/name/{name}	lesen	Finds ebooks by name			
-PUT	/JSSResource/ebooks/name/{name}	schreiben	Updates an existing ebook by name			
+PUT	/JSSResource/ebooks/name/{name}	schreiben	Updates an existing ebook by name	xml		
 GET	/JSSResource/ebooks/name/{name}/subset/{subset}	lesen	Finds a subset of data for ebooks by name			
-POST	/JSSResource/fileuploads/{resource}/{idType}/{id}	schreiben+dokumente	Creates file attachments in Jamf Pro		FORCE_IPA_UPLOAD	
+POST	/JSSResource/fileuploads/{resource}/{idType}/{id}	schreiben+dokumente	Creates file attachments in Jamf Pro	xml	FORCE_IPA_UPLOAD	
 GET	/JSSResource/gsxconnection	lesen	Finds the Jamf Pro GSX connection information			
 PUT	/JSSResource/gsxconnection	schreiben	Updates the Jamf Pro GSX connection information	xml		enabled,username,account_number,region,uri
 GET	/JSSResource/healthcarelistener	lesen	Find all Healthcare Listeners			
 GET	/JSSResource/healthcarelistener/id/{id}	lesen	Finds healthcare listener by ID			
-PUT	/JSSResource/healthcarelistener/id/{id}	schreiben	Updates an existing healthcare listener by ID			
+PUT	/JSSResource/healthcarelistener/id/{id}	schreiben	Updates an existing healthcare listener by ID	xml		
 GET	/JSSResource/healthcarelistenerrule	lesen	Find all Healthcare Listener rules			
 GET	/JSSResource/healthcarelistenerrule/id/{id}	lesen	Finds Healthcare Listener rules by ID			
-POST	/JSSResource/healthcarelistenerrule/id/{id}	schreiben	Creates a new Healthcare Listener rule			
-PUT	/JSSResource/healthcarelistenerrule/id/{id}	schreiben	Updates an existing Healthcare Listener rule by ID			
+POST	/JSSResource/healthcarelistenerrule/id/{id}	schreiben	Creates a new Healthcare Listener rule	xml		
+PUT	/JSSResource/healthcarelistenerrule/id/{id}	schreiben	Updates an existing Healthcare Listener rule by ID	xml		
 GET	/JSSResource/ibeacons	lesen	Finds all iBeacon regions			
 DELETE	/JSSResource/ibeacons/id/{id}	schreiben+loeschen	Deletes an iBeacon region by ID			
 GET	/JSSResource/ibeacons/id/{id}	lesen	Finds iBeacon regions by ID			
-POST	/JSSResource/ibeacons/id/{id}	schreiben	Creates a new iBeacon region by ID			
-PUT	/JSSResource/ibeacons/id/{id}	schreiben	Updates an existing iBeacon region by ID			
+POST	/JSSResource/ibeacons/id/{id}	schreiben	Creates a new iBeacon region by ID	xml		
+PUT	/JSSResource/ibeacons/id/{id}	schreiben	Updates an existing iBeacon region by ID	xml		
 DELETE	/JSSResource/ibeacons/name/{name}	schreiben+loeschen	Deletes an iBeacon region by name			
 GET	/JSSResource/ibeacons/name/{name}	lesen	Finds iBeacon regions by name			
-PUT	/JSSResource/ibeacons/name/{name}	schreiben	Updates an existing iBeacon region by name			
+PUT	/JSSResource/ibeacons/name/{name}	schreiben	Updates an existing iBeacon region by name	xml		
 GET	/JSSResource/infrastructuremanager	lesen	Find all Infrastructure Managers			
 GET	/JSSResource/infrastructuremanager/id/{id}	lesen	Finds infrastructure manager by ID			
-PUT	/JSSResource/infrastructuremanager/id/{id}	schreiben	Updates an existing infrastructure manager by ID			
+PUT	/JSSResource/infrastructuremanager/id/{id}	schreiben	Updates an existing infrastructure manager by ID	xml		
 GET	/JSSResource/jsonwebtokenconfigurations	lesen	Finds all JSON Web Token configurations			
 DELETE	/JSSResource/jsonwebtokenconfigurations/id/{id}	schreiben+loeschen	Deletes a JSON Web Token configuration by ID			
 GET	/JSSResource/jsonwebtokenconfigurations/id/{id}	lesen	Find JSON Web Token configuration by ID			
-POST	/JSSResource/jsonwebtokenconfigurations/id/{id}	schreiben	Creates a new JSON Web Token configuration by ID			
-PUT	/JSSResource/jsonwebtokenconfigurations/id/{id}	schreiben	Updates an existing JSON Web Token configuration by ID			
+POST	/JSSResource/jsonwebtokenconfigurations/id/{id}	schreiben	Creates a new JSON Web Token configuration by ID	xml		
+PUT	/JSSResource/jsonwebtokenconfigurations/id/{id}	schreiben	Updates an existing JSON Web Token configuration by ID	xml		
 GET	/JSSResource/jssuser	lesen	[veraltet] Returns basic information about Jamf Pro, as well as privileges of the person requesting the resource. (Deprecated)			
 GET	/JSSResource/ldapservers	lesen	Finds all LDAP servers			
 DELETE	/JSSResource/ldapservers/id/{id}	schreiben+loeschen	Deletes an LDAP server by ID			
 GET	/JSSResource/ldapservers/id/{id}	lesen	Finds LDAP servers by ID			
-POST	/JSSResource/ldapservers/id/{id}	schreiben	Creates a new LDAP server by ID			
-PUT	/JSSResource/ldapservers/id/{id}	schreiben	Updates an existing LDAP server by ID			
+POST	/JSSResource/ldapservers/id/{id}	schreiben	Creates a new LDAP server by ID	xml		
+PUT	/JSSResource/ldapservers/id/{id}	schreiben	Updates an existing LDAP server by ID	xml		
 GET	/JSSResource/ldapservers/id/{id}/group/{group}	lesen	Display information for matching groups for an LDAP server			
 GET	/JSSResource/ldapservers/id/{id}/group/{group}/user/{user}	lesen	Display information about user membership in a group for an LDAP server			
 GET	/JSSResource/ldapservers/id/{id}/user/{user}	lesen	Display information for matching users for an LDAP server			
 DELETE	/JSSResource/ldapservers/name/{name}	schreiben+loeschen	Deletes an LDAP server by name			
 GET	/JSSResource/ldapservers/name/{name}	lesen	Finds LDAP servers by name			
-PUT	/JSSResource/ldapservers/name/{name}	schreiben	Updates an existing LDAP server by name			
+PUT	/JSSResource/ldapservers/name/{name}	schreiben	Updates an existing LDAP server by name	xml		
 GET	/JSSResource/ldapservers/name/{name}/group/{group}	lesen	Display information for matching groups for an LDAP server			
 GET	/JSSResource/ldapservers/name/{name}/group/{group}/user/{user}	lesen	Display information about user membership in a group for an LDAP server			
 GET	/JSSResource/ldapservers/name/{name}/user/{user}	lesen	Display information for matching users for an LDAP server			
 GET	/JSSResource/licensedsoftware	lesen	Finds all licensed software			
 DELETE	/JSSResource/licensedsoftware/id/{id}	schreiben+loeschen	Deletes licensed software by ID			
 GET	/JSSResource/licensedsoftware/id/{id}	lesen	Finds licensed software by ID			
-POST	/JSSResource/licensedsoftware/id/{id}	schreiben	Creates new licensed software by ID			
-PUT	/JSSResource/licensedsoftware/id/{id}	schreiben	Updates existing licensed software by ID			
+POST	/JSSResource/licensedsoftware/id/{id}	schreiben	Creates new licensed software by ID	xml		
+PUT	/JSSResource/licensedsoftware/id/{id}	schreiben	Updates existing licensed software by ID	xml		
 DELETE	/JSSResource/licensedsoftware/name/{name}	schreiben+loeschen	Deletes licensed software by name			
 GET	/JSSResource/licensedsoftware/name/{name}	lesen	Finds licensed software by name			
-PUT	/JSSResource/licensedsoftware/name/{name}	schreiben	Updates an existing licensed software by name			
+PUT	/JSSResource/licensedsoftware/name/{name}	schreiben	Updates an existing licensed software by name	xml		
 DELETE	/JSSResource/logflush	schreiben+loeschen	Flushes a log specified in an XML file	xml		log*,log_id*,interval*,computers
 DELETE	/JSSResource/logflush/{log}/id/{id}/interval/{interval}	schreiben+loeschen	Flushes a single log for a given interval			
 DELETE	/JSSResource/logflush/{log}/interval/{interval}	schreiben+loeschen	Flushes all logs for a given interval			
 GET	/JSSResource/macapplications	lesen	Finds all mac applications			
 DELETE	/JSSResource/macapplications/id/{id}	schreiben+loeschen	Deletes a mac application by ID			
 GET	/JSSResource/macapplications/id/{id}	lesen	Finds mac applications by ID			
-POST	/JSSResource/macapplications/id/{id}	schreiben	Creates a new mac application by ID			
-PUT	/JSSResource/macapplications/id/{id}	schreiben	Updates an existing mac application by ID			
+POST	/JSSResource/macapplications/id/{id}	schreiben	Creates a new mac application by ID	xml		
+PUT	/JSSResource/macapplications/id/{id}	schreiben	Updates an existing mac application by ID	xml		
 GET	/JSSResource/macapplications/id/{id}/subset/{subset}	lesen	Finds a subset of date for a mac application by ID			
 DELETE	/JSSResource/macapplications/name/{name}	schreiben+loeschen	Deletes a mac application by name			
 GET	/JSSResource/macapplications/name/{name}	lesen	Finds mac applications by name			
-PUT	/JSSResource/macapplications/name/{name}	schreiben	Updates an existing mac application by name			
+PUT	/JSSResource/macapplications/name/{name}	schreiben	Updates an existing mac application by name	xml		
 GET	/JSSResource/macapplications/name/{name}/subset/{subset}	lesen	Finds a subset of data for mac applications by name			
 GET	/JSSResource/mobiledeviceapplications	lesen	Finds all mobile device applications			
 DELETE	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}	schreiben+loeschen	Deletes a mobile device application by bundle ID			
 GET	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}	lesen	Finds mobile device applications by bundle ID			
-PUT	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}	schreiben	Updates an existing mobile device application by bundle ID			
+PUT	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}	schreiben	Updates an existing mobile device application by bundle ID	xml		
 DELETE	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}/version/{version}	schreiben+loeschen	Deletes a mobile device application by bundle ID and version			
 GET	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}/version/{version}	lesen	Finds mobile device applications by bundle ID and version			
-PUT	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}/version/{version}	schreiben	Updates an existing mobile device application by bundle ID and version			
+PUT	/JSSResource/mobiledeviceapplications/bundleid/{bundleid}/version/{version}	schreiben	Updates an existing mobile device application by bundle ID and version	xml		
 DELETE	/JSSResource/mobiledeviceapplications/id/{id}	schreiben+loeschen	Deletes a mobile device application by ID			
 GET	/JSSResource/mobiledeviceapplications/id/{id}	lesen	Finds mobile device applications by ID			
-POST	/JSSResource/mobiledeviceapplications/id/{id}	schreiben	Creates a new mobile device application by ID			
-PUT	/JSSResource/mobiledeviceapplications/id/{id}	schreiben	Updates an existing mobile device application by ID			
+POST	/JSSResource/mobiledeviceapplications/id/{id}	schreiben	Creates a new mobile device application by ID	xml		
+PUT	/JSSResource/mobiledeviceapplications/id/{id}	schreiben	Updates an existing mobile device application by ID	xml		
 GET	/JSSResource/mobiledeviceapplications/id/{id}/subset/{subset}	lesen	Finds a subset of data for a mobile device application by ID			
 DELETE	/JSSResource/mobiledeviceapplications/name/{name}	schreiben+loeschen	Deletes a mobile device application by name			
 GET	/JSSResource/mobiledeviceapplications/name/{name}	lesen	Finds mobile device applications by name			
-PUT	/JSSResource/mobiledeviceapplications/name/{name}	schreiben	Updates an existing mobile device application by name			
+PUT	/JSSResource/mobiledeviceapplications/name/{name}	schreiben	Updates an existing mobile device application by name	xml		
 GET	/JSSResource/mobiledeviceapplications/name/{name}/subset/{subset}	lesen	Finds a subset of data for mobile device applications by name			
 GET	/JSSResource/mobiledevicecommands	lesen	Finds all mobile device commands			
 POST	/JSSResource/mobiledevicecommands/command	schreiben+loeschen	Creates a new mobile device command	xml		general,mobile_devices
-POST	/JSSResource/mobiledevicecommands/command/DeviceName/{device_name}/id/{id_list}	schreiben+loeschen	[veraltet] Creates a new command to set the name of a mobile device. (DeviceName Deprecated on 2024-06-27)			
-POST	/JSSResource/mobiledevicecommands/command/ScheduleOSUpdate/{install_action}/id/{id_list}	schreiben+loeschen	Creates a new command to request that a mobile device update its OS. Command and mobile device list specified in URL. Device will be updated			
-POST	/JSSResource/mobiledevicecommands/command/ScheduleOSUpdate/{install_action}/{product_version}/id/{id_list}	schreiben+loeschen	Creates a new command to request that a mobile device update its OS. Command and mobile device list specified in URL. Mixing iOS and tvOS de			
+POST	/JSSResource/mobiledevicecommands/command/DeviceName/{device_name}/id/{id_list}	schreiben+loeschen	[veraltet] Creates a new command to set the name of a mobile device. (DeviceName Deprecated on 2024-06-27)	xml		
+POST	/JSSResource/mobiledevicecommands/command/ScheduleOSUpdate/{install_action}/id/{id_list}	schreiben+loeschen	Creates a new command to request that a mobile device update its OS. Command and mobile device list specified in URL. Device will be updated	xml		
+POST	/JSSResource/mobiledevicecommands/command/ScheduleOSUpdate/{install_action}/{product_version}/id/{id_list}	schreiben+loeschen	Creates a new command to request that a mobile device update its OS. Command and mobile device list specified in URL. Mixing iOS and tvOS de	xml		
 GET	/JSSResource/mobiledevicecommands/command/{command}	lesen	Finds all mobile device commands for specified command			
-POST	/JSSResource/mobiledevicecommands/command/{command}/id/{id_list}	schreiben+loeschen	Creates a new mobile device command			
+POST	/JSSResource/mobiledevicecommands/command/{command}/id/{id_list}	schreiben+loeschen	Creates a new mobile device command	xml		
 GET	/JSSResource/mobiledevicecommands/name/{name}	lesen	Finds all mobile device commands by command name			
 GET	/JSSResource/mobiledevicecommands/uuid/{uuid}	lesen	Finds a mobile device command by UUID			
 GET	/JSSResource/mobiledeviceconfigurationprofiles	lesen	Finds all mobile device configuration profiles			
 DELETE	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	schreiben+loeschen	Deletes a mobile device configuration profile by ID			
 GET	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	lesen	Finds mobile device configuration profiles by ID			
-POST	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	schreiben	Creates a new mobile device configuration profile by ID			
-PUT	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	schreiben	Updates an existing mobile device configuration profile by ID			
+POST	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	schreiben	Creates a new mobile device configuration profile by ID	xml		
+PUT	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}	schreiben	Updates an existing mobile device configuration profile by ID	xml		
 GET	/JSSResource/mobiledeviceconfigurationprofiles/id/{id}/subset/{subset}	lesen	Finds a subset of data for a mobile device configuration profile by ID			
 DELETE	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}	schreiben+loeschen	Deletes a mobile device configuration profile by name			
 GET	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}	lesen	Finds mobile device configuration profiles by name			
-PUT	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}	schreiben	Updates an existing mobile device configuration profile by name			
+PUT	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}	schreiben	Updates an existing mobile device configuration profile by name	xml		
 GET	/JSSResource/mobiledeviceconfigurationprofiles/name/{name}/subset/{subset}	lesen	Finds a subset of data for mobile device configuration profiles by name			
 GET	/JSSResource/mobiledeviceenrollmentprofiles	lesen	Finds all mobile device enrollment profiles			
 DELETE	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	schreiben+loeschen	Deletes a mobile device enrollment profile by ID			
 GET	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	lesen	Finds mobile device enrollment profiles by ID			
-POST	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	schreiben	Creates a new mobile device enrollment profile by ID			
-PUT	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	schreiben	Updates an existing mobile device enrollment profile by ID			
+POST	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	schreiben	Creates a new mobile device enrollment profile by ID	xml		
+PUT	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}	schreiben	Updates an existing mobile device enrollment profile by ID	xml		
 GET	/JSSResource/mobiledeviceenrollmentprofiles/id/{id}/subset/{subset}	lesen	Finds a subset of data for an enrollment profile			
 DELETE	/JSSResource/mobiledeviceenrollmentprofiles/invitation/{invitation}	schreiben+loeschen	Deletes a mobile device enrollment profile by invitation			
 GET	/JSSResource/mobiledeviceenrollmentprofiles/invitation/{invitation}	lesen	Finds mobile device enrollment profiles by invitation			
-PUT	/JSSResource/mobiledeviceenrollmentprofiles/invitation/{invitation}	schreiben	Updates an existing mobile device enrollment profile by invitation			
+PUT	/JSSResource/mobiledeviceenrollmentprofiles/invitation/{invitation}	schreiben	Updates an existing mobile device enrollment profile by invitation	xml		
 DELETE	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}	schreiben+loeschen	Deletes a mobile device enrollment profile by name			
 GET	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}	lesen	Finds mobile device enrollment profiles by name			
-PUT	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}	schreiben	Updates an existing mobile device enrollment profile by name			
+PUT	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}	schreiben	Updates an existing mobile device enrollment profile by name	xml		
 GET	/JSSResource/mobiledeviceenrollmentprofiles/name/{name}/subset/{subset}	lesen	Finds a subset of data for mobile device enrollment profiles by name			
 GET	/JSSResource/mobiledeviceextensionattributes	lesen	Finds all mobile device extension attributes			
 DELETE	/JSSResource/mobiledeviceextensionattributes/id/{id}	schreiben+loeschen	Deletes a mobile device extension attribute by ID			
 GET	/JSSResource/mobiledeviceextensionattributes/id/{id}	lesen	Finds mobile device extension attributes by ID			
-POST	/JSSResource/mobiledeviceextensionattributes/id/{id}	schreiben	Creates a new mobile device extension attribute by ID			
-PUT	/JSSResource/mobiledeviceextensionattributes/id/{id}	schreiben	Updates an existing mobile device extension attribute by ID			
+POST	/JSSResource/mobiledeviceextensionattributes/id/{id}	schreiben	Creates a new mobile device extension attribute by ID	xml		
+PUT	/JSSResource/mobiledeviceextensionattributes/id/{id}	schreiben	Updates an existing mobile device extension attribute by ID	xml		
 DELETE	/JSSResource/mobiledeviceextensionattributes/name/{name}	schreiben+loeschen	Deletes a mobile device extension attribute by name			
 GET	/JSSResource/mobiledeviceextensionattributes/name/{name}	lesen	Finds mobiledeviceextensionattributes by name			
-PUT	/JSSResource/mobiledeviceextensionattributes/name/{name}	schreiben	Updates an existing mobile device extension attribute by name			
+PUT	/JSSResource/mobiledeviceextensionattributes/name/{name}	schreiben	Updates an existing mobile device extension attribute by name	xml		
 GET	/JSSResource/mobiledevicegroups	lesen	Finds all mobile device groups			
 DELETE	/JSSResource/mobiledevicegroups/id/{id}	schreiben+loeschen	Deletes a mobile device group by ID			
 GET	/JSSResource/mobiledevicegroups/id/{id}	lesen	Finds mobile device groups by ID			
-POST	/JSSResource/mobiledevicegroups/id/{id}	schreiben	Creates a new mobile device group by ID			
-PUT	/JSSResource/mobiledevicegroups/id/{id}	schreiben	Updates an existing mobile device group by ID			
+POST	/JSSResource/mobiledevicegroups/id/{id}	schreiben	Creates a new mobile device group by ID	xml		
+PUT	/JSSResource/mobiledevicegroups/id/{id}	schreiben	Updates an existing mobile device group by ID	xml		
 DELETE	/JSSResource/mobiledevicegroups/name/{name}	schreiben+loeschen	Deletes a mobile device group by name			
 GET	/JSSResource/mobiledevicegroups/name/{name}	lesen	Finds mobile device groups by name			
-PUT	/JSSResource/mobiledevicegroups/name/{name}	schreiben	Updates an existing mobile device group by name			
+PUT	/JSSResource/mobiledevicegroups/name/{name}	schreiben	Updates an existing mobile device group by name	xml		
 GET	/JSSResource/mobiledevicehistory/id/{id}	lesen+schuetzenswert	Finds mobile device history by ID			
 GET	/JSSResource/mobiledevicehistory/id/{id}/subset/{subset}	lesen+schuetzenswert	finds a subset of data for a mobile device history			
 GET	/JSSResource/mobiledevicehistory/macaddress/{macaddress}	lesen+schuetzenswert	Finds mobile device history by wifi mac address			
@@ -386,235 +386,235 @@ GET	/JSSResource/mobiledevicehistory/udid/{udid}/subset/{subset}	lesen+schuetzen
 GET	/JSSResource/mobiledeviceinvitations	lesen	Finds all mobile device invitations			
 DELETE	/JSSResource/mobiledeviceinvitations/id/{id}	schreiben+loeschen+versand	Deletes a mobile device invitation by id			
 GET	/JSSResource/mobiledeviceinvitations/id/{id}	lesen	Finds mobile device invitations by id			
-POST	/JSSResource/mobiledeviceinvitations/id/{id}	schreiben+versand	Creates a new mobile device invitation by id			
+POST	/JSSResource/mobiledeviceinvitations/id/{id}	schreiben+versand	Creates a new mobile device invitation by id	xml		
 DELETE	/JSSResource/mobiledeviceinvitations/invitation/{invitation}	schreiben+loeschen+versand	Deletes a mobile device invitation by invitation			
 GET	/JSSResource/mobiledeviceinvitations/invitation/{invitation}	lesen	Finds mobile device invitations by invitation			
-POST	/JSSResource/mobiledeviceinvitations/invitation/{invitation}	schreiben+versand	Creates a new mobile device invitation by invitation			
+POST	/JSSResource/mobiledeviceinvitations/invitation/{invitation}	schreiben+versand	Creates a new mobile device invitation by invitation	xml		
 GET	/JSSResource/mobiledeviceprovisioningprofiles	lesen	Finds all mobile device provisioning profiles			
 DELETE	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	schreiben+loeschen	Deletes a mobile device provisioning profiles by id			
 GET	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	lesen	Finds a mobile device provisioning profiles by id			
-POST	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	schreiben	Creates a mobile device provisioning profiles by id			
-PUT	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	schreiben	Updates an existing mobile device provisioning profiles by id			
+POST	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	schreiben	Creates a mobile device provisioning profiles by id	xml		
+PUT	/JSSResource/mobiledeviceprovisioningprofiles/id/{id}	schreiben	Updates an existing mobile device provisioning profiles by id	xml		
 DELETE	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	schreiben+loeschen	Deletes a mobile device provisioning profiles by name			
 GET	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	lesen	Finds a mobile device provisioning profiles by name			
-POST	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	schreiben	Creates a mobile device provisioning profiles by name			
-PUT	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	schreiben	Updates an existing mobile device provisioning profiles by name			
+POST	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	schreiben	Creates a mobile device provisioning profiles by name	xml		
+PUT	/JSSResource/mobiledeviceprovisioningprofiles/name/{name}	schreiben	Updates an existing mobile device provisioning profiles by name	xml		
 DELETE	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	schreiben+loeschen	Deletes a mobile device provisioning profiles by uuid			
 GET	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	lesen	Finds a mobile device provisioning profiles by uuid			
-POST	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	schreiben	Creates a mobile device provisioning profiles by uuid			
-PUT	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	schreiben	Updates an existing mobile device provisioning profiles by uuid			
+POST	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	schreiben	Creates a mobile device provisioning profiles by uuid	xml		
+PUT	/JSSResource/mobiledeviceprovisioningprofiles/uuid/{uuid}	schreiben	Updates an existing mobile device provisioning profiles by uuid	xml		
 GET	/JSSResource/mobiledevices	lesen	Finds all mobile devices			
 DELETE	/JSSResource/mobiledevices/id/{id}	schreiben+loeschen	Deletes a mobile device by ID			
 GET	/JSSResource/mobiledevices/id/{id}	lesen	Finds mobile devices by ID			
-POST	/JSSResource/mobiledevices/id/{id}	schreiben	Creates a new mobile device by ID			
-PUT	/JSSResource/mobiledevices/id/{id}	schreiben	Updates an existing mobile device by ID			
+POST	/JSSResource/mobiledevices/id/{id}	schreiben	Creates a new mobile device by ID	xml		
+PUT	/JSSResource/mobiledevices/id/{id}	schreiben	Updates an existing mobile device by ID	xml		
 GET	/JSSResource/mobiledevices/id/{id}/subset/{subset}	lesen	Finds a subset of data for a mobile device			
 DELETE	/JSSResource/mobiledevices/macaddress/{macaddress}	schreiben+loeschen	Deletes a mobile device by Mac address			
 GET	/JSSResource/mobiledevices/macaddress/{macaddress}	lesen	Finds mobile devices by Mac address			
-PUT	/JSSResource/mobiledevices/macaddress/{macaddress}	schreiben	Updates an existing mobile device by Mac address			
+PUT	/JSSResource/mobiledevices/macaddress/{macaddress}	schreiben	Updates an existing mobile device by Mac address	xml		
 GET	/JSSResource/mobiledevices/macaddress/{macaddress}/subset/{subset}	lesen	Finds a subset of data for mobile devices by Mac address			
 GET	/JSSResource/mobiledevices/match/{match}	lesen	Searches for mobile devices that match the provided parameter			
 DELETE	/JSSResource/mobiledevices/name/{name}	schreiben+loeschen	Deletes a mobile device by name			
 GET	/JSSResource/mobiledevices/name/{name}	lesen	Finds mobile devices by name			
-PUT	/JSSResource/mobiledevices/name/{name}	schreiben	Updates an existing mobile device by name			
+PUT	/JSSResource/mobiledevices/name/{name}	schreiben	Updates an existing mobile device by name	xml		
 GET	/JSSResource/mobiledevices/name/{name}/subset/{subset}	lesen	Finds a subset of data for mobile devices by name			
 DELETE	/JSSResource/mobiledevices/serialnumber/{serialnumber}	schreiben+loeschen	Deletes a mobile device by serial number			
 GET	/JSSResource/mobiledevices/serialnumber/{serialnumber}	lesen	Finds mobile devices by serial number			
-PUT	/JSSResource/mobiledevices/serialnumber/{serialnumber}	schreiben	Updates an existing mobile device by serial number			
+PUT	/JSSResource/mobiledevices/serialnumber/{serialnumber}	schreiben	Updates an existing mobile device by serial number	xml		
 GET	/JSSResource/mobiledevices/serialnumber/{serialnumber}/subset/{subset}	lesen	Finds a subset of data for mobile devices by serial number			
 DELETE	/JSSResource/mobiledevices/udid/{udid}	schreiben+loeschen	Deletes a mobile device by UDID			
 GET	/JSSResource/mobiledevices/udid/{udid}	lesen	Finds mobile devices by UDID			
-PUT	/JSSResource/mobiledevices/udid/{udid}	schreiben	Updates an existing mobile device by UDID			
+PUT	/JSSResource/mobiledevices/udid/{udid}	schreiben	Updates an existing mobile device by UDID	xml		
 GET	/JSSResource/mobiledevices/udid/{udid}/subset/{subset}	lesen	Finds a subset of data for mobile devices by UDID			
 GET	/JSSResource/networksegments	lesen	Finds all network segments			
 DELETE	/JSSResource/networksegments/id/{id}	schreiben+loeschen	Deletes a network segment by ID			
 GET	/JSSResource/networksegments/id/{id}	lesen	Finds network segments by ID			
-POST	/JSSResource/networksegments/id/{id}	schreiben	Creates a new network segment by ID			
-PUT	/JSSResource/networksegments/id/{id}	schreiben	Updates an existing network segment by ID			
+POST	/JSSResource/networksegments/id/{id}	schreiben	Creates a new network segment by ID	xml		
+PUT	/JSSResource/networksegments/id/{id}	schreiben	Updates an existing network segment by ID	xml		
 DELETE	/JSSResource/networksegments/name/{name}	schreiben+loeschen	Deletes a network segment by name			
 GET	/JSSResource/networksegments/name/{name}	lesen	Finds network segments by name			
-PUT	/JSSResource/networksegments/name/{name}	schreiben	Updates an existing network segment by name			
+PUT	/JSSResource/networksegments/name/{name}	schreiben	Updates an existing network segment by name	xml		
 GET	/JSSResource/osxconfigurationprofiles	lesen	Finds all OS X configuration profiles			
 DELETE	/JSSResource/osxconfigurationprofiles/id/{id}	schreiben+loeschen	Deletes a OS X configuration profile by ID			
 GET	/JSSResource/osxconfigurationprofiles/id/{id}	lesen	Finds OS X configuration profiles by ID			
-POST	/JSSResource/osxconfigurationprofiles/id/{id}	schreiben	Creates a new OS X configuration profile by ID			
-PUT	/JSSResource/osxconfigurationprofiles/id/{id}	schreiben	Updates an existing OS X configuration profile by ID			
+POST	/JSSResource/osxconfigurationprofiles/id/{id}	schreiben	Creates a new OS X configuration profile by ID	xml		
+PUT	/JSSResource/osxconfigurationprofiles/id/{id}	schreiben	Updates an existing OS X configuration profile by ID	xml		
 GET	/JSSResource/osxconfigurationprofiles/id/{id}/subset/{subset}	lesen	Finds a subset of data for an OS X configuration profile			
 DELETE	/JSSResource/osxconfigurationprofiles/name/{name}	schreiben+loeschen	Deletes a OS X configuration profile by name			
 GET	/JSSResource/osxconfigurationprofiles/name/{name}	lesen	Finds OS X configuration profiles by name			
-PUT	/JSSResource/osxconfigurationprofiles/name/{name}	schreiben	Updates an existing OS X configuration profile by name			
+PUT	/JSSResource/osxconfigurationprofiles/name/{name}	schreiben	Updates an existing OS X configuration profile by name	xml		
 GET	/JSSResource/osxconfigurationprofiles/name/{name}/subset/{subset}	lesen	Finds a subset of data for OS X configuration profiles by name			
 GET	/JSSResource/packages	lesen	Finds all packages			
 DELETE	/JSSResource/packages/id/{id}	schreiben+loeschen	Deletes a package by ID			
 GET	/JSSResource/packages/id/{id}	lesen	Finds packages by ID			
-POST	/JSSResource/packages/id/{id}	schreiben	Creates a new package by ID			
-PUT	/JSSResource/packages/id/{id}	schreiben	Updates an existing package by ID			
+POST	/JSSResource/packages/id/{id}	schreiben	Creates a new package by ID	xml		
+PUT	/JSSResource/packages/id/{id}	schreiben	Updates an existing package by ID	xml		
 DELETE	/JSSResource/packages/name/{name}	schreiben+loeschen	Deletes a package by name			
 GET	/JSSResource/packages/name/{name}	lesen	Finds packages by name			
-PUT	/JSSResource/packages/name/{name}	schreiben	Updates an existing package by name			
+PUT	/JSSResource/packages/name/{name}	schreiben	Updates an existing package by name	xml		
 GET	/JSSResource/patchavailabletitles/sourceid/{id}	lesen	Finds all available title from a source by ID			
 GET	/JSSResource/patches	lesen	[veraltet] Finds all patches (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurations".			
 DELETE	/JSSResource/patches/id/{id}	schreiben+loeschen	[veraltet] Deletes a Patch Software Title by ID (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi			
 GET	/JSSResource/patches/id/{id}	lesen	[veraltet] Finds patches by ID (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurations/{id}".)			
-POST	/JSSResource/patches/id/{id}	schreiben	[veraltet] Creates a patch software title (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurati			
-PUT	/JSSResource/patches/id/{id}	schreiben	[veraltet] Updates a Patch Software Title by ID (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi			
+POST	/JSSResource/patches/id/{id}	schreiben	[veraltet] Creates a patch software title (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurati	xml		
+PUT	/JSSResource/patches/id/{id}	schreiben	[veraltet] Updates a Patch Software Title by ID (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi	xml		
 GET	/JSSResource/patches/id/{id}/version/{version}	lesen	[veraltet] Display computers on a specific version (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-co			
 DELETE	/JSSResource/patches/name/{name}	schreiben+loeschen	[veraltet] Deletes a Patch Software Title by name (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-con			
 GET	/JSSResource/patches/name/{name}	lesen	[veraltet] Finds the first patch with the name provided (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-tit			
-PUT	/JSSResource/patches/name/{name}	schreiben	[veraltet] Updates a Patch Software Title by name (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-con			
+PUT	/JSSResource/patches/name/{name}	schreiben	[veraltet] Updates a Patch Software Title by name (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-con	xml		
 GET	/JSSResource/patches/name/{name}/version/{version}	lesen	[veraltet] Display computers on a specific version (Deprecated - Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-co			
 GET	/JSSResource/patchexternalsources	lesen	Finds all patch external sources			
 DELETE	/JSSResource/patchexternalsources/id/{id}	schreiben+loeschen	Deletes a patch external source by ID			
 GET	/JSSResource/patchexternalsources/id/{id}	lesen	Finds a patch external source by ID			
-POST	/JSSResource/patchexternalsources/id/{id}	schreiben	Create a new patch external source by ID			
-PUT	/JSSResource/patchexternalsources/id/{id}	schreiben	Updates a patch external source by ID			
+POST	/JSSResource/patchexternalsources/id/{id}	schreiben	Create a new patch external source by ID	xml		
+PUT	/JSSResource/patchexternalsources/id/{id}	schreiben	Updates a patch external source by ID	xml		
 GET	/JSSResource/patchexternalsources/name/{name}	lesen	Finds the first patch external source with the name provided			
-POST	/JSSResource/patchexternalsources/name/{name}	schreiben	Create a new patch external source by name			
-PUT	/JSSResource/patchexternalsources/name/{name}	schreiben	Updates a patch external source by name			
+POST	/JSSResource/patchexternalsources/name/{name}	schreiben	Create a new patch external source by name	xml		
+PUT	/JSSResource/patchexternalsources/name/{name}	schreiben	Updates a patch external source by name	xml		
 GET	/JSSResource/patchinternalsources	lesen	Finds all patch internal sources			
 GET	/JSSResource/patchinternalsources/id/{id}	lesen	Finds a patch internal source by ID			
 GET	/JSSResource/patchinternalsources/name/{name}	lesen	Finds the first patch internal source with the name provided			
 GET	/JSSResource/patchpolicies	lesen	[veraltet] Finds all patch policies. (Deprecated). Please transition use to Jamf Pro API endpoint "/v2/patch-policies".			
 DELETE	/JSSResource/patchpolicies/id/{id}	schreiben+loeschen	Deletes a patch policy by ID			
 GET	/JSSResource/patchpolicies/id/{id}	lesen	Finds a patch policy by ID			
-PUT	/JSSResource/patchpolicies/id/{id}	schreiben	Updates an existing patch policy by ID			
+PUT	/JSSResource/patchpolicies/id/{id}	schreiben	Updates an existing patch policy by ID	xml		
 GET	/JSSResource/patchpolicies/id/{id}/subset/{subset}	lesen	Display subsets of information for a patch policy			
 GET	/JSSResource/patchpolicies/softwaretitleconfig/id/{softwaretitleconfigid}	lesen	[veraltet] Finds all patch policies by patch software title configuration ID (Deprecated). Please transition use to Jamf Pro API endpoint "/			
-POST	/JSSResource/patchpolicies/softwaretitleconfig/id/{softwaretitleconfigid}	schreiben	Create a new patch policy associated with a patch software title configuration ID			
+POST	/JSSResource/patchpolicies/softwaretitleconfig/id/{softwaretitleconfigid}	schreiben	Create a new patch policy associated with a patch software title configuration ID	xml		
 GET	/JSSResource/patchreports/patchsoftwaretitleid/{id}	lesen	[veraltet] Finds patch reports by patch software title ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-t			
 GET	/JSSResource/patchreports/patchsoftwaretitleid/{id}/version/{version}	lesen	[veraltet] Display computers for a specific version of a patch report. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patc			
 GET	/JSSResource/patchsoftwaretitles	lesen	[veraltet] Finds all patch software titles. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-configurat			
 DELETE	/JSSResource/patchsoftwaretitles/id/{id}	schreiben+loeschen	[veraltet] Deletes a patch software title by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi			
 GET	/JSSResource/patchsoftwaretitles/id/{id}	lesen	[veraltet] Finds a patch software titles by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-config			
-POST	/JSSResource/patchsoftwaretitles/id/{id}	schreiben	[veraltet] Creates new patch software title by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-con			
-PUT	/JSSResource/patchsoftwaretitles/id/{id}	schreiben	[veraltet] Updates a patch software title by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi			
+POST	/JSSResource/patchsoftwaretitles/id/{id}	schreiben	[veraltet] Creates new patch software title by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-con	xml		
+PUT	/JSSResource/patchsoftwaretitles/id/{id}	schreiben	[veraltet] Updates a patch software title by ID. (Deprecated) Please transition use to Jamf Pro API endpoint "/v2/patch-software-title-confi	xml		
 GET	/JSSResource/peripherals	lesen	Finds all peripherals			
 DELETE	/JSSResource/peripherals/id/{id}	schreiben+loeschen	Deletes a peripheral by ID			
 GET	/JSSResource/peripherals/id/{id}	lesen	Finds peripherals by ID			
-POST	/JSSResource/peripherals/id/{id}	schreiben	Creates a new peripheral by ID			
-PUT	/JSSResource/peripherals/id/{id}	schreiben	Updates an existing peripheral by ID			
+POST	/JSSResource/peripherals/id/{id}	schreiben	Creates a new peripheral by ID	xml		
+PUT	/JSSResource/peripherals/id/{id}	schreiben	Updates an existing peripheral by ID	xml		
 GET	/JSSResource/peripherals/id/{id}/subset/{subset}	lesen	Finds a subset of data for a peripheral			
 GET	/JSSResource/peripheraltypes	lesen	Finds all peripheral types			
 DELETE	/JSSResource/peripheraltypes/id/{id}	schreiben+loeschen	Deletes a peripheral by ID			
 GET	/JSSResource/peripheraltypes/id/{id}	lesen	Finds peripheral types by ID			
-POST	/JSSResource/peripheraltypes/id/{id}	schreiben	Creates a new peripheral by ID			
-PUT	/JSSResource/peripheraltypes/id/{id}	schreiben	Updates an existing peripheral by ID			
+POST	/JSSResource/peripheraltypes/id/{id}	schreiben	Creates a new peripheral by ID	xml		
+PUT	/JSSResource/peripheraltypes/id/{id}	schreiben	Updates an existing peripheral by ID	xml		
 GET	/JSSResource/policies	lesen	Finds all policies			
 GET	/JSSResource/policies/category/{category}	lesen	Finds all policies by category			
 GET	/JSSResource/policies/createdBy/{createdBy}	lesen	Finds all policies by type			
 DELETE	/JSSResource/policies/id/{id}	schreiben+loeschen	Deletes a policy by ID			
 GET	/JSSResource/policies/id/{id}	lesen	Finds policies by ID			
-POST	/JSSResource/policies/id/{id}	schreiben	Creates a new policy by ID			
-PUT	/JSSResource/policies/id/{id}	schreiben	Updates an existing policy by ID			
+POST	/JSSResource/policies/id/{id}	schreiben	Creates a new policy by ID	xml		
+PUT	/JSSResource/policies/id/{id}	schreiben	Updates an existing policy by ID	xml		
 GET	/JSSResource/policies/id/{id}/subset/{subset}	lesen	Finds a subset of data for a policy			
 DELETE	/JSSResource/policies/name/{name}	schreiben+loeschen	Deletes a policy by name			
 GET	/JSSResource/policies/name/{name}	lesen	Finds policies by name			
-PUT	/JSSResource/policies/name/{name}	schreiben	Updates an existing policy by name			
+PUT	/JSSResource/policies/name/{name}	schreiben	Updates an existing policy by name	xml		
 GET	/JSSResource/policies/name/{name}/subset/{subset}	lesen	Finds a subset of data for policies by name			
 GET	/JSSResource/printers	lesen	Finds all printers			
 DELETE	/JSSResource/printers/id/{id}	schreiben+loeschen	Deletes a printer by ID			
 GET	/JSSResource/printers/id/{id}	lesen	Finds printers by ID			
-POST	/JSSResource/printers/id/{id}	schreiben	Creates a new printer by ID			
-PUT	/JSSResource/printers/id/{id}	schreiben	Updates an existing printer by ID			
+POST	/JSSResource/printers/id/{id}	schreiben	Creates a new printer by ID	xml		
+PUT	/JSSResource/printers/id/{id}	schreiben	Updates an existing printer by ID	xml		
 DELETE	/JSSResource/printers/name/{name}	schreiben+loeschen	Deletes a printer by name			
 GET	/JSSResource/printers/name/{name}	lesen	Finds printers by name			
-PUT	/JSSResource/printers/name/{name}	schreiben	Updates an existing printer by name			
+PUT	/JSSResource/printers/name/{name}	schreiben	Updates an existing printer by name	xml		
 GET	/JSSResource/removablemacaddresses	lesen	Finds all removable Mac addresses			
 DELETE	/JSSResource/removablemacaddresses/id/{id}	schreiben+loeschen	Deletes a removable Mac address by ID			
 GET	/JSSResource/removablemacaddresses/id/{id}	lesen	Finds removable Mac addresses by ID			
-POST	/JSSResource/removablemacaddresses/id/{id}	schreiben	Creates a new removable Mac address by ID			
-PUT	/JSSResource/removablemacaddresses/id/{id}	schreiben	Updates an existing removable Mac address by ID			
+POST	/JSSResource/removablemacaddresses/id/{id}	schreiben	Creates a new removable Mac address by ID	xml		
+PUT	/JSSResource/removablemacaddresses/id/{id}	schreiben	Updates an existing removable Mac address by ID	xml		
 DELETE	/JSSResource/removablemacaddresses/name/{name}	schreiben+loeschen	Deletes a removable Mac address by name			
 GET	/JSSResource/removablemacaddresses/name/{name}	lesen	Finds removable Mac addresses by name			
-PUT	/JSSResource/removablemacaddresses/name/{name}	schreiben	Updates an existing removable Mac address by name			
+PUT	/JSSResource/removablemacaddresses/name/{name}	schreiben	Updates an existing removable Mac address by name	xml		
 GET	/JSSResource/restrictedsoftware	lesen	Finds all restricted software			
 DELETE	/JSSResource/restrictedsoftware/id/{id}	schreiben+loeschen	Deletes a restricted software by ID			
 GET	/JSSResource/restrictedsoftware/id/{id}	lesen	Finds restricted software by ID			
-POST	/JSSResource/restrictedsoftware/id/{id}	schreiben	Creates a new restricted software by ID			
-PUT	/JSSResource/restrictedsoftware/id/{id}	schreiben	Updates an existing restricted software by ID			
+POST	/JSSResource/restrictedsoftware/id/{id}	schreiben	Creates a new restricted software by ID	xml		
+PUT	/JSSResource/restrictedsoftware/id/{id}	schreiben	Updates an existing restricted software by ID	xml		
 DELETE	/JSSResource/restrictedsoftware/name/{name}	schreiben+loeschen	Deletes a restricted software by name			
 GET	/JSSResource/restrictedsoftware/name/{name}	lesen	Finds restricted software by name			
-PUT	/JSSResource/restrictedsoftware/name/{name}	schreiben	Updates an existing restricted software by name			
+PUT	/JSSResource/restrictedsoftware/name/{name}	schreiben	Updates an existing restricted software by name	xml		
 GET	/JSSResource/savedsearches	lesen	[veraltet] Finds all saved searches (Deprecated - use advancedcomputersearches, advancedmobiledevicesearches and advancedusersearches)			
 GET	/JSSResource/savedsearches/id/{id}	lesen	[veraltet] Finds saved searches by ID (Deprecated - use advancedcomputersearches, advancedmobiledevicesearches and advancedusersearches)			
 GET	/JSSResource/savedsearches/name/{name}	lesen	[veraltet] Finds saved searches by name (Deprecated - use advancedcomputersearches, advancedmobiledevicesearches and advancedusersearches)			
 GET	/JSSResource/scripts	lesen	Finds all scripts			
 DELETE	/JSSResource/scripts/id/{id}	schreiben+loeschen	Deletes a script by ID			
 GET	/JSSResource/scripts/id/{id}	lesen	Finds scripts by ID			
-POST	/JSSResource/scripts/id/{id}	schreiben	Creates a new script by ID			
-PUT	/JSSResource/scripts/id/{id}	schreiben	Updates an existing script by ID			
+POST	/JSSResource/scripts/id/{id}	schreiben	Creates a new script by ID	xml		
+PUT	/JSSResource/scripts/id/{id}	schreiben	Updates an existing script by ID	xml		
 DELETE	/JSSResource/scripts/name/{name}	schreiben+loeschen	Deletes a script by name			
 GET	/JSSResource/scripts/name/{name}	lesen	Finds scripts by name			
-PUT	/JSSResource/scripts/name/{name}	schreiben	Updates an existing script by name			
+PUT	/JSSResource/scripts/name/{name}	schreiben	Updates an existing script by name	xml		
 GET	/JSSResource/sites	lesen	Finds all sites			
 DELETE	/JSSResource/sites/id/{id}	schreiben+loeschen	Deletes a site by ID			
 GET	/JSSResource/sites/id/{id}	lesen	Finds sites by ID			
-POST	/JSSResource/sites/id/{id}	schreiben	Creates a new site by ID			
-PUT	/JSSResource/sites/id/{id}	schreiben	Updates an existing site by ID			
+POST	/JSSResource/sites/id/{id}	schreiben	Creates a new site by ID	xml		
+PUT	/JSSResource/sites/id/{id}	schreiben	Updates an existing site by ID	xml		
 DELETE	/JSSResource/sites/name/{name}	schreiben+loeschen	Deletes a site by name			
 GET	/JSSResource/sites/name/{name}	lesen	Finds sites by name			
-PUT	/JSSResource/sites/name/{name}	schreiben	Updates an existing site by name			
+PUT	/JSSResource/sites/name/{name}	schreiben	Updates an existing site by name	xml		
 GET	/JSSResource/smtpserver	lesen	Finds the Jamf Pro SMTP server information			
 PUT	/JSSResource/smtpserver	schreiben	Updates the Jamf Pro SMTP server information	xml		enabled,host,port,timeout,authorization_required,username,password,ssl,tls,send_from_name,send_from_email
 GET	/JSSResource/softwareupdateservers	lesen	Finds all software update servers			
 DELETE	/JSSResource/softwareupdateservers/id/{id}	schreiben+loeschen	Deletes a software update server by ID			
 GET	/JSSResource/softwareupdateservers/id/{id}	lesen	Finds software update servers by ID			
-POST	/JSSResource/softwareupdateservers/id/{id}	schreiben	Creates a new software update server by ID			
-PUT	/JSSResource/softwareupdateservers/id/{id}	schreiben	Updates an existing software update server by ID			
+POST	/JSSResource/softwareupdateservers/id/{id}	schreiben	Creates a new software update server by ID	xml		
+PUT	/JSSResource/softwareupdateservers/id/{id}	schreiben	Updates an existing software update server by ID	xml		
 DELETE	/JSSResource/softwareupdateservers/name/{name}	schreiben+loeschen	Deletes a software update server by name			
 GET	/JSSResource/softwareupdateservers/name/{name}	lesen	Finds software update servers by name			
-PUT	/JSSResource/softwareupdateservers/name/{name}	schreiben	Updates an existing software update server by name			
+PUT	/JSSResource/softwareupdateservers/name/{name}	schreiben	Updates an existing software update server by name	xml		
 GET	/JSSResource/userextensionattributes	lesen	Finds all user extension attributes			
 DELETE	/JSSResource/userextensionattributes/id/{id}	schreiben+loeschen	Deletes a user extension attribute by ID			
 GET	/JSSResource/userextensionattributes/id/{id}	lesen	Finds user extension attributes by ID			
-POST	/JSSResource/userextensionattributes/id/{id}	schreiben	Creates a new user extension attribute by ID			
-PUT	/JSSResource/userextensionattributes/id/{id}	schreiben	Updates an existing user extension attribute by ID			
+POST	/JSSResource/userextensionattributes/id/{id}	schreiben	Creates a new user extension attribute by ID	xml		
+PUT	/JSSResource/userextensionattributes/id/{id}	schreiben	Updates an existing user extension attribute by ID	xml		
 DELETE	/JSSResource/userextensionattributes/name/{name}	schreiben+loeschen	Deletes a user extension attribute by name			
 GET	/JSSResource/userextensionattributes/name/{name}	lesen	Finds user extension attributes by name			
-PUT	/JSSResource/userextensionattributes/name/{name}	schreiben	Updates an existing user extension attribute by name			
+PUT	/JSSResource/userextensionattributes/name/{name}	schreiben	Updates an existing user extension attribute by name	xml		
 GET	/JSSResource/usergroups	lesen	Finds all user groups			
 DELETE	/JSSResource/usergroups/id/{id}	schreiben+loeschen	Deletes user groups by ID			
 GET	/JSSResource/usergroups/id/{id}	lesen	Finds user groups by ID			
-POST	/JSSResource/usergroups/id/{id}	schreiben	Creates user groups by ID			
-PUT	/JSSResource/usergroups/id/{id}	schreiben	Updates user groups by ID			
+POST	/JSSResource/usergroups/id/{id}	schreiben	Creates user groups by ID	xml		
+PUT	/JSSResource/usergroups/id/{id}	schreiben	Updates user groups by ID	xml		
 DELETE	/JSSResource/usergroups/name/{name}	schreiben+loeschen	Deletes user groups by name			
 GET	/JSSResource/usergroups/name/{name}	lesen	Finds user groups by name			
-PUT	/JSSResource/usergroups/name/{name}	schreiben	Updates user groups by name			
+PUT	/JSSResource/usergroups/name/{name}	schreiben	Updates user groups by name	xml		
 GET	/JSSResource/users	lesen	Finds all users			
 DELETE	/JSSResource/users/email/{email}	schreiben+loeschen	Deletes a user by email address			
 GET	/JSSResource/users/email/{email}	lesen	Finds users by email address			
-PUT	/JSSResource/users/email/{email}	schreiben	Updates an existing user by email address			
+PUT	/JSSResource/users/email/{email}	schreiben	Updates an existing user by email address	xml		
 DELETE	/JSSResource/users/id/{id}	schreiben+loeschen	Deletes a user by ID			
 GET	/JSSResource/users/id/{id}	lesen	Finds users by ID			
-POST	/JSSResource/users/id/{id}	schreiben	Creates a new user by ID			
-PUT	/JSSResource/users/id/{id}	schreiben	Updates an existing user by ID			
+POST	/JSSResource/users/id/{id}	schreiben	Creates a new user by ID	xml		
+PUT	/JSSResource/users/id/{id}	schreiben	Updates an existing user by ID	xml		
 DELETE	/JSSResource/users/name/{name}	schreiben+loeschen	Deletes a user by name			
 GET	/JSSResource/users/name/{name}	lesen	Finds users by name			
-PUT	/JSSResource/users/name/{name}	schreiben	Updates an existing user by name			
+PUT	/JSSResource/users/name/{name}	schreiben	Updates an existing user by name	xml		
 GET	/JSSResource/vppaccounts	lesen	Finds all VPP Accounts			
 DELETE	/JSSResource/vppaccounts/id/{id}	schreiben+loeschen	Deletes a VPP account by ID			
 GET	/JSSResource/vppaccounts/id/{id}	lesen	Finds VPP Account by ID			
-POST	/JSSResource/vppaccounts/id/{id}	schreiben	Creates a new VPP account by ID			
-PUT	/JSSResource/vppaccounts/id/{id}	schreiben	Updates a VPP account by ID			
+POST	/JSSResource/vppaccounts/id/{id}	schreiben	Creates a new VPP account by ID	xml		
+PUT	/JSSResource/vppaccounts/id/{id}	schreiben	Updates a VPP account by ID	xml		
 GET	/JSSResource/vppassignments	lesen	Finds all VPP Assignments			
 DELETE	/JSSResource/vppassignments/id/{id}	schreiben+loeschen	Deletes a VPP assignment by ID			
 GET	/JSSResource/vppassignments/id/{id}	lesen	Finds VPP Assignment by ID			
-POST	/JSSResource/vppassignments/id/{id}	schreiben	Creates a new VPP assignment by ID			
-PUT	/JSSResource/vppassignments/id/{id}	schreiben	Updates a VPP assignment by ID			
+POST	/JSSResource/vppassignments/id/{id}	schreiben	Creates a new VPP assignment by ID	xml		
+PUT	/JSSResource/vppassignments/id/{id}	schreiben	Updates a VPP assignment by ID	xml		
 GET	/JSSResource/vppinvitations	lesen	Finds all VPP Invitations			
 DELETE	/JSSResource/vppinvitations/id/{id}	schreiben+loeschen	Deletes a VPP invitation by ID			
 GET	/JSSResource/vppinvitations/id/{id}	lesen	Finds a VPP Invitation by ID			
-POST	/JSSResource/vppinvitations/id/{id}	schreiben	Creates a new VPP invitation by ID			
-PUT	/JSSResource/vppinvitations/id/{id}	schreiben	Updates a VPP invitation by ID			
+POST	/JSSResource/vppinvitations/id/{id}	schreiben	Creates a new VPP invitation by ID	xml		
+PUT	/JSSResource/vppinvitations/id/{id}	schreiben	Updates a VPP invitation by ID	xml		
 GET	/JSSResource/vppinvitations/id/{id}/subset/{subset}	lesen	Finds a subset of data for a VPP invitation			
 GET	/JSSResource/webhooks	lesen	Finds all webhooks			
 DELETE	/JSSResource/webhooks/id/{id}	schreiben+loeschen	Deletes a webhook by ID			
 GET	/JSSResource/webhooks/id/{id}	lesen	Finds webhooks by ID			
-POST	/JSSResource/webhooks/id/{id}	schreiben	Creates a new webhook by ID			
-PUT	/JSSResource/webhooks/id/{id}	schreiben	Updates an existing webhook by ID			
+POST	/JSSResource/webhooks/id/{id}	schreiben	Creates a new webhook by ID	xml		
+PUT	/JSSResource/webhooks/id/{id}	schreiben	Updates an existing webhook by ID	xml		
 DELETE	/JSSResource/webhooks/name/{name}	schreiben+loeschen	Deletes a webhook by name			
 GET	/JSSResource/webhooks/name/{name}	lesen	Finds webhooks by name			
-PUT	/JSSResource/webhooks/name/{name}	schreiben	Updates an existing webhook by name			
+PUT	/JSSResource/webhooks/name/{name}	schreiben	Updates an existing webhook by name	xml		
 GET	/api/auth	lesen	[veraltet] Get all the Authorization details associated with the current api			
 POST	/api/auth/current	schreiben	[veraltet] Get the authorization details associated with the current API token			
 POST	/api/auth/invalidateToken	gesperrt	liefert oder beendet Zugriffstoken; die Anmeldung übernimmt der Service ([veraltet] Invalidate current token)			

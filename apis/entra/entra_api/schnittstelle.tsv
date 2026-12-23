@@ -15500,12 +15500,12 @@ DELETE	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}	schreiben+loeschen
 GET	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}	lesen	Get bookingBusiness			
 PATCH	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}	schreiben	Update bookingbusiness			
 GET	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments	lesen	List appointments			
-POST	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments	schreiben	Create bookingAppointment			
+POST	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments	schreiben+versand	Create bookingAppointment			
 GET	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/$count	lesen	Get the number of the resource			
-DELETE	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}	schreiben+loeschen	Delete bookingAppointment			
+DELETE	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}	schreiben+loeschen+versand	Delete bookingAppointment			
 GET	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}	lesen	Get bookingAppointment			
-PATCH	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}	schreiben	Update bookingAppointment			
-POST	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}/cancel	schreiben	Invoke action cancel			
+PATCH	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}	schreiben+versand	Update bookingAppointment			
+POST	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/appointments/{bookingAppointment-id}/cancel	schreiben+versand	Invoke action cancel			
 GET	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/calendarView	lesen	List business calendarView		start*,end*	
 POST	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/calendarView	schreiben+versand	Create new navigation property to calendarView for solutions			
 GET	/v1.0/solutions/bookingBusinesses/{bookingBusiness-id}/calendarView/$count	lesen	Get the number of the resource		start*,end*	
@@ -15631,20 +15631,20 @@ DELETE	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registr
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrationConfiguration/questions/{virtualEventRegistrationQuestionBase-id}	lesen	Get questions from solutions			
 PATCH	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrationConfiguration/questions/{virtualEventRegistrationQuestionBase-id}	schreiben	Update the navigation property questions in solutions			
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations	lesen	Get registrations from solutions			
-POST	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations	schreiben	Create new navigation property to registrations for solutions			
+POST	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations	schreiben+versand	Create new navigation property to registrations for solutions			
 DELETE	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(email='{email}')	schreiben+loeschen	Delete navigation property registrations for solutions			
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(email='{email}')	lesen	Get registrations from solutions			
 PATCH	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(email='{email}')	schreiben	Update the navigation property registrations in solutions			
-POST	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(email='{email}')/cancel	schreiben	Invoke action cancel			
+POST	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(email='{email}')/cancel	schreiben+versand	Invoke action cancel			
 DELETE	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(userId='{userId}')	schreiben+loeschen	Delete navigation property registrations for solutions			
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(userId='{userId}')	lesen	Get registrations from solutions			
 PATCH	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(userId='{userId}')	schreiben	Update the navigation property registrations in solutions			
-POST	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(userId='{userId}')/cancel	schreiben	Invoke action cancel			
+POST	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations(userId='{userId}')/cancel	schreiben+versand	Invoke action cancel			
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/$count	lesen	Get the number of the resource			
 DELETE	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/{virtualEventRegistration-id}	schreiben+loeschen	Delete navigation property registrations for solutions			
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/{virtualEventRegistration-id}	lesen	Get registrations from solutions			
 PATCH	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/{virtualEventRegistration-id}	schreiben	Update the navigation property registrations in solutions			
-POST	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/{virtualEventRegistration-id}/cancel	schreiben	Invoke action cancel			
+POST	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/{virtualEventRegistration-id}/cancel	schreiben+versand	Invoke action cancel			
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/{virtualEventRegistration-id}/sessions	lesen	Get sessions from solutions			
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/{virtualEventRegistration-id}/sessions/$count	lesen	Get the number of the resource			
 GET	/v1.0/solutions/virtualEvents/townhalls/{virtualEventTownhall-id}/registrations/{virtualEventRegistration-id}/sessions/{virtualEventSession-id}	lesen	Get sessions from solutions			
@@ -15690,20 +15690,20 @@ DELETE	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrat
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrationConfiguration/questions/{virtualEventRegistrationQuestionBase-id}	lesen	Get questions from solutions			
 PATCH	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrationConfiguration/questions/{virtualEventRegistrationQuestionBase-id}	schreiben	Update the navigation property questions in solutions			
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations	lesen	List virtualEventRegistrations			
-POST	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations	schreiben	Create virtualEventRegistration			
+POST	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations	schreiben+versand	Create virtualEventRegistration			
 DELETE	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(email='{email}')	schreiben+loeschen	Delete navigation property registrations for solutions			
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(email='{email}')	lesen	Get virtualEventRegistration			
 PATCH	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(email='{email}')	schreiben	Update the navigation property registrations in solutions			
-POST	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(email='{email}')/cancel	schreiben	Invoke action cancel			
+POST	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(email='{email}')/cancel	schreiben+versand	Invoke action cancel			
 DELETE	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(userId='{userId}')	schreiben+loeschen	Delete navigation property registrations for solutions			
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(userId='{userId}')	lesen	Get virtualEventRegistration			
 PATCH	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(userId='{userId}')	schreiben	Update the navigation property registrations in solutions			
-POST	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(userId='{userId}')/cancel	schreiben	Invoke action cancel			
+POST	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations(userId='{userId}')/cancel	schreiben+versand	Invoke action cancel			
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/$count	lesen	Get the number of the resource			
 DELETE	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/{virtualEventRegistration-id}	schreiben+loeschen	Delete navigation property registrations for solutions			
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/{virtualEventRegistration-id}	lesen	Get virtualEventRegistration			
 PATCH	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/{virtualEventRegistration-id}	schreiben	Update the navigation property registrations in solutions			
-POST	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/{virtualEventRegistration-id}/cancel	schreiben	Invoke action cancel			
+POST	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/{virtualEventRegistration-id}/cancel	schreiben+versand	Invoke action cancel			
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/{virtualEventRegistration-id}/sessions	lesen	List sessions for a virtual event registration			
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/{virtualEventRegistration-id}/sessions/$count	lesen	Get the number of the resource			
 GET	/v1.0/solutions/virtualEvents/webinars/{virtualEventWebinar-id}/registrations/{virtualEventRegistration-id}/sessions/{virtualEventSession-id}	lesen	Get sessions from solutions			

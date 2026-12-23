@@ -32,6 +32,16 @@ Jeder Aufruf braucht `X-API-Key`, sobald `SBB_API_KEY` gesetzt ist. Parameter he
 | GET | `/api/v1/open-data/{dataset}` | 🔓 | Beschreibung eines Datensatzes | `GET /api/explore/v2.1/catalog/datasets/{dataset}` (daten) |
 | GET | `/api/v1/open-data/{dataset}/records` | 🔓 | Einträge eines Datensatzes | `GET /api/explore/v2.1/catalog/datasets/{dataset}/records` (daten) |
 
+### Offizielle API unter Originalpfaden
+
+Alle 22 Aufrufe der offiziellen Beschreibung stehen in `sbb_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
 ## Datenschutz
 
 Öffentliche Fahrplandaten ohne Personendaten. Abfragen verraten Start und Ziel an transport.opendata.ch: keine Wohnadressen einzelner Personen abfragen.

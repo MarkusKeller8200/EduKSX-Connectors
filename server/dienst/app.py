@@ -35,6 +35,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.formparsers import MultiPartParser
 
 HIER = Path(__file__).resolve().parent
+from shared import katalog  # noqa: E402
 from shared.plugin_export import manifest  # noqa: E402
 from shared.sitzung import RECHTE, Sitzung  # noqa: E402
 from shared.vertrag import Abruflimit, absender as absender_kennung, einrichten as vertrag_einrichten  # noqa: E402
@@ -267,7 +268,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
             "hinweis": c.hinweis or None, "rechte": [{"id": r, "text": RECHTE_TEXT[r]} for r in c.rechte],
             "anmeldung": [{"id": a.id, "titel": a.titel, "hinweis": a.hinweis or None, "zwei_faktor": a.zwei_faktor, "basisdienste": a.basisdienste,
                            "felder": [f.beschreibung() for f in a.felder]} for a in c.arten],
-            "basisdienste": basis.verzeichnis(name)}
+            "original": hasattr(apis[name][0].state, "schnittstelle"), "basisdienste": basis.verzeichnis(name)}
 
     def bekannt(name: str) -> str:
         if name not in apis:
@@ -292,6 +293,18 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
                 {k: v for k, v in e.items() if not k.startswith("x-") and k != "permission"}
                 | {"path": f"/{name}{e['path']}"} for e in m["service"]["endpoints"] if not _gesperrt(e["path"])]
         return {"connector": name, "anzahl": len(beschreibungen[name]), "endpunkte": beschreibungen[name]}
+
+    @app.get("/api/v1/connectors/{name}/original", tags=["Verzeichnis"],
+             summary="Alle offiziellen Aufrufe eines Herstellers suchen (Originalpfade, Modus «erweitert»)")
+    def original(name: str, suche: str = Query("", max_length=200, description="Wörter aus Pfad oder Titel"),
+                 methode: str = Query("", pattern=r"^(GET|POST|PUT|PATCH|DELETE)?$"),
+                 recht: str = Query("", pattern=r"^[a-z]{0,20}$"), ab: int = Query(0, ge=0),
+                 anzahl: int = Query(100, ge=1, le=1000)) -> dict:
+        datei = getattr(apis[bekannt(name)][0].state, "schnittstelle", None)
+        if datei is None:
+            raise HTTPException(404, "Für dieses System gibt es keine offizielle Beschreibung")
+        d = katalog.schnittstelle(datei).suchen(suche, methode, recht, ab, anzahl)
+        return {**d, "aufrufe": [a | {"aufruf": f"/{name}{a['aufruf']}"} for a in d["aufrufe"]]}
 
     @app.get("/api/v1/connectors/{name}/openapi.json", tags=["Verzeichnis"], summary="OpenAPI eines Connectors")
     async def openapi_connector(name: str) -> dict:

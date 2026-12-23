@@ -72,6 +72,7 @@
     "post-api-v1-classes-class_id-timetable-d": "POST /api/v1/classes/{class_id}/timetable/{day}/{lesson_id}",
     "post-api-v1-classes-class_id-timetable-m": "POST /api/v1/classes/{class_id}/timetable/matching",
     "post-api-v1-employees": "POST /api/v1/employees",
+    "post-api-v1-employees-address-list": "POST /api/v1/employees/address-list",
     "post-api-v1-import-validate": "POST /api/v1/import/validate",
     "post-api-v1-persons": "POST /api/v1/persons",
     "post-api-v1-persons-pid-activate": "POST /api/v1/persons/{pid}/activate",

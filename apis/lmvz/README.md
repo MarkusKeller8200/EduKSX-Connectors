@@ -57,6 +57,13 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | PATCH | `/api/v1/digital/default-organization` | ✏️ | Standard-Organisation setzen | `PATCH /rest/organization/default` (digital) |
 | GET | `/api/v1/digital/persons/{personId}/reset-avatar` | ✏️ | Avatar zurücksetzen | `GET /rest/benutzer/resetAvatar/personId/{personId}` (digital) |
 
+### Zusammengesetzte Abläufe (aus dem Intranet-Plugin)
+
+| Methode | Pfad | Zugriff | Zweck |
+|---|---|---|---|
+| GET | `/api/v1/overview/schools/{org_id}/licenses` | 🔓 | Lizenzübersicht der Schule (nur Zahlen je Lehrmittel) |
+| POST | `/api/v1/overview/articles` | 🔓 | Artikel aus Links des Shops nachschlagen (Titel, Nummer, ISBN, Preis) |
+
 ## Besonderheiten
 
 - Das Token geht nur an `digital.lmvz.ch`, nie an den Shop.

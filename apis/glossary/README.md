@@ -40,6 +40,16 @@ Jeder Aufruf braucht `X-API-Key`, sobald `GLOSSARY_API_KEY` gesetzt ist. Paramet
 | GET | `/api/v1/org/terms` | ⏳ | Begriffe in der Darstellung der Organisation | `GET /api/v1/org/terms` |
 | GET | `/api/v1/org/terms/{id}` | ⏳ | Ein Begriff in der Darstellung der Organisation | `GET /api/v1/org/terms/{id}` |
 
+### Offizielle API unter Originalpfaden
+
+Alle 15 Aufrufe der offiziellen Beschreibung stehen in `glossary_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
 ## Datenschutz
 
 Öffentliche Fachbegriffe ohne Personendaten (CC BY 4.0, Quellenangabe «EduKSX-Glossary, glossary.eduksx.ch»). In Vorschläge keine Personendaten eintragen.

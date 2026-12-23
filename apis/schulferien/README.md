@@ -33,6 +33,16 @@ Jeder Aufruf braucht `X-API-Key`, sobald `SCHULFERIEN_API_KEY` gesetzt ist. Para
 | GET | `/api/v1/countries` | 🔓 | Länder | `GET /Countries` |
 | GET | `/api/v1/languages` | 🔓 | Sprachen | `GET /Languages` |
 
+### Offizielle API unter Originalpfaden
+
+Alle 10 Aufrufe der offiziellen Beschreibung stehen in `schulferien_api/schnittstelle.tsv` und sind mit Pfad, Parametern und
+Inhalt wie in der Herstellerdoku erreichbar. Was dort nicht steht, wird nicht weitergereicht (404).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/v1/original?suche=…` | Verzeichnis mit Titel, nötigen Rechten und Parametern (`methode`, `recht`, `ab`, `anzahl`) |
+| wie Original | `/api/v1/original/<Originalpfad>` | Aufruf; schreibend mit `?probelauf=true` nur prüfen |
+
 ## Datenschutz
 
 Öffentliche Kalenderdaten ohne Personendaten. Keine amtliche Quelle: verbindlich ist der Ferienplan der Schulgemeinde.
