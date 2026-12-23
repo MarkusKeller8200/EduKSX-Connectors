@@ -73,6 +73,7 @@
 | Öffentlicher Service: Anmeldung mit eigenem Konto, Sitzungstoken, Basisdienste, alle Endpunkte, Oberfläche | gebaut, gegen nachgebaute Systeme getestet; öffentliche Daten live geprüft; Escola, CMI, SL-Planer nicht mit echten Konten | Service 0.1.0 | `docs/OEFFENTLICHER-SERVICE.md`, #317 |
 | SBB, Schulferien, GeoAdmin, Glossary | Durchreiche, lesend live geprüft | je 0.1.0 | #318–#321 |
 | IDA | vorbereitet, Schnittstelle fehlt | 0.1.0 | #322 |
+| Confluence | gebaut nach Beschreibung, nicht live geprüft | 0.1.0 | #325 |
 | GitHub-Blueprint | Stand 0.7.3 (Dateien); GitHub-Teil über Workflow «Einstellungen anwenden» bzw. `apply.py --nur-github` | Blueprint 0.7.3 | `docs/GITHUB-ABLAUF.md`, `.github/blueprint/VERSION` |
 
 ## Offen bzw. geplant

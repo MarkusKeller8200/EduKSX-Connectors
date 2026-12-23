@@ -44,14 +44,15 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 
 ### Online-Dienste
 
-| Komponente                                                                        | Verwendung                                                      | Lizenz                          | Vermarkten |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------- | ---------- |
-| [Deepsign / DeepCloud (DeepCloud AG)](https://www.deepcloud.swiss)                | Fremdsystem der Deepsign-API (digitale Unterschrift AES/ZertES) | proprietär (Vertrag der Schule) | ❔ offen   |
-| [CMI Cloud / CMI-Proxy (CM Informatik AG)](https://cmiag.ch)                      | Fremdsystem der CMI-API                                         | proprietär (Vertrag der Schule) | ❔ offen   |
-| [transport.opendata.ch (Opendata.ch)](https://transport.opendata.ch)              | Fremdsystem der SBB-API (Fahrplan)                              | Nutzung frei, Limit je Tag      | ❔ offen   |
-| [data.sbb.ch (SBB)](https://data.sbb.ch/conditions)                               | Fremdsystem der SBB-API (offene Daten)                          | Bedingungen der SBB             | ❔ offen   |
-| [OpenHolidays API](https://www.openholidaysapi.org)                               | Fremdsystem der Schulferien-API                                 | öffentlich, siehe Website       | ❔ offen   |
-| [geo.admin.ch (swisstopo)](https://www.geo.admin.ch/en/general-terms-of-use-fsdi) | Fremdsystem der GeoAdmin-API                                    | Nutzungsbedingungen des Bundes  | ❔ offen   |
+| Komponente                                                                        | Verwendung                                                      | Lizenz                           | Vermarkten |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------- | ---------- |
+| [Deepsign / DeepCloud (DeepCloud AG)](https://www.deepcloud.swiss)                | Fremdsystem der Deepsign-API (digitale Unterschrift AES/ZertES) | proprietär (Vertrag der Schule)  | ❔ offen   |
+| [CMI Cloud / CMI-Proxy (CM Informatik AG)](https://cmiag.ch)                      | Fremdsystem der CMI-API                                         | proprietär (Vertrag der Schule)  | ❔ offen   |
+| [transport.opendata.ch (Opendata.ch)](https://transport.opendata.ch)              | Fremdsystem der SBB-API (Fahrplan)                              | Nutzung frei, Limit je Tag       | ❔ offen   |
+| [data.sbb.ch (SBB)](https://data.sbb.ch/conditions)                               | Fremdsystem der SBB-API (offene Daten)                          | Bedingungen der SBB              | ❔ offen   |
+| [OpenHolidays API](https://www.openholidaysapi.org)                               | Fremdsystem der Schulferien-API                                 | öffentlich, siehe Website        | ❔ offen   |
+| [geo.admin.ch (swisstopo)](https://www.geo.admin.ch/en/general-terms-of-use-fsdi) | Fremdsystem der GeoAdmin-API                                    | Nutzungsbedingungen des Bundes   | ❔ offen   |
+| [Confluence Cloud (Atlassian)](https://developer.atlassian.com/cloud/confluence/) | Fremdsystem der Confluence-API (ICT-Wiki)                       | Vertrag der Schule mit Atlassian | ❔ offen   |
 
 ### Vorlagen, Formatbeschreibungen und Texte
 
@@ -60,6 +61,6 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 | [Deepsign API-Dokumentation](https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html)                                                                          | Beschreibung der Deepsign-API (nur gelesen, nicht kopiert) | proprietär (öffentlich lesbar)                     | ❔ offen   |
 | [CMI Power-Platform-Connector, apiDefinition.swagger.json](https://github.com/microsoft/PowerPlatformConnectors/tree/dev/certified-connectors/CM%20Informatik%20AG) | Beschreibung der CMI-API (nur gelesen, nicht kopiert)      | MIT (Repository microsoft/PowerPlatformConnectors) | ❔ offen   |
 
-**Noch zu klären (Vermarkten):** python-multipart, Deepsign / DeepCloud (DeepCloud AG), Deepsign API-Dokumentation, CMI Cloud / CMI-Proxy (CM Informatik AG), CMI Power-Platform-Connector, apiDefinition.swagger.json, fastapi, uvicorn, httpx, beautifulsoup4, lxml, pytest, Laravel, Inertia.js (Laravel), EduKSX Core, OpenSpout, EduKSX UI, Inertia.js (React), React, Lucide, Tailwind CSS, Vite+ (vite-plus-core), Traefik, transport.opendata.ch (Opendata.ch), data.sbb.ch (SBB), OpenHolidays API, geo.admin.ch (swisstopo)
+**Noch zu klären (Vermarkten):** python-multipart, Deepsign / DeepCloud (DeepCloud AG), Deepsign API-Dokumentation, CMI Cloud / CMI-Proxy (CM Informatik AG), CMI Power-Platform-Connector, apiDefinition.swagger.json, fastapi, uvicorn, httpx, beautifulsoup4, lxml, pytest, Laravel, Inertia.js (Laravel), EduKSX Core, OpenSpout, EduKSX UI, Inertia.js (React), React, Lucide, Tailwind CSS, Vite+ (vite-plus-core), Traefik, transport.opendata.ch (Opendata.ch), data.sbb.ch (SBB), OpenHolidays API, geo.admin.ch (swisstopo), Confluence Cloud (Atlassian)
 
 <!-- /third-party:liste -->

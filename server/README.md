@@ -5,7 +5,7 @@ die Testplattform DEV, getrennt vom Intranet (`sekbuelach-dev` bleibt bei «nur 
 
 | Dienst | Was | Erreichbar |
 |---|---|---|
-| `connectors` | alle APIs aus `apis/` in einem Python-Prozess: `/escola`, `/cmi`, `/slplaner`, `/deepsign`, `/clicktime`, `/entra`, `/jamf`, `/inventory360`, `/epost`, `/lmvz`, `/ida`, `/glossary`, `/sbb`, `/geoadmin`, `/schulferien`, `/health` | nur intern (keine Ports nach aussen) |
+| `connectors` | alle APIs aus `apis/` in einem Python-Prozess: `/escola`, `/cmi`, `/slplaner`, `/deepsign`, `/clicktime`, `/entra`, `/jamf`, `/inventory360`, `/epost`, `/lmvz`, `/ida`, `/glossary`, `/sbb`, `/geoadmin`, `/schulferien`, `/confluence`, `/health` | nur intern (keine Ports nach aussen) |
 | `testplattform` | Testplattform DEV (`testplattform-dev/`), Anmeldung mit 2FA | `https://connectors-dev.sekbuelach.ch` |
 | `dienst` | öffentlicher Service (`server/dienst`), Anmeldung mit dem eigenen Konto am Fremdsystem; ohne Zugangsdaten und ohne Verbindung zu `connectors` | ausgeschaltet; mit `COMPOSE_PROFILES=oeffentlich` unter `CONNECTORS_DIENST_HOST` |
 | `traefik` | HTTPS mit Let's Encrypt, leitet HTTP auf HTTPS um | Ports 80 und 443 |

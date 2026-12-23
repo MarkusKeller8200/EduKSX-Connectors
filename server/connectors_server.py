@@ -5,6 +5,7 @@
     /jamf/…     Jamf-API          /epost/…      ePost-API        /inventory360/… Inventory360-API
     /lmvz/…     LMVZ-API          /ida/…        IDA-API          /glossary/…     Glossary-API
     /sbb/…      SBB-API           /geoadmin/…   GeoAdmin-API     /schulferien/…  Schulferien-API
+    /confluence/… Confluence-API
     /health     Zustand (ohne Zugangsdaten)
 
 Ein Worker, weil die Escola-Sitzung im Speicher liegt. Zugangsdaten und Schalter jeder API kommen wie lokal aus den

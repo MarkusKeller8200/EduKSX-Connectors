@@ -85,6 +85,7 @@ Umstellung der Intranet-Plugins.
 |---|---|---|
 | #317 | Öffentlicher Service | In Arbeit |
 | #318–#322 | SBB, Schulferien, GeoAdmin, Glossary, IDA | In Arbeit |
+| #325 | Confluence (ICT-Wiki) | In Arbeit |
 | #323 | Entra: Benutzer:innen anlegen und ändern | In Arbeit |
 | #301 | DSFA | Offen |
 

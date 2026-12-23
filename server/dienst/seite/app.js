@@ -142,7 +142,7 @@ function dateiname(r, vorgabe) {
 const GRUPPEN = [
   ['Schulverwaltung', ['escola', 'cmi', 'slplaner', 'lmvz']],
   ['Personal und Konten', ['clicktime', 'entra', 'ida']],
-  ['Dokumente und Post', ['deepsign', 'epost']],
+  ['Dokumente und Post', ['confluence', 'deepsign', 'epost']],
   ['Geräte', ['jamf', 'inventory360']],
   ['Öffentliche Daten', ['sbb', 'schulferien', 'geoadmin', 'glossary']],
 ];
@@ -351,9 +351,10 @@ const ANSICHTEN = {
   'groups.list': { liste: 'gruppen', felder: (c) => (c === 'lmvz' ? [organisation, q] : [q]) },
   'documents.list': { liste: 'dokumente', felder: (c, d) => [...(d.person ? [{ name: 'person', label: d.person, pflicht: true }] : []),
     ...(c === 'escola' || c === 'epost' ? [{ name: 'ordner', label: 'Ordner', hilfe: 'leer = oberster Ordner' }] : []),
+    ...(c === 'confluence' ? [{ name: 'ordner', label: 'Seiten-ID', hilfe: 'leer = alle Bereiche' }] : []),
     ...(c === 'cmi' ? [{ name: 'ordner', label: 'Dossier', hilfe: 'nur bei Kontakten mit mehreren Dossiers' }] : [])] },
-  'documents.upload': { schreiben: 'Hochladen', felder: (c, d) => [{ name: 'person', label: d.person, pflicht: true }, { name: 'datei', label: 'Datei', typ: 'file', pflicht: true },
-    ...(c === 'deepsign' ? [] : [{ name: 'ordner', label: 'Ordner', hilfe: c === 'cmi' ? 'Pfad oder GUID' : 'leer = oberster Ordner' }]), ...(c === 'escola' ? [] : [{ name: 'titel', label: 'Titel' }])] },
+  'documents.upload': { schreiben: 'Hochladen', felder: (c, d) => [...(d.person ? [{ name: 'person', label: d.person, pflicht: true }] : []), { name: 'datei', label: 'Datei', typ: 'file', pflicht: true },
+    ...(c === 'deepsign' ? [] : c === 'confluence' ? [{ name: 'ordner', label: 'Seiten-ID', pflicht: true, hilfe: 'aus der Ansicht «Dokumente auflisten»' }] : [{ name: 'ordner', label: 'Ordner', hilfe: c === 'cmi' ? 'Pfad oder GUID' : 'leer = oberster Ordner' }]), ...(c === 'escola' || c === 'confluence' ? [] : [{ name: 'titel', label: 'Titel' }])] },
   'devices.list': { liste: 'geraete', felder: () => [q] },
   'connections.list': { liste: 'verbindungen', felder: () => [{ name: 'von', label: 'Von', pflicht: true, beispiel: 'Bülach' }, { name: 'nach', label: 'Nach', pflicht: true, beispiel: 'Zürich HB' },
     { name: 'datum', label: 'Datum', typ: 'date' }, { name: 'zeit', label: 'Zeit', typ: 'time' }] },
@@ -441,8 +442,8 @@ async function lesen(c, d, a, formular, ziel) {
   }
   if (d.id === 'users.list') aktionen.push(...dokumentAktion(c));
   const ordner = (r.unterordner || []).map((u) => h('button', { type: 'button', class: 'knopf umriss', onclick: () => { formular.elements.ordner.value = u.id; formular.requestSubmit(); } }, u.name));
-  return [...(r.ordner && r.ordner.pfad ? [h('p', {}, `Ordner: ${r.ordner.pfad}`)] : []), ...(ordner.length ? [h('div', { class: 'knoepfe', role: 'group', 'aria-label': c.name === 'cmi' ? 'Dossiers' : 'Unterordner' }, ordner)] : []),
-    ...(ordner.length && c.name === 'cmi' ? [meldung('info', 'Zu diesem Kontakt gibt es mehrere Dossiers. Bitte eines wählen.')] : tabelle(r, a.liste, aktionen))];
+  return [...(r.ordner && r.ordner.pfad ? [h('p', {}, `Ordner: ${r.ordner.pfad}`)] : []), ...(ordner.length ? [h('div', { class: 'knoepfe', role: 'group', 'aria-label': ({ cmi: 'Dossiers', confluence: 'Bereiche und Seiten' })[c.name] || 'Unterordner' }, ordner)] : []),
+    ...(ordner.length && !(r.dokumente || []).length ? c.name !== 'cmi' ? [] : [meldung('info', 'Zu diesem Kontakt gibt es mehrere Dossiers. Bitte eines wählen.')] : tabelle(r, a.liste, aktionen))];
 }
 
 const ARTEN = { schueler: 'Schüler:in', mitarbeitende: 'Mitarbeitende', person: 'Person', address: 'Adresse', zipcode: 'Ort', gg25: 'Gemeinde' };

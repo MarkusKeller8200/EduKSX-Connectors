@@ -416,6 +416,13 @@ CONNECTORS: dict[str, Connector] = {c.name: c for c in (
     Connector("ida", (
         Art("token", "IDA mit Zugriffstoken", (Feld("base_url", "Adresse", "url"), Feld("token", "Token", "password")),
             _fremd("/up"), "IDA bietet die meisten Endpunkte noch nicht an."),), ("schreiben",)),
+    Connector("confluence", (
+        Art("token", "Atlassian-Konto mit API-Token", (
+            Feld("seite", "Name der Site", muster=r"[A-Za-z0-9][A-Za-z0-9-]{0,62}", beispiel="schule",
+                 hilfe="Teil vor .atlassian.net"),
+            Feld("benutzer", "E-Mail des Atlassian-Kontos"), Feld("token", "API-Token", "password")),
+            _fremd("/wiki/rest/api/user/current"), "API-Token ohne Scopes, im Atlassian-Konto unter «Sicherheit» erstellen."),),
+        ("dokumente", "schreiben", "loeschen")),
     Connector("glossary", (
         OHNE, Art("token", "Mit Servicekonto", (Feld("token", "Token", "password"),), _fremd("/api/v1/service/whoami"),
                   "Nur nötig, um Begriffe vorzuschlagen.")), ("schreiben",)),

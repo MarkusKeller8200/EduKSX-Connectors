@@ -388,6 +388,14 @@
       "use": "Fremdsystem der GeoAdmin-API",
       "license": "Nutzungsbedingungen des Bundes",
       "url": "https://www.geo.admin.ch/en/general-terms-of-use-fsdi"
+    },
+    {
+      "id": "confluence",
+      "group": "dienst",
+      "name": "Confluence Cloud (Atlassian)",
+      "use": "Fremdsystem der Confluence-API (ICT-Wiki)",
+      "license": "Vertrag der Schule mit Atlassian",
+      "url": "https://developer.atlassian.com/cloud/confluence/"
     }
   ]
 }

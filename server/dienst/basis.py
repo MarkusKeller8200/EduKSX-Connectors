@@ -453,6 +453,97 @@ async def _deepsign_ablegen(r: Rufer, d: Datei, person: str | None, ordner: str 
     return {"id": _text(e.get("dokument_id")), "name": e.get("titel"), "status": "entwurf"}
 
 
+# ----------------------------------------------------------------------------------------------- Confluence
+def _cql(wert: str) -> str:
+    return re.sub(r'["\\\\]', " ", wert).strip()
+
+
+async def _confluence_seiten(r: Rufer, pfad: str, abfrage: dict[str, Any]) -> list[dict]:
+    """Alle Einträge einer Liste der REST-API v2 (Marke der nächsten Seite in ``_links.next``)."""
+    aus: list[dict] = []
+    marke = None
+    for _ in range(20):
+        d = await r.json("GET", pfad, {**abfrage, "limit": 250, "cursor": marke})
+        aus += _liste(d)
+        marke = parse_qs(urlsplit(str(_feld(d, "_links.next") or "")).query).get("cursor", [None])[0]
+        if not marke or len(aus) >= HOECHSTENS:
+            break
+    return aus
+
+
+async def _confluence_reihe(r: Rufer, pfad: str, abfrage: dict[str, Any]) -> list[dict]:
+    """Alle Einträge einer Liste der REST-API v1 (``start`` und ``limit``)."""
+    aus: list[dict] = []
+    for _ in range(50):
+        d = await r.json("GET", pfad, {**abfrage, "start": len(aus), "limit": 100})
+        neu = _liste(d)
+        aus += neu
+        if not neu or not _feld(d, "_links.next") or len(aus) >= HOECHSTENS:
+            break
+    return aus
+
+
+def _confluence_person(e: dict) -> dict:
+    e = e["user"] if isinstance(e.get("user"), dict) else e
+    return {**_person({"displayName": _feld(e, "displayName", "publicName"), "email": e.get("email")}),
+            "id": _text(e.get("accountId"))}
+
+
+async def _confluence_personen(r: Rufer, q: str | None, art: str | None) -> list[dict]:
+    cql = f'user.fullname~"{_cql(q)}"' if q and _cql(q) else "type=user"
+    return [_confluence_person(e) for e in await _confluence_reihe(r, "/api/v1/users/search", {"cql": cql})]
+
+
+async def _confluence_gruppen(r: Rufer, q: str | None) -> list[dict]:
+    return _filtern([_gruppe(e) for e in await _confluence_reihe(r, "/api/v1/groups", {})], q)
+
+
+async def _confluence_mitglieder(r: Rufer, gruppe: str) -> list[dict]:
+    return [_confluence_person(e) for e in await _confluence_reihe(r, f"/api/v1/groups/{teil(gruppe)}/members", {})]
+
+
+async def _confluence_dokumente(r: Rufer, person: str | None, ordner: str | None) -> dict:
+    """Ohne ``ordner`` die Bereiche, mit ``bereich:<ID>`` dessen oberste Seiten, mit einer Seiten-ID deren Anhänge und
+    Unterseiten."""
+    if not ordner:
+        return {"ordner": {"id": None, "name": "Bereiche", "pfad": ""}, "dokumente": [], "unterordner": [
+            {"id": f"bereich:{s.get('id')}", "name": s.get("name")}
+            for s in await _confluence_seiten(r, "/api/v1/spaces", {"status": "current"})]}
+    def seiten(liste: list[dict]) -> list[dict]:
+        return [{"id": _text(s.get("id")), "name": s.get("title")} for s in liste]
+
+    if ordner.startswith("bereich:"):
+        bereich = teil(ordner.removeprefix("bereich:"))
+        return {"ordner": {"id": ordner, "name": None, "pfad": ""}, "dokumente": [], "unterordner": seiten(
+            await _confluence_seiten(r, f"/api/v1/spaces/{bereich}/pages", {"depth": "root", "sort": "title"}))}
+    seite = await r.json("GET", f"/api/v1/pages/{teil(ordner)}")
+    titel = _text(_feld(seite, "title"))
+    return {"ordner": {"id": ordner, "name": titel, "pfad": titel or ""},
+            "unterordner": seiten(await _confluence_seiten(r, f"/api/v1/pages/{teil(ordner)}/children", {})),
+            "dokumente": [_dokument(e, titel) for e in
+                          await _confluence_seiten(r, f"/api/v1/pages/{teil(ordner)}/attachments", {})]}
+
+
+async def _confluence_datei(r: Rufer, dokument: str, person: str | None) -> tuple[bytes, str, str]:
+    d = await r.json("GET", f"/api/v1/attachments/{teil(dokument)}")
+    seite = _text(_feld(d, "pageId", "blogPostId"))
+    if not seite:
+        raise Abgewiesen(404, "Dieser Anhang gehört zu keiner Seite")
+    inhalt, art, name = await r.datei(f"/api/v1/pages/{teil(seite)}/attachments/{teil(dokument)}/content")
+    titel = re.sub(r"[^\w. ()-]", "_", _text(_feld(d, "title")) or "anhang", flags=re.A)
+    return inhalt, art, name or f'attachment; filename="{titel}"'
+
+
+async def _confluence_ablegen(r: Rufer, d: Datei, person: str | None, ordner: str | None, titel: str | None,
+                              probelauf: bool) -> dict:
+    if not ordner or not ordner.isdigit():
+        raise Abgewiesen(400, "Confluence: Bitte die ID der Seite angeben (ordner)")
+    inhalt, art = _multipart(d, {})
+    e = await r.json("POST", f"/api/v1/pages/{ordner}/attachments", {"probelauf": probelauf}, None, inhalt, art)
+    neu = (_liste(e) or [{}])[0] if not probelauf else {}
+    return {"id": _text(neu.get("id")), "name": d.name}
+
+
 # ----------------------------------------------------------------------------------------------- Nachschlagen
 async def _sbb_verbindungen(r: Rufer, **w: Any) -> list[dict]:
     if not w.get("von") or not w.get("nach"):
@@ -517,6 +608,9 @@ DIENSTE: dict[str, dict[str, Fn]] = {
     "epost": {"documents.list": _epost_dokumente, "documents.download": _epost_datei},
     "deepsign": {"documents.list": _deepsign_dokumente, "documents.download": _deepsign_datei,
                  "documents.upload": _deepsign_ablegen},
+    "confluence": {"documents.list": _confluence_dokumente, "documents.download": _confluence_datei,
+                   "documents.upload": _confluence_ablegen, "users.list": _confluence_personen,
+                   "groups.list": _confluence_gruppen, "groups.members": _confluence_mitglieder},
     "sbb": {"connections.list": _sbb_verbindungen},
     "schulferien": {"holidays.list": _ferien},
     "geoadmin": {"addresses.list": _adressen},
@@ -547,7 +641,8 @@ PFLICHT: dict[tuple[str, str], tuple[str, ...]] = {
     ("escola", "documents.list"): ("person",), ("escola", "documents.download"): ("person",),
     ("escola", "documents.upload"): ("person",), ("cmi", "documents.list"): ("person",),
     ("cmi", "documents.upload"): ("person",), ("slplaner", "documents.list"): ("person",),
-    ("deepsign", "documents.upload"): ("person",), ("geoadmin", "addresses.list"): ("q",),
+    ("deepsign", "documents.upload"): ("person",), ("confluence", "documents.upload"): ("ordner",),
+    ("geoadmin", "addresses.list"): ("q",),
     ("sbb", "connections.list"): ("von", "nach"),
 }
 PERSON_HINWEIS = {"escola": "ID der Schüler:in", "cmi": "GUID des Kontakts oder Dossiers", "slplaner": "ID der Person",

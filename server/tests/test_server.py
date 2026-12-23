@@ -13,7 +13,7 @@ os.environ["CONNECTORS_KEY_PFLICHT"] = "0"  # die allgemeinen Tests laufen ohne 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import connectors_server  # noqa: E402
 
-APIS = ["clicktime", "cmi", "deepsign", "entra", "epost", "escola", "geoadmin", "glossary", "ida", "inventory360", "jamf", "lmvz",
+APIS = ["clicktime", "cmi", "confluence", "deepsign", "entra", "epost", "escola", "geoadmin", "glossary", "ida", "inventory360", "jamf", "lmvz",
         "sbb", "schulferien", "slplaner"]
 
 

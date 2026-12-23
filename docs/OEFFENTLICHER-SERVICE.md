@@ -61,13 +61,13 @@ Gleiche Pfade und Feldnamen für jedes System. Fehlt ein Dienst, antwortet er mi
 
 | Aufruf | Zweck | Systeme |
 |---|---|---|
-| `GET /api/v1/services/users` | Personen auflisten | `escola`, `cmi`, `slplaner`, `entra`, `clicktime`, `inventory360`, `lmvz` |
+| `GET /api/v1/services/users` | Personen auflisten | `escola`, `cmi`, `slplaner`, `entra`, `clicktime`, `inventory360`, `lmvz`, `confluence` |
 | `POST /api/v1/services/users` | Person anlegen | `escola`, `cmi`, `entra`, `clicktime`, `lmvz` |
-| `GET /api/v1/services/groups` | Klassen und Gruppen auflisten | `escola`, `cmi`, `entra`, `clicktime`, `lmvz` |
-| `GET /api/v1/services/groups/{id}/members` | Mitglieder einer Gruppe | `escola`, `cmi`, `entra` |
-| `GET /api/v1/services/documents` | Dokumente auflisten | `escola`, `cmi`, `slplaner`, `epost`, `deepsign` |
-| `GET /api/v1/services/documents/{id}/content` | Dokument herunterladen | `escola`, `cmi`, `slplaner`, `epost`, `deepsign` |
-| `POST /api/v1/services/documents` | Dokument hochladen | `escola`, `cmi`, `deepsign` |
+| `GET /api/v1/services/groups` | Klassen und Gruppen auflisten | `escola`, `cmi`, `entra`, `clicktime`, `lmvz`, `confluence` |
+| `GET /api/v1/services/groups/{id}/members` | Mitglieder einer Gruppe | `escola`, `cmi`, `entra`, `confluence` |
+| `GET /api/v1/services/documents` | Dokumente auflisten | `escola`, `cmi`, `slplaner`, `epost`, `deepsign`, `confluence` |
+| `GET /api/v1/services/documents/{id}/content` | Dokument herunterladen | `escola`, `cmi`, `slplaner`, `epost`, `deepsign`, `confluence` |
+| `POST /api/v1/services/documents` | Dokument hochladen | `escola`, `cmi`, `deepsign`, `confluence` |
 | `GET /api/v1/services/devices` | Geräte auflisten | `inventory360`, `jamf` |
 | `GET /api/v1/services/connections` | Verbindungen suchen | `sbb` |
 | `GET /api/v1/services/holidays` | Schulferien und Feiertage | `schulferien` |
@@ -79,6 +79,8 @@ Schreibende Aufrufe kennen `?probelauf=true`: geprüft wird alles, geändert nic
 - **CMI:** `person` ist bei Dokumenten die GUID des Kontakts oder des Dossiers. Hat ein Kontakt mehrere Dossiers, stehen sie
   in `unterordner`; `ordner=<GUID>` wählt eines. Beim Hochladen ist dann die GUID des Dossiers nötig (sonst 409).
 - **ePost:** Hochladen fehlt absichtlich, weil ePost damit einen kostenpflichtigen Versand auslöst (erweiterter Modus, Recht `versand`).
+- **Confluence:** Dokumente sind Anhänge an Seiten. Ohne `ordner` kommen die Bereiche, mit `bereich:<ID>` deren Seiten, mit
+  einer Seiten-ID deren Anhänge und Unterseiten.
 - **IDA:** noch keine Basisdienste, weil IDA die Schnittstellen dafür selbst noch nicht anbietet.
 
 ## Erweiterter Modus: alle Endpunkte

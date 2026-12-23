@@ -216,6 +216,22 @@ class FremdClient:
         return r
 
 
+    def umleitung(self, r: httpx.Response, erlaubt: list[str], muster: str) -> httpx.Response:
+        """Folgt der Umleitung eines Downloads, nur per HTTPS und nur zu Hosts mit einer der Endungen ``erlaubt``.
+        Die Anmeldung geht nur an den eigenen Host mit."""
+        for _ in range(3):
+            if not r.is_redirect:
+                return r
+            ziel = r.request.url.join(r.headers["location"])
+            if ziel.scheme != "https" or not ziel.host.endswith(tuple(erlaubt)):
+                raise FremdFehler(502, "Das Fremdsystem leitet auf einen nicht erlaubten Server um")
+            eigen = ziel.host == httpx.URL(self.v.base_url).host
+            r = self._http.request("GET", ziel, headers=self._kopf(None) if eigen else {})
+            self.zaehler.lesen += 1
+            self.log.info("%s GET %s (Umleitung) → %s", aktuelle_id(), muster, r.status_code)
+        raise FremdFehler(502, "Das Fremdsystem leitet zu oft um")
+
+
 def _ist_jwt(wert: str) -> bool:
     return bool(re.match(r"^(Bearer\s+)?eyJ[\w-]+\.[\w-]+\.[\w-]*$", wert))
 
@@ -449,10 +465,13 @@ class FremdApi:
                 if datei.get("daten") and body is not None:
                     dateien = dict(dateien or {})
                     dateien[datei["daten"]] = (None, json.dumps(body), "application/json")
+                daten = datei.get("felder")  # feste Formularfelder, die das Fremdsystem verlangt
                 json_body = None
             try:
                 # im Arbeits-Thread, damit ein langsames Fremdsystem nicht alle anderen Anfragen anhält
                 r = await run_in_threadpool(c.aufruf, methode, fremd, e["fremd"], e.get("host"), query, json_body, dateien, daten)
+                if e.get("umleitung") and r.is_redirect:
+                    r = await run_in_threadpool(c.umleitung, r, e["umleitung"], e["fremd"])
             except AnmeldungFehlt as f:
                 raise HTTPException(401, str(f))
             except httpx.HTTPError as f:

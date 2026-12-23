@@ -1,6 +1,7 @@
 """Öffentlicher Dienst (``server/dienst``): Anmeldung, Sitzungen, Rechte, Basisdienste. Ohne Netzwerk, alles erfunden."""
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import re
@@ -385,6 +386,69 @@ def test_passwort_bleibt_nach_dem_transparenten_login_nicht_im_speicher(client: 
     kopf(anmelden(client, "slplaner", {"benutzer": "lea", "passwort": PASSWORT}))
     for e in client.app.state.speicher._e.values():
         assert PASSWORT not in str(e.sitzung._werte) and PASSWORT not in repr(e.sitzung)
+
+
+def confluence(r: httpx.Request) -> httpx.Response:
+    p, frage = r.url.path, r.url.params
+    if r.url.host == "api.media.atlassian.com":
+        assert "authorization" not in r.headers
+        return httpx.Response(200, content=b"%PDF", headers={"content-type": "application/pdf"})
+    assert r.url.host == "schule.atlassian.net"
+    if r.headers["authorization"] != "Basic " + base64.b64encode(f"lea@schule.example:{PASSWORT}".encode()).decode():
+        return httpx.Response(401)
+    person = {"accountId": "a1", "displayName": "Lea Muster", "email": ""}
+    if p.endswith("/user/current"):
+        return httpx.Response(200, json=person)
+    if p.endswith("/search/user"):
+        assert frage["cql"] == 'user.fullname~"mus ter"'
+        return httpx.Response(200, json={"results": [{"user": person}], "_links": {}})
+    if p.endswith("/v2/spaces"):
+        if frage.get("cursor") == "zwei":
+            return httpx.Response(200, json={"results": [{"id": "8", "name": "Schulleitung"}], "_links": {}})
+        return httpx.Response(200, json={"results": [{"id": "7", "name": "ICT"}],
+                                         "_links": {"next": "/wiki/api/v2/spaces?limit=250&cursor=zwei"}})
+    if p.endswith("/spaces/7/pages"):
+        assert frage["depth"] == "root"
+        return httpx.Response(200, json={"results": [{"id": "70", "title": "Drucker"}], "_links": {}})
+    if p.endswith("/pages/70"):
+        return httpx.Response(200, json={"id": "70", "title": "Drucker"})
+    if p.endswith("/pages/70/direct-children"):
+        return httpx.Response(200, json={"results": [{"id": "71", "title": "Toner"}], "_links": {}})
+    if p.endswith("/pages/70/attachments"):
+        return httpx.Response(200, json={"results": [{"id": "att9", "title": "Anleitung.pdf", "pageId": "70"}], "_links": {}})
+    if p.endswith("/attachments/att9"):
+        return httpx.Response(200, json={"id": "att9", "title": "Anleitung.pdf", "pageId": "70"})
+    if p.endswith("/content/70/child/attachment/att9/download"):
+        return httpx.Response(302, headers={"location": "https://api.media.atlassian.com/file/9"})
+    if p.endswith("/content/70/child/attachment") and r.method == "POST":
+        assert b'filename="neu.pdf"' in r.content and b'name="minorEdit"' in r.content
+        return httpx.Response(200, json={"results": [{"id": "att10", "title": "neu.pdf"}]})
+    return httpx.Response(404)
+
+
+def test_confluence_bereiche_seiten_und_anhaenge(client: TestClient) -> None:
+    system("confluence", confluence)
+    zugang = {"seite": "schule", "benutzer": "lea@schule.example", "token": PASSWORT}
+    assert anmelden(client, "confluence", {**zugang, "token": "falsch"}).status_code == 401
+    assert anmelden(client, "confluence", {**zugang, "seite": "boese.example/"}).status_code == 400
+    h = kopf(anmelden(client, "confluence", zugang, rechte=["dokumente", "schreiben"]))
+    pfad = "/api/v1/services/documents"
+
+    def ordner(o: str = "") -> dict:
+        return client.get(pfad, params={"ordner": o} if o else {}, headers=h).json()
+
+    assert [u["id"] for u in ordner()["unterordner"]] == ["bereich:7", "bereich:8"]
+    assert ordner("bereich:7")["unterordner"] == [{"id": "70", "name": "Drucker"}]
+    d = ordner("70")
+    assert d["unterordner"] == [{"id": "71", "name": "Toner"}] and d["dokumente"][0]["name"] == "Anleitung.pdf"
+    r = client.get(f"{pfad}/att9/content", headers=h)
+    assert r.content == b"%PDF" and r.headers["content-disposition"] == 'attachment; filename="Anleitung.pdf"'
+    datei = {"datei": ("neu.pdf", b"%PDF", "application/pdf")}
+    assert client.post(pfad, headers=h, files=datei).status_code == 400
+    assert client.post(f"{pfad}?ordner=70&probelauf=true", headers=h, files=datei).json()["abgelegt"] is False
+    assert client.post(f"{pfad}?ordner=70", headers=h, files=datei).json()["id"] == "att10"
+    p = client.get("/api/v1/services/users", params={"q": 'mus"ter'}, headers=h).json()["personen"]
+    assert (p[0]["id"], p[0]["anzeige"]) == ("a1", "Lea Muster")
 
 
 def test_entra_folgeseiten_und_person_anlegen(client: TestClient) -> None:

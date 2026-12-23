@@ -40,6 +40,7 @@ dauerhaft speichern. Welche Endpunkte Personendaten berühren, führen die Durch
 | `glossary` | EduKSX-Glossary | keine; Vorschläge ohne Namen | lesen; Vorschlag senden | – | Im Test |
 | `ida` | IDA (Lizenz- und Geräteportal) | Personen, Geräte, Lizenzen | lesen | Schnittstelle fehlt noch | Offen |
 | `sbb`, `schulferien`, `geoadmin` | öffentliche Daten (transport.opendata.ch, data.sbb.ch, OpenHolidays, geo.admin.ch) | keine; Suchbegriffe wie Adressen gehen an das System | lesen | nie Privatadressen von Schüler:innen suchen | Im Test |
+| `confluence` | Confluence Cloud (Atlassian) | Namen, E-Mail und Gruppen der Personen mit Zugang; Seiten und Anhänge mit beliebigem Inhalt | lesen und schreiben | Betreiber ausserhalb der Schweiz; Löschen nur in den Papierkorb | Im Test |
 | `slplaner` | SL-Planer | Personen- und Anstellungsdaten, Pensen | lesen | Personaldossier nur mit `SLPLANER_PERSONALDOSSIER` | Im Test |
 
 Weg der Daten: Abnehmer → Connector-Server (internes Netz, ohne veröffentlichte Ports) → Fremdsystem und zurück.

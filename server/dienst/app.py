@@ -414,7 +414,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
 
     @app.get("/api/v1/services/documents", tags=["Basisdienste"], summary="Dokumente auflisten")
     async def dokumente(r: R, person: PersonBezug = None, limit: Grenze = 500,
-                        ordner: Annotated[Kennung, Query(description="Ordner-ID (Escola, ePost), Dossier (CMI)")] = None) -> dict:
+                        ordner: Annotated[Kennung, Query(description="Ordner-ID (Escola, ePost), Dossier (CMI), Bereich oder Seite (Confluence)")] = None) -> dict:
         fn = basis.dienst(r.s.connector, "documents.list")
         bezug(r, "documents.list", person)
         d = await fn(r, person, ordner)
@@ -432,7 +432,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
 
     @app.post("/api/v1/services/documents", tags=["Basisdienste"], status_code=201, summary="Dokument hochladen")
     async def ablegen(r: R, response: Response, datei: Annotated[UploadFile, File()], person: PersonBezug = None,
-                      ordner: Annotated[Kennung, Query(description="Ordner-ID oder Pfad (CMI)")] = None,
+                      ordner: Annotated[Kennung, Query(description="Ordner-ID, Pfad (CMI) oder Seite (Confluence)")] = None,
                       titel: Annotated[Kennung, Query()] = None,
                       probelauf: Annotated[bool, Query(description="nur prüfen, nichts ablegen")] = False) -> dict:
         fn = basis.dienst(r.s.connector, "documents.upload")

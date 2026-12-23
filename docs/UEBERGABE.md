@@ -5,13 +5,13 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
-## Nachtrag 2026-12-23 (17) – Öffentlicher Service (#317–#323)
+## Nachtrag 2026-12-23 (17) – Öffentlicher Service (#317–#323, #325)
 
-- `server/dienst`, `shared/sitzung.py`, fünf neue APIs, Entra mit Anlegen und Ändern. Anleitung
+- `server/dienst`, `shared/sitzung.py`, sechs neue APIs (zuletzt Confluence), Entra mit Anlegen und Ändern. Anleitung
   `docs/OEFFENTLICHER-SERVICE.md`, Entscheide `docs/KONZEPT-OEFFENTLICHER-SERVICE.md`. Status: Im Test.
 - Neue APIs und Endpunkte prüfen Rechte nur über die Schalter aus `shared/sitzung.py`; ein neuer Schalter gehört dort in
   `RECHTE`, ein neues System in `CONNECTORS` (`server/dienst/anmeldung.py`). Ein Test vergleicht mit `apis/`. Status: Im Test.
-- Mit echten Konten prüfen: Escola, CMI (Weboberfläche), SL-Planer (#202). Status: Offen.
+- Mit echten Konten prüfen: Escola, CMI (Weboberfläche), SL-Planer (#202), Confluence (#325). Status: Offen.
 - Vor dem Einschalten: E6–E8 im Konzept, DSFA (#301), Adressen für Datenschutz und Rechtliches, Adresse des Service. Status: Offen.
 
 ## Nachtrag 2026-12-23 (16) – PHP-Pakete der Testplattform DEV (#315)
