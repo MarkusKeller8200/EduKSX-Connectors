@@ -12,7 +12,10 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Neue APIs und Endpunkte prüfen Rechte nur über die Schalter aus `shared/sitzung.py`; ein neuer Schalter gehört dort in
   `RECHTE`, ein neues System in `CONNECTORS` (`server/dienst/anmeldung.py`). Ein Test vergleicht mit `apis/`. Status: Im Test.
 - Mit echten Konten prüfen: Escola, CMI (Weboberfläche), SL-Planer (#202), Confluence (#325). Status: Offen.
-- Vor dem Einschalten: E6–E8 im Konzept, DSFA (#301), Adressen für Datenschutz und Rechtliches, Adresse des Service. Status: Offen.
+- 17 Fragen entschieden (23.12.2026, Konzept E5–E17): nur freigegebene Schulen, vor der DSFA nur Systeme ohne
+  Personendaten, `connectors.eduksx.ch` auf dem Infomaniak-VPS, ePost Produktion `api.epost.ch`. Status: Im Test.
+- Vor dem Einschalten: VPS und DNS, Texte «Datenschutz» und «Rechtliches» prüfen, `DIENST_BETREIBER` setzen. Für Systeme
+  mit Personendaten zusätzlich DSFA (#301) und `DIENST_FREIGABEN`. Status: Offen.
 
 ## Nachtrag 2026-12-23 (16) – PHP-Pakete der Testplattform DEV (#315)
 

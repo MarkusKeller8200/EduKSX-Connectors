@@ -10,7 +10,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Öffentlicher Service (#317):** `server/dienst` mit Anmeldung am Fremdsystem (Escola mit zweitem Faktor, CMI, SL-Planer und
   dreizehn weitere Systeme), Sitzungstoken, einheitlichen Basisdiensten (Personen, Gruppen, Dokumente, Geräte, Verbindungen, Ferien,
   Adressen, Begriffe), erweitertem Modus mit allen Endpunkten und Oberfläche. Er speichert nichts und ist auf dem Server
-  ausgeschaltet (Profil `oeffentlich`). Anleitung: `docs/OEFFENTLICHER-SERVICE.md`.
+  ausgeschaltet (Profil `oeffentlich`). Angeboten werden zuerst nur Systeme ohne Personendaten (`DIENST_CONNECTORS`), an den
+  übrigen meldet sich nur an, wer zu einer freigegebenen Schule gehört (`DIENST_FREIGABEN`). Seiten «Datenschutz» und
+  «Rechtliches» sind als Entwurf eingebaut. Anleitung: `docs/OEFFENTLICHER-SERVICE.md`.
 - **Sechs neue APIs:** SBB (#318), Schulferien (#319), GeoAdmin (#320), Glossary (#321), IDA (#322, vorbereitet) und
   Confluence (#325).
   **Übernahme nötig:** Der Connector-Server bindet sie erst mit `<NAME>_API_KEY` ein (`einrichten.sh` ergänzt die Schlüssel).

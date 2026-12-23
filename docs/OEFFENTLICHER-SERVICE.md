@@ -9,7 +9,7 @@ Entscheide: [KONZEPT-OEFFENTLICHER-SERVICE.md](KONZEPT-OEFFENTLICHER-SERVICE.md)
 ```bash
 pip install -r apis/cmi/requirements.txt -r apis/escola/requirements.txt
 cd server
-uvicorn dienst.app:app --port 8096 --no-access-log
+DIENST_CONNECTORS=alle DIENST_FREIGABEN='*' uvicorn dienst.app:app --port 8096 --no-access-log
 ```
 
 Danach <http://localhost:8096> öffnen. Die Beschreibung der Schnittstelle liegt unter `/openapi.json`.
@@ -94,22 +94,38 @@ Webhook-Endpunkte der APIs.
 
 | Variable | Vorgabe | Bedeutung |
 |---|---|---|
-| `DIENST_CONNECTORS` | alle | nur diese Systeme anbieten, z. B. `escola,cmi,sbb` |
-| `DIENST_ERLAUBTE_HOSTS` | leer | nur diese Server als Ziel; `.name` erlaubt alle Unternamen |
+| `DIENST_CONNECTORS` | `sbb,schulferien,geoadmin,glossary` | angebotene Systeme, z. B. `escola,cmi,sbb`, oder `alle`. Systeme mit Personendaten erst nach der DSFA (#301) |
+| `DIENST_FREIGABEN` | leer | freigegebene Schulen, siehe unten; leer = keine Anmeldung an Systemen mit Personendaten |
+| `DIENST_BETREIBER`, `DIENST_KONTAKT` | – | Name und Ort der Betreiberin, Kontakt; ohne Betreiberin sind «Datenschutz» und «Rechtliches» als Entwurf bezeichnet |
 | `DIENST_LEERLAUF_MINUTEN`, `DIENST_SITZUNG_STUNDEN` | 30, 8 | Lebensdauer einer Sitzung |
 | `DIENST_SITZUNGEN`, `DIENST_SITZUNGEN_JE_ABSENDER` | 2000, 50 | Höchstzahl der Sitzungen |
 | `DIENST_ANMELDUNGEN_PRO_MINUTE` | 10 | Anmeldeversuche je Absender (IPv6: je /64-Netz); eine Schule hinter einer gemeinsamen Adresse zählt als ein Absender |
 | `DIENST_FEHLVERSUCHE` | 5 | falsche Passwörter und, getrennt gezählt, falsche Codes je Konto in 15 Minuten |
 | `DIENST_LIMIT_PRO_MINUTE` | 300 | Aufrufe je Absender |
 | `DIENST_OBERFLAECHE` | 1 | `0` schaltet die Webseite ab, die API bleibt |
-| `DIENST_HILFE_URL`, `DIENST_DATENSCHUTZ_URL`, `DIENST_RECHTLICHES_URL` | – | Links der Fusszeile (nur `https`) |
+| `DIENST_HILFE_URL`, `DIENST_DATENSCHUTZ_URL`, `DIENST_RECHTLICHES_URL` | – | eigene Adressen statt der eingebauten Seiten (nur `https`) |
+
+### Schulen freigeben
+
+Einträge in `DIENST_FREIGABEN` stehen mit Komma getrennt. Die Freigabe gilt sofort nach dem Neustart des Containers.
+
+| Eintrag | gilt für |
+|---|---|
+| `www.schule.example` | Escola, Jamf, Inventory360, SL-Planer, IDA an genau diesem Server; `.schule.example` für alle Unternamen |
+| `cmi:<Mandant>`, `epost:<Mandant>` | CMI, ePost mit Benutzername |
+| `entra:<Tenant-ID>`, `clicktime:<Kundennummer>`, `confluence:<Site>`, `deepsign:<Client-ID>` | das jeweilige System |
+| `lmvz`, `epost` | ganzes System, weil der Anmeldeweg mit Token oder Schlüssel keine Schule nennt |
+| `*` | alles, nur für lokale Versuche |
+
+`slplaner.ch` ist für alle Schulen derselbe Server: Dieser Eintrag lässt jedes Konto des SL-Planers zu.
 
 Zugangsdaten des Connector-Servers (`ESCOLA_…`, `JAMF_…`) wirken in keiner Sitzung. Der Dienst läuft darum in einem
 eigenen Container ohne `connectors.env`. Es darf nur **ein** Worker laufen, weil die Sitzungen im Speicher liegen.
 
 ## Auf dem Server einschalten
 
-Erst nach den offenen Entscheiden im Konzept. Dann in `server/.env` `COMPOSE_PROFILES=oeffentlich` und
-`CONNECTORS_DIENST_HOST` setzen, den DNS-Eintrag anlegen und `docker compose -f server/compose.yaml up -d --build`
+Der Service läuft auf dem VPS bei Infomaniak unter `connectors.eduksx.ch` (Entscheid 23.12.2026). In `server/.env`
+`COMPOSE_PROFILES=oeffentlich`, `CONNECTORS_DIENST_HOST=connectors.eduksx.ch`, `DIENST_BETREIBER` und `DIENST_KONTAKT`
+setzen, die Texte «Datenschutz» und «Rechtliches» prüfen, den DNS-Eintrag anlegen und `docker compose -f server/compose.yaml up -d --build`
 ausführen. Ausschalten: `docker compose -f server/compose.yaml --profile oeffentlich stop dienst`, danach beide Zeilen
 entfernen.

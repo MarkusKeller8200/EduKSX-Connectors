@@ -84,10 +84,27 @@ TRANSPORT: dict[str, httpx.BaseTransport] = {}
 
 
 # ----------------------------------------------------------------------------------------------- Eingaben
-def _erlaubte_hosts() -> tuple[str, ...]:
-    """``DIENST_ERLAUBTE_HOSTS=www.schule.example,.jamfcloud.com``: ein Punkt am Anfang erlaubt alle Unternamen.
-    Leer = jede öffentliche Adresse; interne Adressen sperrt ``shared/ausgehend.py`` immer."""
-    return tuple(h.strip().lower() for h in os.environ.get("DIENST_ERLAUBTE_HOSTS", "").split(",") if h.strip())
+def _freigaben() -> frozenset[str]:
+    """Freigegebene Schulen aus ``DIENST_FREIGABEN``, z. B. ``www.schule.example,cmi:schule,lmvz`` (``freigegeben``)."""
+    return frozenset(h.strip().casefold() for h in os.environ.get("DIENST_FREIGABEN", "").split(",") if h.strip())
+
+
+def freigegeben(connector: str, art: Art, werte: Mapping[str, str]) -> bool:
+    """Ist die Schule, bei der sich jemand anmeldet, hier zugelassen? Ohne Eintrag ist niemand zugelassen.
+
+    Ein Eintrag ist der Name eines Servers (``.name`` für alle Unternamen), ``<system>:<Kennung>`` mit Mandant, Site,
+    Tenant-ID, Kundennummer oder Client-ID, ``<system>`` für ein ganzes System oder ``*`` für alles (nur lokal).
+    Systeme ohne Personendaten und Anmeldewege ohne Angaben brauchen keine Freigabe."""
+    if connector in OHNE_PERSONENDATEN or not art.felder:
+        return True
+    liste = _freigaben()
+    if liste & {"*", connector}:
+        return True
+    host = (urlsplit(werte.get("base_url", "")).hostname or "") if any(f.typ == "url" for f in art.felder) else ""
+    if host:
+        return any(host == h or (h.startswith(".") and host.endswith(h)) for h in liste)
+    kennung = next((werte[n] for n in ("mandant", "seite", "tenant_id", "kunde", "client_id") if werte.get(n)), "")
+    return bool(kennung) and f"{connector}:{kennung}".casefold() in liste
 
 
 def adresse(wert: str, label: str = "Adresse") -> str:
@@ -106,9 +123,6 @@ def adresse(wert: str, label: str = "Adresse") -> str:
     if t.username or t.password or port not in (None, 443) or t.query or t.fragment or re.search(r"\s", wert) \
             or not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}", host) or ".." in t.path:
         raise AnmeldeFehler(f"{label} ist ungültig", 400)
-    liste = _erlaubte_hosts()
-    if liste and not any(host == h or (h.startswith(".") and host.endswith(h)) for h in liste):
-        raise AnmeldeFehler(f"{label}: Dieser Server ist hier nicht freigegeben", 403)
     return f"https://{host}{t.path.rstrip('/')}"
 
 
@@ -352,6 +366,9 @@ _VERGESSEN = "Benutzername und Passwort gehen einmal an {} und werden danach ver
 _BEHALTEN = "Die Angaben bleiben bis zum Ende der Sitzung im Arbeitsspeicher, um das Zugriffstoken zu erneuern."
 GUID = r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"
 
+# Vor der DSFA (#301) nur diese Systeme öffentlich (Entscheid 23.12.2026); mehr mit ``DIENST_CONNECTORS``
+OHNE_PERSONENDATEN = ("sbb", "schulferien", "geoadmin", "glossary")
+
 CONNECTORS: dict[str, Connector] = {c.name: c for c in (
     Connector("escola", (
         Art("web", "Mit dem Escola-Konto", (
@@ -390,12 +407,12 @@ CONNECTORS: dict[str, Connector] = {c.name: c for c in (
     Connector("epost", (
         Art("api", "ePost-API", (
             Feld("umgebung", "Umgebung", "select", vorgabe="https://api-test.klara-epost.tech", einstellung="base_url",
-                 auswahl=(("https://api-test.klara-epost.tech", "Test"), ("https://api.klara.ch", "Produktion"))),
+                 auswahl=(("https://api-test.klara-epost.tech", "Test"), ("https://api.epost.ch", "Produktion"))),
             BENUTZER, PASSWORT, Feld("mandant", "Mandant (tenant_id)"), Feld("firma", "Firma (company_id)")),
             _fremd(), _BEHALTEN),
         Art("schluessel", "ePost mit API-Schlüssel", (
             Feld("umgebung", "Umgebung", "select", vorgabe="https://api-test.klara-epost.tech", einstellung="base_url",
-                 auswahl=(("https://api-test.klara-epost.tech", "Test"), ("https://api.klara.ch", "Produktion"))),
+                 auswahl=(("https://api-test.klara-epost.tech", "Test"), ("https://api.epost.ch", "Produktion"))),
             Feld("api_schluessel", "API-Schlüssel", "password")), _fremd("/epost/v2/letters/inbox/count"))),
         ("dokumente", "schreiben", "loeschen", "versand")),
     Connector("clicktime", (
@@ -480,7 +497,10 @@ def anmelden(connector: str, art_id: str | None, zugang: Mapping[str, Any], rech
     if unpassend:
         raise AnmeldeFehler("Rechte, die dieser Connector nicht kennt: "
                             + ", ".join(r[:40] for r in unpassend[:5] if r in RECHTE or r.isascii()), 400)
-    s = Sitzung(connector, art.id, _werte(art, zugang), rechte, modus)
+    werte = _werte(art, zugang)
+    if not freigegeben(connector, art, werte):
+        raise AnmeldeFehler("Diese Schule ist hier noch nicht freigegeben", 403)
+    s = Sitzung(connector, art.id, werte, rechte, modus)
     try:
         with mit(s):
             try:

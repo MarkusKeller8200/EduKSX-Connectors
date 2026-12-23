@@ -3,7 +3,7 @@
 Stand: 2026-12-23 (Meilenstein «Öffentlicher Service 0.1.0») · Status: **IN ARBEIT**
 
 Ein Konzept ist eine Entscheidungsgrundlage. Gebaut ist der Service nach dem Auftrag vom 23.12.2026; der öffentliche
-Betrieb bleibt aus, bis die Punkte mit OFFEN entschieden sind.
+Betrieb bleibt aus, bis Server, Texte und Freigaben stehen; Systeme mit Personendaten folgen erst nach der DSFA (#301).
 
 ## 1. Ziel
 
@@ -33,12 +33,19 @@ Umstellung der Intranet-Plugins.
 | E2 | Anmeldung ohne API | durchgereichter Login / Browser-Erweiterung | durchgereichter Login mit Sitzungstoken | BESCHLOSSEN 23.12.2026 | Im Test |
 | E3 | Modi | – | normal (Basisdienste) und erweitert (alle Endpunkte) | BESCHLOSSEN 23.12.2026 | Im Test |
 | E4 | Eigener Prozess? | im Connector-Server / eigener Container | eigener Container ohne Zugangsdaten des Servers | EMPFOHLEN | Im Test |
-| E5 | Vorgabe der Rechte | alles / nur Lesen | nur Lesen, Rest wählt die Person | EMPFOHLEN | Im Test |
-| E6 | Wer darf den Service nutzen? | alle / nur eigene Schule / Konto über Ident | – (Empfehlung: zuerst nur freigegebene Server) | OFFEN | Offen |
-| E7 | Öffentlicher Betrieb nach IDG | – | braucht DSFA (#301), Datenschutzerklärung und Rechtsgrundlage | OFFEN | Offen |
-| E8 | Architekturkonzept | – | Abweichung (öffentlich statt intern) im Repository EduKSX-Architektur nachführen | OFFEN | Offen |
-| E9 | CMI: Weboberfläche oder API-Schlüssel | beide | beide gebaut; interne Schnittstelle mit CMI klären | ZU PRÜFEN | Offen |
-| E10 | SL-Planer: Adresse und Login der API | – | Annahmen aus #202, nicht live geprüft | ZU PRÜFEN | Offen |
+| E5 | Vorgabe der Rechte | alles / nur Lesen | nur Lesen, Rest wählt die Person | BESCHLOSSEN 23.12.2026 | Im Test |
+| E6 | Wer darf den Service nutzen? | alle / freigegebene Schulen / Konto über Ident | nur freigegebene Schulen (`DIENST_FREIGABEN`, leer = niemand), kein eigenes Konto | BESCHLOSSEN 23.12.2026 | Im Test |
+| E7 | Öffentlicher Betrieb nach IDG | alles nach DSFA / vorher nur Systeme ohne Personendaten | SBB, Schulferien, GeoAdmin und Glossary dürfen vorher öffentlich sein, alle übrigen erst nach der DSFA (#301) | BESCHLOSSEN 23.12.2026 | Im Test |
+| E8 | Architekturkonzept | – | Abweichung (öffentlich statt intern) als eigener Pull Request in EduKSX-Architektur | BESCHLOSSEN 23.12.2026 | In Arbeit |
+| E9 | CMI: Weboberfläche oder API-Schlüssel | beide | beide Wege bleiben; Nutzung der internen Schnittstelle ist abgesprochen oder vertretbar | BESCHLOSSEN 23.12.2026 | Im Test |
+| E10 | SL-Planer: Adresse und Login der API | – | `https://slplaner.ch` annehmen und beim Test mit echtem Konto prüfen (#202) | BESCHLOSSEN 23.12.2026 | Offen |
+| E11 | Server und Adresse | VPS / anderer Server | Infomaniak-VPS, `connectors.eduksx.ch`, eigener Container | BESCHLOSSEN 23.12.2026 | Offen |
+| E12 | Datenschutz und Rechtliches | eigene Seiten / Links | eingebaute Seiten als Entwurf, Prüfung durch Projektverantwortliche:r vor dem Einschalten | BESCHLOSSEN 23.12.2026 | Im Test |
+| E13 | IDA, Glossary, Confluence, LMVZ (inoffiziell), SBB über freien Dienst | je aufnehmen / weglassen | alle aufnehmen; der Ausschluss von IDA und Glossary vom 11.12.2026 gilt nicht mehr | BESCHLOSSEN 23.12.2026 | Im Test |
+| E14 | ePost Produktion | – | `https://api.epost.ch`; Vorgabe im Formular bleibt die Testumgebung | BESCHLOSSEN 23.12.2026 | Im Test |
+| E15 | Entra | App-Registrierung / Microsoft-Konto / beides | beides; Anmeldung mit Microsoft-Konto als eigenes Issue (#326) | BESCHLOSSEN 23.12.2026 | Offen |
+| E16 | PHP-Client (EduKSX-Connectors-Client #8) | jetzt / später | nach dem Merge und dem Test mit echten Konten | BESCHLOSSEN 23.12.2026 | Offen |
+| E17 | Test mit echten Konten | – | Projektverantwortliche:r meldet sich selbst an, zuerst nur lesend; Zugangsdaten gehen nie in den Chat | BESCHLOSSEN 23.12.2026 | Offen |
 
 ## 4. Umsetzung
 
@@ -60,10 +67,10 @@ Umstellung der Intranet-Plugins.
 | Token gestohlen | kurze Lebensdauer, nur als Hashwert abgelegt, keine Cookies, keine Ablage im Browser | Im Test |
 | Durchprobieren von Passwörtern | Bremse je Absender und je Konto, unabhängig von der Schreibweise; falsche Codes zählen über neue Anmeldungen hinweg; laufende Versuche zählen mit | Im Test |
 | Zugangsdaten im Protokoll oder auf der Platte | Protokoll nur mit Methode, Pfad-Muster und Status; Fehlertexte (nur mit Schalter) ohne Token und Abfrageteile; Uploads bleiben im Arbeitsspeicher | Im Test |
-| Aufruf interner Adressen (SSRF) | nur HTTPS auf öffentliche Adressen (`shared/ausgehend.py`), Zieladresse einschränkbar | Im Test |
+| Aufruf interner Adressen (SSRF) | nur HTTPS auf öffentliche Adressen (`shared/ausgehend.py`), nur freigegebene Schulen | Im Test |
 | Überlastung | Höchstzahl der Sitzungen, gleichzeitige Aufrufe, Grössen- und Abruflimit, Grenze beim Entpacken, Höchstdauer je Antwort, Dateien nur mit gültiger Sitzung | Im Test |
 | Konto absichtlich sperren (fünf falsche Passwörter) | hingenommen: Sperre gilt nur hier und 15 Minuten, die Anmeldung direkt am Fremdsystem bleibt möglich | Offen |
-| Viele grosse Antworten gleichzeitig von einem selbst betriebenen Server | vor dem Einschalten `DIENST_ERLAUBTE_HOSTS` setzen; der Container startet bei Speichermangel neu, Sitzungen gehen verloren | Offen |
+| Viele grosse Antworten gleichzeitig von einem selbst betriebenen Server | nur freigegebene Server sind erreichbar (`DIENST_FREIGABEN`); der Container startet bei Speichermangel neu, Sitzungen gehen verloren | Offen |
 | Fremde Inhalte im Browser | Antworten mit `sandbox`, Dateien nur als Download, strenge Inhaltsrichtlinie | Im Test |
 | Versehentliches Schreiben | Rechte einzeln, Probelauf, Löschen und Versand getrennt | Im Test |
 
@@ -72,8 +79,7 @@ Umstellung der Intranet-Plugins.
 - Die Oberfläche ist statisch und enthält eine Kopie der Tokens, weil das Image weder Node noch Laravel hat. Eine spätere
   Fassung kann `@eduksx/ui/tokens.css` beim Bau des Images übernehmen. Status: Offen.
 - Keine Seite `/sitemap`: Es gibt nur eine Seite. Status: Offen.
-- «Rechtliches» fehlt in der Fusszeile, bis eine Adresse vorliegt (`DIENST_RECHTLICHES_URL`). Status: Offen.
-- Eigene Konten aus Core/Ident sind vorbereitet, aber nicht eingebaut (E6). Status: Offen.
+- Keine eigenen Konten aus Core/Ident (E6). Status: Erledigt.
 
 ### Grenzen
 
@@ -90,8 +96,9 @@ Umstellung der Intranet-Plugins.
 | #318–#322 | SBB, Schulferien, GeoAdmin, Glossary, IDA | In Arbeit |
 | #325 | Confluence (ICT-Wiki) | In Arbeit |
 | #323 | Entra: Benutzer:innen anlegen und ändern | In Arbeit |
+| #326 | Entra: Anmeldung mit Microsoft-Konto (`triage`) | Offen |
 | #301 | DSFA | Offen |
 
 ## 6. Verlauf
 
-- 2026-12-23: Konzept angelegt, erste Fassung gebaut.
+- 2026-12-23: Konzept angelegt, erste Fassung gebaut; 17 offene Fragen entschieden (E5–E17), Freigabeliste und Vorgabe ohne Personendaten umgesetzt.

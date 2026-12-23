@@ -3,7 +3,7 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
-const zustand = { connectors: [], gewaehlt: null, sitzungen: new Map(), endpunkte: new Map(), links: {} };
+const zustand = { connectors: [], betrieb: {}, gewaehlt: null, sitzungen: new Map(), endpunkte: new Map(), links: {} };
 
 // --------------------------------------------------------------------------------------------- Bausteine
 function h(name, eigenschaften, ...kinder) {
@@ -176,6 +176,7 @@ function waehlen() {
   systemeZeigen();
   if (zustand.gewaehlt) systemZeigen();
   else if (name === 'datenschutz') datenschutzZeigen();
+  else if (name === 'rechtliches') rechtlichesZeigen();
   else startZeigen();
   $('inhalt').focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -190,15 +191,47 @@ function startZeigen() {
       + 'Abmelden, beim Schliessen dieser Seite oder nach 30 Minuten ohne Aktivität. ', h('a', { href: '#datenschutz' }, 'Was mit den Daten geschieht')),
     h('p', {}, 'Für eigene Programme: ', h('a', { href: '/openapi.json' }, 'Beschreibung der Schnittstelle (OpenAPI)')));
 }
+const punkt = (t, ...d) => h('div', { class: 'titel' }, h('h2', {}, t), ...d.map((x) => h('p', {}, x)));
+/** Ohne Angabe der Betreiberin sind die beiden Texte ein Entwurf und werden so bezeichnet. */
+const entwurf = () => !zustand.betrieb.betreiber
+  && meldung('warnung', 'Entwurf: Die Betreiberin ist noch nicht eingetragen, der Text ist noch nicht freigegeben.');
+const betreiberin = () => punkt('Betreiberin und Kontakt', zustand.betrieb.betreiber || 'Noch nicht festgelegt.',
+  ...(zustand.betrieb.kontakt ? [`Kontakt: ${zustand.betrieb.kontakt}`] : []));
+
 function datenschutzZeigen() {
-  const punkt = (t, d) => h('div', { class: 'titel' }, h('h2', {}, t), h('p', {}, d));
-  $('inhalt').replaceChildren(titel('Was mit den Daten geschieht'),
+  $('inhalt').replaceChildren(...[titel('Datenschutz', h('p', {}, 'Was mit den Daten geschieht, wenn jemand diesen Dienst verwendet.')), entwurf(),
+    betreiberin(),
+    punkt('Wozu Daten bearbeitet werden', 'Der Dienst verbindet eine Person mit einem Schulsystem, für das sie bereits ein Konto hat. '
+      + 'Er bearbeitet Daten nur, um diese Anfragen auszuführen und den Dienst vor Missbrauch zu schützen.'),
     punkt('Zugangsdaten', 'Bei Escola, CMI und dem SL-Planer gehen Benutzername und Passwort einmal an das System und werden danach verworfen. '
-      + 'Bei Systemen mit offizieller API bleiben Client-ID und Client-Secret bis zum Ende der Sitzung im Arbeitsspeicher, um das Zugriffstoken zu erneuern.'),
-    punkt('Inhalte', 'Der Dienst reicht Anfragen und Antworten durch. Er hat keine Datenbank und schreibt keine Dateien. '
+      + 'Bei Systemen mit offizieller API bleiben die Angaben zur Anmeldung, auch Passwörter und Schlüssel, bis zum Ende der Sitzung im Arbeitsspeicher, um das Zugriffstoken zu erneuern.'),
+    punkt('Inhalte', 'Der Dienst reicht Anfragen, Antworten und Dateien durch. Er hat keine Datenbank und schreibt keine Dateien. '
       + 'Listen aus Escola bleiben bis zu 10 Minuten im Arbeitsspeicher der eigenen Sitzung, damit Seiten schneller laden.'),
-    punkt('Protokoll', 'Festgehalten werden Zeit, Methode, Muster des Pfads und Statuscode. Namen, Kennungen, Adressen und Inhalte stehen nicht darin.'),
-    punkt('Dieser Browser', 'Das Sitzungstoken steht nur in dieser Seite, es gibt keine Cookies. Gemerkt werden einzig Farbschema und Kontrast.'));
+    punkt('Dauer', 'Eine Sitzung endet mit dem Abmelden, nach einer Zeit ohne Aktivität (üblich sind 30 Minuten), nach der Höchstdauer (üblich sind 8 Stunden) oder mit einem Neustart. '
+      + 'Danach sind Zugang und Inhalte im Dienst gelöscht.'),
+    punkt('Protokoll', 'Festgehalten werden Zeit, Methode, Muster des Pfads und Statuscode, vorgesehen sind 30 Tage. Namen, Kennungen und Inhalte gehören nicht ins Protokoll. '
+      + 'Die Internetadresse liegt nur im Arbeitsspeicher, um zu viele Anfragen zu bremsen.'),
+    punkt('Wer Daten erhält', 'Das gewählte System erhält die Anfragen und bearbeitet sie nach seinen eigenen Regeln. Einzelne Systeme haben ihren Sitz oder ihre Server im Ausland, '
+      + 'zum Beispiel Microsoft, Jamf und Atlassian. Der Server dieses Dienstes steht bei Infomaniak in der Schweiz. Es gibt keine Werbung, keine Statistikdienste und keine Weitergabe an KI-Dienste.'),
+    punkt('Dieser Browser', 'Das Sitzungstoken steht nur in dieser Seite, es gibt keine Cookies. Gemerkt werden einzig Farbschema und Kontrast.'),
+    punkt('Rechte', 'Auskunft, Berichtigung und Löschung verlangt man bei der Stelle, die das jeweilige System führt, denn dieser Dienst hat keinen eigenen Bestand. '
+      + 'Fragen zum Dienst gehen an den Kontakt oben. Für öffentliche Organe im Kanton Zürich gilt das Gesetz über die Information und den Datenschutz (IDG); '
+      + 'Aufsicht ist die Datenschutzbeauftragte des Kantons Zürich.')].filter(Boolean));
+}
+
+function rechtlichesZeigen() {
+  $('inhalt').replaceChildren(...[titel('Rechtliches', h('p', {}, 'Bedingungen für die Nutzung dieses Dienstes.')), entwurf(),
+    betreiberin(),
+    punkt('Wer den Dienst nutzen darf', 'Systeme mit Personendaten stehen nur freigegebenen Schulen offen. Verwendet werden darf nur ein Konto, für das man selbst berechtigt ist.'),
+    punkt('Was erlaubt ist', 'Es gilt, was das Konto im jeweiligen System darf, und die Bedingungen dieses Systems. Daten dürfen nur für den dienstlichen Zweck abgerufen werden. '
+      + 'Wer etwas ändert, löscht oder versendet, ist dafür verantwortlich.'),
+    punkt('Schutz vor Missbrauch', 'Der Dienst begrenzt die Zahl der Anfragen und Anmeldeversuche. Zugänge können jederzeit eingeschränkt oder beendet werden.'),
+    punkt('Verfügbarkeit und Haftung', 'Der Dienst wird ohne Zusicherung der Verfügbarkeit bereitgestellt. Massgebend sind die Daten im jeweiligen System. '
+      + 'Soweit das Gesetz es zulässt, ist die Haftung für Schäden aus der Nutzung ausgeschlossen.'),
+    punkt('Marken und Rechte an den Daten', 'Escola, CMI, Microsoft, Jamf, Deepsign, ePost, SBB und weitere Namen gehören ihren Inhaberinnen. Der Dienst ist kein Angebot dieser Firmen. '
+      + 'Für offene Daten gelten die Bedingungen der jeweiligen Quelle.'),
+    punkt('Quellcode', 'Der Quellcode ist einsehbar, alle Rechte bleiben vorbehalten.'),
+    punkt('Anwendbares Recht', 'Es gilt Schweizer Recht.')].filter(Boolean));
 }
 
 function systemZeigen(hinweis) {
@@ -590,8 +623,9 @@ async function start() {
   try {
     const v = await senden('GET', '/api/v1/connectors');
     zustand.connectors = v.connectors;
+    zustand.betrieb = v.betrieb;
     $('version').textContent = `Version ${v.dienst}`;
-    const links = [['Hilfe', v.links.hilfe], ['Datenschutz', v.links.datenschutz || '#datenschutz'], ['Rechtliches', v.links.rechtliches], ['API', '/openapi.json'],
+    const links = [['Hilfe', v.links.hilfe], ['Datenschutz', v.links.datenschutz || '#datenschutz'], ['Rechtliches', v.links.rechtliches || '#rechtliches'], ['API', '/openapi.json'],
       ['Quellcode', v.links.quellcode], ['Fehler melden', v.links.fehler]];
     $('fusslinks').replaceChildren(...links.filter(([, u]) => u).map(([t, u]) => h('span', {}, h('a', { href: u, ...(u.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }, t))));
     window.addEventListener('hashchange', waehlen);

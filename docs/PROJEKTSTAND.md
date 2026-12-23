@@ -1,7 +1,7 @@
 # EduKSX-Connectors – Projektstand
 
 > Stand 2026-12-23: Öffentlicher Service gebaut (`server/dienst`, #317), fünf neue APIs (#318–#322), Entra legt
-> Benutzer:innen an (#323). Status: Im Test. Der öffentliche Betrieb ist ausgeschaltet; offene Entscheide E6–E10 im Konzept.
+> Benutzer:innen an (#323). Status: Im Test. Der öffentliche Betrieb ist ausgeschaltet; Entscheide E1–E17 im Konzept.
 >
 > Stand 2026-12-22: Ausgehende Aufrufe aller APIs geprüft (`shared/ausgehend.py`), Abruflimit auch für einzeln gestartete
 > APIs (#298), Basis-Images per Digest (#305), CodeQL-Workflow auf Blueprint-Stand 0.15.0 (#302). PR #306, Status: Im Test.

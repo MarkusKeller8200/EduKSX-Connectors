@@ -53,7 +53,9 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 
 | Punkt | Status |
 | --- | --- |
-| Öffentlicher Service: DSFA (#301), Datenschutzerklärung und Kreis der Nutzenden vor dem Einschalten | Offen |
+| Öffentlicher Service: DSFA (#301), bevor Systeme mit Personendaten angeboten werden (Vorgabe bis dahin: nur SBB, Schulferien, GeoAdmin, Glossary) | Offen |
+| Öffentlicher Service: Kreis der Nutzenden = freigegebene Schulen (`DIENST_FREIGABEN`, Entscheid 23.12.2026) | Im Test |
+| Öffentlicher Service: Seiten «Datenschutz» und «Rechtliches» als Entwurf eingebaut, Prüfung durch Projektverantwortliche:r vor dem Einschalten | Im Test |
 | Zweck und Rechtsgrundlage je Fremdsystem und Abnehmer festhalten | Offen |
 | Liste der Endpunkte mit Personendaten je API vollständig (Feld `personendaten`, auch bei `cmi`, `deepsign`, `escola`, `slplaner`) | Offen |
 

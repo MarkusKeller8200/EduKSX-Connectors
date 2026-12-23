@@ -40,7 +40,7 @@ from shared.sitzung import RECHTE, Sitzung  # noqa: E402
 from shared.vertrag import Abruflimit, absender as absender_kennung, einrichten as vertrag_einrichten  # noqa: E402
 
 from . import REPO, VERSION, basis  # noqa: E402
-from .anmeldung import CONNECTORS, AnmeldeFehler, anmelden, konto as kontokennung, zwei_faktor  # noqa: E402
+from .anmeldung import CONNECTORS, OHNE_PERSONENDATEN, AnmeldeFehler, anmelden, konto as kontokennung, zwei_faktor  # noqa: E402
 from .intern import Antwort, Rufer  # noqa: E402
 from .kante import KOERPER_GRENZE, Abgewiesen, Kante, bearer  # noqa: E402
 from .speicher import Speicher, ZuVieleSitzungen  # noqa: E402
@@ -71,7 +71,8 @@ def _zahl(name: str, vorgabe: int) -> int:
 
 
 def links() -> dict[str, str]:
-    """Links der Fusszeile (EduKSX-UI, Guideline 4.1). Datenschutz und Rechtliches nennt der Betrieb; nur https."""
+    """Links der Fusszeile (EduKSX-UI, Guideline 4.1). Für Datenschutz und Rechtliches gibt es eingebaute Seiten; der
+    Betrieb kann eigene nennen (nur https)."""
     quelle = "https://github.com/MarkusKeller8200/EduKSX-Connectors"
     aus = {"hilfe": f"{quelle}/blob/main/docs/OEFFENTLICHER-SERVICE.md", "quellcode": quelle, "fehler": f"{quelle}/issues/new/choose"}
     for name in ("hilfe", "datenschutz", "rechtliches"):
@@ -79,6 +80,11 @@ def links() -> dict[str, str]:
         if wert.startswith("https://"):
             aus[name] = wert
     return aus
+
+
+def betrieb() -> dict[str, str | None]:
+    """Wer den Dienst betreibt; steht auf den Seiten Datenschutz und Rechtliches. Ohne Angabe gelten sie als Entwurf."""
+    return {n: os.environ.get(f"DIENST_{n.upper()}", "").strip()[:200] or None for n in ("betreiber", "kontakt")}
 
 
 # ----------------------------------------------------------------------------------------------- Eingaben
@@ -165,12 +171,13 @@ def _absender(request: Request) -> str:
 
 
 def apis_laden() -> dict[str, tuple[Any, dict]]:
-    """Name → (App, api.json) der Connectors, die hier eingebunden sind (``DIENST_CONNECTORS`` schränkt ein)."""
-    nur = {n.strip() for n in os.environ.get("DIENST_CONNECTORS", "").split(",") if n.strip()}
+    """Name → (App, api.json) der eingebundenen Connectors: ``DIENST_CONNECTORS`` (Namen oder ``alle``), sonst nur
+    die Systeme ohne Personendaten."""
+    nur = {n.strip().lower() for n in os.environ.get("DIENST_CONNECTORS", "").split(",") if n.strip()} or set(OHNE_PERSONENDATEN)
     aus = {}
     for name in CONNECTORS:
         ordner = REPO / "apis" / name
-        if nur and name not in nur:
+        if name not in nur and "alle" not in nur:
             continue
         if str(ordner) not in sys.path:
             sys.path.insert(0, str(ordner))
@@ -269,7 +276,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
 
     @app.get("/api/v1/connectors", tags=["Verzeichnis"], summary="Alle Connectors mit Anmeldewegen und Basisdiensten")
     async def connectors() -> dict:
-        return {"dienst": VERSION, "links": links(), "connectors": [connector_info(n) for n in apis]}
+        return {"dienst": VERSION, "links": links(), "betrieb": betrieb(), "connectors": [connector_info(n) for n in apis]}
 
     @app.get("/api/v1/connectors/{name}", tags=["Verzeichnis"], summary="Ein Connector")
     async def connector(name: str) -> dict:

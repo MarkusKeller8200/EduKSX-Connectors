@@ -176,6 +176,8 @@ def client(uhr: Uhr, monkeypatch: pytest.MonkeyPatch) -> TestClient:
         monkeypatch.setenv("ESCOLA_" + name, "1")
         monkeypatch.setenv("ENTRA_" + name, "1")
     monkeypatch.setenv("DIENST_ANMELDUNGEN_PRO_MINUTE", "50")
+    monkeypatch.setenv("DIENST_CONNECTORS", "alle")
+    monkeypatch.setenv("DIENST_FREIGABEN", "*")
     return TestClient(create_app(Speicher(uhr=uhr)), base_url="https://dienst.example", raise_server_exceptions=False)
 
 
@@ -492,13 +494,46 @@ def test_interne_adresse_hinter_einem_namen_wird_gesperrt(client: TestClient, mo
     assert r.status_code == 400 and r.json()["detail"] == "Diese Adresse ist nicht erlaubt"
 
 
-def test_freigegebene_server(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    system("escola", Escola())
-    monkeypatch.setenv("DIENST_ERLAUBTE_HOSTS", "andere.example,.jamfcloud.com")
-    assert anmelden(client, "escola", ESCOLA).status_code == 403
-    assert anmeldung.adresse("schule.jamfcloud.com") == "https://schule.jamfcloud.com"
-    with pytest.raises(anmeldung.AnmeldeFehler):
-        anmeldung.adresse("https://jamfcloud.com.boese.example")
+@pytest.mark.parametrize("liste", ["", " , ", "andere.example", "cmi", "cmi:schule.example", "schule.example.boese.example"])
+def test_ohne_freigabe_geht_nichts_ans_fremdsystem(client: TestClient, monkeypatch: pytest.MonkeyPatch, liste: str) -> None:
+    system("escola", lambda r: pytest.fail("Aufruf trotz fehlender Freigabe"))
+    monkeypatch.setenv("DIENST_FREIGABEN", liste)
+    r = anmelden(client, "escola", ESCOLA)
+    assert r.status_code == 403 and r.json()["detail"] == "Diese Schule ist hier noch nicht freigegeben"
+    assert anmelden(client, "sbb").status_code == 201  # ohne Personendaten braucht es keine Freigabe
+
+
+def test_freigaben_je_system(monkeypatch: pytest.MonkeyPatch) -> None:
+    def frei(connector: str, art: str, **werte: str) -> bool:
+        a = next(a for a in anmeldung.CONNECTORS[connector].arten if a.id == art)
+        return anmeldung.freigegeben(connector, a, werte)
+
+    monkeypatch.setenv("DIENST_FREIGABEN", f".jamfcloud.com, www.schule.example,CMI:Schule,entra:{GUID.upper()},confluence:schule,"
+                                           "clicktime:1234,epost:m1,deepsign:c1")
+    assert frei("escola", "web", base_url="https://www.schule.example") and not frei("escola", "web", base_url="https://schule.example")
+    assert frei("jamf", "api", base_url="https://schule.jamfcloud.com")
+    assert not frei("jamf", "api", base_url="https://jamfcloud.com.boese.example")
+    assert not frei("jamf", "api", base_url="https://boesejamfcloud.com")
+    assert frei("cmi", "web", mandant="schule") and not frei("cmi", "web", mandant="andere")
+    assert frei("entra", "app", tenant_id=GUID) and frei("confluence", "token", seite="schule") and frei("clicktime", "api", kunde="1234")
+    assert frei("epost", "api", mandant="m1", base_url="https://api.epost.ch")
+    assert not frei("epost", "schluessel", base_url="https://api.epost.ch"), "ohne Mandant nur mit Freigabe des ganzen Systems"
+    assert frei("deepsign", "api", client_id="c1") and not frei("lmvz", "token", digital_token="x") and frei("lmvz", "ohne")
+    monkeypatch.setenv("DIENST_FREIGABEN", "lmvz")
+    assert frei("lmvz", "token", digital_token="x") and not frei("cmi", "web", mandant="schule")
+
+
+def test_vorgabe_nur_systeme_ohne_personendaten(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DIENST_CONNECTORS")
+    c = TestClient(create_app(), base_url="https://dienst.example")
+    assert {x["name"] for x in c.get("/api/v1/connectors").json()["connectors"]} == {"sbb", "schulferien", "geoadmin", "glossary"}
+    assert anmelden(c, "escola", ESCOLA).status_code == 404 and c.get("/escola/api/v1/status").status_code in (401, 404)
+
+
+def test_betreiberin_steht_im_verzeichnis(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert client.get("/api/v1/connectors").json()["betrieb"] == {"betreiber": None, "kontakt": None}
+    monkeypatch.setenv("DIENST_BETREIBER", "Schule Beispiel, 8000 Musterort")
+    assert client.get("/api/v1/connectors").json()["betrieb"]["betreiber"] == "Schule Beispiel, 8000 Musterort"
 
 
 def test_fehler_wiederholen_keine_zugangsdaten(client: TestClient) -> None:

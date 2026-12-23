@@ -67,8 +67,10 @@ services:
             dockerfile: server/Dockerfile
         command: [uvicorn, 'dienst.app:app', --host, 0.0.0.0, --port, '8080', --workers, '1', --proxy-headers, '--forwarded-allow-ips=*', --no-server-header, --no-access-log]
         environment:
-            DIENST_ERLAUBTE_HOSTS: ${DIENST_ERLAUBTE_HOSTS:-}
+            DIENST_FREIGABEN: ${DIENST_FREIGABEN:-}
             DIENST_CONNECTORS: ${DIENST_CONNECTORS:-}
+            DIENST_BETREIBER: ${DIENST_BETREIBER:-}
+            DIENST_KONTAKT: ${DIENST_KONTAKT:-}
             DIENST_DATENSCHUTZ_URL: ${DIENST_DATENSCHUTZ_URL:-}
             DIENST_RECHTLICHES_URL: ${DIENST_RECHTLICHES_URL:-}
         read_only: true
