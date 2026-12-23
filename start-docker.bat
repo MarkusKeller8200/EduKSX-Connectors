@@ -40,13 +40,13 @@ echo Image wird gebaut und gestartet. Der erste Lauf dauert einige Minuten ...
 %COMPOSE% up -d --build --wait
 if errorlevel 1 (
   echo.
-  echo Start fehlgeschlagen. Meldungen zeigt: start-docker.bat protokoll
+  echo Start fehlgeschlagen. Meldungen zeigt: .\start-docker.bat protokoll
   echo Ist der Port %EDUKSX_PORT% besetzt, zuerst "set EDUKSX_PORT=8097" eingeben und erneut starten.
   goto :fehler
 )
 echo.
 echo Bereit: http://localhost:%EDUKSX_PORT%
-echo Beenden: start-docker.bat stop
+echo Beenden: .\start-docker.bat stop
 start "" "http://localhost:%EDUKSX_PORT%"
 pause
 exit /b 0

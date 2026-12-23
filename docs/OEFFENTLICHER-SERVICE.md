@@ -21,9 +21,9 @@ am Code die Datei erneut starten. In einer Eingabeaufforderung im Projektordner:
 
 | Zweck | Windows | macOS, Linux |
 |---|---|---|
-| beenden | `start-docker.bat stop` | `./start-docker.command stop` |
-| Meldungen ansehen | `start-docker.bat protokoll` | `./start-docker.command protokoll` |
-| anderer Port | `set EDUKSX_PORT=8097`, dann starten | `EDUKSX_PORT=8097 ./start-docker.command` |
+| beenden | `.\start-docker.bat stop` | `./start-docker.command stop` |
+| Meldungen ansehen | `.\start-docker.bat protokoll` | `./start-docker.command protokoll` |
+| anderer Port | `set EDUKSX_PORT=8097` (PowerShell: `$env:EDUKSX_PORT=8097`), dann starten | `EDUKSX_PORT=8097 ./start-docker.command` |
 
 Lokal sind alle Systeme und Schulen freigegeben (`server/compose.lokal.yaml`), und nur der eigene Rechner erreicht die
 Anwendung. Diese Datei nie auf einem Server verwenden. Anmeldungen enden mit dem Container; gespeichert wird nichts.
