@@ -18,6 +18,8 @@ from .speicher import Speicher
 
 KOERPER_GRENZE = 50 * 1024 * 1024
 FORMULAR_GRENZE = 256 * 1024
+JSON_GRENZE = 2 * 1024 * 1024  # Connectors ohne Dokumente
+ABLAGE = "/api/v1/services/documents"
 # Anmeldung und Webhooks der einzelnen APIs: hier übernimmt der Dienst bzw. es gibt keinen eigenen Server
 GESPERRT = re.compile(r"^/api/v1/(?:auth(?:/|$)|webhook(?:/|$)|events(?:/|$))")
 _DATEIEN = {"documents", "document", "content", "thumbnail", "report-cards", "file", "files", "attachments"}
@@ -91,7 +93,10 @@ class Kante:
                 n = {**n, "headers": kopf + [(k, v) for k, v in KOPFZEILEN if k not in da]}
             await send(n)
 
-        grenze = KOERPER_GRENZE if ist_api or pfad.startswith("/api/v1/services/documents") else FORMULAR_GRENZE
+        ablage = not ist_api and pfad == ABLAGE and scope["method"] == "POST"
+        grenze = FORMULAR_GRENZE
+        if ist_api:
+            grenze = KOERPER_GRENZE if "dokumente" in CONNECTORS[name].rechte else JSON_GRENZE
         menge = 0
 
         async def lesen() -> dict:
@@ -105,6 +110,12 @@ class Kante:
 
         s: Sitzung | None = None
         try:
+            if ablage:  # Dateien erst entgegennehmen, wenn die Sitzung feststeht; sonst füllen Unbekannte den Speicher
+                wer = self.speicher.holen(bearer(scope["headers"]))
+                if wer is None or wer.status != "angemeldet":
+                    raise Abgewiesen(401, "Sitzungstoken fehlt oder ist abgelaufen (POST /api/v1/sessions)")
+                if "dokumente" in CONNECTORS[wer.connector].rechte:
+                    grenze = KOERPER_GRENZE
             laenge = next((v for k, v in scope["headers"] if k.lower() == b"content-length"), b"0")
             if not laenge.isdigit() or int(laenge) > grenze:
                 raise _ZuGross

@@ -68,6 +68,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   (`docs/DATENSCHUTZ.md`).
 
 ### Sicherheit
+- **Protokoll aller APIs (#317):** Fehlertexte (nur mit `CONNECTORS_FEHLERTEXT_PROTOKOLL`) enthalten keine Token und keine Abfrageteile
+  von Adressen mehr; `httpx` protokolliert in allen APIs keine Adressen. Das Abruflimit zählt bei IPv6 je /64-Netz.
 - **Ausgehende Aufrufe abgesichert (#298):** Alle APIs rufen Fremdsysteme nur noch über HTTPS (Port 443) und nur an
   öffentlichen Adressen auf (`shared/ausgehend.py`). Der Name wird je Aufruf einmal aufgelöst und geprüft, verbunden wird
   genau mit dieser Adresse. Das gilt auch für Adressen aus Antworten der Fremdsysteme (`documentUrl` von Deepsign, `next` vom

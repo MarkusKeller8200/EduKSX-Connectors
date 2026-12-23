@@ -58,9 +58,12 @@ Umstellung der Intranet-Plugins.
 | Zugänge des Servers werden mitbenutzt | in einer Sitzung zählen nur deren Angaben; eigener Container ohne `connectors.env` | Im Test |
 | Passwort bleibt liegen | bei durchgereichtem Login nach der Anmeldung verworfen; bei OAuth bis Sitzungsende nur im Speicher | Im Test |
 | Token gestohlen | kurze Lebensdauer, nur als Hashwert abgelegt, keine Cookies, keine Ablage im Browser | Im Test |
-| Durchprobieren von Passwörtern | Bremse je Absender und je Konto | Im Test |
+| Durchprobieren von Passwörtern | Bremse je Absender und je Konto, unabhängig von der Schreibweise; falsche Codes zählen über neue Anmeldungen hinweg; laufende Versuche zählen mit | Im Test |
+| Zugangsdaten im Protokoll oder auf der Platte | Protokoll nur mit Methode, Pfad-Muster und Status; Fehlertexte (nur mit Schalter) ohne Token und Abfrageteile; Uploads bleiben im Arbeitsspeicher | Im Test |
 | Aufruf interner Adressen (SSRF) | nur HTTPS auf öffentliche Adressen (`shared/ausgehend.py`), Zieladresse einschränkbar | Im Test |
-| Überlastung | Höchstzahl der Sitzungen, gleichzeitige Aufrufe, Grössen- und Abruflimit, Grenze beim Entpacken | Im Test |
+| Überlastung | Höchstzahl der Sitzungen, gleichzeitige Aufrufe, Grössen- und Abruflimit, Grenze beim Entpacken, Höchstdauer je Antwort, Dateien nur mit gültiger Sitzung | Im Test |
+| Konto absichtlich sperren (fünf falsche Passwörter) | hingenommen: Sperre gilt nur hier und 15 Minuten, die Anmeldung direkt am Fremdsystem bleibt möglich | Offen |
+| Viele grosse Antworten gleichzeitig von einem selbst betriebenen Server | vor dem Einschalten `DIENST_ERLAUBTE_HOSTS` setzen; der Container startet bei Speichermangel neu, Sitzungen gehen verloren | Offen |
 | Fremde Inhalte im Browser | Antworten mit `sandbox`, Dateien nur als Download, strenge Inhaltsrichtlinie | Im Test |
 | Versehentliches Schreiben | Rechte einzeln, Probelauf, Löschen und Versand getrennt | Im Test |
 

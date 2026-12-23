@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import contextvars
 import hmac
+import ipaddress
 import json
 import logging
 import os
@@ -72,6 +73,11 @@ def request_id(mitgeschickt: str | None) -> str:
 
 
 _MASKEN = (
+    # Zugangsdaten zuerst: Abfrageteil einer Adresse, Anmeldekopf, JWT und andere lange Zeichenfolgen aus Buchstaben und Ziffern
+    (re.compile(r"(?<=[\w/])\?[^\s'\"<>]*=[^\s'\"<>]*"), "?‹abfrage›"),
+    (re.compile(r"\b(Bearer|Basic)\s+[\w.~+/=-]+", re.I), r"\1 ‹token›"),
+    (re.compile(r"\beyJ[\w-]+(?:\.[\w-]*)*|\beks_[\w-]+"), "‹token›"),
+    (re.compile(r"(?<![\w-])(?![0-9a-fA-F]{8}-)(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{24,}"), "‹token›"),
     (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "‹email›"),
     (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "‹guid›"),
     (re.compile(r"\b756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}\b"), "‹ahv›"),
@@ -82,8 +88,8 @@ PROTOKOLL_LAENGE = 200
 
 
 def maskiert(text: str) -> str:
-    """Text für das Protokoll: E-Mail-Adressen, GUIDs, AHV-Nummern, Daten und längere Ziffernfolgen ersetzt,
-    Leerraum zusammengezogen, auf ``PROTOKOLL_LAENGE`` Zeichen gekürzt. Namen erkennt die Maske nicht."""
+    """Text für das Protokoll: Token, Abfrageteile von Adressen, E-Mail-Adressen, GUIDs, AHV-Nummern, Daten
+    und längere Ziffernfolgen ersetzt, Leerraum zusammengezogen, auf ``PROTOKOLL_LAENGE`` Zeichen gekürzt. Namen erkennt die Maske nicht."""
     aus = " ".join(text.split())
     for muster, ersatz in _MASKEN:
         aus = muster.sub(ersatz, aus)
@@ -210,6 +216,17 @@ def limit_aus_umgebung(umgebung=None) -> int:
     return wert if wert >= 0 else LIMIT_VORGABE
 
 
+def absender(adresse: str | None) -> str:
+    """Kennung des Absenders für die Zähler. Bei IPv6 zählt das /64-Netz: So viel erhält ein einzelner Anschluss, der
+    sonst für jeden Aufruf eine neue Adresse nehmen könnte."""
+    try:
+        ip = ipaddress.ip_address((adresse or "").split("%", 1)[0])
+    except ValueError:
+        return adresse or "?"
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    return str(ip) if ip.version == 4 else str(ipaddress.ip_network((ip, 64), strict=False))
+
+
 def _gleich(a: str, b: str) -> bool:
     return bool(a) and bool(b) and hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
 
@@ -280,7 +297,7 @@ class Vertrag:
         if erhalten and (_gleich(os.environ.get(praefix + "API_KEY", ""), erhalten)
                          or _gleich(os.environ.get(praefix + "API_KEY_VORHER", ""), erhalten)):
             return api + ":schluessel"
-        return api + ":" + str((scope.get("client") or ("?",))[0])
+        return api + ":" + absender(str((scope.get("client") or ("?",))[0]))
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":

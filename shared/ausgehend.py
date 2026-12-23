@@ -23,6 +23,7 @@ import logging
 import os
 import socket
 import threading
+import time
 import zlib
 from collections.abc import Iterator
 from typing import Callable
@@ -34,6 +35,9 @@ from shared.vertrag import aktuelle_id
 
 EINSTELLUNG = "CONNECTORS_INTERNE_ZIELE"
 log = logging.getLogger("connectors.ausgehend")
+# httpx/httpcore protokollieren sonst jede Adresse samt Abfrageteil (Kennungen, Token) → nur Warnungen
+for _name in ("httpx", "httpcore"):
+    logging.getLogger(_name).setLevel(logging.WARNING)
 
 # Nicht öffentliche Bereiche, die ``is_global`` je nach Python-Version durchlässt, vor allem Formen mit eingebetteter
 # IPv4-Adresse (IPv4-kompatibel, NAT64, 6to4, Teredo); gleiche Liste wie ``UrlGuard`` in EduKSX-Ident
@@ -46,6 +50,7 @@ _IMMER_GESPERRT = tuple(ipaddress.ip_network(n) for n in (
 _PORTS = {"https": 443, "http": 80}
 
 ANTWORT_GRENZE = 60 * 1024 * 1024  # Bytes je Antwort im öffentlichen Dienst
+ANTWORT_SEKUNDEN = 180  # Höchstdauer je Antwort im öffentlichen Dienst: ein tröpfelnder Server soll keinen Thread belegen
 
 Aufloesung = Callable[[str, int], list[str]]
 
@@ -137,8 +142,11 @@ class _Begrenzt(httpx.SyncByteStream):
 
     def __iter__(self) -> Iterator[bytes]:
         summe = 0
+        ende = time.monotonic() + ANTWORT_SEKUNDEN
         for stueck in self._stuecke():
             summe += len(stueck)
+            if time.monotonic() > ende:
+                raise httpx.ReadTimeout("Antwort des Fremdsystems dauert zu lange", request=self._request)
             if summe > self._grenze:
                 raise httpx.ReadError("Antwort des Fremdsystems zu gross", request=self._request)
             yield stueck

@@ -98,9 +98,9 @@ Webhook-Endpunkte der APIs.
 | `DIENST_ERLAUBTE_HOSTS` | leer | nur diese Server als Ziel; `.name` erlaubt alle Unternamen |
 | `DIENST_LEERLAUF_MINUTEN`, `DIENST_SITZUNG_STUNDEN` | 30, 8 | Lebensdauer einer Sitzung |
 | `DIENST_SITZUNGEN`, `DIENST_SITZUNGEN_JE_ABSENDER` | 2000, 50 | Höchstzahl der Sitzungen |
-| `DIENST_ANMELDUNGEN_PRO_MINUTE` | 10 | Anmeldeversuche je Absender |
-| `DIENST_FEHLVERSUCHE` | 5 | falsche Anmeldungen je Konto in 15 Minuten |
-| `DIENST_LIMIT_PRO_MINUTE` | 300 | Aufrufe je Sitzung bzw. Absender |
+| `DIENST_ANMELDUNGEN_PRO_MINUTE` | 10 | Anmeldeversuche je Absender (IPv6: je /64-Netz); eine Schule hinter einer gemeinsamen Adresse zählt als ein Absender |
+| `DIENST_FEHLVERSUCHE` | 5 | falsche Passwörter und, getrennt gezählt, falsche Codes je Konto in 15 Minuten |
+| `DIENST_LIMIT_PRO_MINUTE` | 300 | Aufrufe je Absender |
 | `DIENST_OBERFLAECHE` | 1 | `0` schaltet die Webseite ab, die API bleibt |
 | `DIENST_HILFE_URL`, `DIENST_DATENSCHUTZ_URL`, `DIENST_RECHTLICHES_URL` | – | Links der Fusszeile (nur `https`) |
 

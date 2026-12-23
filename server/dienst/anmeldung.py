@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib
 import os
 import re
+import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -436,6 +437,33 @@ def _nicht_erreichbar(e: httpx.HTTPError) -> AnmeldeFehler:
     if isinstance(e, ZielGesperrt):
         return AnmeldeFehler("Diese Adresse ist nicht erlaubt", 400)
     return AnmeldeFehler("Das Fremdsystem ist zurzeit nicht erreichbar", 502)
+
+
+def konto(connector: str, art_id: str | None, zugang: Mapping[str, Any]) -> str:
+    """Kennung des Kontos für die Bremse: Connector, Server und Benutzername, unabhängig von der Schreibweise. Andere
+    Angaben (z. B. Firma oder Vorlagen) zählen nicht, sonst liesse sich die Bremse mit ihnen umgehen. Leer bei
+    Anmeldewegen ohne Konto (Token): Zufällige Token lassen sich nicht erraten, und eine Sperre träfe alle am Server."""
+    c = CONNECTORS.get(connector)
+    art = next((a for a in c.arten if a.id == (art_id or c.arten[0].id)), None) if c else None
+    if art is None:
+        return ""
+    felder = {f.name: f for f in art.felder}
+    name = next((n for n in ("benutzer", "client_id") if n in felder), "")
+    if not name:
+        return ""
+
+    def norm(n: str) -> str:
+        f = felder[n]
+        wert = str(zugang.get(n) or f.vorgabe).strip()
+        if f.typ == "url":
+            try:
+                wert = urlsplit(adresse(wert)).hostname or ""
+            except AnmeldeFehler:
+                pass  # die Anmeldung weist die Adresse ohnehin ab
+        return " ".join(unicodedata.normalize("NFKC", wert).casefold().split())
+
+    ziele = ("base_url", "umgebung", "seite", "tenant_id", "kunde", *(("mandant",) if connector == "cmi" else ()))
+    return "\n".join([connector, *(norm(n) for n in ziele if n in felder), norm(name)])
 
 
 def anmelden(connector: str, art_id: str | None, zugang: Mapping[str, Any], rechte: list[str],

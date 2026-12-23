@@ -22,8 +22,8 @@ import os
 import re
 import secrets
 import sys
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -32,19 +32,22 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.formparsers import MultiPartParser
 
 HIER = Path(__file__).resolve().parent
 from shared.plugin_export import manifest  # noqa: E402
 from shared.sitzung import RECHTE, Sitzung  # noqa: E402
-from shared.vertrag import Abruflimit, einrichten as vertrag_einrichten  # noqa: E402
+from shared.vertrag import Abruflimit, absender as absender_kennung, einrichten as vertrag_einrichten  # noqa: E402
 
 from . import REPO, VERSION, basis  # noqa: E402
-from .anmeldung import CONNECTORS, AnmeldeFehler, anmelden, zwei_faktor  # noqa: E402
+from .anmeldung import CONNECTORS, AnmeldeFehler, anmelden, konto as kontokennung, zwei_faktor  # noqa: E402
 from .intern import Antwort, Rufer  # noqa: E402
-from .kante import Abgewiesen, Kante, bearer  # noqa: E402
+from .kante import KOERPER_GRENZE, Abgewiesen, Kante, bearer  # noqa: E402
 from .speicher import Speicher, ZuVieleSitzungen  # noqa: E402
 
 log = logging.getLogger("connectors.dienst")
+# Hochgeladene Dateien bleiben im Arbeitsspeicher; Starlette legt sie sonst ab 1 MB im Temp-Ordner ab
+MultiPartParser.spool_max_size = KOERPER_GRENZE
 SEITE = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
          "/stil.css": ("stil.css", "text/css; charset=utf-8"), "/tokens.css": ("tokens.css", "text/css; charset=utf-8"),
          "/schema.js": ("schema.js", "text/javascript; charset=utf-8"),
@@ -106,6 +109,9 @@ class Methode(BaseModel):
     methode: str = Field(..., pattern=r"^[a-z0-9-]{2,30}$", examples=["totp"])
 
 
+CODE = ":code"  # eigener Zähler für den zweiten Schritt: falsche Passwörter anderer sperren ihn nicht
+
+
 class Bremse:
     """Bremst Anmeldeversuche je Absender und Fehlversuche je Konto, damit niemand hier Passwörter durchprobiert."""
 
@@ -117,18 +123,31 @@ class Bremse:
         self.uhr = uhr
         self._schluessel = secrets.token_bytes(32)
         self._konten: dict[str, tuple[float, int]] = {}
+        self._laufend: dict[str, int] = {}
 
     def konto(self, a: Anmeldung) -> str:
-        """Etikett des Kontos ohne lesbaren Benutzernamen."""
-        kennung = {k: str(v).strip().lower() for k, v in a.zugang.items()
-                   if k in ("benutzer", "client_id", "mandant", "base_url", "tenant_id", "kunde")}
-        return hmac.new(self._schluessel, json.dumps([a.connector, kennung], sort_keys=True).encode(),
-                        hashlib.sha256).hexdigest()
+        """Etikett des Kontos ohne lesbaren Benutzernamen; leer bei Anmeldewegen ohne Konto."""
+        kennung = kontokennung(a.connector, a.art, a.zugang)
+        return hmac.new(self._schluessel, kennung.encode("utf-8", "replace"), hashlib.sha256).hexdigest() if kennung else ""
 
     def gesperrt(self, konto: str) -> int:
         seit, anzahl = self._konten.get(konto, (0.0, 0))
         rest = int(seit + self.FENSTER - self.uhr())
-        return max(1, rest) if anzahl >= self.fehlversuche and rest > 0 else 0
+        if anzahl >= self.fehlversuche and rest > 0:
+            return max(1, rest)
+        # Laufende Versuche zählen mit, sonst liessen sich mit gleichzeitigen Anfragen mehr Passwörter prüfen
+        return 5 if (anzahl if rest > 0 else 0) + self._laufend.get(konto, 0) >= self.fehlversuche else 0
+
+    @contextmanager
+    def versuch(self, konto: str) -> Iterator[None]:
+        """Zählt einen Versuch, solange das Fremdsystem noch nicht geantwortet hat."""
+        self._laufend[konto] = self._laufend.get(konto, 0) + 1
+        try:
+            yield
+        finally:
+            self._laufend[konto] -= 1
+            if not self._laufend[konto]:
+                del self._laufend[konto]
 
     def fehlversuch(self, konto: str) -> None:
         jetzt = self.uhr()
@@ -142,7 +161,7 @@ class Bremse:
 
 
 def _absender(request: Request) -> str:
-    return request.client.host if request.client else "?"
+    return absender_kennung(request.client.host if request.client else None)
 
 
 def apis_laden() -> dict[str, tuple[Any, dict]]:
@@ -286,19 +305,20 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
         absender = _absender(request)
         warten = bremse.absender.pruefen(absender)
         konto = bremse.konto(a)
-        hat_zugang = bool(a.zugang)
-        warten = warten or (bremse.gesperrt(konto) if hat_zugang else 0)
+        warten = warten or (max(bremse.gesperrt(konto), bremse.gesperrt(konto + CODE)) if konto else 0)
         if warten:
             raise HTTPException(429, "Zu viele Anmeldeversuche, bitte später erneut versuchen",
                                 {"Retry-After": str(warten)})
         try:
             speicher.platz(absender)
-            s, art, ergebnis = await run_in_threadpool(anmelden, a.connector, a.art, a.zugang, list(a.rechte), a.modus)
+            with bremse.versuch(konto):
+                s, art, ergebnis = await run_in_threadpool(anmelden, a.connector, a.art, a.zugang, list(a.rechte), a.modus)
+            s.setzen("konto", konto)
             token = speicher.anlegen(s, absender, art.abmelden, art.halten)
         except ZuVieleSitzungen as e:
             raise HTTPException(429, str(e), {"Retry-After": "60"}) from None
         except AnmeldeFehler as e:
-            if e.status == 401 and hat_zugang:
+            if e.status == 401 and konto:
                 bremse.fehlversuch(konto)
             log.info("Anmeldung %s: abgelehnt (%s)", a.connector, e.status)
             raise
@@ -328,13 +348,27 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
         return Response(status_code=204)
 
     async def zweiter_schritt(request: Request, s: Sitzung, schritt: str, wert: str = "") -> dict:
-        if schritt in ("code", "erneut", "app"):  # Codes nicht durchprobieren, keine Flut von Nachrichten
+        if schritt in ("code", "erneut", "app", "methode"):  # Codes nicht durchprobieren, keine Flut von Nachrichten
             versuche = s.objekt("zf_versuche", dict)
             versuche[schritt] = versuche.get(schritt, 0) + 1
             if versuche[schritt] > 5:
                 await run_in_threadpool(speicher.beenden, bearer(request.scope["headers"]))
                 raise HTTPException(429, "Zu viele Versuche, bitte neu anmelden")
-        r = await run_in_threadpool(zwei_faktor, s, schritt, wert)
+        if schritt != "code":
+            r = await run_in_threadpool(zwei_faktor, s, schritt, wert)
+        else:  # je Konto zählen: eine neue Anmeldung gibt keine neuen Versuche
+            konto = s.objekt("konto", str) + CODE
+            warten = bremse.gesperrt(konto)
+            if warten:
+                raise HTTPException(429, "Zu viele falsche Codes, bitte später erneut versuchen", {"Retry-After": str(warten)})
+            try:
+                with bremse.versuch(konto):
+                    r = await run_in_threadpool(zwei_faktor, s, schritt, wert)
+            except AnmeldeFehler as e:
+                if e.status == 401:
+                    bremse.fehlversuch(konto)
+                raise
+            bremse.erfolg(konto)
         return {**zustand(s), **{k: v for k, v in r.items() if k in ("methode", "methoden")}}
 
     @app.post("/api/v1/sessions/current/2fa", tags=["Sitzung"], summary="Zweiter Schritt: Code bestätigen")

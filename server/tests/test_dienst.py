@@ -522,6 +522,113 @@ def test_fehlversuche_sperren_das_konto_nicht_andere(client: TestClient, uhr: Uh
     assert anmelden(client, "escola", ESCOLA).status_code == 201
 
 
+def test_bremse_laesst_sich_nicht_mit_anderer_schreibweise_umgehen(client: TestClient) -> None:
+    system("escola", Escola(zwei_faktor=False))
+    falsch = {**ESCOLA, "passwort": "falsch"}
+    arten = [{}, {"benutzer": " LEA "}, {"base_url": "schule.example/"}, {"base_url": "HTTPS://Schule.example:443"},
+             {"schulmail_domain": "schule.example"}, {"schuleinheiten": "1:Nord"}]
+    assert [anmelden(client, "escola", {**falsch, **m}).status_code for m in arten] == [401] * 5 + [429]
+
+
+def test_gleichzeitige_versuche_zaehlen_schon_vor_der_antwort(client: TestClient) -> None:
+    bremse = client.app.state.bremse
+    offen = [bremse.versuch("konto") for _ in range(bremse.fehlversuche)]
+    for v in offen:
+        assert bremse.gesperrt("konto") == 0
+        v.__enter__()
+    assert bremse.gesperrt("konto") > 0 and bremse.gesperrt("anderes") == 0
+    for v in offen:
+        v.__exit__(None, None, None)
+    assert bremse.gesperrt("konto") == 0 and not bremse._laufend
+
+
+def test_falsche_codes_zaehlen_je_konto_ueber_neue_anmeldungen(client: TestClient, uhr: Uhr) -> None:
+    system("escola", Escola())
+    a, b = kopf(anmelden(client, "escola", ESCOLA)), kopf(anmelden(client, "escola", ESCOLA))
+
+    def code(h: dict[str, str], wert: str = "000000") -> int:
+        return client.post("/api/v1/sessions/current/2fa", headers=h, json={"code": wert}).status_code
+
+    assert [code(a) for _ in range(3)] + [code(b) for _ in range(3)] == [401] * 5 + [429]
+    assert code(b, "123456") == 429 and anmelden(client, "escola", ESCOLA).status_code == 429
+    uhr.zeit += 16 * 60
+    assert code(kopf(anmelden(client, "escola", ESCOLA)), "123456") == 200
+
+
+def test_methode_waehlen_ist_begrenzt(client: TestClient) -> None:
+    system("escola", Escola())
+    h = kopf(anmelden(client, "escola", ESCOLA))
+    codes = [client.post("/api/v1/sessions/current/2fa/method", headers=h, json={"methode": "totp"}).status_code for _ in range(6)]
+    assert codes == [200] * 5 + [429]  # jede Wahl kann bei Escola eine SMS auslösen
+
+
+def test_dateien_nimmt_der_dienst_nur_mit_passender_sitzung_an(client: TestClient) -> None:
+    gross = {"datei": ("a.pdf", b"x" * 3_000_000, "application/pdf")}
+    assert client.post("/api/v1/services/documents", files=gross).status_code == 401
+    h = kopf(anmelden(client, "sbb", modus="erweitert"))
+    assert client.post("/api/v1/services/documents", headers=h, files=gross).status_code == 413
+    assert client.post("/sbb/api/v1/status", headers=h, content=b"x" * 3_000_000).status_code == 413
+
+
+def test_hochgeladene_datei_beruehrt_die_platte_nicht(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    import tempfile
+    monkeypatch.setattr(tempfile, "TemporaryFile", lambda *_, **__: pytest.fail("Datei auf der Platte"))
+    system("escola", Escola(zwei_faktor=False))
+    h = kopf(anmelden(client, "escola", ESCOLA, rechte=["dokumente", "schreiben"]))
+    r = client.post("/api/v1/services/documents", params={"person": "650", "probelauf": "true"}, headers=h,
+                    files={"datei": ("a.pdf", b"%PDF-1.4" + b"x" * 3_000_000, "application/pdf")})
+    assert r.status_code == 200 and r.json()["groesse"] == 3_000_008
+
+
+def test_gleichzeitige_anfragen_vermischen_keine_sitzungen(client: TestClient) -> None:
+    """Jede Person sieht unter Last nur Daten, die mit dem eigenen Token gelesen wurden."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    def planer(r: httpx.Request) -> httpx.Response:
+        wer = r.headers["authorization"]
+        time.sleep(0.01)
+        return httpx.Response(200, json=[{"id": 1, "name": wer.removeprefix("Bearer "), "vorname": "x"}])
+    system("slplaner", planer)
+    namen = [f"token-{i}" for i in range(6)]
+    koepfe = {n: kopf(anmelden(client, "slplaner", {"base_url": "https://plan.example", "token": n}, art="token",
+                               modus="erweitert")) for n in namen}
+
+    def lesen(i: int) -> bool:
+        n = namen[i % 6]
+        pfad = "/slplaner/api/v1/persons" if i % 4 < 2 else "/api/v1/services/users"
+        r = client.get(pfad, headers=koepfe[n])
+        assert r.status_code == 200 and n in r.text, (pfad, r.status_code, r.text[:200])
+        return not any(x in r.text for x in namen if x != n)
+
+    with ThreadPoolExecutor(12) as t:
+        assert all(t.map(lesen, range(120)))
+
+
+def test_protokoll_ohne_zugangsdaten_und_token(client: TestClient, caplog: pytest.LogCaptureFixture,
+                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    """Auch bei gesprächigster Einstellung und eingeschalteten Fehlertexten."""
+    from shared import vertrag
+    monkeypatch.setenv(vertrag.SCHALTER_FEHLERTEXT, vertrag._heute().isoformat())
+    caplog.set_level(0)
+    system("escola", Escola())
+    r = anmelden(client, "escola", {**ESCOLA, "benutzer": "lea.geheim"}, modus="erweitert")
+    h = kopf(r)
+    client.post("/api/v1/sessions/current/2fa", headers=h, json={"code": "123456"})
+    client.get("/escola/api/v1/status", headers=h)
+    anmelden(client, "escola", {**ESCOLA, "benutzer": "lea.geheim", "passwort": "auch-geheim"})
+
+    def stoerung(_: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError(f"https://schule.example/?token={PASSWORT}")
+    system("entra", stoerung)
+    assert anmelden(client, "entra", ENTRA).status_code == 502
+    client.delete("/api/v1/sessions/current", headers=h)
+    text = "\n".join(e.getMessage() + str(e.exc_info or "") for e in caplog.records)
+    assert "Anmeldung escola" in text
+    for wert in (PASSWORT, "auch-geheim", "lea.geheim", r.json()["token"], "123456", "sid0"):
+        assert wert not in text
+
+
 def test_sitzung_laeuft_ab_und_wird_wach_gehalten(client: TestClient, uhr: Uhr) -> None:
     e = Escola(zwei_faktor=False)
     system("escola", e)

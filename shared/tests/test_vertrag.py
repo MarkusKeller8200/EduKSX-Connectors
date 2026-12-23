@@ -329,6 +329,20 @@ def test_stoerung_am_fremdsystem_ist_kein_interner_fehler(fehler: Exception, sta
     assert "fremd.example" not in r.text and "Muster" not in r.text
 
 
+@pytest.mark.parametrize("roh", [
+    "Client error '401' for url 'https://fremd.example/state?token=GEHEIM&x=1'", "Authorization: Bearer GEHEIM-1",
+    "Token eyJGEHEIM.eyJGEHEIM.abc abgelehnt", "Sitzung eks_GEHEIM", "Schlüssel GEHEIM0a1b2c3d4e5f6g7h8i9j0k ungültig"])
+def test_protokolltext_ohne_token(roh: str) -> None:
+    assert "GEHEIM" not in vertrag.maskiert(roh)
+
+
+def test_absender_fasst_ipv6_netze_zusammen() -> None:
+    a = vertrag.absender
+    assert a("2001:db8:1:2::1") == a("2001:db8:1:2:ffff::9") != a("2001:db8:1:3::1")
+    assert a("::ffff:192.0.2.7") == a("192.0.2.7") == "192.0.2.7" != a("192.0.2.8")
+    assert a("testclient") == "testclient" and a(None) == "?"
+
+
 def test_protokolltext_ist_maskiert_und_gekuerzt() -> None:
     """Auflage Datenschutz: Kennungen von Personen gehen nicht im Klartext ins Protokoll."""
     roh = ("Person 4711123 max.muster@schule.example  geb. 01.02.2010 / 2010-02-01, AHV 756.1234.5678.97, "
