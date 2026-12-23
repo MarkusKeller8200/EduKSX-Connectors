@@ -105,7 +105,7 @@ def _gruppe(e: dict) -> dict:
 def _dokument(e: dict, ordner: str | None = None) -> dict:
     name = _text(_feld(e, "titel", "displayName", "documentName", "name", "fileName", "title", "subject"))
     endung = _text(e.get("extension"))
-    return {"id": _text(_feld(e, "id", "guid", "dokument_id", "folderFileId", "letterId", "letter-id", "letter_id")),
+    return {"id": _text(_feld(e, "folderFileId", "id", "guid", "dokument_id", "letterId", "letter-id", "letter_id")),
             "name": f"{name}.{endung}" if name and endung else name, "ordner": _text(e.get("ordner")) or ordner,
             "datum": _text(_feld(e, "dokumentdatum", "erstellt", "createdAt", "created_at", "receivedDate", "date")),
             "status": _text(_feld(e, "status", "readStatus", "read-status"))}

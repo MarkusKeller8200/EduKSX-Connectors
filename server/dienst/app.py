@@ -50,6 +50,7 @@ from .speicher import Speicher, ZuVieleSitzungen  # noqa: E402
 log = logging.getLogger("connectors.dienst")
 SEITE = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
          "/stil.css": ("stil.css", "text/css; charset=utf-8"), "/tokens.css": ("tokens.css", "text/css; charset=utf-8"),
+         "/schema.js": ("schema.js", "text/javascript; charset=utf-8"),
          "/icon.svg": ("icon.svg", "image/svg+xml")}
 SEITEN_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
               "form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
@@ -67,6 +68,17 @@ def _zahl(name: str, vorgabe: int) -> int:
     """Ganze Zahl ab 1 aus der Umgebung; Ungültiges ergibt die Vorgabe, damit ein Tippfehler keine Grenze aufhebt."""
     text = os.environ.get(name, "").strip()
     return int(text) if text.isdecimal() and int(text) > 0 else vorgabe
+
+
+def links() -> dict[str, str]:
+    """Links der Fusszeile (EduKSX-UI, Guideline 4.1). Datenschutz und Rechtliches nennt der Betrieb; nur https."""
+    quelle = "https://github.com/MarkusKeller8200/EduKSX-Connectors"
+    aus = {"hilfe": f"{quelle}/blob/main/docs/OEFFENTLICHER-SERVICE.md", "quellcode": quelle, "fehler": f"{quelle}/issues/new/choose"}
+    for name in ("hilfe", "datenschutz", "rechtliches"):
+        wert = os.environ.get(f"DIENST_{name.upper()}_URL", "").strip()
+        if wert.startswith("https://"):
+            aus[name] = wert
+    return aus
 
 
 # ----------------------------------------------------------------------------------------------- Eingaben
@@ -153,7 +165,7 @@ def apis_laden() -> dict[str, tuple[Any, dict]]:
 
 def create_app(speicher: Speicher | None = None) -> FastAPI:
     apis = apis_laden()
-    speicher = speicher or Speicher(
+    speicher = speicher if speicher is not None else Speicher(
         leerlauf=_zahl("DIENST_LEERLAUF_MINUTEN", 30) * 60, hoechstens=_zahl("DIENST_SITZUNG_STUNDEN", 8) * 3600,
         anzahl=_zahl("DIENST_SITZUNGEN", 2000), je_absender=_zahl("DIENST_SITZUNGEN_JE_ABSENDER", 50))
     bremse = Bremse(_zahl("DIENST_ANMELDUNGEN_PRO_MINUTE", 10), _zahl("DIENST_FEHLVERSUCHE", 5), speicher.uhr)
@@ -241,7 +253,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
 
     @app.get("/api/v1/connectors", tags=["Verzeichnis"], summary="Alle Connectors mit Anmeldewegen und Basisdiensten")
     async def connectors() -> dict:
-        return {"dienst": VERSION, "connectors": [connector_info(n) for n in apis]}
+        return {"dienst": VERSION, "links": links(), "connectors": [connector_info(n) for n in apis]}
 
     @app.get("/api/v1/connectors/{name}", tags=["Verzeichnis"], summary="Ein Connector")
     async def connector(name: str) -> dict:

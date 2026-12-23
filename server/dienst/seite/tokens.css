@@ -1,0 +1,395 @@
+/* Vorübergehende Kopie aus @eduksx/ui 0.13.0 (dist/tokens.css, MIT, © Markus Keller): Grundfarben, dunkel, Kontrast.
+   Nicht von Hand ändern. Wird durch das Paket ersetzt, sobald die Oberfläche einen Build hat (Konzept, Punkt O6). */
+:root {
+    --brand-violet: #7952b3;
+    --brand-orange: #ff8a00;
+    --brand-blue: #007ebb;
+    --brand-neutral: #222222;
+    --icon-tile: #f2f5f8;
+    --background: #ffffff;
+    --foreground: #222222;
+    --card: #ffffff;
+    --card-foreground: #222222;
+    --popover: #ffffff;
+    --popover-foreground: #222222;
+    --primary: #d97400;
+    --primary-foreground: #222222;
+    --secondary: #fff3e5;
+    --secondary-foreground: #5c3200;
+    --muted: #f4f6f8;
+    --muted-foreground: #5a6678;
+    --accent: #e6f3fa;
+    --accent-foreground: #08415f;
+    --destructive: #c62828;
+    --destructive-foreground: #b71c1c;
+    --destructive-contrast: #ffffff;
+    --destructive-soft: #fdecea;
+    --success: #1b7a3d;
+    --success-soft: #e7f5ec;
+    --warning: #a35a00;
+    --warning-soft: #fff4e0;
+    --info: #0272ad;
+    --info-soft: #e8f4fb;
+    --link: #0272ad;
+    --border: #e2e8f0;
+    --input: #8a94a6;
+    --ring: #0272ad;
+    --chart-1: #ff8a00;
+    --chart-2: #007ebb;
+    --chart-3: #7952b3;
+    --chart-4: #0d9488;
+    --chart-5: #e11d48;
+    --sidebar: #fbfbfc;
+    --sidebar-foreground: #222222;
+    --sidebar-primary: #d97400;
+    --sidebar-primary-foreground: #222222;
+    --sidebar-accent: #fff3e5;
+    --sidebar-accent-foreground: #5c3200;
+    --sidebar-border: #e2e8f0;
+    --sidebar-ring: #0272ad;
+    --term-underline: #7952b3;
+    --term-underline-hover: #4c2f7a;
+    --value-slate: #90a1b9;
+    --value-slate-soft: #f1f5f9;
+    --value-slate-border: #e2e8f0;
+    --value-slate-foreground: #314158;
+    --value-sky: #00a6f4;
+    --value-sky-soft: #f0f9ff;
+    --value-sky-border: #b8e6fe;
+    --value-sky-foreground: #00598a;
+    --value-cyan: #00b8db;
+    --value-cyan-soft: #ecfeff;
+    --value-cyan-border: #a2f4fd;
+    --value-cyan-foreground: #005f78;
+    --value-teal: #00bba7;
+    --value-teal-soft: #f0fdfa;
+    --value-teal-border: #96f7e4;
+    --value-teal-foreground: #005f5a;
+    --value-emerald: #00bc7d;
+    --value-emerald-soft: #ecfdf5;
+    --value-emerald-border: #a4f4cf;
+    --value-emerald-foreground: #006045;
+    --value-amber: #fe9a00;
+    --value-amber-soft: #fffbeb;
+    --value-amber-border: #fee685;
+    --value-amber-foreground: #973c00;
+    --value-orange: #ff6900;
+    --value-orange-soft: #fff7ed;
+    --value-orange-border: #ffd6a7;
+    --value-orange-foreground: #9f2d00;
+    --value-rose: #ff2056;
+    --value-rose-soft: #fff1f2;
+    --value-rose-border: #ffccd3;
+    --value-rose-foreground: #a50036;
+    --value-violet: #8e51ff;
+    --value-violet-soft: #f5f3ff;
+    --value-violet-border: #ddd6ff;
+    --value-violet-foreground: #5d0ec0;
+    --value-indigo: #615fff;
+    --value-indigo-soft: #eef2ff;
+    --value-indigo-border: #c6d2ff;
+    --value-indigo-foreground: #372aac;
+    --console: #0f1419;
+    --console-foreground: #e6e1cf;
+    --console-muted: #b7b8ba;
+    --console-accent: #272c30;
+    --console-prompt: #7fd962;
+    --radius: 0.625rem;
+    --spacing: 0.25rem;
+    --font-sans: Inter, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --text-2xs: 0.6875rem;
+    --text-2xs--line-height: 1.4545;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1.3333;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.4286;
+    --text-base: 1rem;
+    --text-base--line-height: 1.5;
+    --text-lg: 1.125rem;
+    --text-lg--line-height: 1.5556;
+    --text-xl: 1.25rem;
+    --text-xl--line-height: 1.4;
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: 1.3333;
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: 1.2;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --leading-tight: 1.25;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.75;
+    --tracking-tight: -0.025em;
+    --typo-h1-size: 1.5rem;
+    --typo-h1-weight: 600;
+    --typo-h1-leading: 1.25;
+    --typo-h1-tracking: -0.025em;
+    --typo-h2-size: 1.25rem;
+    --typo-h2-weight: 600;
+    --typo-h2-leading: 1.25;
+    --typo-h2-tracking: -0.025em;
+    --typo-h3-size: 1.125rem;
+    --typo-h3-weight: 600;
+    --typo-h3-leading: 1.25;
+    --typo-h3-tracking: normal;
+    --typo-h4-size: 1rem;
+    --typo-h4-weight: 600;
+    --typo-h4-leading: 1.5;
+    --typo-h4-tracking: normal;
+    --typo-lead-size: 1.125rem;
+    --typo-lead-weight: 400;
+    --typo-lead-leading: 1.75;
+    --typo-lead-tracking: normal;
+    --typo-body-size: 1rem;
+    --typo-body-weight: 400;
+    --typo-body-leading: 1.75;
+    --typo-body-tracking: normal;
+    --typo-ui-size: 0.875rem;
+    --typo-ui-weight: 400;
+    --typo-ui-leading: 1.5;
+    --typo-ui-tracking: normal;
+    --typo-label-size: 0.875rem;
+    --typo-label-weight: 500;
+    --typo-label-leading: 1.5;
+    --typo-label-tracking: normal;
+    --typo-small-size: 0.75rem;
+    --typo-small-weight: 500;
+    --typo-small-leading: 1.5;
+    --typo-small-tracking: normal;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.875rem;
+    --radius-full: 9999px;
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --container-page-mobile: 24rem;
+    --container-page-optimized: 72rem;
+    --container-page-wide: 96rem;
+    --container-prose: 65ch;
+    --duration-fast: 150ms;
+    --duration-normal: 200ms;
+    --duration-slow: 300ms;
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --layer-base: 0;
+    --layer-raised: 10;
+    --layer-header: 20;
+    --layer-dropdown: 30;
+    --layer-overlay: 40;
+    --layer-dialog: 50;
+    --layer-toast: 60;
+    --layer-tooltip: 70;
+}
+
+.dark {
+    --brand-violet: #b59aff;
+    --brand-orange: #ff8a00;
+    --brand-blue: #32b8f2;
+    --brand-neutral: #f2f5f8;
+    --icon-tile: #222222;
+    --background: #151b24;
+    --foreground: #f2f5f8;
+    --card: #1b2330;
+    --card-foreground: #f2f5f8;
+    --popover: #1b2330;
+    --popover-foreground: #f2f5f8;
+    --primary: #ff8a00;
+    --primary-foreground: #151b24;
+    --secondary: #3a2a10;
+    --secondary-foreground: #ffd9a8;
+    --muted: #222b37;
+    --muted-foreground: #aab6c7;
+    --accent: #12324a;
+    --accent-foreground: #d6eefb;
+    --destructive: #b42318;
+    --destructive-foreground: #ff8a80;
+    --destructive-contrast: #ffffff;
+    --destructive-soft: #3a1616;
+    --success: #5fd38d;
+    --success-soft: #12321f;
+    --warning: #ffb95c;
+    --warning-soft: #3a2a10;
+    --info: #32b8f2;
+    --info-soft: #12324a;
+    --link: #32b8f2;
+    --border: #2d3746;
+    --input: #6b7a90;
+    --ring: #32b8f2;
+    --chart-1: #ff8a00;
+    --chart-2: #32b8f2;
+    --chart-3: #b59aff;
+    --chart-4: #2dd4bf;
+    --chart-5: #fb7185;
+    --sidebar: #11161e;
+    --sidebar-foreground: #f2f5f8;
+    --sidebar-primary: #ff8a00;
+    --sidebar-primary-foreground: #151b24;
+    --sidebar-accent: #3a2a10;
+    --sidebar-accent-foreground: #ffd9a8;
+    --sidebar-border: #2d3746;
+    --sidebar-ring: #32b8f2;
+    --term-underline: #b59aff;
+    --term-underline-hover: #e3d9ff;
+    --value-slate: #90a1b9;
+    --value-slate-soft: #1d293d;
+    --value-slate-border: #314158;
+    --value-slate-foreground: #e2e8f0;
+    --value-sky: #00a6f4;
+    --value-sky-soft: #052f4a;
+    --value-sky-border: #024a70;
+    --value-sky-foreground: #b8e6fe;
+    --value-cyan: #00b8db;
+    --value-cyan-soft: #053345;
+    --value-cyan-border: #104e64;
+    --value-cyan-foreground: #a2f4fd;
+    --value-teal: #00bba7;
+    --value-teal-soft: #022f2e;
+    --value-teal-border: #0b4f4a;
+    --value-teal-foreground: #96f7e4;
+    --value-emerald: #00bc7d;
+    --value-emerald-soft: #002c22;
+    --value-emerald-border: #004f3b;
+    --value-emerald-foreground: #a4f4cf;
+    --value-amber: #fe9a00;
+    --value-amber-soft: #461901;
+    --value-amber-border: #7b3306;
+    --value-amber-foreground: #fee685;
+    --value-orange: #ff6900;
+    --value-orange-soft: #441306;
+    --value-orange-border: #7e2a0c;
+    --value-orange-foreground: #ffd6a7;
+    --value-rose: #ff2056;
+    --value-rose-soft: #4d0218;
+    --value-rose-border: #8b0836;
+    --value-rose-foreground: #ffccd3;
+    --value-violet: #8e51ff;
+    --value-violet-soft: #2f0d68;
+    --value-violet-border: #4d179a;
+    --value-violet-foreground: #ddd6ff;
+    --value-indigo: #615fff;
+    --value-indigo-soft: #1e1a4d;
+    --value-indigo-border: #312c85;
+    --value-indigo-foreground: #c6d2ff;
+    --console: #0f1419;
+    --console-foreground: #e6e1cf;
+    --console-muted: #b7b8ba;
+    --console-accent: #272c30;
+    --console-prompt: #7fd962;
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.5);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+}
+
+/* Titel wachsen ab md (48rem) auf die volle Grösse. */
+@media (min-width: 48rem) {
+    :root {
+        --typo-h1-size: 1.875rem;
+    }
+}
+
+/* Weniger Bewegung (WCAG 2.3.3): Übergänge und Animationen ohne Dauer. */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-fast: 0ms;
+        --duration-normal: 0ms;
+        --duration-slow: 0ms;
+    }
+}
+
+/* Dichte (DS21): data-dichte am Wurzelelement verschiebt das Abstandsraster. Kompakt nur mit Maus/Trackpad ab sm
+   (nie auf Touch); data-dichte-fest an einem Bereich (z. B. öffentliche Leseseite) hält ihn auf Normal. */
+@media (min-width: 40rem) and (pointer: fine) {
+    :root[data-dichte="kompakt"] {
+        --spacing: 0.225rem;
+    }
+}
+:root[data-kontrast="an"] {
+    --foreground: #000000;
+    --card-foreground: #000000;
+    --popover-foreground: #000000;
+    --muted: #f0f0f0;
+    --muted-foreground: #1a1a1a;
+    --primary: #a85400;
+    --primary-foreground: #ffffff;
+    --secondary: #ffd9a8;
+    --secondary-foreground: #000000;
+    --accent: #dbe9ff;
+    --accent-foreground: #000000;
+    --border: #000000;
+    --input: #000000;
+    --ring: #000000;
+    --link: #0037a6;
+    --info: #0037a6;
+    --success: #0b5a26;
+    --warning: #6e3c00;
+    --destructive-foreground: #9b0000;
+    --sidebar-foreground: #000000;
+    --sidebar-primary: #a85400;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-border: #000000;
+    --sidebar-ring: #000000;
+}
+
+:root.dark[data-kontrast="an"] {
+    --background: #000000;
+    --card: #000000;
+    --popover: #000000;
+    --foreground: #ffffff;
+    --card-foreground: #ffffff;
+    --popover-foreground: #ffffff;
+    --muted: #1a1a1a;
+    --muted-foreground: #f0f0f0;
+    --primary: #ff8a00;
+    --primary-foreground: #000000;
+    --secondary: #4a2a00;
+    --secondary-foreground: #ffffff;
+    --accent: #00305c;
+    --accent-foreground: #ffffff;
+    --border: #ffffff;
+    --input: #ffffff;
+    --ring: #ffd400;
+    --link: #9fd3ff;
+    --info: #9fd3ff;
+    --success: #7dffad;
+    --warning: #ffd37a;
+    --destructive-foreground: #ff9e9e;
+    --sidebar: #000000;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ff8a00;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-border: #ffffff;
+    --sidebar-ring: #ffd400;
+}
+
+
+/* Kontrastmodus im Theme «EduKSX - Orange» (#105). */
+:root[data-kontrast="an"][data-theme="eduksx"],
+:root[data-kontrast="an"] * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+:root[data-kontrast="an"] :focus-visible {
+    outline: 3px solid var(--ring) !important;
+    outline-offset: 2px !important;
+}
+
+:root[data-kontrast="an"] a {
+    text-decoration-line: underline;
+}
+
+:root[data-kontrast="an"] [data-slot="toggle-group"] {
+    outline: 1px solid var(--border);
+}
+
+:root[data-kontrast="an"] [data-slot="toggle-group"] [aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--foreground) !important;
+}
