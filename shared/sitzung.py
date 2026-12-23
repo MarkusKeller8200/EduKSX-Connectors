@@ -75,6 +75,10 @@ class Sitzung:
         with self._lock:
             self._objekte[name] = objekt
 
+    def werte_setzen(self, **werte: str) -> None:
+        """Angaben ergänzen, die erst bei der Anmeldung entstehen (z. B. Zugriffstoken)."""
+        self._werte.update({k.upper(): v for k, v in werte.items()})
+
     def zugang_vergessen(self, *namen: str) -> None:
         """Angaben löschen, die nach der Anmeldung nicht mehr gebraucht werden (Benutzername, Passwort)."""
         for n in namen:

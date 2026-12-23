@@ -376,7 +376,7 @@ class FremdApi:
                 continue
             beispiele = [d["example"]] if d.get("example") is not None else None
             if d.get("repeat"):
-                ann, std = list[str] | None, Query(None, alias=name, description=d.get("help"), examples=beispiele)
+                ann, std = list[str] | None, Query([d["default"]] if d.get("default") else None, alias=name, description=d.get("help"), examples=beispiele)
             else:
                 ann = str | None if not d.get("required") else str
                 std = Query(d.get("default") if not d.get("required") else ..., alias=name,

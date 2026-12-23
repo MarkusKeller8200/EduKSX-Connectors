@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -40,8 +41,8 @@ def test_alte_pfade_404_und_neue_pfade_englisch(api):
     # 1. jeder alte Pfad (ausser identischem) liefert 404, auch mit eingesetztem Wert
     nicht_404 = {k: v for k, v in aus["codes"].items() if v != 404}
     assert not nicht_404, nicht_404
-    # 2. Beschreibung = neue Zuordnung, Präfix, kein deutscher Pfadteil der linken Spalte
-    assert sorted(aus["pfade"]) == sorted(z["neu"] for z in zeilen)
+    # 2. jeder neue Pfad der Zuordnung ist da (spätere Endpunkte kommen dazu), Präfix, kein deutscher Pfadteil
+    assert not Counter(z["neu"] for z in zeilen) - Counter(aus["pfade"])
     deutsch = {t for z in zeilen for t in z["alt"].split("/") if t and not t.startswith("{")}
     englisch = {t for z in zeilen for t in z["neu"].split("/") if t and not t.startswith("{")}
     for pfad in aus["pfade"]:

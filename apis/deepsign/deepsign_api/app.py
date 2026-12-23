@@ -134,6 +134,12 @@ def schreib_check(probelauf: bool = False):
         raise HTTPException(403, f"Zum Schreiben muss {PRAEFIX}API_KEY gesetzt sein")
 
 
+def versand_check() -> None:
+    """Einladungen gehen an Dritte: Im öffentlichen Dienst braucht das ein eigenes Recht."""
+    if sitzung.aktuell("deepsign") and not sitzung.schalter("deepsign", "VERSAND", False):
+        raise HTTPException(403, "Diese Sitzung darf nichts versenden (Recht «versand» bei der Anmeldung wählen)")
+
+
 def _id_pruefen(dokument_id: str) -> str:
     if not ID_RE.match(dokument_id):
         raise HTTPException(400, "ungültige Dokument-ID")
@@ -367,6 +373,8 @@ def dokument_anlegen(datei: UploadFile = File(..., description="PDF, höchstens 
     if probelauf:
         return JSONResponse({"probelauf": True, **plan, "aufrufe": aufrufe}, status_code=200)
 
+    if a.starten:
+        versand_check()
     c = client()
     d = c.hochladen(plan["dateiname"], inhalt, _daten(a))
     dok_id = str(d.get("documentId") or "")
@@ -444,7 +452,7 @@ def dokument_status(document_id: str):
                                              "und Prüfsumme in X-Sha256; Deepsign löscht 14 Tage nach der letzten "
                                              "Statusänderung.", "permission": "DEEPSIGN_API_KEY gesetzt"}})
 def signiert(document_id: str):
-    if not API_KEY:
+    if not API_KEY and not sitzung.aktuell("deepsign"):
         raise HTTPException(403, f"Signierte PDFs nur mit gesetztem {PRAEFIX}API_KEY")
     z, d = _lesen(_id_pruefen(document_id))
     if z["status_deepsign"] != "signed":
@@ -473,6 +481,7 @@ def starten(document_id: str, probelauf: bool = Query(False), _=Depends(schreib_
         return {"probelauf": True, "dokument_id": document_id, "status": z["status"],
                 "unterzeichnende": len(z["unterzeichnende"]),
                 "aufrufe": ["PUT /documents/{id}/start", "GET /documents/{id}"]}
+    versand_check()
     schritte = _starten(client(), document_id)
     antwort = {"probelauf": False, "dokument_id": document_id, "status": _cache()[document_id][1]["status"],
                "schritte": schritte, "vollstaendig": all(s["ok"] for s in schritte)}
@@ -499,6 +508,7 @@ def erinnern(document_id: str, signee_id: str | None = Query(None, description="
     if probelauf:
         return {"probelauf": True, "dokument_id": document_id, "erinnern": ziele,
                 "aufrufe": ["POST /documents/{id}/signees/{signeeId}/resend-invitation"] * len(ziele)}
+    versand_check()
     c = client()
     schritte = []
     for sid in ziele:

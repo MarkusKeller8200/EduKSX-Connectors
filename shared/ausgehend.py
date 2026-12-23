@@ -23,6 +23,8 @@ import logging
 import os
 import socket
 import threading
+import zlib
+from collections.abc import Iterator
 from typing import Callable
 
 import httpx
@@ -96,21 +98,56 @@ def interne_ziele() -> set[tuple[str, str, int]]:
 
 
 class _Begrenzt(httpx.SyncByteStream):
-    """Bricht ab, wenn ein Fremdsystem mehr liefert als erlaubt (nur im öffentlichen Dienst, gegen vollen Speicher)."""
+    """Bricht ab, wenn ein Fremdsystem mehr liefert als erlaubt (nur im öffentlichen Dienst, gegen vollen Speicher).
 
-    def __init__(self, innen: httpx.SyncByteStream, grenze: int, request: httpx.Request):
+    Gezählt wird der entpackte Inhalt: Komprimierte Antworten packt der Strom selbst in begrenzten Stücken aus, sonst
+    könnte eine kleine Antwort den Speicher beim Auspacken füllen."""
+
+    STUECK = 256 * 1024
+
+    def __init__(self, innen: httpx.SyncByteStream, grenze: int, request: httpx.Request, kodierung: str = ""):
         self._innen, self._grenze, self._request = innen, grenze, request
+        # 32: gzip- oder zlib-Kopf selbst erkennen
+        self._auspacker = zlib.decompressobj(zlib.MAX_WBITS | 32) if kodierung else None
 
-    def __iter__(self):
-        summe = 0
+    def _stuecke(self) -> Iterator[bytes]:
         for teil in self._innen:
-            summe += len(teil)
+            if self._auspacker is None:
+                yield teil
+                continue
+            while teil:
+                try:
+                    stueck = self._auspacker.decompress(teil, self.STUECK)
+                except zlib.error as e:
+                    raise httpx.DecodingError("Antwort des Fremdsystems nicht lesbar", request=self._request) from e
+                teil = self._auspacker.unconsumed_tail
+                if stueck:
+                    yield stueck
+
+    def __iter__(self) -> Iterator[bytes]:
+        summe = 0
+        for stueck in self._stuecke():
+            summe += len(stueck)
             if summe > self._grenze:
                 raise httpx.ReadError("Antwort des Fremdsystems zu gross", request=self._request)
-            yield teil
+            yield stueck
 
     def close(self) -> None:
         self._innen.close()
+
+
+def _begrenzen(antwort: httpx.Response, anfrage: httpx.Request) -> None:
+    kodierung = antwort.headers.get("content-encoding", "").strip().lower()
+    if kodierung in ("", "identity"):
+        kodierung = ""
+    elif kodierung not in ("gzip", "x-gzip", "deflate"):
+        antwort.close()
+        raise httpx.DecodingError("Unbekannte Kodierung der Antwort", request=anfrage)
+    else:
+        del antwort.headers["content-encoding"]
+        if "content-length" in antwort.headers:
+            del antwort.headers["content-length"]
+    antwort.stream = _Begrenzt(antwort.stream, ANTWORT_GRENZE, anfrage, kodierung)  # type: ignore[arg-type]
 
 
 class GeprueftesZiel(httpx.BaseTransport):
@@ -158,6 +195,8 @@ class GeprueftesZiel(httpx.BaseTransport):
 
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         host, adressen = self.pruefen(request)
+        if sitzung.aktuell() is not None:
+            request.headers["Accept-Encoding"] = "gzip"
         with self._lock:
             innen = self._je_host.get(host)
             if innen is None:
@@ -175,7 +214,7 @@ class GeprueftesZiel(httpx.BaseTransport):
                 continue
             self._zuletzt[host] = adresse
             if sitzung.aktuell() is not None:
-                antwort.stream = _Begrenzt(antwort.stream, ANTWORT_GRENZE, anfrage)  # type: ignore[arg-type]
+                _begrenzen(antwort, anfrage)
             return antwort
         assert fehler is not None
         raise fehler

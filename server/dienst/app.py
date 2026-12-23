@@ -1,0 +1,495 @@
+"""Öffentlicher Dienst der EduKSX-Connectors (Konzept: ``docs/KONZEPT-OEFFENTLICHER-SERVICE.md``).
+
+    GET  /                               Oberfläche
+    GET  /api/v1/connectors              Verzeichnis: Anmeldewege, Rechte, Basisdienste
+    POST /api/v1/sessions                Anmeldung am Fremdsystem → Sitzungstoken
+    …    /api/v1/sessions/current        Zustand, Modus, zweiter Schritt, Abmelden
+    …    /api/v1/services/…              Basisdienste (Modus «normal»)
+    …    /<connector>/api/v1/…           alle Endpunkte des Connectors (Modus «erweitert»)
+
+Der Dienst hat keine eigenen Zugänge, keine Datenbank und schreibt keine Dateien. Zugangsdaten aus der Umgebung des
+Connector-Servers gelten hier nie (``shared/sitzung.py``). Genau ein Prozess, weil die Sitzungen im Speicher liegen:
+
+    uvicorn dienst.app:app --host 0.0.0.0 --port 8080 --workers 1 --no-access-log
+"""
+import asyncio
+import hashlib
+import hmac
+import importlib
+import json
+import logging
+import os
+import re
+import secrets
+import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+HIER = Path(__file__).resolve().parent
+REPO = Path(os.environ.get("CONNECTORS_REPO", HIER.parent.parent))
+if str(REPO) not in sys.path:
+    sys.path.append(str(REPO))
+from shared.plugin_export import manifest  # noqa: E402
+from shared.sitzung import RECHTE, Sitzung  # noqa: E402
+from shared.vertrag import Abruflimit, einrichten as vertrag_einrichten  # noqa: E402
+
+from . import VERSION, basis  # noqa: E402
+from .anmeldung import CONNECTORS, AnmeldeFehler, anmelden, zwei_faktor  # noqa: E402
+from .intern import Antwort, Rufer  # noqa: E402
+from .kante import Abgewiesen, Kante, bearer  # noqa: E402
+from .speicher import Speicher, ZuVieleSitzungen  # noqa: E402
+
+log = logging.getLogger("connectors.dienst")
+SEITE = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+         "/stil.css": ("stil.css", "text/css; charset=utf-8"), "/tokens.css": ("tokens.css", "text/css; charset=utf-8"),
+         "/icon.svg": ("icon.svg", "image/svg+xml")}
+SEITEN_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
+              "form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
+RECHTE_TEXT = {
+    "dokumente": "Dokumente lesen und herunterladen",
+    "schreiben": "Einträge anlegen und ändern",
+    "loeschen": "Einträge löschen",
+    "versand": "Briefe und Einladungen an Dritte senden",
+    "schuetzenswert": "Besonders schützenswerte Daten zeigen (Gesundheit, Zeugnisse, Personaldossier)",
+}
+Modus = Literal["normal", "erweitert"]
+
+
+def _zahl(name: str, vorgabe: int) -> int:
+    """Ganze Zahl ab 1 aus der Umgebung; Ungültiges ergibt die Vorgabe, damit ein Tippfehler keine Grenze aufhebt."""
+    text = os.environ.get(name, "").strip()
+    return int(text) if text.isdecimal() and int(text) > 0 else vorgabe
+
+
+# ----------------------------------------------------------------------------------------------- Eingaben
+class Anmeldung(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    connector: str = Field(..., max_length=40, examples=["escola"])
+    art: str | None = Field(None, max_length=40, description="Anmeldeweg; leer = der erste", examples=["web"])
+    zugang: dict[str, Any] = Field(default_factory=dict, max_length=20, description="Felder des Anmeldewegs",
+                                   examples=[{"benutzer": "<Benutzername>", "passwort": "<Passwort>"}])
+    modus: Modus = Field("normal", description="normal = Basisdienste, erweitert = zusätzlich alle Endpunkte")
+    rechte: list[Literal["dokumente", "schreiben", "loeschen", "versand", "schuetzenswert"]] = Field(
+        default_factory=list, max_length=5, description="Was die Sitzung ausser Lesen darf; später nur kürzbar")
+
+
+class Aenderung(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    modus: Modus | None = None
+    rechte: list[str] | None = Field(None, max_length=5, description="Neue, kleinere Auswahl")
+
+
+class Code(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    code: str = Field(..., pattern=r"^[0-9 ]{4,12}$")
+
+
+class Methode(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    methode: str = Field(..., pattern=r"^[a-z0-9-]{2,30}$", examples=["totp"])
+
+
+class Bremse:
+    """Bremst Anmeldeversuche je Absender und Fehlversuche je Konto, damit niemand hier Passwörter durchprobiert."""
+
+    FENSTER = 15 * 60
+
+    def __init__(self, je_minute: int, fehlversuche: int, uhr: Any):
+        self.absender = Abruflimit(je_minute, uhr)
+        self.fehlversuche = fehlversuche
+        self.uhr = uhr
+        self._schluessel = secrets.token_bytes(32)
+        self._konten: dict[str, tuple[float, int]] = {}
+
+    def konto(self, a: Anmeldung) -> str:
+        """Etikett des Kontos ohne lesbaren Benutzernamen."""
+        kennung = {k: str(v).strip().lower() for k, v in a.zugang.items()
+                   if k in ("benutzer", "client_id", "mandant", "base_url", "tenant_id", "kunde")}
+        return hmac.new(self._schluessel, json.dumps([a.connector, kennung], sort_keys=True).encode(),
+                        hashlib.sha256).hexdigest()
+
+    def gesperrt(self, konto: str) -> int:
+        seit, anzahl = self._konten.get(konto, (0.0, 0))
+        rest = int(seit + self.FENSTER - self.uhr())
+        return max(1, rest) if anzahl >= self.fehlversuche and rest > 0 else 0
+
+    def fehlversuch(self, konto: str) -> None:
+        jetzt = self.uhr()
+        if len(self._konten) > 10_000:
+            self._konten = {k: v for k, v in self._konten.items() if v[0] + self.FENSTER > jetzt}
+        seit, anzahl = self._konten.get(konto, (jetzt, 0))
+        self._konten[konto] = (seit, anzahl + 1) if seit + self.FENSTER > jetzt else (jetzt, 1)
+
+    def erfolg(self, konto: str) -> None:
+        self._konten.pop(konto, None)
+
+
+def _absender(request: Request) -> str:
+    return request.client.host if request.client else "?"
+
+
+def apis_laden() -> dict[str, tuple[Any, dict]]:
+    """Name → (App, api.json) der Connectors, die hier eingebunden sind (``DIENST_CONNECTORS`` schränkt ein)."""
+    nur = {n.strip() for n in os.environ.get("DIENST_CONNECTORS", "").split(",") if n.strip()}
+    aus = {}
+    for name in CONNECTORS:
+        ordner = REPO / "apis" / name
+        if nur and name not in nur:
+            continue
+        if str(ordner) not in sys.path:
+            sys.path.insert(0, str(ordner))
+        aus[name] = (importlib.import_module(f"{name}_api.app").app,
+                     json.loads((ordner / "api.json").read_text(encoding="utf-8")))
+    return aus
+
+
+def create_app(speicher: Speicher | None = None) -> FastAPI:
+    apis = apis_laden()
+    speicher = speicher or Speicher(
+        leerlauf=_zahl("DIENST_LEERLAUF_MINUTEN", 30) * 60, hoechstens=_zahl("DIENST_SITZUNG_STUNDEN", 8) * 3600,
+        anzahl=_zahl("DIENST_SITZUNGEN", 2000), je_absender=_zahl("DIENST_SITZUNGEN_JE_ABSENDER", 50))
+    bremse = Bremse(_zahl("DIENST_ANMELDUNGEN_PRO_MINUTE", 10), _zahl("DIENST_FEHLVERSUCHE", 5), speicher.uhr)
+
+    @asynccontextmanager
+    async def ablauf(_: FastAPI) -> AsyncIterator[None]:
+        speicher.starten()
+        yield
+        await run_in_threadpool(speicher.alle_beenden)
+
+    app = FastAPI(
+        title="EduKSX-Connectors – öffentlicher Dienst", version=VERSION, docs_url=None, redoc_url=None, lifespan=ablauf,
+        openapi_url="/openapi.json", description=(
+            "Alle Schnittstellen über eine API: am Fremdsystem anmelden (`POST /api/v1/sessions`), danach mit dem "
+            "Sitzungstoken (`Authorization: Bearer …`) die Basisdienste oder im Modus «erweitert» jeden Endpunkt des "
+            "Connectors unter `/<connector>/api/v1/…` verwenden. Es wird nichts gespeichert."),
+        openapi_tags=[{"name": "Verzeichnis", "description": "Was es gibt."},
+                      {"name": "Sitzung", "description": "Anmelden, zweiter Schritt, Abmelden."},
+                      {"name": "Basisdienste", "description": "Gleiche Aufrufe für alle Systeme."}])
+    app.state.speicher = speicher
+    app.state.bremse = bremse
+    beschreibungen: dict[str, list[dict]] = {}
+
+    # ------------------------------------------------------------------------------------------- Fehler
+    @app.exception_handler(Abgewiesen)
+    async def _abgewiesen(_: Request, e: Abgewiesen) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=e.status)
+
+    @app.exception_handler(AnmeldeFehler)
+    async def _anmeldefehler(_: Request, e: AnmeldeFehler) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=e.status)
+
+    @app.exception_handler(Antwort)
+    async def _antwort(_: Request, e: Antwort) -> JSONResponse:
+        return JSONResponse({k: v for k, v in e.inhalt.items() if k != "request_id"}, status_code=e.status)
+
+    @app.exception_handler(RequestValidationError)
+    async def _eingabe(_: Request, e: RequestValidationError) -> JSONResponse:
+        """Wie FastAPI, aber ohne die gesendeten Werte: Darin könnten Zugangsdaten stehen."""
+        return JSONResponse({"detail": [{k: f[k] for k in ("type", "loc", "msg") if k in f} for f in e.errors()]},
+                            status_code=422)
+
+    # ------------------------------------------------------------------------------------------- Sitzung holen
+    async def wartende(request: Request) -> Sitzung:
+        s = speicher.holen(bearer(request.scope["headers"]))
+        if s is None:
+            raise HTTPException(401, "Sitzungstoken fehlt oder ist abgelaufen (POST /api/v1/sessions)",
+                                {"WWW-Authenticate": "Bearer"})
+        return s
+
+    async def belegt(s: Annotated[Sitzung, Depends(wartende)]) -> AsyncIterator[Sitzung]:
+        if not speicher.betreten(s):
+            raise HTTPException(429, "Zu viele gleichzeitige Anfragen in dieser Sitzung", {"Retry-After": "2"})
+        try:
+            yield s
+        finally:
+            speicher.verlassen(s)
+
+    Wartend = Annotated[Sitzung, Depends(wartende)]
+    Belegt = Annotated[Sitzung, Depends(belegt)]
+
+    def zustand(s: Sitzung) -> dict[str, Any]:
+        d = {"connector": s.connector, "art": s.art, "status": s.status, "modus": s.modus, "rechte": sorted(s.rechte),
+             **speicher.endet(s)}
+        if s.modus == "erweitert":
+            d["basis"] = f"/{s.connector}/api/v1"
+        return d
+
+    # ------------------------------------------------------------------------------------------- Verzeichnis
+    def connector_info(name: str) -> dict[str, Any]:
+        c, info = CONNECTORS[name], apis[name][1]
+        p = info["plugin"]
+        return {
+            "name": name, "titel": str(info["titel"]).removesuffix("-API"), "version": info["version"],
+            "beschreibung": p.get("beschreibung"), "datenhinweis": p.get("data_notice"), "stand": p.get("status"),
+            "hinweis": c.hinweis or None, "rechte": [{"id": r, "text": RECHTE_TEXT[r]} for r in c.rechte],
+            "anmeldung": [{"id": a.id, "titel": a.titel, "hinweis": a.hinweis or None, "zwei_faktor": a.zwei_faktor,
+                           "felder": [f.beschreibung() for f in a.felder]} for a in c.arten],
+            "basisdienste": basis.verzeichnis(name)}
+
+    def bekannt(name: str) -> str:
+        if name not in apis:
+            raise HTTPException(404, "Diesen Connector gibt es nicht")
+        return name
+
+    @app.get("/api/v1/connectors", tags=["Verzeichnis"], summary="Alle Connectors mit Anmeldewegen und Basisdiensten")
+    async def connectors() -> dict:
+        return {"dienst": VERSION, "connectors": [connector_info(n) for n in apis]}
+
+    @app.get("/api/v1/connectors/{name}", tags=["Verzeichnis"], summary="Ein Connector")
+    async def connector(name: str) -> dict:
+        return connector_info(bekannt(name))
+
+    @app.get("/api/v1/connectors/{name}/endpoints", tags=["Verzeichnis"],
+             summary="Alle Endpunkte eines Connectors (Modus «erweitert»)")
+    async def endpunkte(name: str) -> dict:
+        bekannt(name)
+        if name not in beschreibungen:
+            m = manifest(apis[name][0].openapi(), apis[name][1])
+            beschreibungen[name] = [
+                {k: v for k, v in e.items() if not k.startswith("x-") and k != "permission"}
+                | {"path": f"/{name}{e['path']}"} for e in m["service"]["endpoints"] if not _gesperrt(e["path"])]
+        return {"connector": name, "anzahl": len(beschreibungen[name]), "endpunkte": beschreibungen[name]}
+
+    @app.get("/api/v1/connectors/{name}/openapi.json", tags=["Verzeichnis"], summary="OpenAPI eines Connectors")
+    async def openapi_connector(name: str) -> dict:
+        spec = apis[bekannt(name)][0].openapi()
+        return {**spec, "servers": [{"url": f"/{name}"}], "security": [{"sitzung": []}],
+                "paths": {p: v for p, v in spec["paths"].items() if not _gesperrt(p)},
+                "components": {**spec.get("components", {}),
+                               "securitySchemes": {"sitzung": {"type": "http", "scheme": "bearer"}}}}
+
+    # ------------------------------------------------------------------------------------------- Sitzung
+    @app.post("/api/v1/sessions", tags=["Sitzung"], status_code=201,
+              summary="Am Fremdsystem anmelden und ein Sitzungstoken erhalten",
+              description="Benutzername und Passwort gehen an das Fremdsystem und werden nicht gespeichert. `status` ist "
+                          "`angemeldet` oder `2fa_erforderlich` (dann `POST /api/v1/sessions/current/2fa`). Das Token "
+                          "steht nur in dieser Antwort.")
+    async def neu(a: Anmeldung, request: Request) -> dict:
+        bekannt(a.connector)
+        absender = _absender(request)
+        warten = bremse.absender.pruefen(absender)
+        konto = bremse.konto(a)
+        hat_zugang = bool(a.zugang)
+        warten = warten or (bremse.gesperrt(konto) if hat_zugang else 0)
+        if warten:
+            raise HTTPException(429, "Zu viele Anmeldeversuche, bitte später erneut versuchen",
+                                {"Retry-After": str(warten)})
+        try:
+            speicher.platz(absender)
+            s, art, ergebnis = await run_in_threadpool(anmelden, a.connector, a.art, a.zugang, list(a.rechte), a.modus)
+            token = speicher.anlegen(s, absender, art.abmelden, art.halten)
+        except ZuVieleSitzungen as e:
+            raise HTTPException(429, str(e), {"Retry-After": "60"}) from None
+        except AnmeldeFehler as e:
+            if e.status == 401 and hat_zugang:
+                bremse.fehlversuch(konto)
+            log.info("Anmeldung %s: abgelehnt (%s)", a.connector, e.status)
+            raise
+        if s.status == "angemeldet":
+            bremse.erfolg(konto)
+        log.info("Anmeldung %s: %s", a.connector, s.status)
+        return {"token": token, **zustand(s), **{k: v for k, v in ergebnis.items() if k != "status"}}
+
+    @app.get("/api/v1/sessions/current", tags=["Sitzung"], summary="Zustand der Sitzung")
+    async def aktuell(s: Wartend) -> dict:
+        return zustand(s)
+
+    @app.patch("/api/v1/sessions/current", tags=["Sitzung"],
+               summary="Modus wechseln oder Rechte abgeben (mehr Rechte nur mit neuer Anmeldung)")
+    async def aendern(b: Aenderung, s: Wartend) -> dict:
+        if b.rechte is not None:
+            if not set(b.rechte) <= s.rechte:
+                raise HTTPException(403, "Rechte lassen sich nur abgeben; für mehr Rechte bitte neu anmelden")
+            s.rechte = frozenset(b.rechte)
+        if b.modus:
+            s.modus = b.modus
+        return zustand(s)
+
+    @app.delete("/api/v1/sessions/current", tags=["Sitzung"], status_code=204, summary="Abmelden")
+    async def beenden(request: Request, _: Wartend) -> Response:
+        await run_in_threadpool(speicher.beenden, bearer(request.scope["headers"]))
+        return Response(status_code=204)
+
+    async def zweiter_schritt(request: Request, s: Sitzung, schritt: str, wert: str = "") -> dict:
+        if schritt in ("code", "erneut", "app"):  # Codes nicht durchprobieren, keine Flut von Nachrichten
+            versuche = s.objekt("zf_versuche", dict)
+            versuche[schritt] = versuche.get(schritt, 0) + 1
+            if versuche[schritt] > 5:
+                await run_in_threadpool(speicher.beenden, bearer(request.scope["headers"]))
+                raise HTTPException(429, "Zu viele Versuche, bitte neu anmelden")
+        r = await run_in_threadpool(zwei_faktor, s, schritt, wert)
+        return {**zustand(s), **{k: v for k, v in r.items() if k in ("methode", "methoden")}}
+
+    @app.post("/api/v1/sessions/current/2fa", tags=["Sitzung"], summary="Zweiter Schritt: Code bestätigen")
+    async def zf_code(b: Code, request: Request, s: Belegt) -> dict:
+        return await zweiter_schritt(request, s, "code", b.code)
+
+    @app.post("/api/v1/sessions/current/2fa/method", tags=["Sitzung"], summary="Zweiter Schritt: Methode wählen")
+    async def zf_methode(b: Methode, request: Request, s: Belegt) -> dict:
+        return await zweiter_schritt(request, s, "methode", b.methode)
+
+    @app.post("/api/v1/sessions/current/2fa/resend", tags=["Sitzung"], summary="Zweiter Schritt: Code erneut senden")
+    async def zf_erneut(request: Request, s: Belegt) -> dict:
+        return await zweiter_schritt(request, s, "erneut")
+
+    @app.post("/api/v1/sessions/current/2fa/app", tags=["Sitzung"], summary="Zweiter Schritt: Bestätigung in der App anfordern")
+    async def zf_app(request: Request, s: Belegt) -> dict:
+        return await zweiter_schritt(request, s, "app")
+
+    @app.get("/api/v1/sessions/current/2fa/app", tags=["Sitzung"], summary="Zweiter Schritt: Ist in der App bestätigt?")
+    async def zf_app_status(request: Request, s: Belegt) -> dict:
+        return await zweiter_schritt(request, s, "app_status")
+
+    # ------------------------------------------------------------------------------------------- Basisdienste
+    def rufer(s: Belegt) -> Rufer:
+        if s.status != "angemeldet":
+            raise HTTPException(401, "Die Anmeldung ist noch nicht abgeschlossen (zweiter Schritt fehlt)")
+        return Rufer(apis[s.connector][0], s)
+
+    R = Annotated[Rufer, Depends(rufer)]
+    Q = Annotated[str | None, Query(max_length=200, description="Suchtext")]
+    Grenze = Annotated[int, Query(ge=1, le=basis.HOECHSTENS)]
+    Kennung = Annotated[str | None, Query(max_length=200)]
+
+    def liste(s: Sitzung, name: str, zeilen: list[dict], limit: int, **mehr: Any) -> dict:
+        return {"connector": s.connector, "anzahl": len(zeilen), "gekuerzt": len(zeilen) > limit, **mehr,
+                name: zeilen[:limit]}
+
+    @app.get("/api/v1/services", tags=["Basisdienste"], summary="Basisdienste dieser Sitzung")
+    async def dienste(s: Wartend) -> dict:
+        return {"connector": s.connector, "dienste": basis.verzeichnis(s.connector, s.rechte)}
+
+    @app.get("/api/v1/services/users", tags=["Basisdienste"], summary="Personen auflisten")
+    async def personen(r: R, q: Q = None, limit: Grenze = 500,
+                       art: Annotated[Literal["person", "schueler", "mitarbeitende"] | None, Query()] = None,
+                       organisation: Annotated[Kennung, Query(description="nur LMVZ")] = None) -> dict:
+        fn = basis.dienst(r.s.connector, "users.list")
+        mehr = {"organisation": organisation} if r.s.connector == "lmvz" else {}
+        return liste(r.s, "personen", await fn(r, q, art, **mehr), limit)
+
+    @app.post("/api/v1/services/users", tags=["Basisdienste"], status_code=201, summary="Person anlegen")
+    async def person_neu(p: basis.PersonNeu, r: R, response: Response,
+                         probelauf: Annotated[bool, Query(description="nur prüfen, nichts anlegen")] = False) -> dict:
+        fn = basis.dienst(r.s.connector, "users.create")
+        if probelauf:
+            response.status_code = 200
+        else:
+            basis._darf_schreiben(r)
+        return {"connector": r.s.connector, **await fn(r, p, probelauf)}
+
+    @app.get("/api/v1/services/groups", tags=["Basisdienste"], summary="Klassen und Gruppen auflisten")
+    async def gruppen(r: R, q: Q = None, limit: Grenze = 500,
+                      organisation: Annotated[Kennung, Query(description="nur LMVZ")] = None) -> dict:
+        fn = basis.dienst(r.s.connector, "groups.list")
+        mehr = {"organisation": organisation} if r.s.connector == "lmvz" else {}
+        return liste(r.s, "gruppen", await fn(r, q, **mehr), limit)
+
+    @app.get("/api/v1/services/groups/{gruppe}/members", tags=["Basisdienste"], summary="Mitglieder einer Gruppe")
+    async def mitglieder(gruppe: str, r: R, limit: Grenze = 500) -> dict:
+        return liste(r.s, "personen", await basis.dienst(r.s.connector, "groups.members")(r, gruppe), limit)
+
+    PersonBezug = Annotated[Kennung, Query(description="wem das Dokument gehört: Person, Dossier (CMI) oder "
+                                                       "unterzeichnende Person (Deepsign), siehe /api/v1/services")]
+
+    def bezug(r: Rufer, name: str, person: str | None) -> None:
+        if "person" in basis.PFLICHT.get((r.s.connector, name), ()) and not person:
+            raise HTTPException(400, f"Bitte «person» angeben: {basis.PERSON_HINWEIS[r.s.connector]}")
+
+    @app.get("/api/v1/services/documents", tags=["Basisdienste"], summary="Dokumente auflisten")
+    async def dokumente(r: R, person: PersonBezug = None, limit: Grenze = 500,
+                        ordner: Annotated[Kennung, Query(description="Ordner-ID (Escola, ePost)")] = None) -> dict:
+        fn = basis.dienst(r.s.connector, "documents.list")
+        bezug(r, "documents.list", person)
+        d = await fn(r, person, ordner)
+        return liste(r.s, "dokumente", d.pop("dokumente"), limit, **d)
+
+    @app.get("/api/v1/services/documents/{dokument}/content", tags=["Basisdienste"], summary="Dokument herunterladen",
+             response_class=Response)
+    async def dokument(dokument: str, r: R, person: PersonBezug = None) -> Response:
+        fn = basis.dienst(r.s.connector, "documents.download")
+        bezug(r, "documents.download", person)
+        inhalt, art, name = await fn(r, dokument, person)
+        # immer als Datei: ein HTML-Dokument soll nie als Seite dieses Dienstes laufen
+        name = re.sub(r"^\s*inline", "attachment", name, flags=re.I) if name else 'attachment; filename="dokument"'
+        return Response(inhalt, media_type=art, headers={"Content-Disposition": name})
+
+    @app.post("/api/v1/services/documents", tags=["Basisdienste"], status_code=201, summary="Dokument hochladen")
+    async def ablegen(r: R, response: Response, datei: Annotated[UploadFile, File()], person: PersonBezug = None,
+                      ordner: Annotated[Kennung, Query(description="Ordner-ID oder Pfad (CMI)")] = None,
+                      titel: Annotated[Kennung, Query()] = None,
+                      probelauf: Annotated[bool, Query(description="nur prüfen, nichts ablegen")] = False) -> dict:
+        fn = basis.dienst(r.s.connector, "documents.upload")
+        bezug(r, "documents.upload", person)
+        if probelauf:
+            response.status_code = 200
+        else:
+            basis._darf_schreiben(r)
+        name = re.split(r"[/\\]", datei.filename or "")[-1].strip() or "dokument"
+        inhalt = await datei.read()
+        if not inhalt:
+            raise HTTPException(400, "Die Datei ist leer")
+        d = basis.Datei(name=name, art=datei.content_type or "application/octet-stream", inhalt=inhalt)
+        e = await fn(r, d, person, ordner, titel, probelauf)
+        return {"connector": r.s.connector, "probelauf": probelauf, "abgelegt": not probelauf, "groesse": len(inhalt),
+                **{**e, "id": None if probelauf else e.get("id")}}
+
+    @app.get("/api/v1/services/devices", tags=["Basisdienste"], summary="Geräte auflisten")
+    async def geraete(r: R, q: Q = None, limit: Grenze = 500) -> dict:
+        return liste(r.s, "geraete", await basis.dienst(r.s.connector, "devices.list")(r, q), limit)
+
+    @app.get("/api/v1/services/connections", tags=["Basisdienste"], summary="Verbindungen des öffentlichen Verkehrs")
+    async def verbindungen(r: R, von: Q = None, nach: Q = None,
+                           datum: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}-\d{2}$")] = None,
+                           zeit: Annotated[str | None, Query(pattern=r"^\d{2}:\d{2}$")] = None) -> dict:
+        fn = basis.dienst(r.s.connector, "connections.list")
+        return liste(r.s, "verbindungen", await fn(r, von=von, nach=nach, datum=datum, zeit=zeit), 500)
+
+    @app.get("/api/v1/services/holidays", tags=["Basisdienste"], summary="Schulferien und Feiertage eines Kantons")
+    async def ferien(r: R, kanton: Annotated[str, Query(pattern=r"^[A-Za-z]{2}$")] = "ZH",
+                     jahr: Annotated[int | None, Query(ge=2015, le=2100)] = None) -> dict:
+        fn = basis.dienst(r.s.connector, "holidays.list")
+        return liste(r.s, "termine", await fn(r, kanton=kanton, jahr=jahr), 500)
+
+    @app.get("/api/v1/services/addresses", tags=["Basisdienste"], summary="Adressen und Orte in der Schweiz suchen")
+    async def adressen(r: R, q: Q = None) -> dict:
+        return liste(r.s, "adressen", await basis.dienst(r.s.connector, "addresses.list")(r, q=q), 500)
+
+    @app.get("/api/v1/services/terms", tags=["Basisdienste"], summary="Begriffe des Bildungswesens nachschlagen")
+    async def begriffe(r: R, q: Q = None) -> dict:
+        return liste(r.s, "begriffe", await basis.dienst(r.s.connector, "terms.list")(r, q=q), 500)
+
+    # ------------------------------------------------------------------------------------------- Oberfläche
+    def seite(datei: str, art: str) -> Any:
+        async def liefern() -> Response:
+            inhalt = await asyncio.to_thread((HIER / "seite" / datei).read_bytes)
+            return Response(inhalt, media_type=art, headers={
+                "Content-Security-Policy": SEITEN_CSP, "Cache-Control": "no-cache"})
+        return liefern
+
+    if os.environ.get("DIENST_OBERFLAECHE", "1").strip() != "0":
+        for pfad, (datei, art) in SEITE.items():
+            app.add_api_route(pfad, seite(datei, art), methods=["GET"], include_in_schema=False)
+
+    for name, (teil_app, _) in apis.items():
+        app.mount(f"/{name}", teil_app)
+
+    app.add_middleware(Kante, speicher=speicher, apis=apis)
+    vertrag_einrichten(app, "dienst", VERSION, limit=_zahl("DIENST_LIMIT_PRO_MINUTE", 300))
+    return app
+
+
+def _gesperrt(pfad: str) -> bool:
+    from .kante import GESPERRT
+    return bool(GESPERRT.match(pfad)) or not pfad.startswith("/api/v1/")
+
+
+assert set(RECHTE_TEXT) == set(RECHTE)
+app = create_app()
