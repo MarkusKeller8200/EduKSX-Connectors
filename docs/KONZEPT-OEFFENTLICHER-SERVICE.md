@@ -66,8 +66,8 @@ Umstellung der Intranet-Plugins.
 
 ### Abweichungen von EduKSX-UI und Core
 
-- Die Oberfläche ist statisch und kopiert die Tokens, weil der Dienst kein Node und kein Laravel hat. Sobald
-  `@eduksx/ui` eine fertige CSS-Datei ausliefert, ersetzt sie `tokens.css`. Status: Offen.
+- Die Oberfläche ist statisch und enthält eine Kopie der Tokens, weil das Image weder Node noch Laravel hat. Eine spätere
+  Fassung kann `@eduksx/ui/tokens.css` beim Bau des Images übernehmen. Status: Offen.
 - Keine Seite `/sitemap`: Es gibt nur eine Seite. Status: Offen.
 - «Rechtliches» fehlt in der Fusszeile, bis eine Adresse vorliegt (`DIENST_RECHTLICHES_URL`). Status: Offen.
 - Eigene Konten aus Core/Ident sind vorbereitet, aber nicht eingebaut (E6). Status: Offen.
