@@ -132,9 +132,11 @@ class DeepsignClient:
         log.info("%s Anmeldung DeepCloud → %s", aktuelle_id(), r.status_code)
         if r.status_code != 200:
             raise AnmeldungFehlt(f"Anmeldung bei DeepCloud fehlgeschlagen ({r.status_code})")
-        d = r.json()
+        d = ausgehend.objekt(r.json())
+        if not d.get("access_token"):
+            raise AnmeldungFehlt("DeepCloud hat kein Zugriffstoken geliefert")
         self._token = d["access_token"]
-        self._token_bis = time.time() + int(d.get("expires_in", 300)) - 30
+        self._token_bis = time.time() + int(d.get("expires_in") or 300) - 30
         return self._token
 
     def abmelden(self) -> None:
@@ -169,10 +171,11 @@ class DeepsignClient:
     # ------------------------------------------------------------ Lesen
 
     def dokument(self, dokument_id: str) -> dict:
-        return self._senden("GET", f"documents/{dokument_id}").json()
+        return ausgehend.objekt(self._senden("GET", f"documents/{dokument_id}").json())
 
     def uebersicht(self, **params: Any) -> dict:
-        return self._senden("GET", "overview", params={k: v for k, v in params.items() if v is not None}).json()
+        r = self._senden("GET", "overview", params={k: v for k, v in params.items() if v is not None})
+        return ausgehend.objekt(r.json())
 
     def pdf(self, details: dict) -> bytes:
         """PDF über die kurzlebige `documentUrl` aus frisch gelesenen Details (`dokument`). Die URL wird nur hier

@@ -18,6 +18,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ### Behoben
 - **Escola-Stundenplan-Abgleich (#317):** Eine leere Liste mit `loeschen: true` hätte den ganzen Stundenplan der Klasse gelöscht
   und wird jetzt abgelehnt (400). Unbekannte Klasse oder Zelle liefert 404 statt 500.
+- **Störungen am Fremdsystem (#317):** Zeitüberschreitung (504), nicht erreichbar (503) und unlesbare oder unerwartete
+  Antworten (502) melden alle APIs neu als solche; vorher kam «Interner Fehler» (500).
 - **Einzel-Image der Escola-API (#305):** Das Image wird aus dem Wurzelordner des Repositorys gebaut und enthält `shared/`;
   vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
 

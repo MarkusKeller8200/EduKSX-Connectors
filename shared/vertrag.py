@@ -34,6 +34,7 @@ import json
 import logging
 import os
 import re
+import sys
 import time
 import traceback
 import uuid
@@ -59,6 +60,7 @@ ALLGEMEIN = {
     500: "Interner Fehler.",
     502: "Das Fremdsystem hat fehlerhaft geantwortet.",
     503: "Das Fremdsystem ist zurzeit nicht erreichbar.",
+    504: "Das Fremdsystem hat nicht rechtzeitig geantwortet.",
 }
 
 
@@ -166,6 +168,18 @@ def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
     art = type(fehler).__name__ if isinstance(fehler, BaseException) else "Meldung"
     log.warning("%s Fehler %s%s %s%s", _AKTUELL.get(), status, f" {wo}" if wo else "", art, einzelheiten(fehler))
     return ALLGEMEIN.get(status, ALLGEMEIN[500]) + " Einzelheiten stehen im Protokoll unter der request_id."
+
+
+def status_fuer(fehler: BaseException) -> int:
+    """HTTP-Status für eine Ausnahme, die keine API selbst behandelt hat: Störungen am Fremdsystem (nicht erreichbar,
+    zu langsam, unlesbare oder unerwartete Antwort) sind 502 bis 504, alles andere ist ein Fehler im Connector (500).
+    ``httpx`` wird nicht geladen: Stammt die Ausnahme von dort, ist es das schon."""
+    httpx = sys.modules.get("httpx")
+    if httpx is not None and isinstance(fehler, httpx.HTTPError):
+        if isinstance(fehler, httpx.TimeoutException):
+            return 504
+        return 503 if isinstance(fehler, httpx.ConnectError) else 502
+    return 502 if isinstance(fehler, json.JSONDecodeError) else 500
 
 
 def problem(status: int, inhalt: object, rid: str) -> dict:
@@ -331,10 +345,11 @@ class Vertrag:
             # Unerwarteter Fehler (#259): Stellen im Code ja, Text der Ausnahme nur mit Schalter. Ohne diesen Zweig
             # schriebe uvicorn die Ausnahme samt Text (bei httpx mit Adresse) ins Protokoll.
             stellen = "".join(traceback.format_tb(e.__traceback__)[-6:]).rstrip()
-            log.error("%s Fehler 500 %s %s%s\n%s", rid, muster(scope), type(e).__name__, einzelheiten(e), stellen)
+            status = status_fuer(e)
+            log.error("%s Fehler %s %s %s%s\n%s", rid, status, muster(scope), type(e).__name__, einzelheiten(e), stellen)
             if not zustand["status"]:
-                zustand["status"] = 500
-                await self._json(send, 500, problem(500, {"detail": ALLGEMEIN[500]}, rid), rid, FEHLERTYP)
+                zustand["status"] = status
+                await self._json(send, status, problem(status, {"detail": ALLGEMEIN[status]}, rid), rid, FEHLERTYP)
         finally:
             if aussen:
                 log.info("%s %s %s %s", rid, scope.get("method"), muster(scope), zustand["status"])

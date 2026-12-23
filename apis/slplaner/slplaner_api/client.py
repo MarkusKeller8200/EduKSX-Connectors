@@ -106,7 +106,7 @@ class SLPlanerClient:
             antwort = self._get(naechste, params)
             if isinstance(antwort, list):
                 return daten + antwort
-            daten += antwort.get("data") or []
+            daten += ausgehend.objekt(antwort).get("data") or []
             naechste = None
             nxt = antwort.get("next") or (antwort.get("links") or {}).get("next")
             meta = antwort.get("meta") or {}
@@ -123,5 +123,5 @@ class SLPlanerClient:
     def einzeln(self, pfad: str, params: dict | None = None) -> dict:
         antwort = self._get(pfad, params)
         if isinstance(antwort, dict) and set(antwort) == {"data"}:
-            return antwort["data"]
-        return antwort
+            antwort = antwort["data"]
+        return ausgehend.objekt(antwort)

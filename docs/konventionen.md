@@ -49,6 +49,7 @@ CONNECT und weitere Module alle Schnittstellen gleich ansprechen können.
 
 Fehler kommen als `application/problem+json` (RFC 9457, `shared/vertrag.py`, #247) mit `type`, `title`, `status`
 und `request_id`. Die bisherigen Felder bleiben, insbesondere `detail` (Text, bei 422 die Liste der Felder).
+Störungen am Fremdsystem sind nie 500: unlesbar oder unerwartet 502 (`ausgehend.objekt`), nicht erreichbar 503, zu langsam 504 (#317).
 
 ## Nachverfolgung und Zustand (alle APIs und der Server)
 

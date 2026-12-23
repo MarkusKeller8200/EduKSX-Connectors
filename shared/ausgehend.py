@@ -54,6 +54,17 @@ class ZielGesperrt(httpx.TransportError):
     """Das Ziel ist nicht erlaubt; es wurde nichts gesendet. Die Meldung nennt weder Name noch Adresse."""
 
 
+class UnerwarteteAntwort(httpx.HTTPError):
+    """Das Fremdsystem antwortet in einer anderen Form als erwartet; nach aussen 502 (``vertrag.status_fuer``)."""
+
+
+def objekt(d: object) -> dict:
+    """Stellt sicher, dass die gelesene JSON-Antwort ein Objekt ist. Die Meldung nennt keine Inhalte."""
+    if not isinstance(d, dict):
+        raise UnerwarteteAntwort(f"JSON-Objekt erwartet, erhalten: {type(d).__name__}")
+    return d
+
+
 def _ip(adresse: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
     ip = ipaddress.ip_address(adresse.split("%", 1)[0])
     return getattr(ip, "ipv4_mapped", None) or ip  # ::ffff:a.b.c.d: die eingebettete Adresse zählt

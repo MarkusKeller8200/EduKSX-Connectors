@@ -2048,10 +2048,10 @@ class EscolaClient:
         """Einen Ordner (Standard: Wurzelordner) mit Unterordnern und Dateien lesen."""
         with self._lock:
             if ordner_id is None:
-                ordner_id = (self._docs("GET", f"{int(pid)}") or {}).get("rootFolderId")
+                ordner_id = ausgehend.objekt(self._docs("GET", f"{int(pid)}") or {}).get("rootFolderId")
                 if not ordner_id:
                     raise KeyError(f"Kein Dokumenten-Ordner für Person {pid}")
-            return self._ordner(self._docs("GET", f"{int(pid)}/folders/{int(ordner_id)}"))
+            return self._ordner(ausgehend.objekt(self._docs("GET", f"{int(pid)}/folders/{int(ordner_id)}")))
 
     def dokumente_alle(self, pid: int) -> list[dict]:
         """Alle Dateien aller Ordner (rekursiv), je Datei mit Ordner-ID und Ordnerpfad."""

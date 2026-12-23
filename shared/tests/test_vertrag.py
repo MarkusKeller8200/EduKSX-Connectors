@@ -1,17 +1,20 @@
 """Gemeinsamer Vertrag (#247): request_id, Fehlerformat, /up und /health."""
 from __future__ import annotations
 
+import json
 import logging
 from datetime import date, timedelta
 import sys
 from pathlib import Path
 
+import httpx
+import pytest
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from shared import vertrag  # noqa: E402
+from shared import ausgehend, vertrag  # noqa: E402
 
 
 def _pruefen(x_api_key: str = Header(default="")) -> None:
@@ -303,6 +306,27 @@ def test_unerwarteter_fehler_ohne_text_im_protokoll(monkeypatch, caplog) -> None
     assert "Fehler 500 /dinge/{nr} RuntimeError" in text and "test_vertrag.py" in text
     assert "fremd.example" not in text.replace('raise RuntimeError("https://fremd.example', "")
     assert caplog.messages[-1].endswith("GET /dinge/{nr} 500")
+
+
+@pytest.mark.parametrize(("fehler", "status"), [
+    (httpx.ReadTimeout("https://fremd.example/4711"), 504),
+    (httpx.ConnectError("https://fremd.example/4711"), 503),
+    (httpx.RemoteProtocolError("https://fremd.example/4711"), 502),
+    (ausgehend.UnerwarteteAntwort("JSON-Objekt erwartet, erhalten: list"), 502),
+    (json.JSONDecodeError("Muster Beispiel", "x", 0), 502),
+    (KeyError("eigener Fehler"), 500),
+])
+def test_stoerung_am_fremdsystem_ist_kein_interner_fehler(fehler: Exception, status: int) -> None:
+    """#317: Zu langsam, nicht erreichbar oder unlesbar ist 502 bis 504; 500 bleibt für Fehler im Connector."""
+    app = FastAPI()
+
+    @app.get("/ding")
+    def ding():
+        raise fehler
+
+    r = TestClient(vertrag.einrichten(app, "probe", "1.0.0"), raise_server_exceptions=False).get("/ding")
+    assert r.status_code == status == r.json()["status"] and r.json()["detail"] == vertrag.ALLGEMEIN[status]
+    assert "fremd.example" not in r.text and "Muster" not in r.text
 
 
 def test_protokolltext_ist_maskiert_und_gekuerzt() -> None:

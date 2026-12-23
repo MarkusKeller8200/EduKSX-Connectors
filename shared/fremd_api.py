@@ -176,13 +176,14 @@ class FremdClient:
         r = self._http.post(url, data=daten, headers={"Accept": "application/json"})
         self.log.info("%s Anmeldung → %s", aktuelle_id(), r.status_code)
         try:
-            token = r.json().get("access_token") if r.status_code == 200 else None
+            d = r.json() if r.status_code == 200 else {}
         except ValueError:
-            token = None
-        if not token:
+            d = {}
+        token = d.get("access_token") if isinstance(d, dict) else None
+        if not isinstance(token, str) or not token:
             raise AnmeldungFehlt(f"Anmeldung beim Fremdsystem fehlgeschlagen ({r.status_code})")
         self._token = token
-        self._token_bis = time.time() + max(60, int(r.json().get("expires_in", 3600)) - 120)
+        self._token_bis = time.time() + max(60, int(d.get("expires_in") or 3600) - 120)
         return self._token
 
     def _kopf(self, host: str | None) -> dict[str, str]:

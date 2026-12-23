@@ -221,9 +221,9 @@ class CMIWebClient(CMIClient):
         ql = bedingung if bedingung.startswith("(") else f"({typ} WHERE {bedingung or 'fulltext[*]'})"
         aus: list[dict] = []
         while len(aus) < SUCHE_HOECHSTENS:
-            d = self._senden("POST", "core/search/ExecuteFacetedSearch", json={
+            d = ausgehend.objekt(self._senden("POST", "core/search/ExecuteFacetedSearch", json={
                 "tentaQl": ql, "fulltext": "", "bucketCodes": [], "params": {}, "clearUserSettings": False,
-                "skip": len(aus), "take": 100, "timestamp": 0}).json()
+                "skip": len(aus), "take": 100, "timestamp": 0}).json())
             treffer = [guid_von(h) or h for h in d.get("hits") or []]
             bekannt = {e.get("guid"): e for e in _entitaeten(d)}
             fehlend = [g for g in treffer if g not in bekannt]
@@ -260,7 +260,7 @@ class CMIWebClient(CMIClient):
             eltern = offen.pop(0)
             d = self._senden("POST", "core/CustomTree/GetChildren",
                              json={"treeKey": f"DokumenteExplorerTree.{dossier}", "parentKey": eltern}).json()
-            for k in (d if isinstance(d, list) else d.get("items") or d.get("children") or []):
+            for k in (d if isinstance(d, list) else ausgehend.objekt(d).get("items") or d.get("children") or []):
                 if k.get("guid") and k["guid"] not in {a["guid"] for a in aus}:
                     aus.append({"guid": k["guid"], "displayName": k.get("displayName")})
                     if k.get("childrenCount"):
@@ -348,7 +348,7 @@ class CMIWebClient(CMIClient):
         kontext = {"contextId": "global", "actionId": aktion, "actionArguments": None}
         zustand: dict[str, Any] = {}
         gezeigt: set[str] = set()
-        d = self._senden("POST", "core/Menu/ExecuteAction", json=kontext).json()
+        d = ausgehend.objekt(self._senden("POST", "core/Menu/ExecuteAction", json=kontext).json())
         for _ in range(8):
             if d.get("progressInfoToken"):
                 return self._fortschritt(d["progressInfoToken"])
@@ -369,14 +369,14 @@ class CMIWebClient(CMIClient):
                 zustand[bestaetigung] = True
             schritte = w.get("steps") or []
             index = max(int(w.get("activeStepIndex") or 0), len(schritte) - 1, 0)
-            d = self._senden("POST", "core/Menu/ExecuteAction",
-                             json={**kontext, "state": zustand, "stepIndex": index}).json()
+            d = ausgehend.objekt(self._senden("POST", "core/Menu/ExecuteAction",
+                                              json={**kontext, "state": zustand, "stepIndex": index}).json())
         raise CMIFehler(409, "Der Assistent von CMI verlangt weitere Angaben, nichts angelegt")
 
     def _fortschritt(self, token: str) -> str:
         for versuch in range(40):
             r = self._senden("GET", "core/Menu/GetProgressInfo", params={"token": token, "contextId": "global"})
-            zustand = r.json().get("state")
+            zustand = ausgehend.objekt(r.json()).get("state")
             if zustand == "Complete":
                 return _guid_suchen(r)
             if zustand in ("Faulted", "Cancelled"):
