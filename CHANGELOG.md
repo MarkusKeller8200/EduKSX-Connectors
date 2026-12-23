@@ -11,6 +11,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
 
 ### Geändert
+- **Testplattform DEV: OpenSpout 5.16.2 (#313):** Bibliothek für den Import von Excel- und CSV-Dateien von 5.16.0
+  aktualisiert, sonst keine Änderung an Paketen; Lizenz unverändert MIT. Neu prüft ein Test das Lesen einer Excel-Datei.
 - **Traefik per Digest und ohne Zugriff auf Docker (#307):** Version 3.8.3 statt 3.6, Routen in `server/traefik/` statt in
   Docker-Labels; Kopfzeilen, die einen Proxy-Kopf nachahmen (`X_Forwarded_For`), werden verworfen. Dependabot führt das Image nach.
 - **CodeQL-Workflow auf Blueprint-Stand 0.15.0 (#302):** Sparregeln für Entwürfe und `concurrency` übernommen; die Datei

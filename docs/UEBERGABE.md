@@ -5,6 +5,13 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-23 (15) – OpenSpout 5.16.2 in der Testplattform DEV (#313)
+
+- `testplattform-dev/composer.lock`: nur OpenSpout, 5.16.0 → 5.16.2; Lizenz unverändert MIT
+  (`docs/third-party.json`). Status: Im Test.
+- Ausrollen ist nicht nötig: Der Connectors-Server ist noch nicht eingerichtet, `deploy-dev` lief noch nie. Beim ersten
+  Deploy kommt der aktuelle Stand von `main` mit. Status: Erledigt.
+
 ## Nachtrag 2026-12-22 (14) – Traefik per Digest, ohne Docker-Socket (#307)
 
 - `server/compose.yaml`: Traefik 3.8.3 mit Digest (vorher 3.6, seit August 2026 ohne Sicherheitsupdates); Dependabot
