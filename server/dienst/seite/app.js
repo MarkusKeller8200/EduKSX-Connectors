@@ -161,11 +161,18 @@ function systemeZeigen() {
     zustand.sitzungen.get(c.name)?.zustand.status === 'angemeldet' && h('span', { class: 'verbunden' }, symbol('erfolg'), 'Angemeldet'))))));
   }
   $('systeme').replaceChildren(...teile);
+  $('systemwahl').textContent = zustand.gewaehlt ? `System: ${connector(zustand.gewaehlt).titel}` : 'System wählen';
+}
+/** Auf schmalen Bildschirmen ist die Liste der Systeme eingeklappt, bis jemand sie öffnet. */
+function navigation(offen) {
+  $('systeme').classList.toggle('offen', offen);
+  $('systemwahl').setAttribute('aria-expanded', String(offen));
 }
 function waehlen() {
   const name = location.hash.slice(1);
   if (name === 'inhalt') return;
   zustand.gewaehlt = connector(name) ? name : null;
+  navigation(false);
   systemeZeigen();
   if (zustand.gewaehlt) systemZeigen();
   else if (name === 'datenschutz') datenschutzZeigen();
@@ -282,7 +289,7 @@ function zweiterSchritt(c, s) {
     auswahl: methoden.map((m) => ({ wert: m.id, label: m.label || m.name || m.id })) }, s.zustand.methode);
   if (wahl) wahl.querySelector('select').addEventListener('change', (e) => schritt(ok, 'POST', '/method', { methode: e.target.value }));
   formular.append(...[h('p', {}, `${c.titel} verlangt einen zweiten Schritt.`), h('div', { class: 'eingaben' }, ...[wahl, code].filter(Boolean)), fehler,
-    h('div', { class: 'knoepfe' }, ok, erneut, app, h('button', { type: 'button', class: 'knopf umriss', onclick: () => abmelden(c.name) }, 'Abbrechen'))].filter(Boolean));
+    h('div', { class: 'knoepfe' }, h('button', { type: 'button', class: 'knopf umriss', onclick: () => abmelden(c.name) }, 'Abbrechen'), erneut, app, ok)].filter(Boolean));
   formular.addEventListener('submit', (e) => { e.preventDefault(); schritt(ok, 'POST', '', { code: werte(formular).code }); });
   return formular;
 }
@@ -419,6 +426,16 @@ async function lesen(c, d, a, formular, ziel) {
       speichern(await antwort.blob(), dateiname(antwort, z.name || 'dokument'));
     }]);
   }
+  const dokumente = c.basisdienste.findIndex((x) => x.id === 'documents.list' && x.person);
+  if (d.id === 'users.list' && dokumente >= 0 && c.basisdienste[dokumente].rechte.every((x) => zustand.sitzungen.get(c.name).zustand.rechte.includes(x))) {
+    aktionen.push(['Dokumente', async (z) => {
+      document.querySelectorAll('[role=tab]')[c.basisdienste.filter((x) => ANSICHTEN[x.id]).findIndex((x) => x.id === 'documents.list')].click();
+      await new Promise((ok) => { setTimeout(ok); });
+      const f = document.querySelector('#flaeche form');
+      f.elements.person.value = z.id;
+      f.requestSubmit();
+    }]);
+  }
   const ordner = (r.unterordner || []).map((u) => h('button', { type: 'button', class: 'knopf umriss', onclick: () => { formular.elements.ordner.value = u.id; formular.requestSubmit(); } }, u.name));
   return [...(r.ordner && r.ordner.pfad ? [h('p', {}, `Ordner: ${r.ordner.pfad}`)] : []), ...(ordner.length ? [h('div', { class: 'knoepfe', role: 'group', 'aria-label': 'Unterordner' }, ordner)] : []),
     ...tabelle(r, a.liste, aktionen)];
@@ -471,7 +488,7 @@ async function endpunktAnsicht(c, s) {
   if (!zustand.endpunkte.has(c.name)) zustand.endpunkte.set(c.name, (await senden('GET', `/api/v1/connectors/${c.name}/endpoints`)).endpunkte);
   const alle = zustand.endpunkte.get(c.name);
   const detail = h('div', { class: 'stapel' }, h('p', { class: 'gedaempft' }, 'Links einen Endpunkt wählen.'));
-  const liste = h('div', {});
+  const liste = h('div', { class: 'treffer' });
   let aktiv = null;
   const zeigen = (suche) => {
     const worte = suche.toLowerCase().split(/\s+/).filter(Boolean);
@@ -479,12 +496,17 @@ async function endpunktAnsicht(c, s) {
     const gruppen = Map.groupBy ? Map.groupBy(treffer, (e) => e.group || 'Weitere') : treffer.reduce((m, e) => m.set(e.group || 'Weitere', [...(m.get(e.group || 'Weitere') || []), e]), new Map());
     liste.replaceChildren(...(treffer.length ? [...gruppen].flatMap(([g, es]) => [h('h3', {}, g), h('ul', {}, es.map((e) => h('li', {}, h('button', { type: 'button', 'aria-current': e === aktiv ? 'true' : null,
       onclick: (ev) => { aktiv = e; liste.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current')); ev.currentTarget.setAttribute('aria-current', 'true'); detail.replaceChildren(endpunkt(e)); } },
-    h('span', { class: 'methode' }, e.method), h('span', {}, e.label)))))]) : [h('p', { class: 'gedaempft' }, 'Kein Endpunkt passt zur Suche.')]));
+    h('span', { class: 'methode' }, e.method), h('span', {}, ohneMarken(e.label))))))]) : [h('p', { class: 'gedaempft' }, 'Kein Endpunkt passt zur Suche.')]));
   };
   const suche = eingabe({ name: 'suche', label: `Suche in ${alle.length} Endpunkten`, pflicht: true });
   suche.querySelector('input').addEventListener('input', (e) => zeigen(e.target.value));
   zeigen('');
   return h('div', { class: 'endpunkte' }, h('div', { class: 'endpunktliste' }, suche, liste), detail);
+}
+const ohneMarken = (t) => t.replaceAll('`', '').replaceAll('**', '');
+function werteliste(p) {
+  const w = p.choices || (typeof p.default === 'boolean' || ['true', 'false'].includes(p.default) ? ['true', 'false'] : null);
+  return w && [...(p.required || p.default !== undefined ? [] : [{ wert: '', label: '–' }]), ...w.map((x) => ({ wert: String(x), label: String(x) }))];
 }
 function endpunkt(e) {
   const schreibt = e.method !== 'GET' && e.effect !== 'read';
@@ -493,7 +515,7 @@ function endpunkt(e) {
   const inPfad = [...e.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
   const params = [...inPfad.filter((n) => !(e.params || []).some((p) => p.name === n)).map((name) => ({ name, in: 'path', required: true })), ...(e.params || []).filter((p) => p.in !== 'header')];
   const felder = params.map((p) => eingabe({ name: `p:${p.name}`, label: p.name, pflicht: Boolean(p.required), hilfe: p.help, beispiel: p.example, vorgabe: p.default,
-    auswahl: p.choices && [...(p.required ? [] : [{ wert: '', label: '–' }]), ...p.choices.map((w) => ({ wert: w, label: w }))] }));
+    auswahl: werteliste(p) }));
   const teile = (e.form || []).map((f) => eingabe({ name: `t:${f.name}`, label: f.name, typ: f.type === 'file' ? 'file' : 'text', pflicht: Boolean(f.required), hilfe: f.help, vorgabe: '' }));
   if (e.body !== undefined) teile.push(eingabe({ name: 'body', label: 'Inhalt (JSON)', typ: 'textarea', pflicht: false, vorgabe: JSON.stringify(e.body, null, 2) }));
   else if (!e.form && ['POST', 'PUT', 'PATCH'].includes(e.method)) teile.push(eingabe({ name: 'roh', label: 'Datei als Inhalt', typ: 'file' }));
@@ -529,7 +551,7 @@ function endpunkt(e) {
       } catch (f) { antwort.replaceChildren(meldung('fehler', f.message)); }
     });
   });
-  return h('div', { class: 'stapel' }, h('div', { class: 'titel' }, h('h2', {}, e.label), h('p', { class: 'pfad' }, `${e.method} ${e.path}`)), e.note && h('p', {}, e.note),
+  return h('div', { class: 'stapel' }, h('div', { class: 'titel' }, h('h2', {}, ohneMarken(e.label)), h('p', { class: 'pfad' }, `${e.method} ${e.path}`)), e.note && h('p', {}, ohneMarken(e.note)),
     e.status === 'planned' && meldung('warnung', 'Das System bietet diesen Endpunkt noch nicht an oder er ist nicht geprüft.'),
     schreibt && meldung('warnung', 'Dieser Aufruf ändert Daten im System.'), formular, antwort);
 }
@@ -556,6 +578,7 @@ async function start() {
   const k = $('kontrast');
   k.setAttribute('aria-pressed', String(d.kontrast));
   k.addEventListener('click', () => { d.setzeKontrast(!d.kontrast); k.setAttribute('aria-pressed', String(d.kontrast)); });
+  $('systemwahl').addEventListener('click', () => navigation(!$('systeme').classList.contains('offen')));
   try {
     const v = await senden('GET', '/api/v1/connectors');
     zustand.connectors = v.connectors;

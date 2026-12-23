@@ -353,7 +353,7 @@ GUID = r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"
 CONNECTORS: dict[str, Connector] = {c.name: c for c in (
     Connector("escola", (
         Art("web", "Mit dem Escola-Konto", (
-            Feld("base_url", "Adresse der Schule", "url", vorgabe=ESCOLA_SEK, hilfe="Adresse vor «/escola/login»"),
+            Feld("base_url", "Adresse der Schule", "url", beispiel="https://www.schule.example", hilfe="Adresse vor «/escola/login»"),
             BENUTZER, PASSWORT,
             Feld("schuleinheiten", "Schuleinheiten", pflicht=False, beispiel="1:Hinterbirch, 2:Mettmenriet",
                  hilfe="nur bei anderen Schulen: Nummer:Name, mehrere mit Komma"),
