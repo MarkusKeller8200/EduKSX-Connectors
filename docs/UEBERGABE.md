@@ -5,7 +5,7 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
-## Nachtrag 2026-12-23 (19) – Ganze Schnittstellen und Abläufe des Intranets (#330)
+## Nachtrag 2026-12-23 (20) – Ganze Schnittstellen und Abläufe des Intranets (#330)
 
 - Zehn Systeme bieten alle offiziellen Aufrufe unter `/api/v1/original/…` (`shared/katalog.py`, erzeugt mit
   `werkzeuge/schnittstellen.py`), dazu die Abläufe der Intranet-Plugins (`ablaeufe.py`). Vergleich je Funktion:
@@ -15,6 +15,11 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
   echten Auftrag an einem Formular prüfen. Status: Offen.
 - Ohne vollständige Beschreibung: Escola, CMI, LMVZ, SL-Planer (#202, Kapitel 1 bis 5.1.2 fehlen), IDA. Status: Offen.
 - Erst jetzt mit echten Konten testen, zuerst nur lesend. Status: Offen.
+
+## Nachtrag 2026-12-23 (19) – Lokalen Container aktualisieren (#331)
+
+- `docker-aktualisieren.bat` und `.command`: `main` auschecken (nur vorspulen, bei eigenen Änderungen Halt), danach
+  `start-docker`. Container und Compose-Projekt heissen `eduksx-connectors`. Status: Im Test.
 
 ## Nachtrag 2026-12-23 (18) – Connector-Service lokal in Docker (#328)
 
