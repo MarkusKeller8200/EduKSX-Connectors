@@ -1,0 +1,13 @@
+{
+  "name": "geoadmin",
+  "titel": "GeoAdmin-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8095,
+    "status": "partial",
+    "kategorie": "other",
+    "beschreibung": "GeoAdmin: Adressen, Orte, Gemeinden und Höhen aus den Geodaten des Bundes.",
+    "data_notice": "Öffentliche Geodaten. Eine Adresssuche schickt die eingegebene Adresse an swisstopo (Bund, Schweiz): ohne Namen von Personen abfragen.",
+    "auth_note": "API-Key der Connector-API (GEOADMIN_API_KEY), Kopfzeile X-API-Key. Das Fremdsystem braucht keine Anmeldung."
+  }
+}

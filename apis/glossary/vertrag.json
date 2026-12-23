@@ -1,0 +1,20 @@
+{
+  "vertrag": "2.0",
+  "endpunkte": {
+    "api-v1-status": "GET /api/v1/status",
+    "categories": "GET /api/v1/categories",
+    "changes": "GET /api/v1/changes",
+    "entry": "GET /api/v1/entry",
+    "export": "GET /api/v1/exports",
+    "index": "GET /api/v1/index",
+    "org-term": "GET /api/v1/org/terms/{id}",
+    "org-terms": "GET /api/v1/org/terms",
+    "proposal": "GET /api/v1/proposals/{id}",
+    "proposals-create": "POST /api/v1/proposals",
+    "releases-latest": "GET /api/v1/releases/latest",
+    "service-whoami": "GET /api/v1/service/whoami",
+    "sources": "GET /api/v1/sources",
+    "term": "GET /api/v1/terms/{id}",
+    "terms": "GET /api/v1/terms"
+  }
+}

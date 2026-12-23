@@ -1,0 +1,11 @@
+{
+  "vertrag": "2.0",
+  "endpunkte": {
+    "api-v1-status": "GET /api/v1/status",
+    "devices": "GET /api/v1/devices",
+    "order-create": "POST /api/v1/orders",
+    "person-licenses": "GET /api/v1/persons/{id}/licenses",
+    "persons": "GET /api/v1/persons",
+    "reachable": "GET /api/v1/reachable"
+  }
+}

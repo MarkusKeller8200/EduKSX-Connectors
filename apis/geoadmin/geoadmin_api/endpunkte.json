@@ -1,0 +1,150 @@
+[
+ {
+  "id": "search",
+  "methode": "GET",
+  "pfad": "/api/v1/search",
+  "fremd": "/rest/services/api/SearchServer",
+  "label": "Adressen, Orte und Postleitzahlen suchen",
+  "gruppe": "Suche",
+  "params": [
+   {
+    "name": "searchText",
+    "required": true,
+    "example": "8180 Bülach",
+    "help": "ohne Namen von Personen"
+   },
+   {
+    "name": "type",
+    "default": "locations",
+    "help": "locations oder layers"
+   },
+   {
+    "name": "origins",
+    "example": "address",
+    "help": "address, zipcode, gg25 (Gemeinden), district, kantone, gazetteer, parcel; mehrere mit Komma"
+   },
+   {
+    "name": "limit",
+    "default": "20"
+   },
+   {
+    "name": "lang",
+    "default": "de"
+   },
+   {
+    "name": "sr",
+    "default": "4326",
+    "help": "4326 = WGS84, 2056 = LV95"
+   }
+  ],
+  "status": "full",
+  "use": "Adresse prüfen"
+ },
+ {
+  "id": "identify",
+  "methode": "GET",
+  "pfad": "/api/v1/identify",
+  "fremd": "/rest/services/api/MapServer/identify",
+  "label": "Angaben an einem Punkt (z. B. Gemeinde)",
+  "gruppe": "Karte",
+  "params": [
+   {
+    "name": "geometry",
+    "required": true,
+    "example": "2683000,1264000",
+    "help": "Punkt in LV95: Ost,Nord"
+   },
+   {
+    "name": "geometryType",
+    "default": "esriGeometryPoint"
+   },
+   {
+    "name": "layers",
+    "default": "all:ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill"
+   },
+   {
+    "name": "tolerance",
+    "default": "0"
+   },
+   {
+    "name": "returnGeometry",
+    "default": "false"
+   },
+   {
+    "name": "sr",
+    "default": "2056"
+   },
+   {
+    "name": "lang",
+    "default": "de"
+   }
+  ],
+  "status": "full",
+  "use": "Gemeinde bestimmen"
+ },
+ {
+  "id": "find",
+  "methode": "GET",
+  "pfad": "/api/v1/find",
+  "fremd": "/rest/services/api/MapServer/find",
+  "label": "Eintrag in einer Karte nach Feldwert suchen",
+  "gruppe": "Karte",
+  "params": [
+   {
+    "name": "layer",
+    "required": true,
+    "example": "ch.swisstopo.amtliches-gebaeudeadressverzeichnis"
+   },
+   {
+    "name": "searchText",
+    "required": true,
+    "example": "Bahnhofstrasse"
+   },
+   {
+    "name": "searchField",
+    "required": true,
+    "example": "stn_label"
+   },
+   {
+    "name": "returnGeometry",
+    "default": "false"
+   },
+   {
+    "name": "contains",
+    "default": "true"
+   },
+   {
+    "name": "lang",
+    "default": "de"
+   }
+  ],
+  "status": "full",
+  "use": "Gebäude nachschlagen"
+ },
+ {
+  "id": "height",
+  "methode": "GET",
+  "pfad": "/api/v1/height",
+  "fremd": "/rest/services/height",
+  "label": "Höhe über Meer an einem Punkt",
+  "gruppe": "Karte",
+  "params": [
+   {
+    "name": "easting",
+    "required": true,
+    "example": "2683000"
+   },
+   {
+    "name": "northing",
+    "required": true,
+    "example": "1264000"
+   },
+   {
+    "name": "sr",
+    "default": "2056"
+   }
+  ],
+  "status": "full",
+  "use": "Wanderung planen"
+ }
+]

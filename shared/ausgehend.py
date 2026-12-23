@@ -13,7 +13,8 @@ seiner Antwort liefert (z. B. ``documentUrl`` von Deepsign, ``next`` vom SL-Plan
 
 Ausnahme für Systeme im eigenen Netz: ``CONNECTORS_INTERNE_ZIELE=jamf.schule.example:8443,http://inventar.schule.example``.
 Ein Eintrag gilt genau für Schema, Name und Port (ohne Schema ``https``, ohne Port 443 bzw. 80) und für alle APIs dieses
-Servers. Link-Local-Adressen, bekannte Metadatendienste und IPv6 mit eingebetteter IPv4-Adresse bleiben immer gesperrt.
+Servers, nie aber für Sitzungen des öffentlichen Dienstes (``server/dienst``), weil dort die angemeldete Person eine
+Adresse angeben kann. Link-Local-Adressen, bekannte Metadatendienste und IPv6 mit eingebetteter IPv4-Adresse bleiben immer gesperrt.
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ from typing import Callable
 
 import httpx
 
+from shared import sitzung
 from shared.vertrag import aktuelle_id
 
 EINSTELLUNG = "CONNECTORS_INTERNE_ZIELE"
@@ -40,6 +42,8 @@ _GESPERRT = tuple(ipaddress.ip_network(n) for n in (
 _IMMER_GESPERRT = tuple(ipaddress.ip_network(n) for n in (
     "0.0.0.0/8", "100.100.100.200/32", "fd00:ec2::/32", "64:ff9b::/96", "64:ff9b:1::/48", "2001::/32", "2002::/16"))
 _PORTS = {"https": 443, "http": 80}
+
+ANTWORT_GRENZE = 60 * 1024 * 1024  # Bytes je Antwort im öffentlichen Dienst
 
 Aufloesung = Callable[[str, int], list[str]]
 
@@ -91,6 +95,24 @@ def interne_ziele() -> set[tuple[str, str, int]]:
     return aus
 
 
+class _Begrenzt(httpx.SyncByteStream):
+    """Bricht ab, wenn ein Fremdsystem mehr liefert als erlaubt (nur im öffentlichen Dienst, gegen vollen Speicher)."""
+
+    def __init__(self, innen: httpx.SyncByteStream, grenze: int, request: httpx.Request):
+        self._innen, self._grenze, self._request = innen, grenze, request
+
+    def __iter__(self):
+        summe = 0
+        for teil in self._innen:
+            summe += len(teil)
+            if summe > self._grenze:
+                raise httpx.ReadError("Antwort des Fremdsystems zu gross", request=self._request)
+            yield teil
+
+    def close(self) -> None:
+        self._innen.close()
+
+
 class GeprueftesZiel(httpx.BaseTransport):
     """Transport für ``httpx.Client``: prüft das Ziel und verbindet nur mit den geprüften Adressen."""
 
@@ -118,7 +140,8 @@ class GeprueftesZiel(httpx.BaseTransport):
             raise self._gesperrt("keine gültige Adresse", request)
         if url.userinfo:
             raise self._gesperrt("Zugangsdaten in der Adresse", request)
-        intern = (url.scheme, name, port) in interne_ziele()
+        # Im öffentlichen Dienst kann die Adresse von der angemeldeten Person stammen: dort gibt es keine Ausnahmen
+        intern = sitzung.aktuell() is None and (url.scheme, name, port) in interne_ziele()
         if not intern and url.scheme != "https":
             raise self._gesperrt("nur HTTPS erlaubt", request)
         if not intern and port != 443:
@@ -151,6 +174,8 @@ class GeprueftesZiel(httpx.BaseTransport):
                 fehler = e
                 continue
             self._zuletzt[host] = adresse
+            if sitzung.aktuell() is not None:
+                antwort.stream = _Begrenzt(antwort.stream, ANTWORT_GRENZE, anfrage)  # type: ignore[arg-type]
             return antwort
         assert fehler is not None
         raise fehler

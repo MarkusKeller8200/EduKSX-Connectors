@@ -71,6 +71,13 @@ def aufruf_pfad(e: dict) -> tuple[str, str]:
     return pfad, fremd
 
 
+def pflicht_abfrage(e: dict) -> dict[str, str]:
+    """Beispielwerte für verlangte Abfrageparameter (ausser denen im Pfad)."""
+    im_pfad = PARAM.findall(e["pfad"])
+    return {p["name"]: beispielwert(e, p["name"]) for p in e.get("params") or []
+            if p.get("required") and p["name"] not in im_pfad}
+
+
 def alle_endpunkte(client: TestClient, endpunkte: list[dict], fake: FakeFremd, basis_pfad: str = "",
                    hosts: dict[str, str] | None = None, bodies: dict[str, object] | None = None) -> None:
     """Jeder Endpunkt erreicht den richtigen Fremdpfad mit der richtigen Methode (Schreiben erlaubt)."""
@@ -86,7 +93,7 @@ def alle_endpunkte(client: TestClient, endpunkte: list[dict], fake: FakeFremd, b
                 kw["data"] = {"daten": json.dumps(e["body"])}
         elif "body" in e:
             kw["json"] = e["body"]
-        r = client.request(e["methode"], pfad, headers={"X-API-Key": "k"}, **kw)
+        r = client.request(e["methode"], pfad, params=pflicht_abfrage(e) or None, headers={"X-API-Key": "k"}, **kw)
         assert r.status_code == 200, (e["id"], r.status_code, r.text)
         neu = fake.fachaufrufe()[vorher:]
         assert len(neu) == 1, (e["id"], len(neu))
@@ -111,7 +118,7 @@ def lesen_schreibt_nicht(client: TestClient, endpunkte: list[dict], fake: FakeFr
         kw = {"json": e["body"]} if "body" in e and not e.get("datei") else {}
         if e.get("datei"):
             kw = {"files": {"datei": ("t.pdf", b"%PDF", "application/pdf")}}
-        r = client.request(e["methode"], pfad, headers={"X-API-Key": "k"}, **kw)
+        r = client.request(e["methode"], pfad, params=pflicht_abfrage(e) or None, headers={"X-API-Key": "k"}, **kw)
         assert r.status_code == 200, (e["id"], r.text)
         n += 1
     # nur die als lesend markierten POST (Suche, Prüfung) gehen nicht als GET hinaus

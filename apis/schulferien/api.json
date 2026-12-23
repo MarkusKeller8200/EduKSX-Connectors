@@ -1,0 +1,13 @@
+{
+  "name": "schulferien",
+  "titel": "Schulferien-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8094,
+    "status": "partial",
+    "kategorie": "school",
+    "beschreibung": "OpenHolidays: Schulferien und Feiertage je Kanton und Bezirk.",
+    "data_notice": "Öffentliche Kalenderdaten ohne Personendaten. Keine amtliche Quelle: verbindlich ist der Ferienplan der Schulgemeinde.",
+    "auth_note": "API-Key der Connector-API (SCHULFERIEN_API_KEY), Kopfzeile X-API-Key. Das Fremdsystem braucht keine Anmeldung."
+  }
+}

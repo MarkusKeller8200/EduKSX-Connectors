@@ -1,0 +1,12 @@
+{
+  "vertrag": "2.0",
+  "endpunkte": {
+    "api-v1-status": "GET /api/v1/status",
+    "connections": "GET /api/v1/connections",
+    "locations": "GET /api/v1/locations",
+    "open-data": "GET /api/v1/open-data",
+    "open-data-records": "GET /api/v1/open-data/{dataset}/records",
+    "open-data-set": "GET /api/v1/open-data/{dataset}",
+    "stationboard": "GET /api/v1/stationboard"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ida",
+  "titel": "IDA-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8093,
+    "status": "partial",
+    "kategorie": "identity",
+    "beschreibung": "IDA: Personen, Geräte und Lizenzen aus dem Lizenz- und Geräteportal IDA.",
+    "data_notice": "Personendaten von Mitarbeitenden und Schüler:innen, sobald IDA seine Schnittstelle anbietet. Heute geht nur die Verbindungsprüfung.",
+    "auth_note": "API-Key der Connector-API (IDA_API_KEY), Kopfzeile X-API-Key. Das Token von IDA liegt nur in der .env des Connector-Servers."
+  }
+}

@@ -33,7 +33,7 @@ def client(monkeypatch, fake):
 
 def test_status(client):
     d = client.get("/api/v1/status", headers=K).json()
-    assert d["konfiguriert"] is True and d["endpunkte"] == 7 and "geheim-2" not in str(d)
+    assert d["konfiguriert"] is True and d["endpunkte"] == 9 and "geheim-2" not in str(d)
 
 
 def test_tenant_fehlt(monkeypatch, fake):

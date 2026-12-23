@@ -1,0 +1,13 @@
+{
+  "name": "sbb",
+  "titel": "SBB-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8091,
+    "status": "partial",
+    "kategorie": "other",
+    "beschreibung": "SBB und öffentlicher Verkehr: Haltestellen, Verbindungen und Abfahrtstafeln des Schweizer öffentlichen Verkehrs sowie offene Daten der SBB.",
+    "data_notice": "Öffentliche Fahrplandaten ohne Personendaten. Abfragen verraten Start und Ziel an transport.opendata.ch: keine Wohnadressen einzelner Personen abfragen.",
+    "auth_note": "API-Key der Connector-API (SBB_API_KEY), Kopfzeile X-API-Key. Das Fremdsystem braucht keine Anmeldung."
+  }
+}

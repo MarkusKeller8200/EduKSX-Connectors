@@ -140,6 +140,14 @@ class DeepsignClient:
     def abmelden(self) -> None:
         self._token, self._token_bis = "", 0.0
 
+    def anmeldung_pruefen(self) -> None:
+        self._zugriffstoken()
+
+    def close(self) -> None:
+        self.abmelden()
+        self._http.close()
+        self._frei.close()
+
     def _senden(self, methode: str, pfad: str, erneut: bool = True, **kw) -> httpx.Response:
         kw.setdefault("headers", {})["Authorization"] = f"Bearer {self._zugriffstoken()}"
         r = self._http.request(methode, pfad.lstrip("/"), **kw)

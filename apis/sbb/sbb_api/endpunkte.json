@@ -1,0 +1,210 @@
+[
+ {
+  "id": "locations",
+  "methode": "GET",
+  "pfad": "/api/v1/locations",
+  "fremd": "/v1/locations",
+  "label": "Haltestellen und Orte suchen",
+  "gruppe": "Fahrplan",
+  "params": [
+   {
+    "name": "query",
+    "example": "Bülach",
+    "help": "Name oder Teil davon"
+   },
+   {
+    "name": "x",
+    "help": "Breitengrad (statt query)"
+   },
+   {
+    "name": "y",
+    "help": "Längengrad (statt query)"
+   },
+   {
+    "name": "type",
+    "default": "all",
+    "help": "all, station, poi oder address"
+   }
+  ],
+  "status": "full",
+  "use": "Haltestelle finden"
+ },
+ {
+  "id": "connections",
+  "methode": "GET",
+  "pfad": "/api/v1/connections",
+  "fremd": "/v1/connections",
+  "label": "Verbindungen zwischen zwei Orten",
+  "gruppe": "Fahrplan",
+  "params": [
+   {
+    "name": "from",
+    "required": true,
+    "example": "Bülach"
+   },
+   {
+    "name": "to",
+    "required": true,
+    "example": "Zürich HB"
+   },
+   {
+    "name": "via",
+    "repeat": true,
+    "help": "Zwischenhalt, höchstens fünf (mit «|» trennen)"
+   },
+   {
+    "name": "date",
+    "example": "2027-01-15",
+    "help": "JJJJ-MM-TT, leer = heute"
+   },
+   {
+    "name": "time",
+    "example": "08:15",
+    "help": "HH:MM, leer = jetzt"
+   },
+   {
+    "name": "isArrivalTime",
+    "default": "0",
+    "help": "1 = Zeit ist die Ankunft"
+   },
+   {
+    "name": "transportations[]",
+    "repeat": true,
+    "help": "train, tram, ship, bus, cableway"
+   },
+   {
+    "name": "limit",
+    "default": "4",
+    "help": "1 bis 16"
+   },
+   {
+    "name": "page",
+    "default": "0"
+   }
+  ],
+  "status": "full",
+  "use": "Ausflug und Schulreise planen"
+ },
+ {
+  "id": "stationboard",
+  "methode": "GET",
+  "pfad": "/api/v1/stationboard",
+  "fremd": "/v1/stationboard",
+  "label": "Abfahrts- oder Ankunftstafel",
+  "gruppe": "Fahrplan",
+  "params": [
+   {
+    "name": "station",
+    "example": "Bülach"
+   },
+   {
+    "name": "id",
+    "example": "8503400",
+    "help": "ID der Haltestelle (statt station)"
+   },
+   {
+    "name": "limit",
+    "default": "10"
+   },
+   {
+    "name": "transportations[]",
+    "repeat": true,
+    "help": "train, tram, ship, bus, cableway"
+   },
+   {
+    "name": "datetime",
+    "example": "2027-01-15 08:15"
+   },
+   {
+    "name": "type",
+    "default": "departure",
+    "help": "departure oder arrival"
+   }
+  ],
+  "status": "full",
+  "use": "Anzeige im Schulhaus"
+ },
+ {
+  "id": "open-data",
+  "methode": "GET",
+  "pfad": "/api/v1/open-data",
+  "fremd": "/api/explore/v2.1/catalog/datasets",
+  "label": "Datensätze der SBB",
+  "gruppe": "Offene Daten",
+  "host": "daten",
+  "params": [
+   {
+    "name": "where",
+    "example": "search(\"haltestelle\")",
+    "help": "Filter in ODSQL"
+   },
+   {
+    "name": "limit",
+    "default": "20",
+    "help": "höchstens 100"
+   },
+   {
+    "name": "offset",
+    "default": "0"
+   }
+  ],
+  "status": "full",
+  "use": "Datensatz finden"
+ },
+ {
+  "id": "open-data-set",
+  "methode": "GET",
+  "pfad": "/api/v1/open-data/{dataset}",
+  "fremd": "/api/explore/v2.1/catalog/datasets/{dataset}",
+  "label": "Beschreibung eines Datensatzes",
+  "gruppe": "Offene Daten",
+  "host": "daten",
+  "params": [
+   {
+    "name": "dataset",
+    "required": true,
+    "example": "haltestelle-haltekante"
+   }
+  ],
+  "status": "full",
+  "use": "Felder nachschlagen"
+ },
+ {
+  "id": "open-data-records",
+  "methode": "GET",
+  "pfad": "/api/v1/open-data/{dataset}/records",
+  "fremd": "/api/explore/v2.1/catalog/datasets/{dataset}/records",
+  "label": "Einträge eines Datensatzes",
+  "gruppe": "Offene Daten",
+  "host": "daten",
+  "params": [
+   {
+    "name": "dataset",
+    "required": true,
+    "example": "haltestelle-haltekante"
+   },
+   {
+    "name": "select"
+   },
+   {
+    "name": "where",
+    "example": "designationofficial=\"Bülach\"",
+    "help": "Filter in ODSQL"
+   },
+   {
+    "name": "order_by"
+   },
+   {
+    "name": "limit",
+    "default": "20",
+    "help": "höchstens 100"
+   },
+   {
+    "name": "offset",
+    "default": "0"
+   }
+  ],
+  "status": "full",
+  "use": "Daten lesen"
+ }
+]

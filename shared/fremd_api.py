@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import keyword
 import logging
 import os
 import re
@@ -35,9 +36,10 @@ from typing import Any, Callable
 import httpx
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Path as PfadParam, Query, Request, \
     UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
-from shared import ausgehend
+from shared import ausgehend, sitzung
 from shared.vertrag import aktuelle_id, einrichten as vertrag_einrichten
 from shared.zugang import FEHLERTEXT, schluessel_stimmt
 
@@ -136,6 +138,15 @@ class FremdClient:
     def abmelden(self) -> None:
         self._token, self._token_bis = "", 0.0
 
+    def anmeldung_pruefen(self) -> None:
+        """Meldet sich an, soweit das ohne fachlichen Aufruf geht (Token holen); sonst geschieht nichts."""
+        if self.v.anmeldung.art in ("client_credentials", "passwort") and not self.v.anmeldung.token:
+            self._zugriffstoken()
+
+    def close(self) -> None:
+        self.abmelden()
+        self._http.close()
+
     def _basis(self, host: str | None) -> str:
         if host:
             if host not in self.v.hosts:
@@ -225,12 +236,17 @@ def _fehlertext(r: httpx.Response) -> str:
 
 # ----------------------------------------------------------------------------------------------- Einstellungen
 class Umgebung:
-    """Liest ``<PRÄFIX>NAME`` aus den Umgebungsvariablen (zur Laufzeit, damit Tests sie setzen können)."""
+    """Liest ``<PRÄFIX>NAME`` aus den Umgebungsvariablen (zur Laufzeit, damit Tests sie setzen können). Im
+    öffentlichen Dienst gelten stattdessen die Angaben der angemeldeten Sitzung (``shared/sitzung.py``)."""
 
     def __init__(self, praefix: str):
         self.praefix = praefix
+        self.connector = praefix.rstrip("_").lower()
 
     def __call__(self, name: str, standard: str = "") -> str:
+        s = sitzung.aktuell(self.connector)
+        if s is not None:
+            return s.wert(name, standard).strip()
         return os.environ.get(self.praefix + name, standard).strip()
 
     def an(self, name: str) -> bool:
@@ -271,13 +287,24 @@ class FremdApi:
     def env(self) -> Umgebung:
         return Umgebung(self.praefix)
 
+    def sitzung(self) -> sitzung.Sitzung | None:
+        return sitzung.aktuell(self.praefix.rstrip("_").lower())
+
     # ---- Schutz
     def api_key_pruefen(self, x_api_key: str | None = Header(None)) -> None:
+        if self.sitzung():
+            return  # der Dienst hat das Sitzungstoken geprüft
         key = self.env("API_KEY")
         if not schluessel_stimmt(key, x_api_key):
             raise HTTPException(401, FEHLERTEXT)
 
     def schreib_check(self, loeschen: bool = False) -> None:
+        if self.sitzung():
+            if not self.env.an("SCHREIBEN"):
+                raise HTTPException(403, "Diese Sitzung darf nur lesen (Recht «schreiben» bei der Anmeldung wählen)")
+            if loeschen and not self.env.an("LOESCHEN"):
+                raise HTTPException(403, "Diese Sitzung darf nicht löschen (Recht «loeschen» bei der Anmeldung wählen)")
+            return
         if not self.env.an("SCHREIBEN"):
             raise HTTPException(403, f"Schreiben ist deaktiviert ({self.praefix}SCHREIBEN=1 setzen)")
         if not self.env("API_KEY"):
@@ -287,6 +314,13 @@ class FremdApi:
 
     # ---- Client
     def client(self) -> FremdClient:
+        s = self.sitzung()
+        if s:
+            c = s.objekt("fremd", lambda: FremdClient(self.verbindung(), self.log, self.transport))
+            if not c.konfiguriert:
+                raise HTTPException(501, f"{self.system}: bei der Anmeldung fehlen Angaben "
+                                         f"({', '.join(n.lower() for n in c.v.fehlend())})")
+            return c
         if self._client is None:
             self._client = FremdClient(self.verbindung(), self.log, self.transport)
         fehlt = self._client.v.fehlend()
@@ -300,7 +334,8 @@ class FremdApi:
 
     def status(self) -> dict:
         v = self.verbindung()
-        z = self._client.zaehler if self._client else Zaehler()
+        c = self.client() if self.sitzung() and not v.fehlend() else None if self.sitzung() else self._client
+        z = c.zaehler if c else Zaehler()
         return {"ok": True, "system": self.system, "konfiguriert": not v.fehlend(),
                 "fehlt": [self.praefix + n.upper() for n in v.fehlend()],
                 "schreiben": self.env.an("SCHREIBEN"), "loeschen": self.env.an("LOESCHEN"),
@@ -323,7 +358,7 @@ class FremdApi:
 
         def py(name: str) -> str:
             n = re.sub(r"\W", "_", name).strip("_") or "p"
-            if n[0].isdigit() or n in ("request", "probelauf", "body", "datei", "daten"):
+            if n[0].isdigit() or keyword.iskeyword(n) or n in ("request", "probelauf", "body", "datei", "daten"):
                 n = "p_" + n
             while n in py_namen.values():
                 n += "_"
@@ -415,7 +450,8 @@ class FremdApi:
                     dateien[datei["daten"]] = (None, json.dumps(body), "application/json")
                 json_body = None
             try:
-                r = c.aufruf(methode, fremd, e["fremd"], e.get("host"), query, json_body, dateien, daten)
+                # im Arbeits-Thread, damit ein langsames Fremdsystem nicht alle anderen Anfragen anhält
+                r = await run_in_threadpool(c.aufruf, methode, fremd, e["fremd"], e.get("host"), query, json_body, dateien, daten)
             except AnmeldungFehlt as f:
                 raise HTTPException(401, str(f))
             except httpx.HTTPError as f:

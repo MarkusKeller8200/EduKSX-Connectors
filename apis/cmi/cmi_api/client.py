@@ -140,6 +140,11 @@ class CMIClient:
             raise CMIFehler(r.status_code, _fehlertext(r))
         return r
 
+    def close(self) -> None:
+        self._token, self._token_bis = "", 0.0
+        self._http.close()
+        self._login.close()
+
     # ------------------------------------------------------------ Lesen
 
     def mandanten(self) -> list[dict]:

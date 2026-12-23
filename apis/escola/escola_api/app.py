@@ -35,6 +35,16 @@ try:
     from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
 except ImportError:  # pragma: no cover – nur im Einzel-Image ohne shared/
     vertrag_einrichten = None
+try:
+    from shared import sitzung  # noqa: E402
+except ImportError:  # pragma: no cover – nur im Einzel-Image: dort gibt es keinen öffentlichen Dienst
+    sitzung = None
+
+
+def _sitzung_aktiv():
+    """Sitzung des öffentlichen Dienstes (server/dienst), sonst None."""
+    return sitzung.aktuell("escola") if sitzung else None
+
 from .meldung import allgemein as _allgemein, einzelheiten as _einzelheiten  # noqa: E402
 try:
     from shared.zugang import schluessel_stimmt  # noqa: E402
@@ -253,7 +263,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
 
     def get_client(x_escola_session: str = Header(default="")) -> EscolaClient:
         """Escola-Zugang: per Login-Session (Header X-Escola-Session) oder – als Fallback –
-        über ein fest konfiguriertes ESCOLA_COOKIE."""
+        über ein fest konfiguriertes ESCOLA_COOKIE. Im öffentlichen Dienst gilt nur dessen Sitzung."""
+        s_dienst = _sitzung_aktiv()
+        if s_dienst:
+            if s_dienst.status != "angemeldet":
+                raise HTTPException(401, "Anmeldung bei Escola ist noch nicht abgeschlossen")
+            return s_dienst.objekt("client", _keine_anmeldung)
         if x_escola_session:
             s = sessions.get(x_escola_session)
             if s is None:
@@ -268,7 +283,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             state["client"] = EscolaClient(cfg)
         return state["client"]
 
+    def _keine_anmeldung():
+        raise HTTPException(401, "Nicht bei Escola angemeldet")
+
     def auth(x_api_key: str = Header(default="")):
+        if _sitzung_aktiv():
+            return  # der Dienst hat das Sitzungstoken geprüft
         if not schluessel_stimmt(api_key, x_api_key):
             A.log.warning("API-Key abgelehnt: %s", "kein X-API-Key mitgeschickt" if not x_api_key else "falscher Key")
             raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
@@ -499,13 +519,20 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     from . import personen as PP
 
     flag = lambda name, default="0": os.getenv(name, default).strip().lower() in ("1", "true", "ja", "yes")
-    schreiben_erlaubt = flag("ESCOLA_SCHREIBEN")
-    gesundheit = flag("ESCOLA_GESUNDHEIT")
-    sensibel = flag("ESCOLA_SENSIBEL_ZEIGEN")
+    # Schalter dieses Servers. Im öffentlichen Dienst gelten stattdessen die Rechte der Sitzung (_an).
+    schalter = {n: flag("ESCOLA_" + n) for n in ("SCHREIBEN", "GESUNDHEIT", "SENSIBEL_ZEIGEN", "DOKUMENTE", "ZEUGNISSE")}
+
+    def _an(name: str) -> bool:
+        return sitzung.schalter("escola", name, schalter[name]) if sitzung else schalter[name]
+
+    def _geschuetzt() -> bool:
+        """Zugang gesichert: API-Key des Servers oder Sitzung des öffentlichen Dienstes."""
+        return bool(api_key or _sitzung_aktiv())
 
     def _detail(c, pid, kategorie, abschnitte, optionen, format):
         try:
-            d = c.person(pid, kategorie, abschnitte.split(",") if abschnitte else None, optionen, gesundheit, sensibel)
+            d = c.person(pid, kategorie, abschnitte.split(",") if abschnitte else None, optionen,
+                         _an("GESUNDHEIT"), _an("SENSIBEL_ZEIGEN"))
         except KeyError as e:
             raise HTTPException(404, str(e))
         if format == "csv":
@@ -516,12 +543,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return d
 
     def _schreiben(c, pid, kategorie, body: Aenderung, probelauf: bool):
-        if not schreiben_erlaubt and not probelauf:
+        if not _an("SCHREIBEN") and not probelauf:
             raise HTTPException(403, "Schreiben ist deaktiviert (ESCOLA_SCHREIBEN=1 setzen). Mit ?probelauf=true testen.")
-        if schreiben_erlaubt and not api_key and not probelauf:
+        if _an("SCHREIBEN") and not _geschuetzt() and not probelauf:
             raise HTTPException(403, "Zum Schreiben muss ESCOLA_API_KEY gesetzt sein")
         try:
-            res = c.person_schreiben(pid, body.felder, kategorie, probelauf, gesundheit)
+            res = c.person_schreiben(pid, body.felder, kategorie, probelauf, _an("GESUNDHEIT"))
         except KeyError as e:
             raise HTTPException(404, str(e))
         if res.get("fehler"):
@@ -529,9 +556,9 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return res
 
     def _schreib_check(probelauf: bool = False):
-        if not schreiben_erlaubt and not probelauf:
+        if not _an("SCHREIBEN") and not probelauf:
             raise HTTPException(403, "Schreiben ist deaktiviert (ESCOLA_SCHREIBEN=1 setzen)")
-        if schreiben_erlaubt and not api_key and not probelauf:
+        if _an("SCHREIBEN") and not _geschuetzt() and not probelauf:
             raise HTTPException(403, "Zum Schreiben muss ESCOLA_API_KEY gesetzt sein")
 
     def _anlegen(c, body: NeuePerson, kategorie: str):
@@ -547,7 +574,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             try:
                 res["felder"] = c.person_schreiben(res["id"], body.felder,
                                                    "schueler" if kategorie in ("schueler", "students-without-schoolclass", "future-students") else "allActive",
-                                                   False, gesundheit)
+                                                   False, _an("GESUNDHEIT"))
             except Exception as e:  # Person ist angelegt – ID nicht hinter einem 500 verstecken
                 res["felder"] = {"id": res["id"], "geschrieben": False,
                                  "fehler": [{"feld": "*", "fehler": "Felder nicht geschrieben. "
@@ -704,12 +731,10 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             raise HTTPException(409, _allgemein(409, e))
 
     # Dokumente im Schülerdossier (L11, #3) – schützenswert: eigener Schalter wie Zeugnisse
-    dokumente_erlaubt = flag("ESCOLA_DOKUMENTE")
-
     def _dok_check():
-        if not dokumente_erlaubt:
+        if not _an("DOKUMENTE"):
             raise HTTPException(403, "Dokumente sind ausgeschaltet (ESCOLA_DOKUMENTE=1 setzen)")
-        if not api_key:
+        if not _geschuetzt():
             raise HTTPException(403, "Für Dokumente muss ESCOLA_API_KEY gesetzt sein")
 
     def _dok(fn):
@@ -758,12 +783,10 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return _dok(lambda: c.dokument_loeschen(pid, file_id, probelauf))
 
     # Zeugnis-Archiv (Personenverwaltung → «Zeugnis-/Formular-Archiv»), schützenswert: eigener Schalter
-    zeugnisse_erlaubt = flag("ESCOLA_ZEUGNISSE")
-
     def _zeugnis_check():
-        if not zeugnisse_erlaubt:
+        if not _an("ZEUGNISSE"):
             raise HTTPException(403, "Zeugnisse sind ausgeschaltet (ESCOLA_ZEUGNISSE=1 setzen)")
-        if not api_key:
+        if not _geschuetzt():
             raise HTTPException(403, "Für Zeugnisse muss ESCOLA_API_KEY gesetzt sein")
 
     @app.get("/api/v1/students/{pid}/report-cards", dependencies=deps, tags=["Zeugnisse"])

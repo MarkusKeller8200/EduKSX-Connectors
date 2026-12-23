@@ -1,0 +1,67 @@
+[
+ {
+  "id": "reachable",
+  "methode": "GET",
+  "pfad": "/api/v1/reachable",
+  "fremd": "/up",
+  "label": "IDA erreichbar",
+  "gruppe": "Verbindung",
+  "status": "partial",
+  "use": "Verbindung testen"
+ },
+ {
+  "id": "persons",
+  "methode": "GET",
+  "pfad": "/api/v1/persons",
+  "fremd": "/api/v1/persons",
+  "label": "Personen",
+  "gruppe": "Personen",
+  "status": "planned",
+  "personendaten": true,
+  "use": "später: Personen übernehmen",
+  "note": "IDA bietet diese Schnittstelle noch nicht an."
+ },
+ {
+  "id": "person-licenses",
+  "methode": "GET",
+  "pfad": "/api/v1/persons/{id}/licenses",
+  "fremd": "/api/v1/persons/{id}/licenses",
+  "label": "Lizenzen einer Person",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "id",
+    "required": true,
+    "example": "1"
+   }
+  ],
+  "status": "planned",
+  "personendaten": true,
+  "use": "später: «Meine Lizenzen»",
+  "note": "IDA bietet diese Schnittstelle noch nicht an."
+ },
+ {
+  "id": "devices",
+  "methode": "GET",
+  "pfad": "/api/v1/devices",
+  "fremd": "/api/v1/devices",
+  "label": "Geräte",
+  "gruppe": "Geräte",
+  "status": "planned",
+  "use": "später",
+  "note": "IDA bietet diese Schnittstelle noch nicht an."
+ },
+ {
+  "id": "order-create",
+  "methode": "POST",
+  "pfad": "/api/v1/orders",
+  "fremd": "/api/v1/orders",
+  "label": "Lizenzbestellung anlegen",
+  "gruppe": "Bestellungen",
+  "body": {},
+  "danger": true,
+  "status": "planned",
+  "use": "später: Bestellung aus dem Intranet",
+  "note": "IDA bietet diese Schnittstelle noch nicht an; Felder offen."
+ }
+]
