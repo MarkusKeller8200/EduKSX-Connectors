@@ -64,7 +64,7 @@ Gleiche Pfade und Feldnamen für jedes System. Fehlt ein Dienst, antwortet er mi
 | `GET /api/v1/services/users` | Personen auflisten | `escola`, `cmi`, `slplaner`, `entra`, `clicktime`, `inventory360`, `lmvz` |
 | `POST /api/v1/services/users` | Person anlegen | `escola`, `cmi`, `entra`, `clicktime`, `lmvz` |
 | `GET /api/v1/services/groups` | Klassen und Gruppen auflisten | `escola`, `cmi`, `entra`, `clicktime`, `lmvz` |
-| `GET /api/v1/services/groups/{id}/members` | Mitglieder einer Gruppe | `escola`, `entra` |
+| `GET /api/v1/services/groups/{id}/members` | Mitglieder einer Gruppe | `escola`, `cmi`, `entra` |
 | `GET /api/v1/services/documents` | Dokumente auflisten | `escola`, `cmi`, `slplaner`, `epost`, `deepsign` |
 | `GET /api/v1/services/documents/{id}/content` | Dokument herunterladen | `escola`, `cmi`, `slplaner`, `epost`, `deepsign` |
 | `POST /api/v1/services/documents` | Dokument hochladen | `escola`, `cmi`, `deepsign` |
@@ -75,6 +75,11 @@ Gleiche Pfade und Feldnamen für jedes System. Fehlt ein Dienst, antwortet er mi
 | `GET /api/v1/services/terms` | Begriffe nachschlagen | `glossary` |
 
 Schreibende Aufrufe kennen `?probelauf=true`: geprüft wird alles, geändert nichts.
+
+- **CMI:** `person` ist bei Dokumenten die GUID des Kontakts oder des Dossiers. Hat ein Kontakt mehrere Dossiers, stehen sie
+  in `unterordner`; `ordner=<GUID>` wählt eines. Beim Hochladen ist dann die GUID des Dossiers nötig (sonst 409).
+- **ePost:** Hochladen fehlt absichtlich, weil ePost damit einen kostenpflichtigen Versand auslöst (erweiterter Modus, Recht `versand`).
+- **IDA:** noch keine Basisdienste, weil IDA die Schnittstellen dafür selbst noch nicht anbietet.
 
 ## Erweiterter Modus: alle Endpunkte
 

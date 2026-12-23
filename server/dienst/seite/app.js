@@ -350,7 +350,8 @@ const ANSICHTEN = {
   'users.create': { schreiben: 'Anlegen', felder: personFelder },
   'groups.list': { liste: 'gruppen', felder: (c) => (c === 'lmvz' ? [organisation, q] : [q]) },
   'documents.list': { liste: 'dokumente', felder: (c, d) => [...(d.person ? [{ name: 'person', label: d.person, pflicht: true }] : []),
-    ...(c === 'escola' || c === 'epost' ? [{ name: 'ordner', label: 'Ordner', hilfe: 'leer = oberster Ordner' }] : [])] },
+    ...(c === 'escola' || c === 'epost' ? [{ name: 'ordner', label: 'Ordner', hilfe: 'leer = oberster Ordner' }] : []),
+    ...(c === 'cmi' ? [{ name: 'ordner', label: 'Dossier', hilfe: 'nur bei Kontakten mit mehreren Dossiers' }] : [])] },
   'documents.upload': { schreiben: 'Hochladen', felder: (c, d) => [{ name: 'person', label: d.person, pflicht: true }, { name: 'datei', label: 'Datei', typ: 'file', pflicht: true },
     ...(c === 'deepsign' ? [] : [{ name: 'ordner', label: 'Ordner', hilfe: c === 'cmi' ? 'Pfad oder GUID' : 'leer = oberster Ordner' }]), ...(c === 'escola' ? [] : [{ name: 'titel', label: 'Titel' }])] },
   'devices.list': { liste: 'geraete', felder: () => [q] },
@@ -409,6 +410,18 @@ async function schreiben(c, d, formular, probelauf) {
   const was = d.id === 'documents.upload' ? `«${r.name}» ist hochgeladen` : `${r.vorname} ${r.nachname} ist angelegt`;
   return [meldung('erfolg', `${was}${r.id ? ` (ID ${r.id})` : ''}.`, ...(r.startpasswort ? [h('br'), 'Startpasswort, nur jetzt sichtbar: ', h('code', {}, r.startpasswort)] : []))];
 }
+/** Aktion «Dokumente» in einer Personenliste, sofern System und Rechte der Sitzung es zulassen. */
+function dokumentAktion(c) {
+  const dienst = c.basisdienste.find((x) => x.id === 'documents.list' && x.person);
+  if (!dienst || !dienst.rechte.every((x) => zustand.sitzungen.get(c.name).zustand.rechte.includes(x))) return [];
+  return [['Dokumente', async (z) => {
+    document.querySelectorAll('[role=tab]')[c.basisdienste.filter((x) => ANSICHTEN[x.id]).indexOf(dienst)].click();
+    await new Promise((ok) => { setTimeout(ok); });
+    const f = document.querySelector('#flaeche form');
+    f.elements.person.value = z.id;
+    f.requestSubmit();
+  }]];
+}
 async function lesen(c, d, a, formular, ziel) {
   const w = werte(formular);
   const r = await mitSitzung('GET', d.pfad, { abfrage: Object.entries(w) });
@@ -416,7 +429,7 @@ async function lesen(c, d, a, formular, ziel) {
   if (d.id === 'groups.list' && c.basisdienste.some((x) => x.id === 'groups.members')) {
     aktionen.push(['Mitglieder', async (z) => {
       const m = await mitSitzung('GET', `/api/v1/services/groups/${encodeURIComponent(z.id)}/members`);
-      ziel.replaceChildren(h('h2', {}, z.name || z.id), ...tabelle(m, 'personen'));
+      ziel.replaceChildren(h('h2', {}, z.name || z.id), ...tabelle(m, 'personen', dokumentAktion(c)));
     }]);
   }
   if (d.id === 'documents.list' && c.basisdienste.some((x) => x.id === 'documents.download')) {
@@ -426,19 +439,10 @@ async function lesen(c, d, a, formular, ziel) {
       speichern(await antwort.blob(), dateiname(antwort, z.name || 'dokument'));
     }]);
   }
-  const dokumente = c.basisdienste.findIndex((x) => x.id === 'documents.list' && x.person);
-  if (d.id === 'users.list' && dokumente >= 0 && c.basisdienste[dokumente].rechte.every((x) => zustand.sitzungen.get(c.name).zustand.rechte.includes(x))) {
-    aktionen.push(['Dokumente', async (z) => {
-      document.querySelectorAll('[role=tab]')[c.basisdienste.filter((x) => ANSICHTEN[x.id]).findIndex((x) => x.id === 'documents.list')].click();
-      await new Promise((ok) => { setTimeout(ok); });
-      const f = document.querySelector('#flaeche form');
-      f.elements.person.value = z.id;
-      f.requestSubmit();
-    }]);
-  }
+  if (d.id === 'users.list') aktionen.push(...dokumentAktion(c));
   const ordner = (r.unterordner || []).map((u) => h('button', { type: 'button', class: 'knopf umriss', onclick: () => { formular.elements.ordner.value = u.id; formular.requestSubmit(); } }, u.name));
-  return [...(r.ordner && r.ordner.pfad ? [h('p', {}, `Ordner: ${r.ordner.pfad}`)] : []), ...(ordner.length ? [h('div', { class: 'knoepfe', role: 'group', 'aria-label': 'Unterordner' }, ordner)] : []),
-    ...tabelle(r, a.liste, aktionen)];
+  return [...(r.ordner && r.ordner.pfad ? [h('p', {}, `Ordner: ${r.ordner.pfad}`)] : []), ...(ordner.length ? [h('div', { class: 'knoepfe', role: 'group', 'aria-label': c.name === 'cmi' ? 'Dossiers' : 'Unterordner' }, ordner)] : []),
+    ...(ordner.length && c.name === 'cmi' ? [meldung('info', 'Zu diesem Kontakt gibt es mehrere Dossiers. Bitte eines wählen.')] : tabelle(r, a.liste, aktionen))];
 }
 
 const ARTEN = { schueler: 'Schüler:in', mitarbeitende: 'Mitarbeitende', person: 'Person', address: 'Adresse', zipcode: 'Ort', gg25: 'Gemeinde' };

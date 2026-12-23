@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .intern import Rufer, teil
+from .intern import Antwort, Rufer, teil
 from .kante import Abgewiesen
 
 HOECHSTENS = 5000
@@ -226,9 +226,46 @@ async def _cmi_gruppen(r: Rufer, q: str | None) -> list[dict]:
     return _filtern([_gruppe({**e, "typ": "Klassendossier"}) for e in _liste(await r.json("GET", "/api/v1/classes"))], q)
 
 
+async def _cmi_mitglieder(r: Rufer, gruppe: str) -> list[dict]:
+    """``id`` ist das Lernendendossier: Damit lassen sich die Dokumente der Schüler:in gleich auflisten."""
+    return [{**_person({**e, "id": e.get("lernendendossier")}, "schueler"), "gruppe": _text(e.get("klassenstufe"))}
+            for e in _liste(await r.json("GET", f"/api/v1/classes/{teil(gruppe)}/students"))]
+
+
+async def _cmi_dossiers(r: Rufer, kontakt: str | None) -> list[dict]:
+    """Dossiers eines Kontakts. Leer, wenn die GUID kein Kontakt ist (z. B. selbst ein Dossier)."""
+    try:
+        zeilen = _liste(await r.json("GET", f"/api/v1/contacts/{teil(kontakt)}/dossiers"))
+    except Antwort as e:
+        if e.status == 404:
+            return []
+        raise
+    dossiers = {z["dossier_guid"]: _text(_feld(z, "dossiertitel", "dossiertyp")) or "Dossier"
+                for z in zeilen if z.get("dossier_guid")}
+    return [{"id": g, "name": n} for g, n in dossiers.items()]
+
+
 async def _cmi_dokumente(r: Rufer, person: str | None, ordner: str | None) -> dict:
-    d = await r.json("GET", f"/api/v1/dossiers/{teil(person)}/documents")
-    return {"dokumente": [_dokument(e) for e in _liste(d)]}
+    """``person`` ist die GUID eines Dossiers oder eines Kontakts. Bei einem Kontakt mit mehreren Dossiers kommen
+    diese als ``unterordner`` zurück; ``ordner`` wählt dann das Dossier."""
+    dossier = ordner or person
+    fehler: Antwort | None = None
+    try:
+        zeilen = _liste(await r.json("GET", f"/api/v1/dossiers/{teil(dossier)}/documents"))
+    except Antwort as e:
+        if e.status != 404 or ordner:
+            raise
+        zeilen, fehler = [], e
+    unterordner: list[dict] = []
+    if not zeilen and not ordner:  # leer oder unbekannt: vielleicht die GUID eines Kontakts
+        gefunden = await _cmi_dossiers(r, person)
+        if len(gefunden) == 1:
+            return {**await _cmi_dokumente(r, person, gefunden[0]["id"]), "ordner": {**gefunden[0], "pfad": gefunden[0]["name"]}}
+        if fehler and not gefunden:
+            raise fehler
+        unterordner = gefunden
+    return {"ordner": {"id": None if unterordner else dossier, "name": None, "pfad": ""}, "unterordner": unterordner,
+            "dokumente": [_dokument(e) for e in zeilen]}
 
 
 async def _cmi_datei(r: Rufer, dokument: str, person: str | None) -> tuple[bytes, str, str]:
@@ -250,10 +287,16 @@ def _multipart(datei: Datei, felder: dict[str, str | None]) -> tuple[bytes, str]
 
 async def _cmi_ablegen(r: Rufer, d: Datei, person: str | None, ordner: str | None, titel: str | None,
                        probelauf: bool) -> dict:
+    dossiers = await _cmi_dossiers(r, person)
+    if len(dossiers) > 1:
+        raise Abgewiesen(409, "Dieser Kontakt hat mehrere Dossiers, bitte die GUID des Dossiers als «person» angeben: "
+                         + ", ".join(f"{d['name']} ({d['id']})" for d in dossiers))
+    dossier = dossiers[0]["id"] if dossiers else person
     guid = ordner if ordner and re.fullmatch(r"[0-9a-fA-F-]{36}", ordner) else None
     inhalt, art = _multipart(d, {"titel": titel, "ordner_guid": guid, "ordner": None if guid else ordner})
-    e = await r.json("POST", f"/api/v1/dossiers/{teil(person)}/documents", {"probelauf": probelauf}, None, inhalt, art)
-    return {"id": _text(_feld(e, "guid", "dokument.guid", "id")), "name": titel or d.name}
+    e = await r.json("POST", f"/api/v1/dossiers/{teil(dossier)}/documents", {"probelauf": probelauf}, None, inhalt, art)
+    return {"id": _text(_feld(e, "guid", "dokument.guid", "id")), "name": titel or d.name,
+            "ordner": dossiers[0]["name"] if dossiers else None}
 
 
 # ----------------------------------------------------------------------------------------------- übrige Systeme
@@ -461,7 +504,7 @@ DIENSTE: dict[str, dict[str, Fn]] = {
                "groups.members": _escola_mitglieder, "documents.list": _escola_dokumente,
                "documents.download": _escola_datei, "documents.upload": _escola_ablegen},
     "cmi": {"users.list": _cmi_personen, "users.create": _cmi_person_neu, "groups.list": _cmi_gruppen,
-            "documents.list": _cmi_dokumente, "documents.download": _cmi_datei, "documents.upload": _cmi_ablegen},
+            "groups.members": _cmi_mitglieder, "documents.list": _cmi_dokumente, "documents.download": _cmi_datei, "documents.upload": _cmi_ablegen},
     "slplaner": {"users.list": _slplaner_personen, "documents.list": _slplaner_dokumente,
                  "documents.download": _slplaner_datei},
     "entra": {"users.list": _entra_personen, "users.create": _entra_person_neu, "groups.list": _entra_gruppen,
@@ -507,7 +550,7 @@ PFLICHT: dict[tuple[str, str], tuple[str, ...]] = {
     ("deepsign", "documents.upload"): ("person",), ("geoadmin", "addresses.list"): ("q",),
     ("sbb", "connections.list"): ("von", "nach"),
 }
-PERSON_HINWEIS = {"escola": "ID der Schüler:in", "cmi": "GUID des Dossiers", "slplaner": "ID der Person",
+PERSON_HINWEIS = {"escola": "ID der Schüler:in", "cmi": "GUID des Kontakts oder Dossiers", "slplaner": "ID der Person",
                   "deepsign": "E-Mail der unterzeichnenden Person"}
 
 

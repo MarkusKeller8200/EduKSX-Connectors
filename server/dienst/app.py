@@ -405,7 +405,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
     async def mitglieder(gruppe: str, r: R, limit: Grenze = 500) -> dict:
         return liste(r.s, "personen", await basis.dienst(r.s.connector, "groups.members")(r, gruppe), limit)
 
-    PersonBezug = Annotated[Kennung, Query(description="wem das Dokument gehört: Person, Dossier (CMI) oder "
+    PersonBezug = Annotated[Kennung, Query(description="wem das Dokument gehört: Person, Kontakt oder Dossier (CMI) oder "
                                                        "unterzeichnende Person (Deepsign), siehe /api/v1/services")]
 
     def bezug(r: Rufer, name: str, person: str | None) -> None:
@@ -414,7 +414,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
 
     @app.get("/api/v1/services/documents", tags=["Basisdienste"], summary="Dokumente auflisten")
     async def dokumente(r: R, person: PersonBezug = None, limit: Grenze = 500,
-                        ordner: Annotated[Kennung, Query(description="Ordner-ID (Escola, ePost)")] = None) -> dict:
+                        ordner: Annotated[Kennung, Query(description="Ordner-ID (Escola, ePost), Dossier (CMI)")] = None) -> dict:
         fn = basis.dienst(r.s.connector, "documents.list")
         bezug(r, "documents.list", person)
         d = await fn(r, person, ordner)

@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from dienst import anmeldung, basis  # noqa: E402
+from dienst import anmeldung, basis, intern  # noqa: E402
 from dienst.app import create_app  # noqa: E402
 from dienst.speicher import Speicher  # noqa: E402
 from shared import ausgehend  # noqa: E402
@@ -329,6 +329,51 @@ def test_cmi_web_anmeldung_und_kontakte(client: TestClient) -> None:
     assert d["personen"] == [{"id": GUID, "vorname": "Lea", "nachname": "Muster", "anzeige": "Muster Lea",
                               "email": "lea.muster@schule.example", "gruppe": None, "art": None, "aktiv": None}]
     assert client.get("/api/v1/services/users", headers=h).status_code == 400
+
+
+def test_cmi_dokumente_vom_kontakt_aus(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kontakt → Dossier → Dokumente: ein Dossier öffnet sich direkt, mehrere stehen zur Wahl."""
+    dossiers = [f"0000000{n}-0000-4000-8000-000000000000" for n in (1, 2)]
+    vorhanden = dossiers[:1]
+    abgelegt: list[str] = []
+
+    async def json_(self, methode: str, pfad: str, abfrage=None, body=None, inhalt=b"", art=""):
+        for d in dossiers:
+            if pfad == f"/api/v1/dossiers/{d}/documents":
+                if methode == "POST":
+                    abgelegt.append(d)
+                    return {"guid": GUID}
+                return [{"guid": GUID, "displayName": "Zeugnis"}]
+        if pfad == f"/api/v1/contacts/{GUID}/dossiers":
+            return [{"dossier_guid": d, "dossiertitel": f"Dossier {d[7]}"} for d in vorhanden]
+        if pfad == f"/api/v1/classes/{GUID}/students":
+            return [{"lernendendossier": dossiers[0], "name": "Muster", "vorname": "Lea", "klassenstufe": "2. Klasse"}]
+        raise intern.Antwort(404, {"detail": "nicht gefunden"})
+
+    system("cmi", CmiWeb())
+    h = kopf(anmelden(client, "cmi", {"mandant": "schule", "benutzer": "lea", "passwort": PASSWORT},
+                      rechte=["dokumente", "schreiben"]))
+    monkeypatch.setattr(intern.Rufer, "json", json_)
+    pfad, datei = f"/api/v1/services/documents?person={GUID}", {"datei": ("a.pdf", b"%PDF", "application/pdf")}
+
+    d = client.get(pfad, headers=h).json()
+    assert d["ordner"]["id"] == dossiers[0] and [x["name"] for x in d["dokumente"]] == ["Zeugnis"]
+    assert client.post(pfad, headers=h, files=datei).status_code == 201 and abgelegt == dossiers[:1]
+
+    vorhanden.append(dossiers[1])
+    d = client.get(pfad, headers=h).json()
+    assert d["dokumente"] == [] and [x["id"] for x in d["unterordner"]] == dossiers
+    assert client.get(f"{pfad}&ordner={dossiers[1]}", headers=h).json()["ordner"]["id"] == dossiers[1]
+    r = client.post(pfad, headers=h, files=datei)
+    assert r.status_code == 409 and dossiers[1] in r.json()["detail"] and len(abgelegt) == 1
+
+    direkt = f"/api/v1/services/documents?person={dossiers[1]}"
+    assert client.get(direkt, headers=h).json()["dokumente"][0]["id"] == GUID
+    assert client.post(direkt, headers=h, files=datei).status_code == 201 and abgelegt[-1] == dossiers[1]
+    assert client.get(f"/api/v1/services/documents?person={GUID[:-1]}9", headers=h).status_code == 404
+
+    m = client.get(f"/api/v1/services/groups/{GUID}/members", headers=h).json()["personen"]
+    assert [(x["id"], x["nachname"], x["gruppe"]) for x in m] == [(dossiers[0], "Muster", "2. Klasse")]
 
 
 def test_passwort_bleibt_nach_dem_transparenten_login_nicht_im_speicher(client: TestClient) -> None:
