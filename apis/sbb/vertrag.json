@@ -7,6 +7,12 @@
     "open-data": "GET /api/v1/open-data",
     "open-data-records": "GET /api/v1/open-data/{dataset}/records",
     "open-data-set": "GET /api/v1/open-data/{dataset}",
+    "original-delete": "DELETE /api/v1/original/{original}",
+    "original-get": "GET /api/v1/original/{original}",
+    "original-patch": "PATCH /api/v1/original/{original}",
+    "original-post": "POST /api/v1/original/{original}",
+    "original-put": "PUT /api/v1/original/{original}",
+    "original-verzeichnis": "GET /api/v1/original",
     "stationboard": "GET /api/v1/stationboard"
   }
 }

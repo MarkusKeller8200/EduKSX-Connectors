@@ -6,8 +6,19 @@
     "computers-v4": "GET /api/v1/computers/v4",
     "mdm-command": "POST /api/v1/mdm-commands",
     "mobile-device": "GET /api/v1/mobile-devices/{id}",
+    "mobile-device-assign": "PUT /api/v1/overview/mobile-devices/{serial}/user",
+    "mobile-device-refresh": "POST /api/v1/overview/mobile-devices/{serial}/refresh",
     "mobile-device-update": "PATCH /api/v1/mobile-devices/{id}",
     "mobile-devices": "GET /api/v1/mobile-devices",
+    "original-delete": "DELETE /api/v1/original/{original}",
+    "original-get": "GET /api/v1/original/{original}",
+    "original-patch": "PATCH /api/v1/original/{original}",
+    "original-post": "POST /api/v1/original/{original}",
+    "original-put": "PUT /api/v1/original/{original}",
+    "original-verzeichnis": "GET /api/v1/original",
+    "overview-counts": "GET /api/v1/overview/counts",
+    "overview-mobile-devices": "GET /api/v1/overview/mobile-devices",
+    "person-devices": "GET /api/v1/overview/persons/{person}/devices",
     "version": "GET /api/v1/version"
   }
 }

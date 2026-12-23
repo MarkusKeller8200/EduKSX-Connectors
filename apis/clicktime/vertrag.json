@@ -15,6 +15,7 @@
     "department-managers": "GET /api/v1/departments/{department}/supervisors",
     "departments": "GET /api/v1/departments",
     "employee": "GET /api/v1/employees/{employee_no}",
+    "employee-create-checked": "POST /api/v1/employees/single",
     "employee-employments": "GET /api/v1/employees/{employee_no}/employments",
     "employee-employments-update": "PUT /api/v1/employees/{employee_no}/employments",
     "employee-permission-groups": "GET /api/v1/employees/{employee_no}/permission-groups",
@@ -53,6 +54,19 @@
     "orders": "GET /api/v1/orders",
     "orders-create": "POST /api/v1/orders",
     "orders-update": "PUT /api/v1/orders",
-    "public-holidays": "GET /api/v1/holiday-calendar"
+    "overview-balances": "GET /api/v1/overview/balances",
+    "overview-booking-types": "GET /api/v1/overview/booking-types",
+    "overview-employee": "GET /api/v1/overview/employees/{person}",
+    "overview-employees": "GET /api/v1/overview/employees",
+    "overview-month": "GET /api/v1/overview/months/{month}",
+    "overview-month-changes": "POST /api/v1/overview/months/{month}/changes",
+    "overview-month-pdf": "GET /api/v1/overview/months/{month}/sheet",
+    "overview-month-snapshot": "GET /api/v1/overview/months/{month}/snapshot",
+    "overview-targets": "GET /api/v1/overview/targets",
+    "public-holidays": "GET /api/v1/holiday-calendar",
+    "stamp-correct": "PUT /api/v1/stamping/{employee_no}/bookings/{number}",
+    "stamp-in": "POST /api/v1/stamping/{employee_no}/in",
+    "stamp-out": "POST /api/v1/stamping/{employee_no}/out",
+    "stamp-status": "GET /api/v1/stamping/{employee_no}"
   }
 }

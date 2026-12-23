@@ -10,6 +10,7 @@
     "d-licenses": "POST /api/v1/digital/school/{orgId}/licenses/{view}",
     "d-org": "GET /api/v1/digital/school/{orgId}",
     "d-org-default": "PATCH /api/v1/digital/default-organization",
+    "d-password": "GET /api/v1/digital/users/password",
     "d-person-licenses": "POST /api/v1/digital/school/{orgId}/persons/{personId}/licenses",
     "d-qr-codes": "GET /api/v1/digital/school/{orgId}/qr-codes/{studentIds}/file",
     "d-qr-codes-show": "GET /api/v1/digital/school/{orgId}/qr-codes/{studentIds}",
@@ -22,6 +23,8 @@
     "d-users": "GET /api/v1/digital/school/{orgId}/users",
     "d-users-export": "POST /api/v1/digital/users/export",
     "home": "GET /api/v1/shop",
+    "overview-articles": "POST /api/v1/overview/articles",
+    "overview-licenses": "GET /api/v1/overview/schools/{org_id}/licenses",
     "product": "GET /api/v1/shop/articles/{series}/{article}"
   }
 }

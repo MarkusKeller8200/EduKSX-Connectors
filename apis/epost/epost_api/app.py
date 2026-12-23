@@ -23,6 +23,8 @@ if str(HIER.parents[2]) not in sys.path:
     sys.path.append(str(HIER.parents[2]))
 from fastapi import HTTPException  # noqa: E402
 
+from epost_api import ablaeufe  # noqa: E402
+from shared import katalog  # noqa: E402
 from shared.fremd_api import Anmeldung, FremdApi, Umgebung, Verbindung, app_bauen, endpunkte_laden  # noqa: E402
 
 PRAEFIX = "EPOST_"
@@ -81,6 +83,8 @@ THEMEN = [
 ]
 fa = FremdApi(praefix=PRAEFIX, system="ePost", verbindung=verbindung, log=log, pruefungen=PRUEFUNGEN)
 app = app_bauen(fa, ENDPUNKTE, "ePost-API", VERSION, INFO["plugin"]["beschreibung"], THEMEN)
+ablaeufe.einbinden(app, fa)
+katalog.einbinden(app, fa, HIER / "schnittstelle.tsv")
 
 
 # Plugin-Beschreibung für Testplattform und Intranet (GET /plugin.json, #42)

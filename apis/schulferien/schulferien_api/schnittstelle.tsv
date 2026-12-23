@@ -1,0 +1,14 @@
+# System: OpenHolidays API
+# Quelle: https://openholidaysapi.org/swagger/v1/swagger.json
+# Stand: 2026-12-23
+# Erzeugt mit werkzeuge/schnittstellen.py, nicht von Hand ändern
+GET	/Countries	lesen	Returns a list of all supported countries		languageIsoCode	
+GET	/Groups	lesen	Returns a list of relevant holiday groups for a supported country (if any)		countryIsoCode*,languageIsoCode,subdivisionCode	
+GET	/Languages	lesen	Returns a list of all used languages		languageIsoCode	
+GET	/PublicHolidays	lesen	Returns list of public holidays for a given country		countryIsoCode*,validFrom*,validTo*,languageIsoCode,subdivisionCode	
+GET	/PublicHolidaysByDate	lesen	Returns a list of public holidays from all countries for a given date.		date*,languageIsoCode	
+GET	/SchoolHolidays	lesen	Returns list of official school holidays for a given country		countryIsoCode*,validFrom*,validTo*,languageIsoCode,subdivisionCode,groupCode	
+GET	/SchoolHolidaysByDate	lesen	Returns a list of school holidays from all countries for a given date.		date*,languageIsoCode	
+GET	/Statistics/PublicHolidays	lesen	Returns statistical data about public holidays for a given country.		countryIsoCode*,subdivisionCode	
+GET	/Statistics/SchoolHolidays	lesen	Returns statistical data about school holidays for a given country		countryIsoCode*,subdivisionCode,groupCode	
+GET	/Subdivisions	lesen	Returns a list of relevant subdivisions for a supported country (if any)		countryIsoCode*,languageIsoCode	

@@ -1,0 +1,42 @@
+# System: geo.admin.ch REST API, Karten- und Kacheldienste, STAC (nur lesen)
+# Quelle: https://data.geo.admin.ch/api/stac/static/spec/v1/openapi.yaml
+# Stand: 2026-12-23
+# Erzeugt mit werkzeuge/schnittstellen.py, nicht von Hand ändern
+GET	/rest/services/height	lesen	Höhe eines Punkts		easting*,northing*,sr	
+GET	/rest/services/profile.csv	lesen	Höhenprofil als CSV		geom*,sr,nb_points,offset,distinct_points	
+POST	/rest/services/profile.csv	lesen	Höhenprofil als CSV (lange Linien)			
+GET	/rest/services/profile.json	lesen	Höhenprofil als JSON		geom*,sr,nb_points,offset,distinct_points	
+POST	/rest/services/profile.json	lesen	Höhenprofil als JSON (lange Linien)			
+GET	/rest/services/{map}/MapServer	lesen	Angaben zu allen Ebenen		searchText,lang,sr	
+GET	/rest/services/{map}/MapServer/find	lesen	Objekte nach Feldwert		layer*,searchText*,searchField*,contains,returnGeometry,geometryFormat,sr,lang,layerDefs	
+GET	/rest/services/{map}/MapServer/identify	lesen	Objekte an einer Stelle (interaktiv, nicht in Schleifen)		geometry*,geometryType*,layers*,tolerance*,mapExtent,imageDisplay,returnGeometry,geometryFormat,sr,lang,limit,offset,timeInstant,layerDefs,where	
+GET	/rest/services/{map}/MapServer/layersConfig	lesen	Einstellungen aller Ebenen		lang	
+GET	/rest/services/{map}/MapServer/layersTable	lesen	Tabelle der Ebenen		lang	
+GET	/rest/services/{map}/MapServer/{layerBodId}	lesen	Felder einer Ebene		lang	
+GET	/rest/services/{map}/MapServer/{layerBodId}/attributes/{attribute}	lesen	Werte eines Felds		lang	
+GET	/rest/services/{map}/MapServer/{layerBodId}/legend	lesen	Legende einer Ebene		lang	
+GET	/rest/services/{map}/MapServer/{layerBodId}/{featureId}	lesen	Ein Objekt (mehrere mit Komma)		geometryFormat,returnGeometry,sr,lang	
+GET	/rest/services/{map}/MapServer/{layerBodId}/{featureId}/htmlPopup	lesen	Beschreibung eines Objekts		lang,sr	
+GET	/rest/services/{map}/SearchServer	lesen	Orte, Ebenen und Objekte suchen		searchText*,type*,origins,bbox,sr,limit,features,lang,returnGeometry,geometryFormat,sortbbox	
+GET	@daten/api/stac/v1/	lesen	Landing page			
+GET	@daten/api/stac/v1/collections	lesen	Fetch collections		limit,provider	
+GET	@daten/api/stac/v1/collections/{collectionId}	lesen	Fetch a single collection			
+GET	@daten/api/stac/v1/collections/{collectionId}/assets	lesen	Fetch all collection assets for a collection			
+GET	@daten/api/stac/v1/collections/{collectionId}/assets/{assetId}	lesen	Fetch a single collection asset			
+GET	@daten/api/stac/v1/collections/{collectionId}/items	lesen	Fetch features		limit,bbox,datetime,sortby	
+GET	@daten/api/stac/v1/collections/{collectionId}/items/{featureId}	lesen	Fetch a single feature			
+GET	@daten/api/stac/v1/collections/{collectionId}/sortables	lesen	Fetch sortable fields for features in a collection			
+GET	@daten/api/stac/v1/conformance	lesen	Information about specifications that this API conforms to			
+GET	@daten/api/stac/v1/search	lesen	Search STAC items with simple filtering.		bbox,intersects,datetime,limit,ids,collections,sortby	
+POST	@daten/api/stac/v1/search	lesen	Search STAC items with full-featured filtering.			query,bbox,datetime,intersects,collections,ids,limit,sortby,forecast:reference_datetime,forecast:horizon,forecast:duration,forecast:variable,forecast:perturbed
+GET	@daten/api/stac/v1/sortables	lesen	Fetch sortable fields for /search			
+GET	@daten/{collectionId}/{assetId}	lesen	Datei einer Sammlung herunterladen			
+GET	@daten/{collectionId}/{featureId}/{assetId}	lesen	Datei eines Datensatzes herunterladen			
+GET	@gelaende/ch.swisstopo.terrain.3d/v1/layer.json	lesen	Beschreibung des Geländemodells			
+GET	@gelaende/ch.swisstopo.terrain.3d/v1/{time}/{z}/{x}/{y}	lesen	Kachel des Geländemodells		v	
+GET	@vektor/styles/{style}/style.json	lesen	Stil einer Vektorkarte			
+GET	@vektor/tiles/{layer}/v1.0.0/tiles.json	lesen	Beschreibung einer Vektorkarte			
+GET	@vektor/tiles/{layer}/v1.0.0/{z}/{x}/{y}	lesen	Vektorkachel			
+GET	@wms	lesen	Kartendienst WMS		SERVICE*,REQUEST*,VERSION,LAYERS,CRS,BBOX,WIDTH,HEIGHT,FORMAT,STYLES,LANG,TIME,TRANSPARENT	
+GET	@wmts/1.0.0/{layer}/{style}/{time}/{srid}/{z}/{x}/{y}	lesen	Kachel WMTS			
+GET	@wmts/EPSG/{epsg}/1.0.0/WMTSCapabilities.xml	lesen	Beschreibung des Kacheldienstes WMTS		lang	

@@ -107,6 +107,13 @@ def freigegeben(connector: str, art: Art, werte: Mapping[str, str]) -> bool:
     return bool(kennung) and f"{connector}:{kennung}".casefold() in liste
 
 
+def _hostname(host: str) -> bool:
+    """Öffentlicher Name aus mindestens zwei Teilen, keine IP-Adresse. Teil für Teil, damit die Prüfung linear bleibt."""
+    teile = host.split(".") if len(host) <= 253 else []
+    return len(teile) > 1 and re.fullmatch(r"[a-z][a-z0-9-]{1,62}", teile[-1]) is not None \
+        and all(re.fullmatch(r"[a-z0-9-]{1,63}", t) and t[0] != "-" and t[-1] != "-" for t in teile)
+
+
 def adresse(wert: str, label: str = "Adresse") -> str:
     """Prüft eine Adresse aus dem Formular und gibt sie ohne Schrägstrich am Ende zurück."""
     wert = wert.strip()
@@ -121,7 +128,7 @@ def adresse(wert: str, label: str = "Adresse") -> str:
     if t.scheme != "https":
         raise AnmeldeFehler(f"{label} muss mit https:// beginnen", 400)
     if t.username or t.password or port not in (None, 443) or t.query or t.fragment or re.search(r"\s", wert) \
-            or not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}", host) or ".." in t.path:
+            or not _hostname(host) or ".." in t.path:
         raise AnmeldeFehler(f"{label} ist ungültig", 400)
     return f"https://{host}{t.path.rstrip('/')}"
 
@@ -356,6 +363,30 @@ def _deepsign(s: Sitzung) -> Ergebnis:
     return {"status": "angemeldet", "geprueft": True}
 
 
+# ----------------------------------------------------------------------------------------------- ePost
+def _epost(s: Sitzung) -> Ergebnis:
+    """Ohne Mandant und Firma: bei ePost nachsehen. Gibt es genau eine Möglichkeit, gilt sie; sonst nennt die Meldung alle."""
+    if not (s.wert("MANDANT") and s.wert("FIRMA")):
+        from epost_api import ablaeufe, app
+        from shared.fremd_api import FremdClient
+
+        c = FremdClient(app.fa.verbindung(), app.fa.log, TRANSPORT.get("epost") or app.fa.transport)
+        try:
+            alle = ablaeufe.mandanten(c)
+        except ablaeufe.Abgelehnt as e:
+            raise AnmeldeFehler(str(e)) from None
+        finally:
+            c.close()
+        passend = [m for m in alle if all(s.wert(f) in ("", m[k]) for f, k in (("MANDANT", "tenant_id"), ("FIRMA", "company_id")))]
+        if not passend:
+            raise AnmeldeFehler("Dieses Konto hat bei ePost keinen passenden Mandanten", 400)
+        if len(passend) > 1:
+            namen = "; ".join(f"{m['company_name']}: Mandant {m['tenant_id']}, Firma {m['company_id']}" for m in passend[:20])
+            raise AnmeldeFehler(f"Das Konto hat mehrere Mandanten. Bitte einen eintragen: {namen}", 409)
+        s.werte_setzen(MANDANT=passend[0]["tenant_id"], FIRMA=passend[0]["company_id"])
+    return _fremd()(s)
+
+
 # ----------------------------------------------------------------------------------------------- Verzeichnis
 BENUTZER = Feld("benutzer", "Benutzername")
 PASSWORT = Feld("passwort", "Passwort", "password")
@@ -408,26 +439,30 @@ CONNECTORS: dict[str, Connector] = {c.name: c for c in (
         Art("api", "ePost-API", (
             Feld("umgebung", "Umgebung", "select", vorgabe="https://api-test.klara-epost.tech", einstellung="base_url",
                  auswahl=(("https://api-test.klara-epost.tech", "Test"), ("https://api.epost.ch", "Produktion"))),
-            BENUTZER, PASSWORT, Feld("mandant", "Mandant (tenant_id)"), Feld("firma", "Firma (company_id)")),
-            _fremd(), _BEHALTEN),
+            BENUTZER, PASSWORT,
+            Feld("mandant", "Mandant (tenant_id)", pflicht=False, hilfe="leer = der Dienst fragt ePost"),
+            Feld("firma", "Firma (company_id)", pflicht=False, hilfe="leer = der Dienst fragt ePost")),
+            _epost, _BEHALTEN),
         Art("schluessel", "ePost mit API-Schlüssel", (
             Feld("umgebung", "Umgebung", "select", vorgabe="https://api-test.klara-epost.tech", einstellung="base_url",
                  auswahl=(("https://api-test.klara-epost.tech", "Test"), ("https://api.epost.ch", "Produktion"))),
             Feld("api_schluessel", "API-Schlüssel", "password")), _fremd("/epost/v2/letters/inbox/count"))),
-        ("dokumente", "schreiben", "loeschen", "versand")),
+        ("dokumente", "schreiben", "loeschen", "versand", "schuetzenswert")),
     Connector("clicktime", (
         Art("api", "ClickTime-API", (Feld("kunde", "Kundennummer", muster=r"[A-Za-z0-9_-]{1,40}"), CLIENT_ID,
                                      CLIENT_SECRET), _fremd(), _BEHALTEN),), ("schreiben", "loeschen")),
     Connector("entra", (
         Art("app", "App-Registrierung (Microsoft Graph)", (
             Feld("tenant_id", "Mandant (Tenant-ID)", muster=GUID), CLIENT_ID, CLIENT_SECRET), _fremd(),
-            "Anwendungsberechtigungen in Entra, z. B. User.Read.All. " + _BEHALTEN),), ("schreiben",)),
+            "Anwendungsberechtigungen in Entra, z. B. User.Read.All. " + _BEHALTEN),),
+        ("dokumente", "schreiben", "loeschen", "versand", "schuetzenswert")),
     Connector("jamf", (
         Art("api", "API-Rolle in Jamf Pro", (Feld("base_url", "Adresse", "url", beispiel="https://schule.jamfcloud.com"),
-                                             CLIENT_ID, CLIENT_SECRET), _fremd(), _BEHALTEN),), ("schreiben",)),
+                                             CLIENT_ID, CLIENT_SECRET), _fremd(), _BEHALTEN),),
+        ("dokumente", "schreiben", "loeschen", "versand", "schuetzenswert")),
     Connector("inventory360", (
         Art("token", "API-Token", (Feld("base_url", "Adresse", "url"), Feld("token", "Token", "password")),
-            _fremd("/api/2.0/status")),), ("schreiben",)),
+            _fremd("/api/2.0/status")),), ("dokumente", "schreiben", "loeschen")),
     Connector("lmvz", (
         Art("token", "LMVZ Digital mit Zugriffstoken", (Feld("digital_token", "Zugriffstoken", "password"),), _fremd(),
             "Inoffizielle Schnittstelle aus einer Aufzeichnung (Oktober 2026)."),
@@ -441,10 +476,10 @@ CONNECTORS: dict[str, Connector] = {c.name: c for c in (
                  hilfe="Teil vor .atlassian.net"),
             Feld("benutzer", "E-Mail des Atlassian-Kontos"), Feld("token", "API-Token", "password")),
             _fremd("/wiki/rest/api/user/current"), "API-Token ohne Scopes, im Atlassian-Konto unter «Sicherheit» erstellen."),),
-        ("dokumente", "schreiben", "loeschen")),
+        ("dokumente", "schreiben", "loeschen", "versand", "schuetzenswert")),
     Connector("glossary", (
         OHNE, Art("token", "Mit Servicekonto", (Feld("token", "Token", "password"),), _fremd("/api/v1/service/whoami"),
-                  "Nur nötig, um Begriffe vorzuschlagen.")), ("schreiben",)),
+                  "Nur nötig, um Begriffe vorzuschlagen.")), ("schreiben", "loeschen")),
     Connector("sbb", (OHNE,)),
     Connector("schulferien", (OHNE,)),
     Connector("geoadmin", (OHNE,)),

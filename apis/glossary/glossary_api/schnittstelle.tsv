@@ -1,0 +1,19 @@
+# System: EduKSX-Glossary API
+# Quelle: https://glossary.eduksx.ch/api/openapi.json
+# Stand: 2026-12-23
+# Erzeugt mit werkzeuge/schnittstellen.py, nicht von Hand ändern
+GET	/api/v1	lesen	Einstieg: Version, Datenstand, Endpunkte			
+GET	/api/v1/categories	lesen	Kategorien		locale,lang	
+GET	/api/v1/changes	lesen	Änderungen seit einem Cursor (Change-Feed)		since,limit,locale,lang	
+GET	/api/v1/exports	lesen	Vollstand aller öffentlichen Begriffe		format,locale,lang	
+GET	/api/v1/index	lesen	Kompakter Index für Renderer und Browser-Erweiterung			
+GET	/api/v1/org/terms	lesen	Begriffe in der Darstellung der Organisation		customized	
+GET	/api/v1/org/terms/{id_or_slug}	lesen	Ein Begriff in der Darstellung der Organisation			
+POST	/api/v1/proposals	schreiben	Vorschlag einreichen			term,changes*,reason
+DELETE	/api/v1/proposals/{id}	schreiben+loeschen	Eigenen Vorschlag zurückziehen			
+GET	/api/v1/proposals/{id}	lesen	Stand eines eigenen Vorschlags			
+GET	/api/v1/releases/latest	lesen	Aktueller Datenstand			
+GET	/api/v1/service/whoami	lesen	Token prüfen			
+GET	/api/v1/sources	lesen	Herkunft (Quelleninstitutionen)		locale,lang	
+GET	/api/v1/terms	lesen	Veröffentlichte Begriffe suchen und blättern		q,category,status,cursor,limit,with_total,page,per_page,locale,lang	
+GET	/api/v1/terms/{id_or_slug}	lesen	Ein veröffentlichter Begriff		locale,lang	

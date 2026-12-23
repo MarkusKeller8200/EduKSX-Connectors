@@ -61,5 +61,7 @@ def test_alle_endpunkte(monkeypatch, client, fake):
     alle_endpunkte(client, A.ENDPUNKTE, fake)
 
 
-def test_passwort_funktion_fehlt():
-    assert not any("password" in e["fremd"] for e in A.ENDPUNKTE)
+def test_passwort_funktion_gilt_als_schreibend():
+    """Zweck unklar (keine Doku): Teil des Umfangs, aber nie versehentlich auslösbar."""
+    [e] = [e for e in A.ENDPUNKTE if "password" in e["fremd"]]
+    assert e["effect"] == "write" and e["danger"]

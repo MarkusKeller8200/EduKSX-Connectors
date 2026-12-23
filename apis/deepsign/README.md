@@ -241,6 +241,7 @@ Quelle: <https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html> (abgerufe
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.5.0 | 2026-12-23 | Alle 53 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330). Entwurf auf der DeepSign-Seite vorbereiten, Nachricht und Beobachtende, Stufe `timestamp`; Unterschriftsfelder je Datei (`fileSignatureFields`) und PDF über `files[].fileUrl` wie im Intranet-Plugin. **Anpassen:** `position.y` zählt ab dem unteren Rand |
 | 0.4.0 | 2026-12-23 | Zugang und Rechte je Person im öffentlichen Dienst; Starten, Erinnern und Anlegen mit `starten` brauchen dort das Recht «Versand» (#317) |
 | 0.3.1 | 2026-12-22 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298); gilt auch für die `documentUrl` aus der Antwort |
 | 0.3.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 58 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |

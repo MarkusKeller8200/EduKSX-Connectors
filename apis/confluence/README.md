@@ -67,3 +67,4 @@ Namen, E-Mail-Adressen und Gruppen der Personen mit Zugang; Seiten und Anhänge 
 | Version | Datum | Änderung |
 |---|---|---|
 | 0.1.0 | 23.12.2026 | Erste Version (#325) |
+| 0.2.0 | 23.12.2026 | Alle 390 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330) |

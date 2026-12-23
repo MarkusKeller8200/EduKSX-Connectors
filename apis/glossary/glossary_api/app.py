@@ -17,6 +17,7 @@ from pathlib import Path
 HIER = Path(__file__).resolve().parent
 if str(HIER.parents[2]) not in sys.path:
     sys.path.append(str(HIER.parents[2]))
+from shared import katalog  # noqa: E402
 from shared.fremd_api import Anmeldung, FremdApi, Umgebung, Verbindung, app_bauen, endpunkte_laden  # noqa: E402
 from shared.plugin_export import einbinden  # noqa: E402
 
@@ -44,4 +45,5 @@ THEMEN = [
 ]
 fa = FremdApi(praefix=PRAEFIX, system="EduKSX-Glossary", verbindung=verbindung, log=log)
 app = app_bauen(fa, ENDPUNKTE, "Glossary-API", VERSION, INFO["plugin"]["beschreibung"], THEMEN)
+katalog.einbinden(app, fa, HIER / "schnittstelle.tsv")
 einbinden(app, HIER.parent)  # GET /plugin.json für Testplattform und Intranet (#42)

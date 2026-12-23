@@ -1,0 +1,190 @@
+# System: Inventory360 API 2.0
+# Quelle: https://docs.enteksystems.de/inventory360/api/2.0/api_data.json
+# Stand: 2026-12-23
+# Erzeugt mit werkzeuge/schnittstellen.py, nicht von Hand ändern
+POST	/api/2.0/admin/users/sync	schreiben	Synchronize users from backends			
+GET	/api/2.0/assets/cars	lesen	List Cars		search	
+POST	/api/2.0/assets/cars	schreiben	Create Car			licenseplate_number*,vin*,manufacturer,model,engine,fuel_type*,first_registration_date,status*,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,owner,user_id,organization_to,leasingcontract,rate,acquisition_value,navigation_year,mileage,comment,costcenters
+GET	/api/2.0/assets/cars/{id}	lesen	Get Car			
+PUT	/api/2.0/assets/cars/{id}	schreiben	Modify Car			licenseplate_number,vin,manufacturer,model,engine,fuel_type,first_registration_date,status,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization,organization_id,department,department_id,project,project_id,owner,user_id,organization_to,leasingcontract,rate,acquisition_value,navigation_year,mileage,comment,costcenters
+GET	/api/2.0/assets/cars/{id}/files	lesen+dokumente	Get Car files			
+POST	/api/2.0/assets/cars/{id}/files	schreiben+dokumente	Create Car files	datei		file*
+GET	/api/2.0/assets/cars/{id}/image	lesen	Get Car image		size	
+POST	/api/2.0/assets/cars/{id}/image	schreiben	Update Car image			image*
+GET	/api/2.0/assets/contracts	lesen	List Contracts		search	
+POST	/api/2.0/assets/contracts	schreiben	Create Contract			number*,type*,status*,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,owner,user_id,description,provider,organization_to,contract_start*,contract_end,duration_contract,duration_update,duration_extend,duration_cancel,last_update,rate_month,rate_quarter,rate_year,rate_cycle,comment,url,costcenters
+GET	/api/2.0/assets/contracts/{id}	lesen	Get Contract			
+PUT	/api/2.0/assets/contracts/{id}	schreiben	Modify Contract			number,type,status,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,organization,organization_id,department,department_id,project,project_id,owner,user_id,description,provider,organization_to,contract_start,contract_end,duration_contract,duration_update,duration_extend,duration_cancel,last_update,rate_month,rate_quarter,rate_year,rate_cycle,comment,url,costcenters
+GET	/api/2.0/assets/contracts/{id}/files	lesen+dokumente	Get Contract files			
+POST	/api/2.0/assets/contracts/{id}/files	schreiben+dokumente	Create Contract files	datei		file*
+GET	/api/2.0/assets/fuelcards	lesen	List Fuelcards		search	
+POST	/api/2.0/assets/fuelcards	schreiben	Create Fuelcard			number*,provider,quota,pin,status*,comment,car,owner,user_id,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,costcenters
+GET	/api/2.0/assets/fuelcards/{id}	lesen	Get Fuelcard			
+PUT	/api/2.0/assets/fuelcards/{id}	schreiben	Modify Fuelcard			number*,provider,quota,pin,status,comment,car,owner,user_id,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,costcenters
+GET	/api/2.0/assets/fuelcards/{id}/files	lesen+dokumente	Get Fuelcard files			
+POST	/api/2.0/assets/fuelcards/{id}/files	schreiben+dokumente	Create Fuelcard files	datei		file*
+GET	/api/2.0/assets/hardware	lesen	List Hardware		search,discovery,scancodes,hwcat_id,hwtype_id,per_page,page	
+POST	/api/2.0/assets/hardware	schreiben	Create Hardware			type*,status*,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,owner,user_id,phonecontract,name*,serialnumber*,manufacturer,model,distributor,payment_method*,acquisition_value,warranty,note,os,processor,sockets,cores,frequency,ram,hdd,hdd_type,nics,ip_address,ip_netmask,lumen,ports,printer,copy,fax,color,printer_type,size,memory,imei,image,scancodes,costcenters
+GET	/api/2.0/assets/hardware/{inventorynumber}	lesen	Get Hardware		discovery	
+PUT	/api/2.0/assets/hardware/{inventorynumber}	schreiben	Modify Hardware			type,status,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization,organization_id,department,department_id,project,project_id,owner,user_id,phonecontract,name,serialnumber,manufacturer,model,distributor,payment_method,acquisition_value,warranty,note,os,processor,sockets,cores,frequency,ram,hdd,hdd_type,nics,ip_address,ip_netmask,lumen,ports,printer,copy,fax,color,printer_type,size,memory,imei,image,scancodes,costcenters
+GET	/api/2.0/assets/hardware/{inventorynumber}/discovery	lesen	Get Hardware Discovery Data			
+GET	/api/2.0/assets/hardware/{inventorynumber}/files	lesen+dokumente	Get Hardware files			
+POST	/api/2.0/assets/hardware/{inventorynumber}/files	schreiben+dokumente	Create Hardware files	datei		file*
+GET	/api/2.0/assets/hardware/{inventorynumber}/image	lesen	Get Hardware image		size	
+POST	/api/2.0/assets/hardware/{id}/image	schreiben	Replace Hardware image			image*
+GET	/api/2.0/assets/leasing	lesen	List Leasing		search	
+POST	/api/2.0/assets/leasing	schreiben	Create Leasing			number*,provider*,description,status*,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,owner,user_id,organization_to,contract_start*,contract_end,duration_contract,duration_update,duration_extend,duration_cancel,last_update,rate,rate_cycle,comment,url,costcenters
+GET	/api/2.0/assets/leasing/{id}	lesen	Get Leasing			
+PUT	/api/2.0/assets/leasing/{id}	schreiben	Modify Leasing			number,provider,description,status,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization,organization_id,department,department_id,project,project_id,owner,user_id,organization_to,contract_start,contract_end,duration_contract,duration_update,duration_extend,duration_cancel,last_update,rate,rate_cycle,comment,url,costcenters
+GET	/api/2.0/assets/leasing/{id}/files	lesen+dokumente	Get leasing files			
+POST	/api/2.0/assets/leasing/{id}/files	schreiben+dokumente	Create Leasing files	datei		file*
+GET	/api/2.0/assets/licenses	lesen	List Licenses		search	
+POST	/api/2.0/assets/licenses	schreiben	Create License			name*,software*,key*,count*,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,ticket,license_start,duration,acquisition_value,comment,costcenters,users,hardware
+GET	/api/2.0/assets/licenses/{id}	lesen	Get License			
+PUT	/api/2.0/assets/licenses/{id}	schreiben	Modify License			name,software,key,count,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization,organization_id,department,department_id,project,project_id,ticket,license_start,duration,acquisition_value,comment,costcenters,users,hardware
+GET	/api/2.0/assets/licenses/{id}/files	lesen+dokumente	Get License files			
+POST	/api/2.0/assets/licenses/{id}/files	schreiben+dokumente	Create License files	datei		file*
+GET	/api/2.0/assets/orders	lesen	List Orders		search	
+POST	/api/2.0/assets/orders	schreiben	Create Order			name*,description,provider,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,owner,user_id,positions,count*,count_shipped,total_value,payment_method*,ticket,orderdate,shipping_provider,trackingnumber,costcenters
+GET	/api/2.0/assets/orders/{id}	lesen	Get Order			
+PUT	/api/2.0/assets/orders/{id}	schreiben	Modify Order			name,description,provider,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization,organization_id,department,department_id,project,project_id,owner,user_id,positions,count,count_shipped,total_value,payment_method,ticket,orderdate,shipping_provider,trackingnumber,costcenters
+GET	/api/2.0/assets/orders/{id}/files	lesen+dokumente	Get Order files			
+POST	/api/2.0/assets/orders/{id}/files	schreiben+dokumente	Create Order files	datei		file*
+GET	/api/2.0/assets/parkingspots	lesen	List Parkingspots		search	
+POST	/api/2.0/assets/parkingspots	schreiben	Create Parkingspot			name*,description,status*,location_description,comment,contract,car,owner,user_id,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,costcenters
+GET	/api/2.0/assets/parkingspots/{id}	lesen	Get Parkingspot			
+PUT	/api/2.0/assets/parkingspots/{id}	schreiben	Modify Parkingspot			name,description,status,location_description,comment,contract,car,owner,user_id,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,costcenters
+GET	/api/2.0/assets/parkingspots/{id}/files	lesen+dokumente	Get Parkingspot files			
+POST	/api/2.0/assets/parkingspots/{id}/files	schreiben+dokumente	Create Parkingspot files	datei		file*
+GET	/api/2.0/assets/phonecontracts	lesen	List Phonecontracts		search	
+POST	/api/2.0/assets/phonecontracts	schreiben	Create Phonecontract			number*,phonenumber*,status*,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,owner,user_id,description,provider,organization_to,contract_start*,contract_end,duration_contract,duration_update,duration_extend,duration_cancel,contract_model,last_update,rate_month,rate_quarter,rate_year,rate_cycle,comment,url,costcenters
+GET	/api/2.0/assets/phonecontracts/{id}	lesen	Get Phonecontract			
+PUT	/api/2.0/assets/phonecontracts/{id}	schreiben	Modify Phonecontract			number,phonenumber,status,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization,organization_id,department,department_id,project,project_id,owner,user_id,description,provider,organization_to,contract_start,contract_end,duration_contract,duration_update,duration_extend,duration_cancel,contract_model,last_update,rate_month,rate_quarter,rate_year,rate_cycle,comment,url,costcenters
+GET	/api/2.0/assets/phonecontracts/{id}/files	lesen+dokumente	Get phonecontract files			
+POST	/api/2.0/assets/phonecontracts/{id}/files	schreiben+dokumente	Create Phonecontracts files	datei		file*
+GET	/api/2.0/assets/printersupplies	lesen	List Printersupplies		search	
+POST	/api/2.0/assets/printersupplies	schreiben	Create Printersupply			name*,inventorynumber*,description,stock_current*,stock_warning*,stock_ordered,order_amount_min*,comment
+GET	/api/2.0/assets/printersupplies/{id}	lesen	Get Printersupply			
+PUT	/api/2.0/assets/printersupplies/{id}	schreiben	Modify Printersupply			name,inventorynumber,description,stock_current,stock_warning,stock_ordered,order_amount_min,comment
+GET	/api/2.0/assets/rentals	lesen	List Rentals		search	
+POST	/api/2.0/assets/rentals	schreiben	Create Rental			description*,rental_start*,rental_end,hardware,supplies,cars,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,owner,user_id,returned,costcenters
+GET	/api/2.0/assets/rentals/{id}	lesen	Get Rental			
+PUT	/api/2.0/assets/rentals/{id}	schreiben	Modify Rental			description,rental_start,rental_end,hardware,supplies,cars,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization,organization_id,department,department_id,project,project_id,owner,user_id,returned,costcenters
+GET	/api/2.0/assets/rentals/{id}/files	lesen+dokumente	Get Rental files			
+POST	/api/2.0/assets/rentals/{id}/files	schreiben+dokumente	Create Rental files	datei		file*
+GET	/api/2.0/assets/simcards	lesen	List SIM Cards		search	
+POST	/api/2.0/assets/simcards	schreiben	Create SIM Card			cardnumber,contract*,status*,master,pin1,pin2,puk1,puk2,comment,costcenters
+GET	/api/2.0/assets/simcards/{id}	lesen	Get SIM Card		number*	
+GET	/api/2.0/assets/software	lesen	List Software		search	
+POST	/api/2.0/assets/software	schreiben	Create Software			name*,licensing*,users,hardware
+GET	/api/2.0/assets/software/{id}	lesen	Get Software			
+PUT	/api/2.0/assets/software/{id}	schreiben	Modify Software			name,licensing,users,hardware
+GET	/api/2.0/assets/software/{id}/files	lesen+dokumente	Get Software files			
+POST	/api/2.0/assets/software/{id}/files	schreiben+dokumente	Create Software files	datei		file*
+GET	/api/2.0/assets/supplies	lesen	List Supplies		search	
+POST	/api/2.0/assets/supplies	schreiben	Create Supply			name*,description,category*,stock_current*,stock_warning*,stock_ordered,order_amount_min*,comment
+GET	/api/2.0/assets/supplies/{id}	lesen	Get Supply			
+PUT	/api/2.0/assets/supplies/{id}	schreiben	Modify Supply			name,description,category,stock_current,stock_warning,stock_ordered,order_amount_min,comment
+GET	/api/2.0/assets/supplies/{id}/files	lesen+dokumente	Get Supply files			
+GET	/api/2.0/assets/supplies/{id}/image	lesen	Get Supply image		size	
+POST	/api/2.0/assets/supplies/{id}/image	schreiben	Replace Supply image			image*
+GET	/api/2.0/base/assetTypes	lesen	List all asset types			
+GET	/api/2.0/base/basemodels	lesen	List Basemodels		search	
+GET	/api/2.0/base/branches	lesen	List Branches		search	
+POST	/api/2.0/base/branches	schreiben	Create Branch			name*,shortcode,location,location_id,organization,organization_id,enabled,costcenters
+GET	/api/2.0/base/branches/{id}	lesen	Get Branch			
+PUT	/api/2.0/base/branches/{id}	schreiben	Modify Branch			name,shortcode,location,location_id,organization,organization_id,enabled,costcenters
+GET	/api/2.0/base/branches/{id}/files	lesen+dokumente	Get Branch files			
+POST	/api/2.0/base/branches/{id}/files	schreiben+dokumente	Create Branch files	datei		file*
+GET	/api/2.0/base/buildings	lesen	List Buildings		search	
+POST	/api/2.0/base/buildings	schreiben	Create Building			name*,shortcode,location,location_id,branch,branch_id,organization,organization_id,enabled,costcenters
+GET	/api/2.0/base/buildings/{id}	lesen	Get Building			
+PUT	/api/2.0/base/buildings/{id}	schreiben	Modify Building			name,shortcode,location,location_id,branch,branch_id,organization,organization_id,enabled,costcenters
+GET	/api/2.0/base/buildings/{id}/files	lesen+dokumente	Get Building files			
+POST	/api/2.0/base/buildings/{id}/files	schreiben+dokumente	Create Building files	datei		file*
+GET	/api/2.0/base/costcenters	lesen	List Costcenters		search	
+POST	/api/2.0/base/costcenters	schreiben	Create Costcenter			name*,description,shortcode
+GET	/api/2.0/base/costcenters/{id}	lesen	Get Costcenter			
+PUT	/api/2.0/base/costcenters/{id}	schreiben	Modify Costcenter			name,description,shortcode
+GET	/api/2.0/base/costcenters/{id}/files	lesen+dokumente	Get Costcenter files			
+POST	/api/2.0/base/costcenters/{id}/files	schreiben+dokumente	Create Costcenter files	datei		file*
+GET	/api/2.0/base/departments	lesen	List Departments		search	
+POST	/api/2.0/base/departments	schreiben	Create Department			name*,shortcode,responsible_username,enabled,costcenters
+GET	/api/2.0/base/departments/{id}	lesen	Get Department			
+PUT	/api/2.0/base/departments/{id}	schreiben	Modify Department			name,shortcode,responsible_username,enabled,costcenters
+GET	/api/2.0/base/departments/{id}/files	lesen+dokumente	Get Department files			
+POST	/api/2.0/base/departments/{id}/files	schreiben+dokumente	Create Department files	datei		file*
+GET	/api/2.0/base/floors	lesen	List Floors		search	
+POST	/api/2.0/base/floors	schreiben	Create Floor			name*,shortcode,location,location_id,branch,branch_id,building,building_id,organization,organization_id,enabled,costcenters
+GET	/api/2.0/base/floors/{id}	lesen	Get Floor			
+PUT	/api/2.0/base/floors/{id}	schreiben	Modify Floor			name*,shortcode,location,location_id,branch,branch_id,building,building_id,organization,organization_id,enabled,costcenters
+GET	/api/2.0/base/floors/{id}/files	lesen+dokumente	Get Floor files			
+POST	/api/2.0/base/floors/{id}/files	schreiben+dokumente	Create Floor files	datei		file*
+GET	/api/2.0/base/hardwarecategories	lesen	List Hardwarecategories		search	
+GET	/api/2.0/base/hardwaretypes	lesen	List Hardwaretypes		search	
+GET	/api/2.0/base/locations	lesen	List Locations			
+POST	/api/2.0/base/locations	schreiben	Create Location			name*,shortcode,address,enabled,costcenters
+GET	/api/2.0/base/locations/{id}	lesen	Get Location			
+PUT	/api/2.0/base/locations/{id}	schreiben	Modify Location			name,shortcode,address,enabled,costcenters
+GET	/api/2.0/base/locations/{id}/files	lesen+dokumente	Get Location files			
+POST	/api/2.0/base/locations/{id}/files	schreiben+dokumente	Create Location files	datei		file*
+GET	/api/2.0/base/organizations	lesen	List Organizations			
+POST	/api/2.0/base/organizations	schreiben	Create Organization			name*,shortcode,enabled,costcenters
+GET	/api/2.0/base/organizations/{id}	lesen	Get Organization			
+PUT	/api/2.0/base/organizations/{id}	schreiben	Modify Organization			name,shortcode,enabled,costcenters
+GET	/api/2.0/base/organizations/{id}/files	lesen+dokumente	Get Organization files			
+POST	/api/2.0/base/organizations/{id}/files	schreiben+dokumente	Create Organization files	datei		file*
+GET	/api/2.0/base/projects	lesen	List Projects		search	
+POST	/api/2.0/base/projects	schreiben	Create Project			name*,shortcode,enabled,costcenters
+GET	/api/2.0/base/projects/{id}	lesen	Get Project			
+PUT	/api/2.0/base/projects/{id}	schreiben	Modify Project			name,shortcode,enabled,costcenters
+GET	/api/2.0/base/projects/{id}/files	lesen+dokumente	Get Project files			
+POST	/api/2.0/base/projects/{id}/files	schreiben+dokumente	Create Project files	datei		file*
+GET	/api/2.0/base/rooms	lesen	List Rooms		search	
+POST	/api/2.0/base/rooms	schreiben	Create Room			name*,shortcode,location,location_id,branch,branch_id,building,building_id,floor,floor_id,organization,organization_id,enabled,costcenters
+GET	/api/2.0/base/rooms/{id}	lesen	Get Room			
+PUT	/api/2.0/base/rooms/{id}	schreiben	Modify Room			name,shortcode,location,location_id,branch,branch_id,building,building_id,floor,floor_id,organization,organization_id,enabled,costcenters
+GET	/api/2.0/base/rooms/{id}/files	lesen+dokumente	Get Room files			
+POST	/api/2.0/base/rooms/{id}/files	schreiben+dokumente	Create Room files	datei		file*
+POST	/api/2.0/checkToken	lesen	Check API token			token*,username
+GET	/api/2.0/customizing/fields	lesen	List Custom Fields			
+GET	/api/2.0/customizing/selects	lesen	List Custom Selects			
+POST	/api/2.0/customizing/selects/items	schreiben	Create Custom Select Item			name*,custom_select*,shortcode,label_de*,label_en*,is_default
+PUT	/api/2.0/customizing/selects/items/{id}	schreiben	Modify Custom Select Item			name,shortcode,label_de,label_en,is_default
+GET	/api/2.0/customizing/selects/{id}	lesen	Get Custom Select			
+GET	/api/2.0/employees	lesen	List Employees		search	
+POST	/api/2.0/employees	schreiben	Create Employee			username,firstname*,lastname*,email,hr_number,date_start*,date_end,status*,category*,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization*,organization_id*,department,department_id,project,project_id,certifications,comment,costcenters
+GET	/api/2.0/employees/{id}	lesen	Get Employee			
+PUT	/api/2.0/employees/{id}	schreiben	Modify Employee			username,firstname,lastname,email,hr_number,date_start,date_end,status,category,location,location_id,branch,branch_id,building,building_id,floor,floor_id,room,room_id,organization,organization_id,department,department_id,project,project_id,certifications,comment,costcenters
+GET	/api/2.0/files	lesen+dokumente	List files		search,hwtype_id,per_page,page	
+DELETE	/api/2.0/files/{id}	schreiben+loeschen+dokumente	Delete File			
+GET	/api/2.0/files/{id}	lesen+dokumente	Get File			
+GET	/api/2.0/files/{id}/download	lesen+dokumente	Download file			
+PUT	/api/2.0/files/{id}/meta	schreiben+dokumente	Update file meta information			
+GET	/api/2.0/inventories	lesen	List inventories		search	
+GET	/api/2.0/inventories/{id}	lesen	Get details of inventory			
+POST	/api/2.0/inventories/{id}/finish	schreiben	Finish inventory for specific agent			id*,entries,entries.scan_agent_id,entries.date
+POST	/api/2.0/inventories/{id}/scans	schreiben	Add inventory scans			id*,scan_agent_id,scans,scans.scan
+GET	/api/2.0/maintenances	lesen	List Maintenances			
+POST	/api/2.0/maintenances	schreiben	Create Maintenance			maintenance*,inventorynumber*,description*,status*,due_date*,execution_date,comment
+GET	/api/2.0/maintenances/{id}	lesen	Get Maintenance			
+PUT	/api/2.0/maintenances/{id}	schreiben	Modify Maintenance			maintenance,inventorynumber*,description,status,due_date,execution_date,comment
+GET	/api/2.0/maintenances/{id}/files	lesen+dokumente	Get Maintenance files			
+POST	/api/2.0/maintenances/{id}/files	schreiben+dokumente	Create Maintenance files	datei		file*
+GET	/api/2.0/maintenancetypes	lesen	List Maintenancetypes		search	
+POST	/api/2.0/maintenancetypes	schreiben	Create Maintenancetype			name*,label_de*,label_en*,default_duration*,automatic_creation_enabled,comment
+GET	/api/2.0/maintenancetypes/{id}	lesen	Get Maintenancetype			
+PUT	/api/2.0/maintenancetypes/{id}	schreiben	Modify Maintenancetype			name,label_de,label_en,default_duration,automatic_creation_enabled,comment
+POST	/api/2.0/me	lesen	List user information			token*
+PUT	/api/2.0/onpremise/certs	schreiben	Modify SSL Certs			public,private
+GET	/api/2.0/settings	lesen	Get settings		token*	
+GET	/api/2.0/status	lesen	Get health status and metrics			
+GET	/api/2.0/users	lesen	List Users		search	
+POST	/api/2.0/users	schreiben	Create User			username*,firstname*,lastname,email,deleted,note
+GET	/api/2.0/users/byEmail/{email}	lesen	Get User by email			
+GET	/api/2.0/users/byUsername/{username}	lesen	Get User by username			
+GET	/api/2.0/users/{id}	lesen	Get User			
+PUT	/api/2.0/users/{id}	schreiben	Modify User			username,firstname,lastname,email,deleted,note
+GET	/api/2.0/users/{id}/files	lesen+dokumente	Get User files			
+POST	/api/2.0/users/{id}/files	schreiben+dokumente	Create User files	datei		file*
+POST	/api/2.0/version	lesen	Get version			token*

@@ -104,3 +104,4 @@ z. B. `/api/v1/bookings?filters=date::GE::2026-11-01|date::LE::2026-11-30`.
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: alle 52 Endpunkte aus dem Intranet-Plugin 0.16 übernommen (#224) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 53 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
+| 0.3.0 | 23.12.2026 | Auswertungen (Monatsblatt auch als PDF, Sollzeit, Salden, Änderungen seit einem Stand, Buchungsarten), Stempeln, Person ohne Dublette anlegen (#330) |

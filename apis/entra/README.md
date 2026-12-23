@@ -62,3 +62,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#225) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 8 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
 | 0.3.0 | 23.12.2026 | Neu: Benutzer:in anlegen (`POST /api/v1/users`) und ändern (`PATCH /api/v1/users/{id}`), Termine eines Kalenders (`GET /api/v1/users/{id}/events`); Folgeseiten mit `$skiptoken` (#323) |
+| 0.4.0 | 23.12.2026 | Alle 18'275 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330). Personenliste über alle Seiten, Person mit Gruppen, per E-Mail in eine Gruppe aufnehmen, Überblick |

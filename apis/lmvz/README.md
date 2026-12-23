@@ -17,7 +17,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
   live geprüft.**
 - **Keine offizielle Schnittstelle**: Shop-Seiten (HTML) und die interne REST-Schnittstelle von LMVZ Digital stammen
   aus einer Aufzeichnung mit dem API-Recorder (Oktober 2026) und können sich ohne Vorwarnung ändern.
-- Nicht übernommen: «Passwort-Funktion» (`/rest/benutzer/password`): Zweck unklar, im Plugin als «nicht verwenden» gesperrt.
+- «Passwort-Funktion» (`/rest/benutzer/password`): Zweck unklar, darum als schreibend behandelt; nicht verwenden, bis LMVZ den Zweck bestätigt.
 
 ## Einrichten
 
@@ -71,3 +71,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#230) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 22 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
+| 0.3.0 | 23.12.2026 | Lizenzübersicht der Schule, Artikel aus Links nachschlagen, Passwort-Funktion aus dem Intranet-Plugin (#330) |

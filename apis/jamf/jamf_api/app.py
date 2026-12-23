@@ -15,12 +15,15 @@ import json
 import logging
 import sys
 from pathlib import Path
+from typing import Any
 
 HIER = Path(__file__).resolve().parent
 if str(HIER.parents[2]) not in sys.path:
     sys.path.append(str(HIER.parents[2]))
 from fastapi import HTTPException  # noqa: E402
 
+from jamf_api import ablaeufe  # noqa: E402
+from shared import katalog  # noqa: E402
 from shared.fremd_api import Anmeldung, FremdApi, Umgebung, Verbindung, app_bauen, endpunkte_laden  # noqa: E402
 
 PRAEFIX = "JAMF_"
@@ -52,6 +55,15 @@ def _mdm_pruefen(_params: dict, body: dict) -> None:
                                  f"(JAMF_MDM_ERLAUBT: {', '.join(sorted(erlaubt))})")
 
 
+def _original_pruefen(a: katalog.Aufruf, _teile: list[str], inhalt: Any) -> frozenset[str]:
+    """MDM-Befehle unter dem Originalpfad: Sperren, Löschen und Ähnliches nur mit dem Recht «loeschen»."""
+    if a.methode != "POST" or a.pfad != "/api/v2/mdm/commands":
+        return frozenset()
+    befehl = inhalt.get("commandData") if isinstance(inhalt, dict) else None
+    typ = str(befehl.get("commandType", "")).upper() if isinstance(befehl, dict) else ""
+    return frozenset({"loeschen"}) if not typ or typ in GESPERRT else frozenset()
+
+
 PRUEFUNGEN = {"mdm-command": _mdm_pruefen}
 
 
@@ -76,6 +88,8 @@ THEMEN = [
 ]
 fa = FremdApi(praefix=PRAEFIX, system="Jamf Pro", verbindung=verbindung, log=log, pruefungen=PRUEFUNGEN)
 app = app_bauen(fa, ENDPUNKTE, "Jamf-API", VERSION, INFO["plugin"]["beschreibung"], THEMEN)
+ablaeufe.einbinden(app, fa)
+katalog.einbinden(app, fa, HIER / "schnittstelle.tsv", pruefung=_original_pruefen)
 
 
 # Plugin-Beschreibung für Testplattform und Intranet (GET /plugin.json, #42)

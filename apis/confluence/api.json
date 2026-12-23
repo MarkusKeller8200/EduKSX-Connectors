@@ -1,7 +1,7 @@
 {
   "name": "confluence",
   "titel": "Confluence-API",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "plugin": {
     "port": 8097,
     "status": "partial",

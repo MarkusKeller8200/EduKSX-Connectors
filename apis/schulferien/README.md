@@ -42,3 +42,4 @@ Jeder Aufruf braucht `X-API-Key`, sobald `SCHULFERIEN_API_KEY` gesetzt ist. Para
 | Version | Datum | Änderung |
 |---|---|---|
 | 0.1.0 | 23.12.2026 | Erste Version (#319) |
+| 0.2.0 | 23.12.2026 | Alle 10 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330) |

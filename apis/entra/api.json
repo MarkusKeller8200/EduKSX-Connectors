@@ -1,7 +1,7 @@
 {
   "name": "entra",
   "titel": "Entra-API",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "plugin": {
     "port": 8085,
     "status": "partial",
