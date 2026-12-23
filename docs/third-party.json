@@ -233,9 +233,9 @@
         "package": "openspout/openspout"
       },
       "checked": {
-        "version": "5.16.0",
+        "version": "5.16.2",
         "license": "MIT",
-        "date": "2026-12-11"
+        "date": "2026-12-23"
       }
     },
     {
