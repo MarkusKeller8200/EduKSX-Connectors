@@ -56,7 +56,7 @@ if errorlevel 1 (
 echo Ausgecheckt:
 git --no-pager log -1 --format="  %%h  %%cs  %%s"
 echo.
-call start-docker.bat
+call .\start-docker.bat
 exit /b %errorlevel%
 
 :fehler
