@@ -5,6 +5,12 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-23 (16) – PHP-Pakete der Testplattform DEV (#315)
+
+- `testplattform-dev/composer.lock`: Guzzle 8.8.1 (Folgepaket `guzzlehttp/psr7` 3.7.0), CommonMark 2.11.1,
+  Symfony `error-handler`, `http-foundation`, `http-kernel`, `mailer`, `mime`, `routing` 8.2.2. Lizenzen unverändert;
+  die Pakete kommen über Laravel mit und stehen nicht einzeln in `docs/third-party.json`. Status: Im Test.
+
 ## Nachtrag 2026-12-23 (15) – OpenSpout 5.16.2 in der Testplattform DEV (#313)
 
 - `testplattform-dev/composer.lock`: nur OpenSpout, 5.16.0 → 5.16.2; Lizenz unverändert MIT

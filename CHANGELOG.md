@@ -11,6 +11,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
 
 ### Geändert
+- **Testplattform DEV: PHP-Pakete aktualisiert (#315):** Guzzle 8.8.1 (mit `guzzlehttp/psr7` 3.7.0), CommonMark 2.11.1 und
+  sechs Symfony-Pakete 8.2.2; Lizenzen unverändert.
 - **Testplattform DEV: OpenSpout 5.16.2 (#313):** Bibliothek für den Import von Excel- und CSV-Dateien von 5.16.0
   aktualisiert, sonst keine Änderung an Paketen; Lizenz unverändert MIT. Neu prüft ein Test das Lesen einer Excel-Datei.
 - **Traefik per Digest und ohne Zugriff auf Docker (#307):** Version 3.8.3 statt 3.6, Routen in `server/traefik/` statt in
