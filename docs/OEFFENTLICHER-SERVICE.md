@@ -16,7 +16,7 @@ Nötig ist nur ein laufendes Docker (z. B. Docker Desktop), kein Python.
 | macOS | `start-docker.command` (beim ersten Mal: Rechtsklick → Öffnen) |
 | Linux | `./start-docker.command` |
 
-Die Datei baut das Image `eduksx-connectors:lokal`, startet es und öffnet <http://localhost:8096>. Nach einer Änderung
+Die Datei baut das Image `eduksx-connectors:lokal`, startet den Container `eduksx-connectors` und öffnet <http://localhost:8096>. Nach einer Änderung
 am Code die Datei erneut starten. In einer Eingabeaufforderung im Projektordner:
 
 | Zweck | Windows | macOS, Linux |
@@ -24,6 +24,11 @@ am Code die Datei erneut starten. In einer Eingabeaufforderung im Projektordner:
 | beenden | `.\start-docker.bat stop` | `./start-docker.command stop` |
 | Meldungen ansehen | `.\start-docker.bat protokoll` | `./start-docker.command protokoll` |
 | anderer Port | `set EDUKSX_PORT=8097` (PowerShell: `$env:EDUKSX_PORT=8097`), dann starten | `EDUKSX_PORT=8097 ./start-docker.command` |
+
+**Aktualisieren:** `docker-aktualisieren.bat` bzw. `docker-aktualisieren.command` checkt den neusten Stand von `main` aus
+(nötig ist Git), baut das Image neu und ersetzt den Container. Fehlt der Projektordner, lädt die Datei ihn neben sich
+herunter. Nicht versionierte Dateien wie `apis/escola/.env` bleiben erhalten. Bei eigenen Änderungen am Code hält das
+Skript an und verwirft nichts.
 
 Lokal sind alle Systeme und Schulen freigegeben (`server/compose.lokal.yaml`), und nur der eigene Rechner erreicht die
 Anwendung. Diese Datei nie auf einem Server verwenden. Anmeldungen enden mit dem Container; gespeichert wird nichts.

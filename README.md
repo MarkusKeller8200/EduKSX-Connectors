@@ -71,7 +71,8 @@ Siehe [docs/konventionen.md](docs/konventionen.md) – kurz:
 ## Lokal in Docker starten (alle Systeme)
 
 `start-docker.bat` (Windows) bzw. `start-docker.command` (macOS, Linux) baut den Connector-Service als Docker-Image,
-startet ihn und öffnet <http://localhost:8096>. Einzelheiten: [docs/OEFFENTLICHER-SERVICE.md](docs/OEFFENTLICHER-SERVICE.md#mit-docker).
+startet ihn und öffnet <http://localhost:8096>. `docker-aktualisieren.bat` bzw. `.command` holt zuerst den neusten Stand
+von `main` und ersetzt den Container. Einzelheiten: [docs/OEFFENTLICHER-SERVICE.md](docs/OEFFENTLICHER-SERVICE.md#mit-docker).
 
 ## Lokal starten (Beispiel Escola)
 

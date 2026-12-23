@@ -3,14 +3,17 @@
 #   docker compose -f server/compose.lokal.yaml up -d --build --wait
 # Nur für lokale Versuche: Alle Systeme und Schulen sind freigegeben, darum nie auf einem Server verwenden
 # (dort server/compose.yaml) und den Port nie ohne «127.0.0.1» veröffentlichen.
-name: eduksx-connectors-lokal
+name: eduksx-connectors
 
 services:
     dienst:
+        container_name: eduksx-connectors
         image: eduksx-connectors:lokal
         build:
             context: ..
             dockerfile: server/Dockerfile
+            labels:
+                ch.eduksx.lokal: connectors # daran erkennen die Startdateien ihre alten Images
         # Ein Worker: Sitzungen liegen im Speicher und enden mit dem Container.
         command: [uvicorn, 'dienst.app:app', --host, 0.0.0.0, --port, '8080', --workers, '1', --no-server-header, --no-access-log]
         environment:
