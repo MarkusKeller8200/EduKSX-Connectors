@@ -3,6 +3,7 @@ rem Anwendung im lokalen Docker bauen und starten (Windows, #328). Doppelklick g
 rem   start-docker.bat             Image bauen, starten, Browser oeffnen (auch nach Aenderungen am Code)
 rem   start-docker.bat stop        beenden
 rem   start-docker.bat protokoll   Meldungen der Anwendung zeigen (Ctrl+C beendet nur die Anzeige)
+rem Neusten Stand holen und Container ersetzen: docker-aktualisieren.bat
 rem Anderer Port: vorher "set EDUKSX_PORT=8097"
 setlocal
 cd /d "%~dp0"
@@ -37,13 +38,15 @@ if not "%~1"=="" (
 )
 
 echo Image wird gebaut und gestartet. Der erste Lauf dauert einige Minuten ...
-%COMPOSE% up -d --build --wait
+%COMPOSE% up -d --build --force-recreate --wait
 if errorlevel 1 (
   echo.
   echo Start fehlgeschlagen. Meldungen zeigt: .\start-docker.bat protokoll
   echo Ist der Port %EDUKSX_PORT% besetzt, zuerst "set EDUKSX_PORT=8097" eingeben und erneut starten.
   goto :fehler
 )
+rem Vom Neubau abgeloeste Images dieser Anwendung entfernen, andere bleiben
+docker image prune -f --filter "label=ch.eduksx.lokal=connectors" >nul 2>nul
 echo.
 echo Bereit: http://localhost:%EDUKSX_PORT%
 echo Beenden: .\start-docker.bat stop
