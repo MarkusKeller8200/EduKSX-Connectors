@@ -241,6 +241,7 @@ Quelle: <https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html> (abgerufe
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.0 | 2026-12-23 | Zugang und Rechte je Person im öffentlichen Dienst; Starten, Erinnern und Anlegen mit `starten` brauchen dort das Recht «Versand» (#317) |
 | 0.3.1 | 2026-12-22 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298); gilt auch für die `documentUrl` aus der Antwort |
 | 0.3.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 58 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
 | 0.2.0 | 2026-12-11 | Alle übrigen Endpunkte des Intranet-Plugins 0.8.2 als direkte Endpunkte (47, #228); Tests gegen nachgebautes Deepsign, nicht live |

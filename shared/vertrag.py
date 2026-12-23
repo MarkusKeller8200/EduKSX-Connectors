@@ -30,10 +30,12 @@ from __future__ import annotations
 
 import contextvars
 import hmac
+import ipaddress
 import json
 import logging
 import os
 import re
+import sys
 import time
 import traceback
 import uuid
@@ -59,6 +61,7 @@ ALLGEMEIN = {
     500: "Interner Fehler.",
     502: "Das Fremdsystem hat fehlerhaft geantwortet.",
     503: "Das Fremdsystem ist zurzeit nicht erreichbar.",
+    504: "Das Fremdsystem hat nicht rechtzeitig geantwortet.",
 }
 
 
@@ -70,6 +73,11 @@ def request_id(mitgeschickt: str | None) -> str:
 
 
 _MASKEN = (
+    # Zugangsdaten zuerst: Abfrageteil einer Adresse, Anmeldekopf, JWT und andere lange Zeichenfolgen aus Buchstaben und Ziffern
+    (re.compile(r"(?<=[\w/])\?[^\s'\"<>]*=[^\s'\"<>]*"), "?‹abfrage›"),
+    (re.compile(r"\b(Bearer|Basic)\s+[\w.~+/=-]+", re.I), r"\1 ‹token›"),
+    (re.compile(r"\beyJ[\w-]+(?:\.[\w-]*)*|\beks_[\w-]+"), "‹token›"),
+    (re.compile(r"(?<![\w-])(?![0-9a-fA-F]{8}-)(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{24,}"), "‹token›"),
     (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "‹email›"),
     (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "‹guid›"),
     (re.compile(r"\b756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}\b"), "‹ahv›"),
@@ -80,8 +88,8 @@ PROTOKOLL_LAENGE = 200
 
 
 def maskiert(text: str) -> str:
-    """Text für das Protokoll: E-Mail-Adressen, GUIDs, AHV-Nummern, Daten und längere Ziffernfolgen ersetzt,
-    Leerraum zusammengezogen, auf ``PROTOKOLL_LAENGE`` Zeichen gekürzt. Namen erkennt die Maske nicht."""
+    """Text für das Protokoll: Token, Abfrageteile von Adressen, E-Mail-Adressen, GUIDs, AHV-Nummern, Daten
+    und längere Ziffernfolgen ersetzt, Leerraum zusammengezogen, auf ``PROTOKOLL_LAENGE`` Zeichen gekürzt. Namen erkennt die Maske nicht."""
     aus = " ".join(text.split())
     for muster, ersatz in _MASKEN:
         aus = muster.sub(ersatz, aus)
@@ -168,6 +176,18 @@ def allgemein(status: int, fehler: BaseException | str, wo: str = "") -> str:
     return ALLGEMEIN.get(status, ALLGEMEIN[500]) + " Einzelheiten stehen im Protokoll unter der request_id."
 
 
+def status_fuer(fehler: BaseException) -> int:
+    """HTTP-Status für eine Ausnahme, die keine API selbst behandelt hat: Störungen am Fremdsystem (nicht erreichbar,
+    zu langsam, unlesbare oder unerwartete Antwort) sind 502 bis 504, alles andere ist ein Fehler im Connector (500).
+    ``httpx`` wird nicht geladen: Stammt die Ausnahme von dort, ist es das schon."""
+    httpx = sys.modules.get("httpx")
+    if httpx is not None and isinstance(fehler, httpx.HTTPError):
+        if isinstance(fehler, httpx.TimeoutException):
+            return 504
+        return 503 if isinstance(fehler, httpx.ConnectError) else 502
+    return 502 if isinstance(fehler, json.JSONDecodeError) else 500
+
+
 def problem(status: int, inhalt: object, rid: str) -> dict:
     """Fehlerinhalt im Format RFC 9457; bestehende Felder (``detail`` usw.) bleiben, fehlende kommen dazu."""
     aus = dict(inhalt) if isinstance(inhalt, dict) else {"detail": inhalt}
@@ -194,6 +214,17 @@ def limit_aus_umgebung(umgebung=None) -> int:
     except ValueError:
         return LIMIT_VORGABE
     return wert if wert >= 0 else LIMIT_VORGABE
+
+
+def absender(adresse: str | None) -> str:
+    """Kennung des Absenders für die Zähler. Bei IPv6 zählt das /64-Netz: So viel erhält ein einzelner Anschluss, der
+    sonst für jeden Aufruf eine neue Adresse nehmen könnte."""
+    try:
+        ip = ipaddress.ip_address((adresse or "").split("%", 1)[0])
+    except ValueError:
+        return adresse or "?"
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    return str(ip) if ip.version == 4 else str(ipaddress.ip_network((ip, 64), strict=False))
 
 
 def _gleich(a: str, b: str) -> bool:
@@ -266,7 +297,7 @@ class Vertrag:
         if erhalten and (_gleich(os.environ.get(praefix + "API_KEY", ""), erhalten)
                          or _gleich(os.environ.get(praefix + "API_KEY_VORHER", ""), erhalten)):
             return api + ":schluessel"
-        return api + ":" + str((scope.get("client") or ("?",))[0])
+        return api + ":" + absender(str((scope.get("client") or ("?",))[0]))
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -326,15 +357,16 @@ class Vertrag:
         try:
             await self.app(scope, receive, senden)
         except Exception as e:
-            if not aussen:
-                raise  # die äusserste Schicht protokolliert
+            # Auch eine eingebundene API antwortet hier selbst: Starlette legt um jede App eine eigene Schicht, die sonst
+            # «Internal Server Error» als Text sendet, bevor die äusserste Schicht den Fehler sieht.
             # Unerwarteter Fehler (#259): Stellen im Code ja, Text der Ausnahme nur mit Schalter. Ohne diesen Zweig
             # schriebe uvicorn die Ausnahme samt Text (bei httpx mit Adresse) ins Protokoll.
             stellen = "".join(traceback.format_tb(e.__traceback__)[-6:]).rstrip()
-            log.error("%s Fehler 500 %s %s%s\n%s", rid, muster(scope), type(e).__name__, einzelheiten(e), stellen)
+            status = status_fuer(e)
+            log.error("%s Fehler %s %s %s%s\n%s", rid, status, muster(scope), type(e).__name__, einzelheiten(e), stellen)
             if not zustand["status"]:
-                zustand["status"] = 500
-                await self._json(send, 500, problem(500, {"detail": ALLGEMEIN[500]}, rid), rid, FEHLERTYP)
+                zustand["status"] = status
+                await self._json(send, status, problem(status, {"detail": ALLGEMEIN[status]}, rid), rid, FEHLERTYP)
         finally:
             if aussen:
                 log.info("%s %s %s %s", rid, scope.get("method"), muster(scope), zustand["status"])

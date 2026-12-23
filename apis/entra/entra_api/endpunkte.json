@@ -35,6 +35,10 @@
    {
     "name": "$filter",
     "example": "accountEnabled eq true"
+   },
+   {
+    "name": "$skiptoken",
+    "help": "Folgeseite: Wert aus @odata.nextLink"
    }
   ],
   "status": "partial",
@@ -87,6 +91,47 @@
   "permission": "GroupMember.Read.All"
  },
  {
+  "id": "user-calendar",
+  "methode": "GET",
+  "pfad": "/api/v1/users/{id}/events",
+  "fremd": "/users/{id}/calendar/events",
+  "label": "Termine eines Kalenders",
+  "gruppe": "Benutzer",
+  "params": [
+   {
+    "name": "id",
+    "required": true,
+    "example": "raum.aula@schule.example",
+    "help": "Objekt-ID oder UPN, z. B. ein Raum- oder Funktionskonto"
+   },
+   {
+    "name": "$select",
+    "default": "id,subject,start,end,isAllDay,location",
+    "help": "ohne Text und Teilnehmende"
+   },
+   {
+    "name": "$top",
+    "default": "100"
+   },
+   {
+    "name": "$filter",
+    "example": "start/dateTime ge '2027-01-01T00:00'"
+   },
+   {
+    "name": "$orderby",
+    "example": "start/dateTime"
+   },
+   {
+    "name": "$skip",
+    "help": "Folgeseite: Wert aus @odata.nextLink"
+   }
+  ],
+  "status": "partial",
+  "use": "Schulkalender anzeigen",
+  "note": "Termine können persönlich sein: nur Kalender lesen, die dafür bestimmt sind. Nicht live geprüft.",
+  "permission": "Calendars.Read"
+ },
+ {
   "id": "groups",
   "methode": "GET",
   "pfad": "/api/v1/groups",
@@ -105,6 +150,10 @@
    {
     "name": "$filter",
     "example": "startswith(displayName,'LP')"
+   },
+   {
+    "name": "$skiptoken",
+    "help": "Folgeseite: Wert aus @odata.nextLink"
    }
   ],
   "status": "partial",
@@ -130,6 +179,10 @@
    {
     "name": "$top",
     "default": "999"
+   },
+   {
+    "name": "$skiptoken",
+    "help": "Folgeseite: Wert aus @odata.nextLink"
    }
   ],
   "status": "partial",
@@ -157,5 +210,55 @@
   "status": "partial",
   "use": "Aktion «Zu Gruppe hinzufügen»",
   "permission": "GroupMember.ReadWrite.All"
+ },
+ {
+  "id": "user-create",
+  "methode": "POST",
+  "pfad": "/api/v1/users",
+  "fremd": "/users",
+  "label": "Benutzer anlegen",
+  "gruppe": "Benutzer",
+  "body": {
+   "accountEnabled": true,
+   "displayName": "Lea Muster",
+   "givenName": "Lea",
+   "surname": "Muster",
+   "mailNickname": "lea.muster",
+   "userPrincipalName": "lea.muster@schule.example",
+   "passwordProfile": {
+    "forceChangePasswordNextSignIn": true,
+    "password": "<Startpasswort>"
+   }
+  },
+  "danger": true,
+  "status": "partial",
+  "use": "Neue Person aufnehmen",
+  "note": "Pflicht: accountEnabled, displayName, mailNickname, userPrincipalName, passwordProfile. Lizenzen vergibt man separat.",
+  "permission": "User.ReadWrite.All",
+  "personendaten": true
+ },
+ {
+  "id": "user-update",
+  "methode": "PATCH",
+  "pfad": "/api/v1/users/{id}",
+  "fremd": "/users/{id}",
+  "label": "Benutzer ändern",
+  "gruppe": "Benutzer",
+  "params": [
+   {
+    "name": "id",
+    "required": true,
+    "help": "Objekt-ID oder Benutzername (UPN)"
+   }
+  ],
+  "body": {
+   "department": "Sekundarstufe"
+  },
+  "danger": true,
+  "status": "partial",
+  "use": "Angaben nachführen",
+  "note": "Nur genannte Felder ändern sich.",
+  "permission": "User.ReadWrite.All",
+  "personendaten": true
  }
 ]

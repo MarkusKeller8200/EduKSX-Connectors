@@ -192,3 +192,14 @@ def test_jeder_client_der_apis_nutzt_den_schutz() -> None:
                     ohne.append(f"{datei.name}:{k.lineno}")
     assert not ohne, f"ohne Schutz: {ohne}"
     assert clients >= 6
+
+
+def test_troepfelnde_antwort_wird_abgebrochen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ein Server, der Stück für Stück liefert, belegt keinen Thread auf Dauer."""
+    zeit = iter(range(0, 10_000, 100))
+    monkeypatch.setattr(ausgehend.time, "monotonic", lambda: next(zeit))
+    anfrage = httpx.Request("GET", "https://fremd.example/")
+    strom = ausgehend._Begrenzt(httpx.ByteStream(b"x"), 100, anfrage)
+    strom._innen = [b"x"] * 50  # type: ignore[assignment]
+    with pytest.raises(httpx.ReadTimeout):
+        list(strom)

@@ -15,7 +15,7 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 - 43 Endpunkte aus dem Intranet-Plugin, mit deutschen Pfaden, als Durchreiche (`shared/fremd_api.py`).
 - Tests nur gegen ein nachgebautes Fremdsystem (`tests/test_api.py`, ohne Netzwerk). **Über den Connector nicht
   live geprüft.**
-- Vorgabe ist die **Testumgebung** der Post (`https://api-test.klara-epost.tech`). Produktion erst nach Vertrag mit
+- Vorgabe ist die **Testumgebung** der Post (`https://api-test.klara-epost.tech`). Produktion (`https://api.epost.ch`) erst nach Vertrag mit
   der Post und Klärung nach IDG.
 - Versand an Personen zusätzlich hinter `EPOST_VERSAND=1` (Mitteilungen nur nach Freigabe mit genanntem
   Testempfänger, AGENTS.md); die Versand-Endpunkte sind «geplant» (multipart `metadata` + `files`, Aufbau mit der

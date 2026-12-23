@@ -1,0 +1,10 @@
+{
+  "vertrag": "2.0",
+  "endpunkte": {
+    "api-v1-status": "GET /api/v1/status",
+    "find": "GET /api/v1/find",
+    "height": "GET /api/v1/height",
+    "identify": "GET /api/v1/identify",
+    "search": "GET /api/v1/search"
+  }
+}

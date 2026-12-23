@@ -21,7 +21,8 @@
    {
     "name": "section",
     "default": "GENERAL",
-    "help": "GENERAL, HARDWARE, USER_AND_LOCATION …"
+    "help": "GENERAL, HARDWARE, USER_AND_LOCATION …; mehrere mit «|» trennen",
+    "repeat": true
    },
    {
     "name": "page",
@@ -73,7 +74,9 @@
   "params": [
    {
     "name": "section",
-    "default": "GENERAL"
+    "default": "GENERAL",
+    "repeat": true,
+    "help": "GENERAL, HARDWARE, USER_AND_LOCATION …; mehrere mit «|» trennen"
    },
    {
     "name": "page",

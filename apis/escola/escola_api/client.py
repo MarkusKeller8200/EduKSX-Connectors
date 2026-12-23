@@ -1976,7 +1976,7 @@ class EscolaClient:
         """Eltern/Bezugspersonen einer Schülerin / eines Schülers."""
         with self._lock:
             data = self._ref_rpc("getGuardianReferenceStructsRpc", {}, schueler_id)
-        return [self._bezug(x, "kind") for x in data or []]
+        return [self._bezug(ausgehend.objekt(x), "kind") for x in data or []]
 
     # ------------------------------------------------------------------ Schuljahr vorbereiten (WF-11 ff.)
     def klassenlisten(self, schuljahr: int = 0, schulhaus: str | None = None, refresh: bool = False) -> list[dict]:
@@ -2048,10 +2048,10 @@ class EscolaClient:
         """Einen Ordner (Standard: Wurzelordner) mit Unterordnern und Dateien lesen."""
         with self._lock:
             if ordner_id is None:
-                ordner_id = (self._docs("GET", f"{int(pid)}") or {}).get("rootFolderId")
+                ordner_id = ausgehend.objekt(self._docs("GET", f"{int(pid)}") or {}).get("rootFolderId")
                 if not ordner_id:
                     raise KeyError(f"Kein Dokumenten-Ordner für Person {pid}")
-            return self._ordner(self._docs("GET", f"{int(pid)}/folders/{int(ordner_id)}"))
+            return self._ordner(ausgehend.objekt(self._docs("GET", f"{int(pid)}/folders/{int(ordner_id)}")))
 
     def dokumente_alle(self, pid: int) -> list[dict]:
         """Alle Dateien aller Ordner (rekursiv), je Datei mit Ordner-ID und Ordnerpfad."""
@@ -2211,7 +2211,7 @@ class EscolaClient:
         """Alle Kinder, mit denen eine Bezugsperson verknüpft ist."""
         with self._lock:
             data = self._ref_rpc("getGuardianReferenceStructsAtGuardianSideRpc", {}, bezugsperson_id)
-        return [self._bezug(x, "eltern") for x in data or []]
+        return [self._bezug(ausgehend.objekt(x), "eltern") for x in data or []]
 
     def bezugsperson_verknuepfen(self, schueler_id: int, person_id: int, funktion=None, sorgerecht: str = "sorgeberechtigt",
                                  abholberechtigt: bool = True) -> dict:

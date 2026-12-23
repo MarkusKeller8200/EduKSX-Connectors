@@ -27,6 +27,16 @@ Browser ─► Testplattform :8090 ─► apis/escola :8080 · apis/slplaner :80
 Intranet (Laravel) ◄── plugin.json ──┘
 ```
 
+## Öffentlicher Service
+
+`server/dienst` bindet dieselben APIs in einem eigenen Prozess ein. Personen melden sich mit dem eigenen Konto am
+Fremdsystem an und erhalten ein Sitzungstoken (Konzept: `docs/KONZEPT-OEFFENTLICHER-SERVICE.md`, Status: Im Test).
+
+```
+Browser / Programm ─► server/dienst (Token, Modus, Rechte) ─► apis/<system> ─► Fremdsystem
+Module (intern)    ─► connectors_server.py (X-API-Key)     ─► apis/<system> ─► Fremdsystem
+```
+
 ## Aufgabenteilung
 - **APIs (dieses Repo):** einzelne, geprüfte Schritte im Fremdsystem – lesen, anlegen, ändern, mit Probelauf
   und Kontrolle. Keine Planung, keine Daten anderer Systeme.

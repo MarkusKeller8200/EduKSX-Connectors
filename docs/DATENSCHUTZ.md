@@ -37,14 +37,25 @@ dauerhaft speichern. Welche Endpunkte Personendaten berühren, führen die Durch
 | `inventory360` | Hardware-Inventar | Zuordnung von Geräten zu Personen | lesen | – | Im Test |
 | `jamf` | Jamf Pro | Seriennummern, zugewiesene Personen | lesen; Gerät zuweisen, Inventarbefehl | – | Im Test |
 | `lmvz` | LMVZ-Webshop und LMVZ Digital | Benutzer, Gruppen und Beitrittscodes von Schüler:innen und Lehrpersonen | lesen und schreiben | inoffizielle Schnittstelle | Im Test |
+| `glossary` | EduKSX-Glossary | keine; Vorschläge ohne Namen | lesen; Vorschlag senden | – | Im Test |
+| `ida` | IDA (Lizenz- und Geräteportal) | Personen, Geräte, Lizenzen | lesen | Schnittstelle fehlt noch | Offen |
+| `sbb`, `schulferien`, `geoadmin` | öffentliche Daten (transport.opendata.ch, data.sbb.ch, OpenHolidays, geo.admin.ch) | keine; Suchbegriffe wie Adressen gehen an das System | lesen | nie Privatadressen von Schüler:innen suchen | Im Test |
+| `confluence` | Confluence Cloud (Atlassian) | Namen, E-Mail und Gruppen der Personen mit Zugang; Seiten und Anhänge mit beliebigem Inhalt | lesen und schreiben | Betreiber ausserhalb der Schweiz; Löschen nur in den Papierkorb | Im Test |
 | `slplaner` | SL-Planer | Personen- und Anstellungsdaten, Pensen | lesen | Personaldossier nur mit `SLPLANER_PERSONALDOSSIER` | Im Test |
 
 Weg der Daten: Abnehmer → Connector-Server (internes Netz, ohne veröffentlichte Ports) → Fremdsystem und zurück.
+Öffentlicher Service (`server/dienst`, ausgeschaltet): Person → Service → Fremdsystem und zurück, mit dem Konto der Person.
+Keine Datenbank, keine Dateien; Sitzungen, Zugriffstoken und kurze Zwischenspeicher liegen nur im Arbeitsspeicher und
+enden mit der Sitzung (`docs/KONZEPT-OEFFENTLICHER-SERVICE.md`).
+
 Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt ist; Löschen braucht zusätzlich
 `<SYSTEM>_LOESCHEN=1`. Schreibende Endpunkte kennen den Probelauf (`?probelauf=true`).
 
 | Punkt | Status |
 | --- | --- |
+| Öffentlicher Service: DSFA (#301), bevor Systeme mit Personendaten angeboten werden (Vorgabe bis dahin: nur SBB, Schulferien, GeoAdmin, Glossary) | Offen |
+| Öffentlicher Service: Kreis der Nutzenden = freigegebene Schulen (`DIENST_FREIGABEN`, Entscheid 23.12.2026) | Im Test |
+| Öffentlicher Service: Seiten «Datenschutz» und «Rechtliches» als Entwurf eingebaut, Prüfung durch Projektverantwortliche:r vor dem Einschalten | Im Test |
 | Zweck und Rechtsgrundlage je Fremdsystem und Abnehmer festhalten | Offen |
 | Liste der Endpunkte mit Personendaten je API vollständig (Feld `personendaten`, auch bei `cmi`, `deepsign`, `escola`, `slplaner`) | Offen |
 

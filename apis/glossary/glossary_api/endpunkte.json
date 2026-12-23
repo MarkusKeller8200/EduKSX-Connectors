@@ -1,0 +1,213 @@
+[
+ {
+  "id": "entry",
+  "methode": "GET",
+  "pfad": "/api/v1/entry",
+  "fremd": "/api/v1",
+  "label": "Einstieg: Version, Datenstand, Endpunkte",
+  "gruppe": "Begriffe",
+  "status": "full",
+  "use": "Verbindung testen"
+ },
+ {
+  "id": "releases-latest",
+  "methode": "GET",
+  "pfad": "/api/v1/releases/latest",
+  "fremd": "/api/v1/releases/latest",
+  "label": "Aktueller Datenstand",
+  "gruppe": "Abgleich",
+  "status": "full",
+  "use": "Prüfen, ob es Änderungen gibt (Cursor)"
+ },
+ {
+  "id": "export",
+  "methode": "GET",
+  "pfad": "/api/v1/exports",
+  "fremd": "/api/v1/exports",
+  "label": "Vollstand aller öffentlichen Begriffe",
+  "gruppe": "Abgleich",
+  "params": [
+   {
+    "name": "format",
+    "default": "json"
+   }
+  ],
+  "status": "full",
+  "use": "Erster Sync"
+ },
+ {
+  "id": "changes",
+  "methode": "GET",
+  "pfad": "/api/v1/changes",
+  "fremd": "/api/v1/changes",
+  "label": "Änderungen seit einem Cursor (Change-Feed)",
+  "gruppe": "Abgleich",
+  "params": [
+   {
+    "name": "since",
+    "example": "0",
+    "help": "Cursor des letzten verarbeiteten Ereignisses."
+   },
+   {
+    "name": "limit",
+    "default": "500"
+   }
+  ],
+  "status": "full",
+  "use": "Sync (seitenweise)"
+ },
+ {
+  "id": "categories",
+  "methode": "GET",
+  "pfad": "/api/v1/categories",
+  "fremd": "/api/v1/categories",
+  "label": "Kategorien",
+  "gruppe": "Begriffe",
+  "status": "full",
+  "use": "Listen abgleichen"
+ },
+ {
+  "id": "sources",
+  "methode": "GET",
+  "pfad": "/api/v1/sources",
+  "fremd": "/api/v1/sources",
+  "label": "Herkunft (Quelleninstitutionen)",
+  "gruppe": "Begriffe",
+  "status": "full",
+  "use": "Listen abgleichen"
+ },
+ {
+  "id": "terms",
+  "methode": "GET",
+  "pfad": "/api/v1/terms",
+  "fremd": "/api/v1/terms",
+  "label": "Veröffentlichte Begriffe suchen und blättern",
+  "gruppe": "Begriffe",
+  "params": [
+   {
+    "name": "q",
+    "example": "VSA",
+    "help": "Suchtext."
+   },
+   {
+    "name": "category",
+    "example": "beh",
+    "help": "Schlüssel einer Kategorie."
+   },
+   {
+    "name": "status",
+    "example": "aktuell"
+   }
+  ],
+  "status": "full",
+  "use": "Nachschlagen (mit Mehrdeutigkeit)"
+ },
+ {
+  "id": "term",
+  "methode": "GET",
+  "pfad": "/api/v1/terms/{id}",
+  "fremd": "/api/v1/terms/{id}",
+  "label": "Ein veröffentlichter Begriff",
+  "gruppe": "Begriffe",
+  "params": [
+   {
+    "name": "id",
+    "required": true,
+    "help": "ID oder Slug, z. B. aus «Begriffe».",
+    "example": "integrierte-sprachfoerderung"
+   }
+  ],
+  "status": "full",
+  "use": "Nachschlagen (alte IDs antworten mit 301)"
+ },
+ {
+  "id": "index",
+  "methode": "GET",
+  "pfad": "/api/v1/index",
+  "fremd": "/api/v1/index",
+  "label": "Kompakter Index (Renderer, Browser-Erweiterung)",
+  "gruppe": "Begriffe",
+  "status": "full",
+  "use": "Nachschlagen"
+ },
+ {
+  "id": "service-whoami",
+  "methode": "GET",
+  "pfad": "/api/v1/service/whoami",
+  "fremd": "/api/v1/service/whoami",
+  "label": "Token prüfen (Servicekonto, Scopes, Ablauf)",
+  "gruppe": "Vorschläge",
+  "status": "full",
+  "use": "Verbindung testen mit Token"
+ },
+ {
+  "id": "proposals-create",
+  "methode": "POST",
+  "pfad": "/api/v1/proposals",
+  "fremd": "/api/v1/proposals",
+  "label": "Vorschlag einreichen (Moderation)",
+  "gruppe": "Vorschläge",
+  "body": {
+   "changes": {
+    "official_abbreviation": "TST",
+    "official_name": "Testbegriff aus dem Intranet",
+    "short_description": "Erfundener Begriff zum Testen"
+   },
+   "reason": "Test aus dem Intranet"
+  },
+  "danger": true,
+  "status": "full",
+  "use": "Neuer Begriff oder Korrektur vorschlagen"
+ },
+ {
+  "id": "proposal",
+  "methode": "GET",
+  "pfad": "/api/v1/proposals/{id}",
+  "fremd": "/api/v1/proposals/{id}",
+  "label": "Stand eines eigenen Vorschlags",
+  "gruppe": "Vorschläge",
+  "params": [
+   {
+    "name": "id",
+    "required": true,
+    "example": "1",
+    "help": "Nummer des Vorschlags."
+   }
+  ],
+  "status": "full",
+  "use": "Stand der Vorschläge nachführen"
+ },
+ {
+  "id": "org-terms",
+  "methode": "GET",
+  "pfad": "/api/v1/org/terms",
+  "fremd": "/api/v1/org/terms",
+  "label": "Begriffe in der Darstellung der Organisation",
+  "gruppe": "Begriffe",
+  "params": [
+   {
+    "name": "customized",
+    "example": "1"
+   }
+  ],
+  "status": "planned",
+  "use": "später: Anpassungen der Organisation (Scope «read-org»)"
+ },
+ {
+  "id": "org-term",
+  "methode": "GET",
+  "pfad": "/api/v1/org/terms/{id}",
+  "fremd": "/api/v1/org/terms/{id}",
+  "label": "Ein Begriff in der Darstellung der Organisation",
+  "gruppe": "Begriffe",
+  "params": [
+   {
+    "name": "id",
+    "required": true,
+    "example": "integrierte-sprachfoerderung"
+   }
+  ],
+  "status": "planned",
+  "use": "später"
+ }
+]

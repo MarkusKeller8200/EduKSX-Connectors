@@ -2,6 +2,7 @@
 from urllib.parse import parse_qs
 import httpx
 from fastapi.testclient import TestClient
+from escola_api.app import create_app
 from escola_api.client import EscolaClient, EscolaConfig
 
 
@@ -54,3 +55,15 @@ def test_gesperrt_ohne_schreibrecht(monkeypatch):
     fake, api = make(monkeypatch, schreiben=False)
     assert api.post("/api/v1/persons/649/deactivate").status_code == 403
     assert fake.modes == []
+
+
+def test_unbekannte_person_ist_404(monkeypatch):
+    """Ohne Reiter kennt Escola die Person nicht; vorher kam bei diesen Aufrufen «Interner Fehler»."""
+    monkeypatch.setenv("ESCOLA_API_KEY", "k")
+    monkeypatch.setenv("ESCOLA_SCHREIBEN", "1")
+    c = EscolaClient(EscolaConfig(base_url="https://x.test/", cookie="PHPSESSID=a"),
+                     transport=httpx.MockTransport(lambda r: httpx.Response(200, text="")))
+    api = TestClient(create_app(c), headers={"X-API-Key": "k"})
+    for pfad, body in (("school-mail", None), ("departure", {"datum": "31.07.2027"})):
+        r = api.post(f"/api/v1/persons/999/{pfad}", json=body)
+        assert r.status_code == 404 and r.json()["detail"].startswith("Person 999 nicht gefunden"), r.text

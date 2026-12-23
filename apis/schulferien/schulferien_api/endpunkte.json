@@ -1,0 +1,180 @@
+[
+ {
+  "id": "school-holidays",
+  "methode": "GET",
+  "pfad": "/api/v1/school-holidays",
+  "fremd": "/SchoolHolidays",
+  "label": "Schulferien in einem Zeitraum",
+  "gruppe": "Kalender",
+  "params": [
+   {
+    "name": "countryIsoCode",
+    "default": "CH",
+    "help": "Land nach ISO 3166, z. B. CH"
+   },
+   {
+    "name": "subdivisionCode",
+    "default": "CH-ZH",
+    "help": "Kanton bzw. Bezirk, z. B. CH-ZH (siehe Kantone)"
+   },
+   {
+    "name": "languageIsoCode",
+    "default": "DE",
+    "help": "DE, FR, IT oder EN"
+   },
+   {
+    "name": "validFrom",
+    "required": true,
+    "example": "2027-01-01",
+    "help": "JJJJ-MM-TT"
+   },
+   {
+    "name": "validTo",
+    "required": true,
+    "example": "2027-12-31",
+    "help": "JJJJ-MM-TT, höchstens drei Jahre"
+   }
+  ],
+  "status": "full",
+  "use": "Ferienkalender"
+ },
+ {
+  "id": "public-holidays",
+  "methode": "GET",
+  "pfad": "/api/v1/public-holidays",
+  "fremd": "/PublicHolidays",
+  "label": "Feiertage in einem Zeitraum",
+  "gruppe": "Kalender",
+  "params": [
+   {
+    "name": "countryIsoCode",
+    "default": "CH",
+    "help": "Land nach ISO 3166, z. B. CH"
+   },
+   {
+    "name": "subdivisionCode",
+    "default": "CH-ZH",
+    "help": "Kanton bzw. Bezirk, z. B. CH-ZH (siehe Kantone)"
+   },
+   {
+    "name": "languageIsoCode",
+    "default": "DE",
+    "help": "DE, FR, IT oder EN"
+   },
+   {
+    "name": "validFrom",
+    "required": true,
+    "example": "2027-01-01",
+    "help": "JJJJ-MM-TT"
+   },
+   {
+    "name": "validTo",
+    "required": true,
+    "example": "2027-12-31",
+    "help": "JJJJ-MM-TT, höchstens drei Jahre"
+   }
+  ],
+  "status": "full",
+  "use": "Feiertage im Kalender"
+ },
+ {
+  "id": "school-holidays-by-date",
+  "methode": "GET",
+  "pfad": "/api/v1/school-holidays/by-date",
+  "fremd": "/SchoolHolidaysByDate",
+  "label": "Wo sind an einem Tag Schulferien?",
+  "gruppe": "Kalender",
+  "params": [
+   {
+    "name": "date",
+    "required": true,
+    "example": "2027-02-15"
+   },
+   {
+    "name": "languageIsoCode",
+    "default": "DE",
+    "help": "DE, FR, IT oder EN"
+   }
+  ],
+  "status": "full",
+  "use": "Tag prüfen"
+ },
+ {
+  "id": "public-holidays-by-date",
+  "methode": "GET",
+  "pfad": "/api/v1/public-holidays/by-date",
+  "fremd": "/PublicHolidaysByDate",
+  "label": "Wo ist an einem Tag Feiertag?",
+  "gruppe": "Kalender",
+  "params": [
+   {
+    "name": "date",
+    "required": true,
+    "example": "2027-01-01"
+   },
+   {
+    "name": "languageIsoCode",
+    "default": "DE",
+    "help": "DE, FR, IT oder EN"
+   }
+  ],
+  "status": "full",
+  "use": "Tag prüfen"
+ },
+ {
+  "id": "subdivisions",
+  "methode": "GET",
+  "pfad": "/api/v1/subdivisions",
+  "fremd": "/Subdivisions",
+  "label": "Kantone und Bezirke",
+  "gruppe": "Listen",
+  "params": [
+   {
+    "name": "countryIsoCode",
+    "default": "CH",
+    "help": "Land nach ISO 3166, z. B. CH"
+   },
+   {
+    "name": "languageIsoCode",
+    "default": "DE",
+    "help": "DE, FR, IT oder EN"
+   }
+  ],
+  "status": "full",
+  "use": "Kürzel nachschlagen"
+ },
+ {
+  "id": "countries",
+  "methode": "GET",
+  "pfad": "/api/v1/countries",
+  "fremd": "/Countries",
+  "label": "Länder",
+  "gruppe": "Listen",
+  "params": [
+   {
+    "name": "languageIsoCode",
+    "default": "DE",
+    "help": "DE, FR, IT oder EN"
+   }
+  ],
+  "status": "full",
+  "use": "Kürzel nachschlagen"
+ },
+ {
+  "id": "languages",
+  "methode": "GET",
+  "pfad": "/api/v1/languages",
+  "fremd": "/Languages",
+  "label": "Sprachen",
+  "gruppe": "Listen",
+  "params": [
+   {
+    "name": "languageIsoCode",
+    "default": "DE",
+    "help": "DE, FR, IT oder EN"
+   }
+  ],
+  "status": "full",
+  "use": "Kürzel nachschlagen"
+ }
+]

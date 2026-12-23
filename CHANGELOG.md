@@ -6,11 +6,33 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- **Öffentlicher Service (#317):** `server/dienst` mit Anmeldung am Fremdsystem (Escola mit zweitem Faktor, CMI, SL-Planer und
+  dreizehn weitere Systeme), Sitzungstoken, einheitlichen Basisdiensten (Personen, Gruppen, Dokumente, Geräte, Verbindungen, Ferien,
+  Adressen, Begriffe), erweitertem Modus mit allen Endpunkten und Oberfläche. Er speichert nichts und ist auf dem Server
+  ausgeschaltet (Profil `oeffentlich`). Angeboten werden zuerst nur Systeme ohne Personendaten (`DIENST_CONNECTORS`), an den
+  übrigen meldet sich nur an, wer zu einer freigegebenen Schule gehört (`DIENST_FREIGABEN`). Seiten «Datenschutz» und
+  «Rechtliches» sind als Entwurf eingebaut. Anleitung: `docs/OEFFENTLICHER-SERVICE.md`.
+- **Sechs neue APIs:** SBB (#318), Schulferien (#319), GeoAdmin (#320), Glossary (#321), IDA (#322, vorbereitet) und
+  Confluence (#325).
+  **Übernahme nötig:** Der Connector-Server bindet sie erst mit `<NAME>_API_KEY` ein (`einrichten.sh` ergänzt die Schlüssel).
+- **Entra-API 0.3.0 (#323):** Benutzer:innen anlegen und ändern, Termine eines Kalenders, Folgeseiten mit `$skiptoken`.
+
 ### Behoben
+- **Fehlerformat am Connector-Server (#317):** Unerwartete Fehler und Störungen am Fremdsystem kamen dort als Text «Internal Server
+  Error» (500) statt im gemeinsamen Format. Jetzt gelten auch hier `application/problem+json` und die Status 502 bis 504.
+- **Escola-API (#317):** Schulmail setzen, Austritt und AHV-Nummer melden eine unbekannte Person als 404 statt 500.
+- **Escola-Stundenplan-Abgleich (#317):** Eine leere Liste mit `loeschen: true` hätte den ganzen Stundenplan der Klasse gelöscht
+  und wird jetzt abgelehnt (400). Unbekannte Klasse oder Zelle liefert 404 statt 500.
+- **Störungen am Fremdsystem (#317):** Zeitüberschreitung (504), nicht erreichbar (503) und unlesbare oder unerwartete
+  Antworten (502) melden alle APIs neu als solche; vorher kam «Interner Fehler» (500).
 - **Einzel-Image der Escola-API (#305):** Das Image wird aus dem Wurzelordner des Repositorys gebaut und enthält `shared/`;
   vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
 
 ### Geändert
+- **Zugang je Person (#317):** Escola-API 2.1.0, CMI-API 0.11.0, SL-Planer-API 0.4.0 und Deepsign-API 0.4.0 arbeiten in einer
+  Sitzung des öffentlichen Service nur mit deren Zugang und Rechten (`shared/sitzung.py`). Ohne Sitzung ändert sich nichts.
+  Jamf-API 0.2.1: `section` lässt sich mehrfach angeben.
 - **Testplattform DEV: PHP-Pakete aktualisiert (#315):** Guzzle 8.8.1 (mit `guzzlehttp/psr7` 3.7.0), CommonMark 2.11.1 und
   sechs Symfony-Pakete 8.2.2; Lizenzen unverändert.
 - **Testplattform DEV: OpenSpout 5.16.2 (#313):** Bibliothek für den Import von Excel- und CSV-Dateien von 5.16.0
@@ -51,6 +73,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   (`docs/DATENSCHUTZ.md`).
 
 ### Sicherheit
+- **Protokoll aller APIs (#317):** Fehlertexte (nur mit `CONNECTORS_FEHLERTEXT_PROTOKOLL`) enthalten keine Token und keine Abfrageteile
+  von Adressen mehr; `httpx` protokolliert in allen APIs keine Adressen. Das Abruflimit zählt bei IPv6 je /64-Netz.
 - **Ausgehende Aufrufe abgesichert (#298):** Alle APIs rufen Fremdsysteme nur noch über HTTPS (Port 443) und nur an
   öffentlichen Adressen auf (`shared/ausgehend.py`). Der Name wird je Aufruf einmal aufgelöst und geprüft, verbunden wird
   genau mit dieser Adresse. Das gilt auch für Adressen aus Antworten der Fremdsysteme (`documentUrl` von Deepsign, `next` vom

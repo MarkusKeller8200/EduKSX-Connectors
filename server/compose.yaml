@@ -41,10 +41,11 @@ services:
             - '443:443'
         environment:
             CONNECTORS_DEV_HOST: ${CONNECTORS_DEV_HOST:?CONNECTORS_DEV_HOST in server/.env setzen}
+            CONNECTORS_DIENST_HOST: ${CONNECTORS_DIENST_HOST:-}
         volumes:
             - ./traefik:/etc/traefik/routen:ro
             - letsencrypt:/letsencrypt
-        networks: [aussen]
+        networks: [aussen, dienst]
         logging: *protokoll
         restart: unless-stopped
 
@@ -54,6 +55,30 @@ services:
             dockerfile: server/Dockerfile
         env_file: connectors.env
         networks: [innen]
+        logging: *protokoll
+        restart: unless-stopped
+
+    # Öffentlicher Service (#317): eigener Container ohne Zugangsdaten, ohne Verbindung zu «connectors». Läuft nur mit
+    # COMPOSE_PROFILES=oeffentlich und CONNECTORS_DIENST_HOST in server/.env. Ein Worker: Sitzungen liegen im Speicher.
+    dienst:
+        profiles: [oeffentlich]
+        build:
+            context: ..
+            dockerfile: server/Dockerfile
+        command: [uvicorn, 'dienst.app:app', --host, 0.0.0.0, --port, '8080', --workers, '1', --proxy-headers, '--forwarded-allow-ips=*', --no-server-header, --no-access-log]
+        environment:
+            DIENST_FREIGABEN: ${DIENST_FREIGABEN:-}
+            DIENST_CONNECTORS: ${DIENST_CONNECTORS:-}
+            DIENST_BETREIBER: ${DIENST_BETREIBER:-}
+            DIENST_KONTAKT: ${DIENST_KONTAKT:-}
+            DIENST_DATENSCHUTZ_URL: ${DIENST_DATENSCHUTZ_URL:-}
+            DIENST_RECHTLICHES_URL: ${DIENST_RECHTLICHES_URL:-}
+        read_only: true
+        tmpfs: [/tmp]
+        cap_drop: [ALL]
+        security_opt: ['no-new-privileges:true']
+        mem_limit: 1g
+        networks: [dienst]
         logging: *protokoll
         restart: unless-stopped
 
@@ -82,6 +107,7 @@ services:
 
 networks:
     aussen:
+    dienst: # nur Traefik und der öffentliche Service
     innen: # ohne veröffentlichte Ports: von aussen nicht erreichbar, Verbindungen nach Escola/CMI gehen hinaus
 
 volumes:

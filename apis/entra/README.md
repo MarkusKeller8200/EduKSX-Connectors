@@ -11,10 +11,12 @@ Version und Stand: siehe `api.json` und [Versionen](#versionen).
 
 ## Stand
 
-- 7 Endpunkte aus dem Intranet-Plugin, mit deutschen Pfaden, als Durchreiche (`shared/fremd_api.py`).
+- 8 Endpunkte aus dem Intranet-Plugin, dazu Benutzer:in anlegen und ändern, mit deutschen Pfaden, als Durchreiche (`shared/fremd_api.py`).
 - Tests nur gegen ein nachgebautes Fremdsystem (`tests/test_api.py`, ohne Netzwerk). **Über den Connector nicht
   live geprüft.**
-- Nicht übernommen: «Termine eines Kalenders» (im Plugin nur geplant, braucht weitere Berechtigungen) und die Kachel.
+- Nicht übernommen: die Kachel.
+- «Termine eines Kalenders» (im Plugin nur geplant) braucht zusätzlich Calendars.Read. Die Berechtigung öffnet alle Postfächer;
+  in Exchange Online auf die Schulkalender einschränken.
 - Mitglied hinzufügen prüft, dass `@odata.id` auf ein Verzeichnisobjekt dieses Graph zeigt.
 
 ## Einrichten
@@ -36,8 +38,11 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | GET | `/api/v1/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
 | GET | `/api/v1/organization` | 🔓 | Organisation (Tenant) | `GET /organization` |
 | GET | `/api/v1/users` | 🔓 | Benutzer | `GET /users` |
+| POST | `/api/v1/users` | ✏️ | Benutzer:in anlegen (Startpasswort, Wechsel bei der ersten Anmeldung) | `POST /users` |
+| PATCH | `/api/v1/users/{id}` | ✏️ | Benutzer:in ändern oder sperren | `PATCH /users/{id}` |
 | GET | `/api/v1/users/{id}` | 🔓 | Ein Benutzer | `GET /users/{id}` |
 | GET | `/api/v1/users/{id}/groups` | 🔓 | Gruppen eines Benutzers | `GET /users/{id}/memberOf` |
+| GET | `/api/v1/users/{id}/events` | 🔓 | Termine eines Kalenders (ohne Text und Teilnehmende) | `GET /users/{id}/calendar/events` |
 | GET | `/api/v1/groups` | 🔓 | Gruppen | `GET /groups` |
 | GET | `/api/v1/groups/{id}/members` | 🔓 | Mitglieder einer Gruppe | `GET /groups/{id}/members` |
 | POST | `/api/v1/groups/{id}/members` | ✏️ | Mitglied hinzufügen | `POST /groups/{id}/members/$ref` |
@@ -56,3 +61,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#225) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 8 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
+| 0.3.0 | 23.12.2026 | Neu: Benutzer:in anlegen (`POST /api/v1/users`) und ändern (`PATCH /api/v1/users/{id}`), Termine eines Kalenders (`GET /api/v1/users/{id}/events`); Folgeseiten mit `$skiptoken` (#323) |

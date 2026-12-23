@@ -1,0 +1,13 @@
+{
+  "vertrag": "2.0",
+  "endpunkte": {
+    "api-v1-status": "GET /api/v1/status",
+    "countries": "GET /api/v1/countries",
+    "languages": "GET /api/v1/languages",
+    "public-holidays": "GET /api/v1/public-holidays",
+    "public-holidays-by-date": "GET /api/v1/public-holidays/by-date",
+    "school-holidays": "GET /api/v1/school-holidays",
+    "school-holidays-by-date": "GET /api/v1/school-holidays/by-date",
+    "subdivisions": "GET /api/v1/subdivisions"
+  }
+}

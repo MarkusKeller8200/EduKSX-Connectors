@@ -1,0 +1,13 @@
+{
+  "name": "glossary",
+  "titel": "Glossary-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8092,
+    "status": "partial",
+    "kategorie": "school",
+    "beschreibung": "EduKSX-Glossary: veröffentlichte Begriffe und Abkürzungen der Bildung aus dem EduKSX-Glossary, Vorschläge an die Moderation.",
+    "data_notice": "Öffentliche Fachbegriffe ohne Personendaten (CC BY 4.0, Quellenangabe «EduKSX-Glossary, glossary.eduksx.ch»). In Vorschläge keine Personendaten eintragen.",
+    "auth_note": "API-Key der Connector-API (GLOSSARY_API_KEY), Kopfzeile X-API-Key. Lesen geht ohne Anmeldung am Fremdsystem; für Vorschläge braucht es GLOSSARY_TOKEN."
+  }
+}

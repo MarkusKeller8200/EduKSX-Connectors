@@ -13,7 +13,8 @@ os.environ["CONNECTORS_KEY_PFLICHT"] = "0"  # die allgemeinen Tests laufen ohne 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import connectors_server  # noqa: E402
 
-APIS = ["clicktime", "cmi", "deepsign", "entra", "epost", "escola", "inventory360", "jamf", "lmvz", "slplaner"]
+APIS = ["clicktime", "cmi", "confluence", "deepsign", "entra", "epost", "escola", "geoadmin", "glossary", "ida", "inventory360", "jamf", "lmvz",
+        "sbb", "schulferien", "slplaner"]
 
 
 @pytest.fixture(scope="module")
@@ -85,3 +86,16 @@ def test_compose_images_mit_digest_und_ohne_docker_socket() -> None:
     assert images and all(re.fullmatch(r"[\w./-]+:v?\d+\.\d+\.\d+@sha256:[0-9a-f]{64}", i) for i in images), images
     assert "docker.sock" not in text and "providers.docker" not in text
     assert 'package-ecosystem: "docker-compose"' in (repo / ".github/dependabot.yml").read_text(encoding="utf-8")
+
+
+def test_oeffentlicher_service_ist_aus_und_ohne_zugangsdaten() -> None:
+    """#317: läuft nur mit Profil und Adresse, ohne connectors.env und ohne Verbindung zum Connector-Server."""
+    repo = Path(__file__).resolve().parents[2]
+    text = (repo / "server/compose.yaml").read_text(encoding="utf-8")
+    dienst = re.search(r"\n    dienst:\n(.*?)\n\n", text, re.S)
+    assert dienst and "profiles: [oeffentlich]" in dienst[1] and "networks: [dienst]" in dienst[1]
+    assert "env_file" not in dienst[1] and "ports:" not in dienst[1] and "--workers, '1'" in dienst[1]
+    route = (repo / "server/traefik/dienst.yaml").read_text(encoding="utf-8")
+    assert '{{ if env "CONNECTORS_DIENST_HOST" }}\nhttp:' in route and route.endswith("{{ end }}\n")
+    beispiel = (repo / "server/.env.example").read_text(encoding="utf-8")
+    assert not re.search(r"^(COMPOSE_PROFILES|CONNECTORS_DIENST_HOST)=", beispiel, re.M)

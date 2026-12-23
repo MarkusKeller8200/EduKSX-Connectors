@@ -1,0 +1,710 @@
+[
+ {
+  "id": "user-current",
+  "methode": "GET",
+  "pfad": "/api/v1/users/current",
+  "fremd": "/wiki/rest/api/user/current",
+  "label": "Eigenes Konto",
+  "gruppe": "Personen",
+  "status": "partial",
+  "personendaten": true,
+  "use": "Anmeldung prüfen"
+ },
+ {
+  "id": "users-search",
+  "methode": "GET",
+  "pfad": "/api/v1/users/search",
+  "fremd": "/wiki/rest/api/search/user",
+  "label": "Personen suchen",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "cql",
+    "help": "Abfrage, z. B. user.fullname~\"muster\" oder type=user",
+    "example": "type=user",
+    "required": true
+   },
+   {
+    "name": "start",
+    "help": "ab Eintrag",
+    "example": "0"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   }
+  ],
+  "status": "partial",
+  "personendaten": true,
+  "note": "E-Mail und Name können je nach Einstellung der Person leer sein."
+ },
+ {
+  "id": "user",
+  "methode": "GET",
+  "pfad": "/api/v1/user",
+  "fremd": "/wiki/rest/api/user",
+  "label": "Eine Person",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "accountId",
+    "help": "Konto-ID",
+    "example": "abc123",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "personendaten": true
+ },
+ {
+  "id": "user-groups",
+  "methode": "GET",
+  "pfad": "/api/v1/user/groups",
+  "fremd": "/wiki/rest/api/user/memberof",
+  "label": "Gruppen einer Person",
+  "gruppe": "Personen",
+  "params": [
+   {
+    "name": "accountId",
+    "help": "Konto-ID",
+    "example": "abc123",
+    "required": true
+   },
+   {
+    "name": "start",
+    "help": "ab Eintrag",
+    "example": "0"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   }
+  ],
+  "status": "partial",
+  "personendaten": true
+ },
+ {
+  "id": "groups",
+  "methode": "GET",
+  "pfad": "/api/v1/groups",
+  "fremd": "/wiki/rest/api/group",
+  "label": "Gruppen",
+  "gruppe": "Gruppen",
+  "params": [
+   {
+    "name": "start",
+    "help": "ab Eintrag",
+    "example": "0"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "group-members",
+  "methode": "GET",
+  "pfad": "/api/v1/groups/{groupId}/members",
+  "fremd": "/wiki/rest/api/group/{groupId}/membersByGroupId",
+  "label": "Mitglieder einer Gruppe",
+  "gruppe": "Gruppen",
+  "params": [
+   {
+    "name": "groupId",
+    "help": "ID der Gruppe",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "start",
+    "help": "ab Eintrag",
+    "example": "0"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   }
+  ],
+  "status": "partial",
+  "personendaten": true
+ },
+ {
+  "id": "spaces",
+  "methode": "GET",
+  "pfad": "/api/v1/spaces",
+  "fremd": "/wiki/api/v2/spaces",
+  "label": "Bereiche",
+  "gruppe": "Bereiche",
+  "params": [
+   {
+    "name": "keys",
+    "help": "Kürzel des Bereichs",
+    "example": "ICT"
+   },
+   {
+    "name": "type",
+    "help": "global oder personal"
+   },
+   {
+    "name": "status",
+    "help": "current oder archived"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "space",
+  "methode": "GET",
+  "pfad": "/api/v1/spaces/{id}",
+  "fremd": "/wiki/api/v2/spaces/{id}",
+  "label": "Ein Bereich",
+  "gruppe": "Bereiche",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID des Bereichs",
+    "example": "12345",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "space-pages",
+  "methode": "GET",
+  "pfad": "/api/v1/spaces/{id}/pages",
+  "fremd": "/wiki/api/v2/spaces/{id}/pages",
+  "label": "Seiten eines Bereichs",
+  "gruppe": "Bereiche",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID des Bereichs",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "depth",
+    "help": "all oder root (nur oberste Ebene)"
+   },
+   {
+    "name": "title",
+    "help": "genauer Titel"
+   },
+   {
+    "name": "sort",
+    "help": "z. B. title oder -modified-date"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "search",
+  "methode": "GET",
+  "pfad": "/api/v1/search",
+  "fremd": "/wiki/rest/api/search",
+  "label": "Inhalte suchen (CQL)",
+  "gruppe": "Suche",
+  "params": [
+   {
+    "name": "cql",
+    "help": "Abfrage, z. B. text ~ \"drucker\" and type = page",
+    "example": "type=page",
+    "required": true
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "pages",
+  "methode": "GET",
+  "pfad": "/api/v1/pages",
+  "fremd": "/wiki/api/v2/pages",
+  "label": "Seiten",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "space-id",
+    "help": "ID des Bereichs"
+   },
+   {
+    "name": "title",
+    "help": "genauer Titel"
+   },
+   {
+    "name": "status",
+    "help": "current, archived, trashed"
+   },
+   {
+    "name": "sort",
+    "help": "z. B. title"
+   },
+   {
+    "name": "body-format",
+    "help": "storage, atlas_doc_format oder view",
+    "example": "storage"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "page",
+  "methode": "GET",
+  "pfad": "/api/v1/pages/{id}",
+  "fremd": "/wiki/api/v2/pages/{id}",
+  "label": "Eine Seite mit Inhalt",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "body-format",
+    "help": "storage, atlas_doc_format oder view",
+    "example": "storage"
+   },
+   {
+    "name": "version",
+    "help": "frühere Version"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "page-children",
+  "methode": "GET",
+  "pfad": "/api/v1/pages/{id}/children",
+  "fremd": "/wiki/api/v2/pages/{id}/direct-children",
+  "label": "Unterseiten",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "sort",
+    "help": "z. B. title"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "page-ancestors",
+  "methode": "GET",
+  "pfad": "/api/v1/pages/{id}/ancestors",
+  "fremd": "/wiki/api/v2/pages/{id}/ancestors",
+  "label": "Übergeordnete Seiten",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "page-labels",
+  "methode": "GET",
+  "pfad": "/api/v1/pages/{id}/labels",
+  "fremd": "/wiki/api/v2/pages/{id}/labels",
+  "label": "Stichwörter einer Seite",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "page-versions",
+  "methode": "GET",
+  "pfad": "/api/v1/pages/{id}/versions",
+  "fremd": "/wiki/api/v2/pages/{id}/versions",
+  "label": "Versionen einer Seite",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "page-create",
+  "methode": "POST",
+  "pfad": "/api/v1/pages",
+  "fremd": "/wiki/api/v2/pages",
+  "label": "Seite anlegen",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "private",
+    "help": "true = nur für das eigene Konto sichtbar"
+   }
+  ],
+  "status": "partial",
+  "body": {
+   "spaceId": "12345",
+   "status": "current",
+   "title": "TEST Seite",
+   "parentId": null,
+   "body": {
+    "representation": "storage",
+    "value": "<p>Test</p>"
+   }
+  }
+ },
+ {
+  "id": "page-update",
+  "methode": "PUT",
+  "pfad": "/api/v1/pages/{id}",
+  "fremd": "/wiki/api/v2/pages/{id}",
+  "label": "Seite ändern",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "body": {
+   "id": "12345",
+   "status": "current",
+   "title": "TEST Seite",
+   "body": {
+    "representation": "storage",
+    "value": "<p>Neu</p>"
+   },
+   "version": {
+    "number": 2
+   }
+  },
+  "note": "version.number = bisherige Nummer + 1, sonst lehnt Confluence ab (409)."
+ },
+ {
+  "id": "page-delete",
+  "methode": "DELETE",
+  "pfad": "/api/v1/pages/{id}",
+  "fremd": "/wiki/api/v2/pages/{id}",
+  "label": "Seite in den Papierkorb legen",
+  "gruppe": "Seiten",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "note": "Endgültig löschen (purge) bietet diese API nicht an."
+ },
+ {
+  "id": "page-comments",
+  "methode": "GET",
+  "pfad": "/api/v1/pages/{id}/comments",
+  "fremd": "/wiki/api/v2/pages/{id}/footer-comments",
+  "label": "Kommentare einer Seite",
+  "gruppe": "Kommentare",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "body-format",
+    "help": "storage, atlas_doc_format oder view",
+    "example": "storage"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial",
+  "personendaten": true
+ },
+ {
+  "id": "comment-create",
+  "methode": "POST",
+  "pfad": "/api/v1/comments",
+  "fremd": "/wiki/api/v2/footer-comments",
+  "label": "Kommentar schreiben",
+  "gruppe": "Kommentare",
+  "status": "partial",
+  "body": {
+   "pageId": "12345",
+   "body": {
+    "representation": "storage",
+    "value": "<p>Test</p>"
+   }
+  },
+  "note": "Confluence benachrichtigt Personen, welche die Seite beobachten."
+ },
+ {
+  "id": "attachments",
+  "methode": "GET",
+  "pfad": "/api/v1/attachments",
+  "fremd": "/wiki/api/v2/attachments",
+  "label": "Anhänge",
+  "gruppe": "Anhänge",
+  "params": [
+   {
+    "name": "mediaType",
+    "help": "z. B. application/pdf"
+   },
+   {
+    "name": "filename",
+    "help": "genauer Dateiname"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "attachment",
+  "methode": "GET",
+  "pfad": "/api/v1/attachments/{id}",
+  "fremd": "/wiki/api/v2/attachments/{id}",
+  "label": "Ein Anhang (Angaben)",
+  "gruppe": "Anhänge",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID des Anhangs",
+    "example": "att12345",
+    "required": true
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "page-attachments",
+  "methode": "GET",
+  "pfad": "/api/v1/pages/{id}/attachments",
+  "fremd": "/wiki/api/v2/pages/{id}/attachments",
+  "label": "Anhänge einer Seite",
+  "gruppe": "Anhänge",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "filename",
+    "help": "genauer Dateiname"
+   },
+   {
+    "name": "limit",
+    "help": "Einträge je Antwort",
+    "example": "25"
+   },
+   {
+    "name": "cursor",
+    "help": "Marke der nächsten Seite aus _links.next"
+   }
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "attachment-content",
+  "methode": "GET",
+  "pfad": "/api/v1/pages/{id}/attachments/{attachmentId}/content",
+  "fremd": "/wiki/rest/api/content/{id}/child/attachment/{attachmentId}/download",
+  "label": "Anhang herunterladen",
+  "gruppe": "Anhänge",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   },
+   {
+    "name": "attachmentId",
+    "help": "ID des Anhangs",
+    "example": "att12345",
+    "required": true
+   },
+   {
+    "name": "version",
+    "help": "frühere Version"
+   }
+  ],
+  "status": "partial",
+  "umleitung": [
+   ".atlassian.com",
+   ".atlassian.net"
+  ]
+ },
+ {
+  "id": "attachment-upload",
+  "methode": "POST",
+  "pfad": "/api/v1/pages/{id}/attachments",
+  "fremd": "/wiki/rest/api/content/{id}/child/attachment",
+  "label": "Anhang hochladen",
+  "gruppe": "Anhänge",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "datei": {
+   "feld": "file",
+   "felder": {
+    "minorEdit": "true"
+   }
+  },
+  "note": "Ohne Benachrichtigung. Gibt es den Dateinamen schon, lehnt Confluence ab."
+ },
+ {
+  "id": "attachment-replace",
+  "methode": "PUT",
+  "pfad": "/api/v1/pages/{id}/attachments",
+  "fremd": "/wiki/rest/api/content/{id}/child/attachment",
+  "label": "Anhang hochladen oder ersetzen (neue Version)",
+  "gruppe": "Anhänge",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID der Seite",
+    "example": "12345",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "datei": {
+   "feld": "file",
+   "felder": {
+    "minorEdit": "true"
+   }
+  }
+ },
+ {
+  "id": "attachment-delete",
+  "methode": "DELETE",
+  "pfad": "/api/v1/attachments/{id}",
+  "fremd": "/wiki/api/v2/attachments/{id}",
+  "label": "Anhang in den Papierkorb legen",
+  "gruppe": "Anhänge",
+  "params": [
+   {
+    "name": "id",
+    "help": "ID des Anhangs",
+    "example": "att12345",
+    "required": true
+   }
+  ],
+  "status": "partial",
+  "note": "Endgültig löschen (purge) bietet diese API nicht an."
+ }
+]

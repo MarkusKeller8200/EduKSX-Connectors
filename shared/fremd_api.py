@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import keyword
 import logging
 import os
 import re
@@ -35,9 +36,10 @@ from typing import Any, Callable
 import httpx
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Path as PfadParam, Query, Request, \
     UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
-from shared import ausgehend
+from shared import ausgehend, sitzung
 from shared.vertrag import aktuelle_id, einrichten as vertrag_einrichten
 from shared.zugang import FEHLERTEXT, schluessel_stimmt
 
@@ -136,6 +138,15 @@ class FremdClient:
     def abmelden(self) -> None:
         self._token, self._token_bis = "", 0.0
 
+    def anmeldung_pruefen(self) -> None:
+        """Meldet sich an, soweit das ohne fachlichen Aufruf geht (Token holen); sonst geschieht nichts."""
+        if self.v.anmeldung.art in ("client_credentials", "passwort") and not self.v.anmeldung.token:
+            self._zugriffstoken()
+
+    def close(self) -> None:
+        self.abmelden()
+        self._http.close()
+
     def _basis(self, host: str | None) -> str:
         if host:
             if host not in self.v.hosts:
@@ -165,13 +176,14 @@ class FremdClient:
         r = self._http.post(url, data=daten, headers={"Accept": "application/json"})
         self.log.info("%s Anmeldung → %s", aktuelle_id(), r.status_code)
         try:
-            token = r.json().get("access_token") if r.status_code == 200 else None
+            d = r.json() if r.status_code == 200 else {}
         except ValueError:
-            token = None
-        if not token:
+            d = {}
+        token = d.get("access_token") if isinstance(d, dict) else None
+        if not isinstance(token, str) or not token:
             raise AnmeldungFehlt(f"Anmeldung beim Fremdsystem fehlgeschlagen ({r.status_code})")
         self._token = token
-        self._token_bis = time.time() + max(60, int(r.json().get("expires_in", 3600)) - 120)
+        self._token_bis = time.time() + max(60, int(d.get("expires_in") or 3600) - 120)
         return self._token
 
     def _kopf(self, host: str | None) -> dict[str, str]:
@@ -180,6 +192,8 @@ class FremdClient:
             return {}
         if a.art == "kopfzeile":
             if not a.token:
+                if sitzung.aktuell() is not None:  # Einstellungen des Servers sagen der angemeldeten Person nichts
+                    raise AnmeldungFehlt("Dieser Aufruf braucht eine Anmeldung mit Zugriffstoken")
                 raise AnmeldungFehlt(f"Für diesen Aufruf fehlt die Anmeldung ({a.token_name})")
             praefix = "" if a.praefix.lower() in ("", "none") else a.praefix + " "
             return {a.kopfzeile: praefix + a.token}
@@ -204,6 +218,22 @@ class FremdClient:
         return r
 
 
+    def umleitung(self, r: httpx.Response, erlaubt: list[str], muster: str) -> httpx.Response:
+        """Folgt der Umleitung eines Downloads, nur per HTTPS und nur zu Hosts mit einer der Endungen ``erlaubt``.
+        Die Anmeldung geht nur an den eigenen Host mit."""
+        for _ in range(3):
+            if not r.is_redirect:
+                return r
+            ziel = r.request.url.join(r.headers["location"])
+            if ziel.scheme != "https" or not ziel.host.endswith(tuple(erlaubt)):
+                raise FremdFehler(502, "Das Fremdsystem leitet auf einen nicht erlaubten Server um")
+            eigen = ziel.host == httpx.URL(self.v.base_url).host
+            r = self._http.request("GET", ziel, headers=self._kopf(None) if eigen else {})
+            self.zaehler.lesen += 1
+            self.log.info("%s GET %s (Umleitung) → %s", aktuelle_id(), muster, r.status_code)
+        raise FremdFehler(502, "Das Fremdsystem leitet zu oft um")
+
+
 def _ist_jwt(wert: str) -> bool:
     return bool(re.match(r"^(Bearer\s+)?eyJ[\w-]+\.[\w-]+\.[\w-]*$", wert))
 
@@ -225,12 +255,17 @@ def _fehlertext(r: httpx.Response) -> str:
 
 # ----------------------------------------------------------------------------------------------- Einstellungen
 class Umgebung:
-    """Liest ``<PRÄFIX>NAME`` aus den Umgebungsvariablen (zur Laufzeit, damit Tests sie setzen können)."""
+    """Liest ``<PRÄFIX>NAME`` aus den Umgebungsvariablen (zur Laufzeit, damit Tests sie setzen können). Im
+    öffentlichen Dienst gelten stattdessen die Angaben der angemeldeten Sitzung (``shared/sitzung.py``)."""
 
     def __init__(self, praefix: str):
         self.praefix = praefix
+        self.connector = praefix.rstrip("_").lower()
 
     def __call__(self, name: str, standard: str = "") -> str:
+        s = sitzung.aktuell(self.connector)
+        if s is not None:
+            return s.wert(name, standard).strip()
         return os.environ.get(self.praefix + name, standard).strip()
 
     def an(self, name: str) -> bool:
@@ -271,13 +306,24 @@ class FremdApi:
     def env(self) -> Umgebung:
         return Umgebung(self.praefix)
 
+    def sitzung(self) -> sitzung.Sitzung | None:
+        return sitzung.aktuell(self.praefix.rstrip("_").lower())
+
     # ---- Schutz
     def api_key_pruefen(self, x_api_key: str | None = Header(None)) -> None:
+        if self.sitzung():
+            return  # der Dienst hat das Sitzungstoken geprüft
         key = self.env("API_KEY")
         if not schluessel_stimmt(key, x_api_key):
             raise HTTPException(401, FEHLERTEXT)
 
     def schreib_check(self, loeschen: bool = False) -> None:
+        if self.sitzung():
+            if not self.env.an("SCHREIBEN"):
+                raise HTTPException(403, "Diese Sitzung darf nur lesen (Recht «schreiben» bei der Anmeldung wählen)")
+            if loeschen and not self.env.an("LOESCHEN"):
+                raise HTTPException(403, "Diese Sitzung darf nicht löschen (Recht «loeschen» bei der Anmeldung wählen)")
+            return
         if not self.env.an("SCHREIBEN"):
             raise HTTPException(403, f"Schreiben ist deaktiviert ({self.praefix}SCHREIBEN=1 setzen)")
         if not self.env("API_KEY"):
@@ -287,6 +333,13 @@ class FremdApi:
 
     # ---- Client
     def client(self) -> FremdClient:
+        s = self.sitzung()
+        if s:
+            c = s.objekt("fremd", lambda: FremdClient(self.verbindung(), self.log, self.transport))
+            if not c.konfiguriert:
+                raise HTTPException(501, f"{self.system}: bei der Anmeldung fehlen Angaben "
+                                         f"({', '.join(n.lower() for n in c.v.fehlend())})")
+            return c
         if self._client is None:
             self._client = FremdClient(self.verbindung(), self.log, self.transport)
         fehlt = self._client.v.fehlend()
@@ -300,7 +353,8 @@ class FremdApi:
 
     def status(self) -> dict:
         v = self.verbindung()
-        z = self._client.zaehler if self._client else Zaehler()
+        c = self.client() if self.sitzung() and not v.fehlend() else None if self.sitzung() else self._client
+        z = c.zaehler if c else Zaehler()
         return {"ok": True, "system": self.system, "konfiguriert": not v.fehlend(),
                 "fehlt": [self.praefix + n.upper() for n in v.fehlend()],
                 "schreiben": self.env.an("SCHREIBEN"), "loeschen": self.env.an("LOESCHEN"),
@@ -323,7 +377,7 @@ class FremdApi:
 
         def py(name: str) -> str:
             n = re.sub(r"\W", "_", name).strip("_") or "p"
-            if n[0].isdigit() or n in ("request", "probelauf", "body", "datei", "daten"):
+            if n[0].isdigit() or keyword.iskeyword(n) or n in ("request", "probelauf", "body", "datei", "daten"):
                 n = "p_" + n
             while n in py_namen.values():
                 n += "_"
@@ -341,7 +395,7 @@ class FremdApi:
                 continue
             beispiele = [d["example"]] if d.get("example") is not None else None
             if d.get("repeat"):
-                ann, std = list[str] | None, Query(None, alias=name, description=d.get("help"), examples=beispiele)
+                ann, std = list[str] | None, Query([d["default"]] if d.get("default") else None, alias=name, description=d.get("help"), examples=beispiele)
             else:
                 ann = str | None if not d.get("required") else str
                 std = Query(d.get("default") if not d.get("required") else ..., alias=name,
@@ -413,9 +467,13 @@ class FremdApi:
                 if datei.get("daten") and body is not None:
                     dateien = dict(dateien or {})
                     dateien[datei["daten"]] = (None, json.dumps(body), "application/json")
+                daten = datei.get("felder")  # feste Formularfelder, die das Fremdsystem verlangt
                 json_body = None
             try:
-                r = c.aufruf(methode, fremd, e["fremd"], e.get("host"), query, json_body, dateien, daten)
+                # im Arbeits-Thread, damit ein langsames Fremdsystem nicht alle anderen Anfragen anhält
+                r = await run_in_threadpool(c.aufruf, methode, fremd, e["fremd"], e.get("host"), query, json_body, dateien, daten)
+                if e.get("umleitung") and r.is_redirect:
+                    r = await run_in_threadpool(c.umleitung, r, e["umleitung"], e["fremd"])
             except AnmeldungFehlt as f:
                 raise HTTPException(401, str(f))
             except httpx.HTTPError as f:

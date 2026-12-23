@@ -1,0 +1,131 @@
+# Öffentlicher Service – Anleitung
+
+`server/dienst` stellt alle APIs aus `apis/` hinter einer Anmeldung bereit. Eine Person meldet sich mit dem eigenen
+Konto am Fremdsystem an und arbeitet danach mit einem Sitzungstoken. Gespeichert wird nichts. Hintergründe und offene
+Entscheide: [KONZEPT-OEFFENTLICHER-SERVICE.md](KONZEPT-OEFFENTLICHER-SERVICE.md).
+
+## Lokal starten
+
+```bash
+pip install -r apis/cmi/requirements.txt -r apis/escola/requirements.txt
+cd server
+DIENST_CONNECTORS=alle DIENST_FREIGABEN='*' uvicorn dienst.app:app --port 8096 --no-access-log
+```
+
+Danach <http://localhost:8096> öffnen. Die Beschreibung der Schnittstelle liegt unter `/openapi.json`.
+
+## Anmelden und abmelden
+
+`GET /api/v1/connectors` nennt je System die Anmeldewege mit ihren Feldern, die wählbaren Rechte und die Basisdienste.
+
+```bash
+curl -X POST http://localhost:8096/api/v1/sessions -H 'Content-Type: application/json' -d '{
+  "connector": "escola",
+  "zugang": {"base_url": "https://www.schule.example", "benutzer": "…", "passwort": "…"},
+  "rechte": ["dokumente"]
+}'
+```
+
+Die Antwort enthält einmalig das `token` (`eks_…`). Es kommt bei jedem weiteren Aufruf in die Kopfzeile
+`Authorization: Bearer eks_…`. Zugangsdaten in der Befehlszeile bleiben im Verlauf der Shell; für echte Konten die
+Oberfläche oder ein eigenes Programm verwenden.
+
+| Aufruf | Zweck |
+|---|---|
+| `POST /api/v1/sessions` | anmelden; `status` ist `angemeldet` oder `2fa_erforderlich` |
+| `POST /api/v1/sessions/current/2fa` | Code bestätigen (`{"code": "123456"}`) |
+| `POST …/2fa/method`, `POST …/2fa/resend`, `POST` und `GET …/2fa/app` | Methode wechseln, Code erneut senden, in der App bestätigen |
+| `GET /api/v1/sessions/current` | Zustand und Restzeit |
+| `PATCH /api/v1/sessions/current` | Modus wechseln (`{"modus": "erweitert"}`) |
+| `DELETE /api/v1/sessions/current` | abmelden (bei Escola auch im System) |
+
+Eine Sitzung endet nach 30 Minuten ohne Aufruf, spätestens nach 8 Stunden und bei jedem Neustart.
+
+## Rechte
+
+Lesen ist immer erlaubt, alles andere wählt die Person bei der Anmeldung. Es gilt nie mehr, als das Konto im
+Fremdsystem darf.
+
+| Recht | erlaubt |
+|---|---|
+| `dokumente` | Dokumente lesen und herunterladen |
+| `schreiben` | Einträge anlegen und ändern |
+| `loeschen` | Einträge löschen |
+| `versand` | Nachrichten, Briefe und Unterschriftsanfragen auslösen |
+| `schuetzenswert` | besonders schützenswerte Angaben zeigen |
+
+## Normaler Modus: Basisdienste
+
+Gleiche Pfade und Feldnamen für jedes System. Fehlt ein Dienst, antwortet er mit 501.
+`GET /api/v1/services` nennt die Dienste der eigenen Sitzung.
+
+| Aufruf | Zweck | Systeme |
+|---|---|---|
+| `GET /api/v1/services/users` | Personen auflisten | `escola`, `cmi`, `slplaner`, `entra`, `clicktime`, `inventory360`, `lmvz`, `confluence` |
+| `POST /api/v1/services/users` | Person anlegen | `escola`, `cmi`, `entra`, `clicktime`, `lmvz` |
+| `GET /api/v1/services/groups` | Klassen und Gruppen auflisten | `escola`, `cmi`, `entra`, `clicktime`, `lmvz`, `confluence` |
+| `GET /api/v1/services/groups/{id}/members` | Mitglieder einer Gruppe | `escola`, `cmi`, `entra`, `confluence` |
+| `GET /api/v1/services/documents` | Dokumente auflisten | `escola`, `cmi`, `slplaner`, `epost`, `deepsign`, `confluence` |
+| `GET /api/v1/services/documents/{id}/content` | Dokument herunterladen | `escola`, `cmi`, `slplaner`, `epost`, `deepsign`, `confluence` |
+| `POST /api/v1/services/documents` | Dokument hochladen | `escola`, `cmi`, `deepsign`, `confluence` |
+| `GET /api/v1/services/devices` | Geräte auflisten | `inventory360`, `jamf` |
+| `GET /api/v1/services/connections` | Verbindungen suchen | `sbb` |
+| `GET /api/v1/services/holidays` | Schulferien und Feiertage | `schulferien` |
+| `GET /api/v1/services/addresses` | Adressen und Orte suchen | `geoadmin` |
+| `GET /api/v1/services/terms` | Begriffe nachschlagen | `glossary` |
+
+Schreibende Aufrufe kennen `?probelauf=true`: geprüft wird alles, geändert nichts.
+
+- **CMI:** `person` ist bei Dokumenten die GUID des Kontakts oder des Dossiers. Hat ein Kontakt mehrere Dossiers, stehen sie
+  in `unterordner`; `ordner=<GUID>` wählt eines. Beim Hochladen ist dann die GUID des Dossiers nötig (sonst 409).
+- **ePost:** Hochladen fehlt absichtlich, weil ePost damit einen kostenpflichtigen Versand auslöst (erweiterter Modus, Recht `versand`).
+- **Confluence:** Dokumente sind Anhänge an Seiten. Ohne `ordner` kommen die Bereiche, mit `bereich:<ID>` deren Seiten, mit
+  einer Seiten-ID deren Anhänge und Unterseiten.
+- **IDA:** noch keine Basisdienste, weil IDA die Schnittstellen dafür selbst noch nicht anbietet.
+
+## Erweiterter Modus: alle Endpunkte
+
+Nach dem Wechsel auf `erweitert` ist jeder Endpunkt des angemeldeten Systems unter `/<system>/api/v1/…` erreichbar, mit
+denselben Pfaden wie am Connector-Server. `GET /api/v1/connectors/<system>/endpoints` listet sie,
+`GET /api/v1/connectors/<system>/openapi.json` beschreibt sie vollständig. Nicht erreichbar sind die Anmelde- und
+Webhook-Endpunkte der APIs.
+
+## Einstellungen
+
+| Variable | Vorgabe | Bedeutung |
+|---|---|---|
+| `DIENST_CONNECTORS` | `sbb,schulferien,geoadmin,glossary` | angebotene Systeme, z. B. `escola,cmi,sbb`, oder `alle`. Systeme mit Personendaten erst nach der DSFA (#301) |
+| `DIENST_FREIGABEN` | leer | freigegebene Schulen, siehe unten; leer = keine Anmeldung an Systemen mit Personendaten |
+| `DIENST_BETREIBER`, `DIENST_KONTAKT` | – | Name und Ort der Betreiberin, Kontakt; ohne Betreiberin sind «Datenschutz» und «Rechtliches» als Entwurf bezeichnet |
+| `DIENST_LEERLAUF_MINUTEN`, `DIENST_SITZUNG_STUNDEN` | 30, 8 | Lebensdauer einer Sitzung |
+| `DIENST_SITZUNGEN`, `DIENST_SITZUNGEN_JE_ABSENDER` | 2000, 50 | Höchstzahl der Sitzungen |
+| `DIENST_ANMELDUNGEN_PRO_MINUTE` | 10 | Anmeldeversuche je Absender (IPv6: je /64-Netz); eine Schule hinter einer gemeinsamen Adresse zählt als ein Absender |
+| `DIENST_FEHLVERSUCHE` | 5 | falsche Passwörter und, getrennt gezählt, falsche Codes je Konto in 15 Minuten |
+| `DIENST_LIMIT_PRO_MINUTE` | 300 | Aufrufe je Absender |
+| `DIENST_OBERFLAECHE` | 1 | `0` schaltet die Webseite ab, die API bleibt |
+| `DIENST_HILFE_URL`, `DIENST_DATENSCHUTZ_URL`, `DIENST_RECHTLICHES_URL` | – | eigene Adressen statt der eingebauten Seiten (nur `https`) |
+
+### Schulen freigeben
+
+Einträge in `DIENST_FREIGABEN` stehen mit Komma getrennt. Die Freigabe gilt sofort nach dem Neustart des Containers.
+
+| Eintrag | gilt für |
+|---|---|
+| `www.schule.example` | Escola, Jamf, Inventory360, SL-Planer, IDA an genau diesem Server; `.schule.example` für alle Unternamen |
+| `cmi:<Mandant>`, `epost:<Mandant>` | CMI, ePost mit Benutzername |
+| `entra:<Tenant-ID>`, `clicktime:<Kundennummer>`, `confluence:<Site>`, `deepsign:<Client-ID>` | das jeweilige System |
+| `lmvz`, `epost` | ganzes System, weil der Anmeldeweg mit Token oder Schlüssel keine Schule nennt |
+| `*` | alles, nur für lokale Versuche |
+
+`slplaner.ch` ist für alle Schulen derselbe Server: Dieser Eintrag lässt jedes Konto des SL-Planers zu.
+
+Zugangsdaten des Connector-Servers (`ESCOLA_…`, `JAMF_…`) wirken in keiner Sitzung. Der Dienst läuft darum in einem
+eigenen Container ohne `connectors.env`. Es darf nur **ein** Worker laufen, weil die Sitzungen im Speicher liegen.
+
+## Auf dem Server einschalten
+
+Der Service läuft auf dem VPS bei Infomaniak unter `connectors.eduksx.ch` (Entscheid 23.12.2026). In `server/.env`
+`COMPOSE_PROFILES=oeffentlich`, `CONNECTORS_DIENST_HOST=connectors.eduksx.ch`, `DIENST_BETREIBER` und `DIENST_KONTAKT`
+setzen, die Texte «Datenschutz» und «Rechtliches» prüfen, den DNS-Eintrag anlegen und `docker compose -f server/compose.yaml up -d --build`
+ausführen. Ausschalten: `docker compose -f server/compose.yaml --profile oeffentlich stop dienst`, danach beide Zeilen
+entfernen.

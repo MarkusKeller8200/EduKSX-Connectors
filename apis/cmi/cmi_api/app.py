@@ -29,6 +29,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, 
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from . import web
 from .client import (LESBAR, CMIClient, CMIConfig, CMIFehler, NichtGefunden, SessionAbgelaufen, guid_von, ref,
                      rendition)
 
@@ -41,6 +42,7 @@ import sys as _sys_zugang  # noqa: E402
 
 if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
     _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
+from shared import sitzung  # noqa: E402
 from shared.vertrag import allgemein as _allgemein, einrichten as vertrag_einrichten  # noqa: E402
 from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 SCHREIBEN = os.environ.get(PRAEFIX + "SCHREIBEN", "0") == "1"
@@ -49,7 +51,18 @@ Format = Literal["json", "csv"]
 DossierArt = Literal["schueler", "personal", "klasse"]
 
 
+# Typnamen der CMI Schule (ERKUNDUNG.md), wenn eine Sitzung des öffentlichen Dienstes nichts anderes angibt
+_SITZUNG_VORGABEN = {"DOSSIER_SCHUELER_TYP": "Lernendendossier", "DOSSIER_PERSONAL_TYP": "Personaldossier",
+                     "DOSSIER_KLASSE_TYP": "Schulklassendossier",
+                     "DOSSIER_KLASSE_EXTERN_TYP": "ExternesSchulklassendossier",
+                     "DOSSIER_SCHUELER_VORLAGE": "Vorlage/Global/Schulverwaltung",
+                     "DOSSIER_PERSONAL_VORLAGE": "Vorlage/Global/Schulverwaltung"}
+
+
 def _env(name: str, standard: str = "") -> str:
+    s = sitzung.aktuell("cmi")
+    if s:
+        return s.wert(name, _SITZUNG_VORGABEN.get(name, standard))
     return os.environ.get(PRAEFIX + name, standard)
 
 
@@ -131,11 +144,32 @@ def config_aus_env() -> CMIConfig:
 
 
 _client: CMIClient | None = None
-E = einstellungen_aus_env()
+_vorgaben = einstellungen_aus_env()
+
+
+class _EinstellungenSicht:
+    """Einstellungen dieses Servers; im öffentlichen Dienst die der angemeldeten Sitzung."""
+
+    @staticmethod
+    def _quelle() -> Einstellungen:
+        s = sitzung.aktuell("cmi")
+        return s.objekt("einstellungen", einstellungen_aus_env) if s else _vorgaben
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._quelle(), name)
+
+    def __setattr__(self, name: str, wert: Any) -> None:
+        setattr(self._quelle(), name, wert)
+
+
+E = _EinstellungenSicht()
 
 
 def client() -> CMIClient:
     global _client
+    s = sitzung.aktuell("cmi")
+    if s:  # öffentlicher Dienst: Zugang der angemeldeten Person
+        return s.objekt("client", lambda: web.client_aus_sitzung(s))
     if _client is None:
         _client = CMIClient(config_aus_env())
     if not _client.konfiguriert:
@@ -144,12 +178,18 @@ def client() -> CMIClient:
 
 
 def api_key_pruefen(x_api_key: str | None = Header(None)):
+    if sitzung.aktuell("cmi"):
+        return  # der Dienst hat das Sitzungstoken geprüft
     if not schluessel_stimmt(API_KEY, x_api_key):
         raise HTTPException(401, FEHLERTEXT)
 
 
 def schreib_check(probelauf: bool = False):
     if probelauf:
+        return
+    if sitzung.aktuell("cmi"):
+        if not sitzung.schalter("cmi", "SCHREIBEN", False):
+            raise HTTPException(403, "Diese Sitzung darf nur lesen (Recht «schreiben» bei der Anmeldung wählen)")
         return
     if not SCHREIBEN:
         raise HTTPException(403, f"Schreiben ist deaktiviert ({PRAEFIX}SCHREIBEN=1 setzen)")
@@ -180,6 +220,10 @@ def _fehlt(_, e):
 def _cmi_fehler(_, e: CMIFehler):
     status = 409 if e.status == 409 else 502 if e.status >= 500 else 400
     return JSONResponse({"detail": "CMI: " + _allgemein(status, e, "cmi"), "status_cmi": e.status}, status_code=status)
+
+
+def _schuetzenswert() -> bool:
+    return sitzung.schalter("cmi", "SCHUETZENSWERT", SCHUETZENSWERT and bool(API_KEY))
 
 
 def _schritt_fehler(e: Exception, schritt: str) -> str:
@@ -256,9 +300,9 @@ def _dossiers_per_fremdkey(c: CMIClient, art: str, fremdkey: str) -> list[dict]:
 
 @app.get("/api/v1/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe")
 def status():
-    c = _client or CMIClient(config_aus_env())
+    c = client() if sitzung.aktuell("cmi") else _client or CMIClient(config_aus_env())
     return {"ok": True, "version": VERSION, "konfiguriert": c.konfiguriert, "mandant": c.cfg.mandant or None,
-            "schreiben": SCHREIBEN, "schuetzenswert": SCHUETZENSWERT and bool(API_KEY), "aufrufe_cmi": {"lesen": c.zaehler.lesen, "schreiben": c.zaehler.schreiben},
+            "schreiben": sitzung.schalter("cmi", "SCHREIBEN", SCHREIBEN), "schuetzenswert": _schuetzenswert(), "aufrufe_cmi": {"lesen": c.zaehler.lesen, "schreiben": c.zaehler.schreiben},
             "eingerichtet": {
                 "dossier_schueler": bool(E.schueler_vorlage), "dossier_personal": bool(E.personal_vorlage),
                 "klassen": bool(E.klasse_typ), "klassenzuteilung": bool(E.klasse_typ and E.schueler_typ),
@@ -489,7 +533,7 @@ def kontakt_vollstaendig_lesen(c: CMIClient, guid: str, schuetzenswert: bool) ->
 @app.get("/api/v1/contacts/{guid}/complete", tags=["Kontakte"],
          summary="Kontakt mit Adressen, Dossiers, Schule, Bezugspersonen, Notfallkontakten, Haushalt, techn. Details")
 def kontakt_vollstaendig(guid: str):
-    return kontakt_vollstaendig_lesen(client(), guid, SCHUETZENSWERT and bool(API_KEY))
+    return kontakt_vollstaendig_lesen(client(), guid, _schuetzenswert())
 
 
 @app.get("/api/v1/contacts/{guid}/addresses", tags=["Kontakte"], summary="Adressen eines Kontakts (aktive zuerst)")

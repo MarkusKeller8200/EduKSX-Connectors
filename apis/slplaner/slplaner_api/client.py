@@ -54,13 +54,15 @@ class SLPlanerConfig:
 
 
 class SLPlanerClient:
-    def __init__(self, cfg: SLPlanerConfig, transport: httpx.BaseTransport | None = None):
+    def __init__(self, cfg: SLPlanerConfig, transport: httpx.BaseTransport | None = None,
+                 cookies: httpx.Cookies | None = None):
         self.cfg = cfg
         headers = {"Accept": "application/json", "User-Agent": "slplaner-api/0.1"}
         if cfg.token:
             headers["Authorization"] = f"{cfg.auth_schema} {cfg.token}".strip()
         self.zaehler = 0
-        self._http = httpx.Client(base_url=cfg.base_url, headers=headers, timeout=cfg.timeout,
+        self._angemeldet = cookies is not None  # Web-Anmeldung (web.py) statt Token
+        self._http = httpx.Client(base_url=cfg.base_url, headers=headers, timeout=cfg.timeout, cookies=cookies,
                                   transport=ausgehend.transport(transport), event_hooks={"request": [self._zaehlen]})
 
     def _zaehlen(self, req: httpx.Request) -> None:
@@ -70,12 +72,17 @@ class SLPlanerClient:
 
     @property
     def konfiguriert(self) -> bool:
-        return bool(self.cfg.base_url and self.cfg.token)
+        return bool(self.cfg.base_url and (self.cfg.token or self._angemeldet))
+
+    def close(self) -> None:
+        self._http.close()
 
     def _get(self, pfad: str, params: dict | None = None) -> Any:
         params = {k: v for k, v in (params or {}).items() if v not in (None, "")}
         # Leere params nicht mitgeben: httpx würde sonst die Abfrage eines «next»-Links verwerfen
         r = self._http.get(pfad, params=params or None)
+        if self._angemeldet and r.is_redirect:  # abgelaufene Web-Sitzung leitet auf die Loginseite um
+            raise SessionAbgelaufen("SL-Planer verlangt eine neue Anmeldung")
         if r.status_code in (401, 403):
             raise SessionAbgelaufen(f"SL-Planer lehnt den Zugang ab ({r.status_code})")
         if r.status_code == 404:
@@ -99,7 +106,7 @@ class SLPlanerClient:
             antwort = self._get(naechste, params)
             if isinstance(antwort, list):
                 return daten + antwort
-            daten += antwort.get("data") or []
+            daten += ausgehend.objekt(antwort).get("data") or []
             naechste = None
             nxt = antwort.get("next") or (antwort.get("links") or {}).get("next")
             meta = antwort.get("meta") or {}
@@ -116,5 +123,5 @@ class SLPlanerClient:
     def einzeln(self, pfad: str, params: dict | None = None) -> dict:
         antwort = self._get(pfad, params)
         if isinstance(antwort, dict) and set(antwort) == {"data"}:
-            return antwort["data"]
-        return antwort
+            antwort = antwort["data"]
+        return ausgehend.objekt(antwort)

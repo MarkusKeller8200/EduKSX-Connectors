@@ -12,6 +12,7 @@ RUN set -e; for r in apis/*/requirements.txt; do case "$r" in apis/_*) continue;
     && useradd --system --uid 10001 --home-dir /app connectors
 COPY shared/ ./shared/
 COPY server/connectors_server.py ./server/
+COPY server/dienst/ ./server/dienst/
 USER connectors
 WORKDIR /app/server
 EXPOSE 8080

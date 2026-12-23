@@ -1,17 +1,20 @@
 """Gemeinsamer Vertrag (#247): request_id, Fehlerformat, /up und /health."""
 from __future__ import annotations
 
+import json
 import logging
 from datetime import date, timedelta
 import sys
 from pathlib import Path
 
+import httpx
+import pytest
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from shared import vertrag  # noqa: E402
+from shared import ausgehend, vertrag  # noqa: E402
 
 
 def _pruefen(x_api_key: str = Header(default="")) -> None:
@@ -109,6 +112,27 @@ def test_eingebundene_api_uebernimmt_die_request_id_und_protokoll_ohne_schluesse
     assert client.get("/probe/up").json() == {"status": "ok"}
     assert client.get("/up").json() == {"status": "ok"}
     assert client.get("/health").status_code == 404, "der Server führt sein eigenes /health"
+
+
+def test_fehler_in_eingebundener_api_im_gemeinsamen_format(caplog) -> None:
+    """Ohne eigene Antwort der inneren Schicht käme «Internal Server Error» als Text, auch bei Störungen am Fremdsystem."""
+    api = FastAPI()
+    vertrag.einrichten(api, "probe", "1.0.0")
+
+    adresse = "https://fremd.example/Muster"
+
+    @api.get("/langsam")
+    def langsam() -> None:
+        raise httpx.ReadTimeout(adresse)
+
+    server = FastAPI()
+    server.mount("/probe", api)
+    vertrag.einrichten(server, "connectors", health=False)
+    with caplog.at_level(logging.INFO, logger="connectors.anfrage"):
+        r = TestClient(server).get("/probe/langsam")
+    assert r.status_code == 504 and r.headers["content-type"] == vertrag.FEHLERTYP
+    assert r.json()["request_id"] == r.headers["x-request-id"] and "Muster" not in r.text + caplog.text
+    assert [z.levelname for z in caplog.records] == ["ERROR", "INFO"]
 
 
 # ------------------------------------------------------------------------------- Schlüssel und Abruflimit (#248)
@@ -303,6 +327,41 @@ def test_unerwarteter_fehler_ohne_text_im_protokoll(monkeypatch, caplog) -> None
     assert "Fehler 500 /dinge/{nr} RuntimeError" in text and "test_vertrag.py" in text
     assert "fremd.example" not in text.replace('raise RuntimeError("https://fremd.example', "")
     assert caplog.messages[-1].endswith("GET /dinge/{nr} 500")
+
+
+@pytest.mark.parametrize(("fehler", "status"), [
+    (httpx.ReadTimeout("https://fremd.example/4711"), 504),
+    (httpx.ConnectError("https://fremd.example/4711"), 503),
+    (httpx.RemoteProtocolError("https://fremd.example/4711"), 502),
+    (ausgehend.UnerwarteteAntwort("JSON-Objekt erwartet, erhalten: list"), 502),
+    (json.JSONDecodeError("Muster Beispiel", "x", 0), 502),
+    (KeyError("eigener Fehler"), 500),
+])
+def test_stoerung_am_fremdsystem_ist_kein_interner_fehler(fehler: Exception, status: int) -> None:
+    """#317: Zu langsam, nicht erreichbar oder unlesbar ist 502 bis 504; 500 bleibt für Fehler im Connector."""
+    app = FastAPI()
+
+    @app.get("/ding")
+    def ding():
+        raise fehler
+
+    r = TestClient(vertrag.einrichten(app, "probe", "1.0.0"), raise_server_exceptions=False).get("/ding")
+    assert r.status_code == status == r.json()["status"] and r.json()["detail"] == vertrag.ALLGEMEIN[status]
+    assert "fremd.example" not in r.text and "Muster" not in r.text
+
+
+@pytest.mark.parametrize("roh", [
+    "Client error '401' for url 'https://fremd.example/state?token=GEHEIM&x=1'", "Authorization: Bearer GEHEIM-1",
+    "Token eyJGEHEIM.eyJGEHEIM.abc abgelehnt", "Sitzung eks_GEHEIM", "Schlüssel GEHEIM0a1b2c3d4e5f6g7h8i9j0k ungültig"])
+def test_protokolltext_ohne_token(roh: str) -> None:
+    assert "GEHEIM" not in vertrag.maskiert(roh)
+
+
+def test_absender_fasst_ipv6_netze_zusammen() -> None:
+    a = vertrag.absender
+    assert a("2001:db8:1:2::1") == a("2001:db8:1:2:ffff::9") != a("2001:db8:1:3::1")
+    assert a("::ffff:192.0.2.7") == a("192.0.2.7") == "192.0.2.7" != a("192.0.2.8")
+    assert a("testclient") == "testclient" and a(None) == "?"
 
 
 def test_protokolltext_ist_maskiert_und_gekuerzt() -> None:

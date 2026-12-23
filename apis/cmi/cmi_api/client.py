@@ -123,9 +123,11 @@ class CMIClient:
             "client_secret": self.cfg.client_secret, "scope": self.cfg.scope})
         if r.status_code != 200:
             raise SessionAbgelaufen(f"Entra-Anmeldung für CMI fehlgeschlagen ({r.status_code})")
-        d = r.json()
+        d = ausgehend.objekt(r.json())
+        if not d.get("access_token"):
+            raise SessionAbgelaufen("Entra hat für CMI kein Zugriffstoken geliefert")
         self._token = d["access_token"]
-        self._token_bis = time.time() + int(d.get("expires_in", 3600)) - 60
+        self._token_bis = time.time() + int(d.get("expires_in") or 3600) - 60
         return self._token
 
     def _senden(self, methode: str, pfad: str, **kw) -> httpx.Response:
@@ -140,13 +142,18 @@ class CMIClient:
             raise CMIFehler(r.status_code, _fehlertext(r))
         return r
 
+    def close(self) -> None:
+        self._token, self._token_bis = "", 0.0
+        self._http.close()
+        self._login.close()
+
     # ------------------------------------------------------------ Lesen
 
     def mandanten(self) -> list[dict]:
         return self._senden("GET", "cmiTenants").json()
 
     def lesen(self, entitaet: str, guid: str) -> dict:
-        return self._senden("GET", f"{entitaet}/{guid}").json()
+        return ausgehend.objekt(self._senden("GET", f"{entitaet}/{guid}").json())
 
     def suchen(self, entitaet: str, tentaql: str) -> list[dict]:
         if self.cfg.suche_als_json:

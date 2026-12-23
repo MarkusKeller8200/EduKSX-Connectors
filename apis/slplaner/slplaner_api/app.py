@@ -26,6 +26,7 @@ import sys as _sys_zugang  # noqa: E402
 
 if str(Path(__file__).resolve().parents[3]) not in _sys_zugang.path:
     _sys_zugang.path.append(str(Path(__file__).resolve().parents[3]))
+from shared import sitzung  # noqa: E402
 from shared.vertrag import einrichten as vertrag_einrichten  # noqa: E402
 from shared.zugang import FEHLERTEXT, schluessel_stimmt  # noqa: E402
 # Mitarbeiterbeurteilungen und Personaldossier sind besonders schützenswert: nur mit eigenem Schalter.
@@ -48,8 +49,17 @@ def config_aus_env() -> SLPlanerConfig:
 _client: SLPlanerClient | None = None
 
 
+def config_aus_sitzung(s: sitzung.Sitzung) -> SLPlanerConfig:
+    """Zugang der angemeldeten Person im öffentlichen Dienst (``server/dienst``)."""
+    return SLPlanerConfig(base_url=s.wert("BASE_URL"), token=s.wert("TOKEN"),
+                          auth_schema=s.wert("AUTH_SCHEMA", "Bearer"))
+
+
 def client() -> SLPlanerClient:
     global _client
+    s = sitzung.aktuell("slplaner")
+    if s:
+        return s.objekt("client", lambda: SLPlanerClient(config_aus_sitzung(s)))
     if _client is None:
         _client = SLPlanerClient(config_aus_env())
     if not _client.konfiguriert:
@@ -58,11 +68,17 @@ def client() -> SLPlanerClient:
 
 
 def api_key_pruefen(x_api_key: str | None = Header(None)):
+    if sitzung.aktuell("slplaner"):
+        return  # der Dienst hat das Sitzungstoken geprüft
     if not schluessel_stimmt(API_KEY, x_api_key):
         raise HTTPException(401, FEHLERTEXT)
 
 
 def dossier_check():
+    if sitzung.aktuell("slplaner"):
+        if not sitzung.schalter("slplaner", "PERSONALDOSSIER", False):
+            raise HTTPException(403, "Personaldossier/MAB: Recht «schuetzenswert» bei der Anmeldung wählen")
+        return
     if not PERSONALDOSSIER:
         raise HTTPException(403, f"Personaldossier/MAB ist ausgeschaltet ({PRAEFIX}PERSONALDOSSIER=1 setzen)")
     if not API_KEY:
@@ -126,9 +142,9 @@ F = Query("json", description="json oder csv")
 
 @app.get("/api/v1/status", tags=["Status"], summary="Version, eingerichtet ja/nein, Schalter, Anzahl Aufrufe")
 def status():
-    c = _client or SLPlanerClient(config_aus_env())
+    c = client() if sitzung.aktuell("slplaner") else _client or SLPlanerClient(config_aus_env())
     return {"ok": True, "version": VERSION, "konfiguriert": c.konfiguriert, "schreiben": False,
-            "personaldossier": PERSONALDOSSIER, "aufrufe_slplaner": c.zaehler}
+            "personaldossier": sitzung.schalter("slplaner", "PERSONALDOSSIER", PERSONALDOSSIER), "aufrufe_slplaner": c.zaehler}
 
 
 # ---------------------------------------------------------------- 5.1.3 Ressourcen, 5.1.4 Einheiten

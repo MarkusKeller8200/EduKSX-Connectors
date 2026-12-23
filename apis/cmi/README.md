@@ -210,6 +210,7 @@ Token: `POST https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`.
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.11.0 | 2026-12-23 | Anmeldung über die Weboberfläche für den öffentlichen Dienst (`cmi_api/web.py`); in einer Sitzung gelten nur deren Zugang und Rechte (#317) |
 | 0.10.1 | 2026-12-22 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298) |
 | 0.10.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 29 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
 | 0.9.1 | 2026-12-07 | Schuljahr-Prüfung mit einfacherem regulärem Ausdruck (CodeQL-Fund #93) |

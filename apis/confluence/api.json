@@ -1,0 +1,13 @@
+{
+  "name": "confluence",
+  "titel": "Confluence-API",
+  "version": "0.1.0",
+  "plugin": {
+    "port": 8097,
+    "status": "partial",
+    "kategorie": "other",
+    "beschreibung": "Confluence (Atlassian): Bereiche, Seiten, Anhänge, Kommentare, Suche und Gruppen des Wikis.",
+    "data_notice": "Namen, E-Mail-Adressen und Gruppen der Personen mit Zugang zum Wiki; Seiten und Anhänge können beliebige Daten enthalten.",
+    "auth_note": "API-Key der Connector-API (CONFLUENCE_API_KEY), Kopfzeile X-API-Key. Das API-Token von Atlassian liegt nur in der .env des Connector-Servers."
+  }
+}
