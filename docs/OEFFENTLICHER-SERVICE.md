@@ -6,6 +6,30 @@ Entscheide: [KONZEPT-OEFFENTLICHER-SERVICE.md](KONZEPT-OEFFENTLICHER-SERVICE.md)
 
 ## Lokal starten
 
+### Mit Docker
+
+Nötig ist nur ein laufendes Docker (z. B. Docker Desktop), kein Python.
+
+| System | Datei |
+|---|---|
+| Windows | `start-docker.bat` doppelklicken |
+| macOS | `start-docker.command` (beim ersten Mal: Rechtsklick → Öffnen) |
+| Linux | `./start-docker.command` |
+
+Die Datei baut das Image `eduksx-connectors:lokal`, startet es und öffnet <http://localhost:8096>. Nach einer Änderung
+am Code die Datei erneut starten. In einer Eingabeaufforderung im Projektordner:
+
+| Zweck | Windows | macOS, Linux |
+|---|---|---|
+| beenden | `start-docker.bat stop` | `./start-docker.command stop` |
+| Meldungen ansehen | `start-docker.bat protokoll` | `./start-docker.command protokoll` |
+| anderer Port | `set EDUKSX_PORT=8097`, dann starten | `EDUKSX_PORT=8097 ./start-docker.command` |
+
+Lokal sind alle Systeme und Schulen freigegeben (`server/compose.lokal.yaml`), und nur der eigene Rechner erreicht die
+Anwendung. Diese Datei nie auf einem Server verwenden. Anmeldungen enden mit dem Container; gespeichert wird nichts.
+
+### Ohne Docker
+
 ```bash
 pip install -r apis/cmi/requirements.txt -r apis/escola/requirements.txt
 cd server

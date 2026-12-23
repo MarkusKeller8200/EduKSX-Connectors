@@ -1,0 +1,28 @@
+# Connector-Service auf dem eigenen Rechner (#328): ohne Domain, Traefik und Zertifikat, für Docker Desktop.
+# Start per Doppelklick auf start-docker.bat bzw. start-docker.command oder vom Repository aus:
+#   docker compose -f server/compose.lokal.yaml up -d --build --wait
+# Nur für lokale Versuche: Alle Systeme und Schulen sind freigegeben, darum nie auf einem Server verwenden
+# (dort server/compose.yaml) und den Port nie ohne «127.0.0.1» veröffentlichen.
+name: eduksx-connectors-lokal
+
+services:
+    dienst:
+        image: eduksx-connectors:lokal
+        build:
+            context: ..
+            dockerfile: server/Dockerfile
+        # Ein Worker: Sitzungen liegen im Speicher und enden mit dem Container.
+        command: [uvicorn, 'dienst.app:app', --host, 0.0.0.0, --port, '8080', --workers, '1', --no-server-header, --no-access-log]
+        environment:
+            DIENST_CONNECTORS: alle
+            DIENST_FREIGABEN: '*'
+        ports:
+            - '127.0.0.1:${EDUKSX_PORT:-8096}:8080'
+        healthcheck:
+            interval: 10s
+        read_only: true
+        tmpfs: [/tmp]
+        cap_drop: [ALL]
+        security_opt: ['no-new-privileges:true']
+        mem_limit: 1g
+        restart: 'no'

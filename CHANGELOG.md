@@ -13,6 +13,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   ausgeschaltet (Profil `oeffentlich`). Angeboten werden zuerst nur Systeme ohne Personendaten (`DIENST_CONNECTORS`), an den
   übrigen meldet sich nur an, wer zu einer freigegebenen Schule gehört (`DIENST_FREIGABEN`). Seiten «Datenschutz» und
   «Rechtliches» sind als Entwurf eingebaut. Anleitung: `docs/OEFFENTLICHER-SERVICE.md`.
+- **Lokal in Docker starten (#328):** `start-docker.bat` (Windows) und `start-docker.command` (macOS, Linux) bauen den
+  Connector-Service als Image, starten ihn und öffnen <http://localhost:8096>; erreichbar nur vom eigenen Rechner.
 - **Sechs neue APIs:** SBB (#318), Schulferien (#319), GeoAdmin (#320), Glossary (#321), IDA (#322, vorbereitet) und
   Confluence (#325).
   **Übernahme nötig:** Der Connector-Server bindet sie erst mit `<NAME>_API_KEY` ein (`einrichten.sh` ergänzt die Schlüssel).
