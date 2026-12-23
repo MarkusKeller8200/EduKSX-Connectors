@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-23: Öffentlicher Service gebaut (`server/dienst`, #317), fünf neue APIs (#318–#322), Entra legt
+> Benutzer:innen an (#323). Status: Im Test. Der öffentliche Betrieb ist ausgeschaltet; offene Entscheide E6–E10 im Konzept.
+>
 > Stand 2026-12-22: Ausgehende Aufrufe aller APIs geprüft (`shared/ausgehend.py`), Abruflimit auch für einzeln gestartete
 > APIs (#298), Basis-Images per Digest (#305), CodeQL-Workflow auf Blueprint-Stand 0.15.0 (#302). PR #306, Status: Im Test.
 >
@@ -67,6 +70,9 @@
 | Plugin-Beschreibung je API (OpenAPI + `x-eduksx` + `api.json`), Export fürs Intranet | gebaut, in `pruefen.py` | Escola 1.18.0, CMI 0.9.0, SL-Planer 0.2.0 | `docs/konventionen.md`, #42, #48 |
 | Testplattform DEV: Laravel + Core + UI, 2FA, Rollen, Simulation / Live lesen / Live schreiben mit Schreibschutz, Endpunkt-Tester, Testfälle, Import-Assistent Escola/CMI, Mail-Umleitung, Docker | gebaut, Tests (PHP 8.3-Ersatz) und Oberfläche lokal geprüft; nicht auf DEV, nicht live | Testplattform-DEV 0.1.0 | `testplattform-dev/README.md`, `docs/KONZEPT-TESTPLATTFORM-DEV.md`, #209–#217 |
 | Connector-Server: alle APIs in einem Prozess, Compose mit Traefik und Testplattform DEV, Einrichtung und Deploy für den eigenen VPS | gebaut, Tests im Testclient; Docker und Server noch nicht ausprobiert | – | `server/README.md`, #52 |
+| Öffentlicher Service: Anmeldung mit eigenem Konto, Sitzungstoken, Basisdienste, alle Endpunkte, Oberfläche | gebaut, gegen nachgebaute Systeme getestet; öffentliche Daten live geprüft; Escola, CMI, SL-Planer nicht mit echten Konten | Service 0.1.0 | `docs/OEFFENTLICHER-SERVICE.md`, #317 |
+| SBB, Schulferien, GeoAdmin, Glossary | Durchreiche, lesend live geprüft | je 0.1.0 | #318–#321 |
+| IDA | vorbereitet, Schnittstelle fehlt | 0.1.0 | #322 |
 | GitHub-Blueprint | Stand 0.7.3 (Dateien); GitHub-Teil über Workflow «Einstellungen anwenden» bzw. `apply.py --nur-github` | Blueprint 0.7.3 | `docs/GITHUB-ABLAUF.md`, `.github/blueprint/VERSION` |
 
 ## Offen bzw. geplant

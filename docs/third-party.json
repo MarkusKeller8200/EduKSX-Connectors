@@ -242,7 +242,7 @@
       "id": "eduksx-ui",
       "group": "laufzeit",
       "name": "EduKSX UI",
-      "use": "Seitenleiste und Bausteine der Oberfläche (Testplattform DEV)",
+      "use": "Seitenleiste und Bausteine der Oberfläche (Testplattform DEV); Farben und Masse als Kopie in server/dienst/seite/tokens.css (Stand 0.13.0)",
       "license": "MIT",
       "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
       "check": {
@@ -293,7 +293,7 @@
       "id": "lucide-react",
       "group": "laufzeit",
       "name": "Lucide",
-      "use": "Symbole der Testplattform DEV",
+      "use": "Symbole der Testplattform DEV; vier Symbole als Pfade in server/dienst/seite/app.js",
       "license": "ISC",
       "url": "https://github.com/lucide-icons/lucide",
       "check": {
@@ -356,6 +356,38 @@
         "license": "MIT",
         "date": "2026-12-22"
       }
+    },
+    {
+      "id": "opendata-transport",
+      "group": "dienst",
+      "name": "transport.opendata.ch (Opendata.ch)",
+      "use": "Fremdsystem der SBB-API (Fahrplan)",
+      "license": "Nutzung frei, Limit je Tag",
+      "url": "https://transport.opendata.ch"
+    },
+    {
+      "id": "sbb-opendata",
+      "group": "dienst",
+      "name": "data.sbb.ch (SBB)",
+      "use": "Fremdsystem der SBB-API (offene Daten)",
+      "license": "Bedingungen der SBB",
+      "url": "https://data.sbb.ch/conditions"
+    },
+    {
+      "id": "openholidays",
+      "group": "dienst",
+      "name": "OpenHolidays API",
+      "use": "Fremdsystem der Schulferien-API",
+      "license": "öffentlich, siehe Website",
+      "url": "https://www.openholidaysapi.org"
+    },
+    {
+      "id": "geoadmin",
+      "group": "dienst",
+      "name": "geo.admin.ch (swisstopo)",
+      "use": "Fremdsystem der GeoAdmin-API",
+      "license": "Nutzungsbedingungen des Bundes",
+      "url": "https://www.geo.admin.ch/en/general-terms-of-use-fsdi"
     }
   ]
 }

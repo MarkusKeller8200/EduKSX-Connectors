@@ -1,0 +1,93 @@
+# Konzept: Öffentlicher Service (#317)
+
+Stand: 2026-12-23 (Meilenstein «Öffentlicher Service 0.1.0») · Status: **IN ARBEIT**
+
+Ein Konzept ist eine Entscheidungsgrundlage. Gebaut ist der Service nach dem Auftrag vom 23.12.2026; der öffentliche
+Betrieb bleibt aus, bis die Punkte mit OFFEN entschieden sind.
+
+## 1. Ziel
+
+Auftrag vom 23.12.2026: Der Connector wird ein öffentlicher Service, der vorerst nichts speichert. Alle Connectors sind
+verwendbar. Bei Systemen ohne API meldet sich die Person über einen durchgereichten Login an und erhält ein
+Sitzungstoken. Der normale Modus bietet Basisdienste, der erweiterte Modus alle Endpunkte. Am Ende sind alle
+Schnittstellen über eine API verwendbar.
+
+**Nichtziele:** eigene Benutzerkonten, Speicherung von Zugängen, geplante Abläufe, Abgleich zwischen Systemen,
+Umstellung der Intranet-Plugins.
+
+## 2. Ablauf
+
+1. Person wählt ein System und einen Anmeldeweg, gibt den Zugang ein und wählt die Rechte (Vorgabe: nur Lesen).
+2. Der Service meldet sich am System an, bei Escola mit dem zweiten Faktor.
+3. Er gibt ein Sitzungstoken aus. Dieses gilt für genau ein System; mehrere Systeme gleichzeitig sind möglich.
+4. Normaler Modus: Personen, Gruppen, Dokumente, Geräte, Verbindungen, Ferien, Adressen, Begriffe.
+   Erweiterter Modus: jeder Endpunkt des Systems.
+5. Abmelden verwirft Zugang und Token im Service. Bei Escola endet dabei auch die Sitzung im System; bei den übrigen
+   Systemen läuft deren Zugriffstoken von selbst ab, der Service kennt es danach nicht mehr.
+
+## 3. Entscheide
+
+| Nr. | Frage | Optionen | Entscheid | Verbindlichkeit | Status |
+|---|---|---|---|---|---|
+| E1 | Was wird gespeichert? | nichts / verschlüsselte Zugänge | nichts, auch keine Datei | BESCHLOSSEN 23.12.2026 | Erledigt |
+| E2 | Anmeldung ohne API | durchgereichter Login / Browser-Erweiterung | durchgereichter Login mit Sitzungstoken | BESCHLOSSEN 23.12.2026 | Im Test |
+| E3 | Modi | – | normal (Basisdienste) und erweitert (alle Endpunkte) | BESCHLOSSEN 23.12.2026 | Im Test |
+| E4 | Eigener Prozess? | im Connector-Server / eigener Container | eigener Container ohne Zugangsdaten des Servers | EMPFOHLEN | Im Test |
+| E5 | Vorgabe der Rechte | alles / nur Lesen | nur Lesen, Rest wählt die Person | EMPFOHLEN | Im Test |
+| E6 | Wer darf den Service nutzen? | alle / nur eigene Schule / Konto über Ident | – (Empfehlung: zuerst nur freigegebene Server) | OFFEN | Offen |
+| E7 | Öffentlicher Betrieb nach IDG | – | braucht DSFA (#301), Datenschutzerklärung und Rechtsgrundlage | OFFEN | Offen |
+| E8 | Architekturkonzept | – | Abweichung (öffentlich statt intern) im Repository EduKSX-Architektur nachführen | OFFEN | Offen |
+| E9 | CMI: Weboberfläche oder API-Schlüssel | beide | beide gebaut; interne Schnittstelle mit CMI klären | ZU PRÜFEN | Offen |
+| E10 | SL-Planer: Adresse und Login der API | – | Annahmen aus #202, nicht live geprüft | ZU PRÜFEN | Offen |
+
+## 4. Umsetzung
+
+| Teil | Datei | Aufgabe |
+|---|---|---|
+| Sitzung im Aufruf | `shared/sitzung.py` | Zugang, Rechte und Client einer Person; ohne Sitzung arbeiten die APIs wie bisher |
+| Speicher | `server/dienst/speicher.py` | Sitzungen im Arbeitsspeicher, vom Token nur der Hashwert, Ablauf, Abmelden |
+| Anmeldung | `server/dienst/anmeldung.py` | Anmeldewege und Felder je System, Login, zweiter Faktor |
+| Kante | `server/dienst/kante.py` | prüft Token, Modus und Rechte vor jedem Aufruf, entfernt fremde Kopfzeilen, setzt Schutzköpfe |
+| Basisdienste | `server/dienst/basis.py` | einheitliche Felder über den Endpunkten der APIs |
+| Oberfläche | `server/dienst/seite/` | Webseite ohne Bauschritt, Tokens aus `@eduksx/ui` 0.13.0 |
+
+### Sicherheit
+
+| Gefahr | Massnahme | Status |
+|---|---|---|
+| Zugänge des Servers werden mitbenutzt | in einer Sitzung zählen nur deren Angaben; eigener Container ohne `connectors.env` | Im Test |
+| Passwort bleibt liegen | bei durchgereichtem Login nach der Anmeldung verworfen; bei OAuth bis Sitzungsende nur im Speicher | Im Test |
+| Token gestohlen | kurze Lebensdauer, nur als Hashwert abgelegt, keine Cookies, keine Ablage im Browser | Im Test |
+| Durchprobieren von Passwörtern | Bremse je Absender und je Konto | Im Test |
+| Aufruf interner Adressen (SSRF) | nur HTTPS auf öffentliche Adressen (`shared/ausgehend.py`), Zieladresse einschränkbar | Im Test |
+| Überlastung | Höchstzahl der Sitzungen, gleichzeitige Aufrufe, Grössen- und Abruflimit, Grenze beim Entpacken | Im Test |
+| Fremde Inhalte im Browser | Antworten mit `sandbox`, Dateien nur als Download, strenge Inhaltsrichtlinie | Im Test |
+| Versehentliches Schreiben | Rechte einzeln, Probelauf, Löschen und Versand getrennt | Im Test |
+
+### Abweichungen von EduKSX-UI und Core
+
+- Die Oberfläche ist statisch und kopiert die Tokens, weil der Dienst kein Node und kein Laravel hat. Sobald
+  `@eduksx/ui` eine fertige CSS-Datei ausliefert, ersetzt sie `tokens.css`. Status: Offen.
+- Keine Seite `/sitemap`: Es gibt nur eine Seite. Status: Offen.
+- «Rechtliches» fehlt in der Fusszeile, bis eine Adresse vorliegt (`DIENST_RECHTLICHES_URL`). Status: Offen.
+- Eigene Konten aus Core/Ident sind vorbereitet, aber nicht eingebaut (E6). Status: Offen.
+
+### Grenzen
+
+- Ein Neustart beendet alle Sitzungen. Mehrere Prozesse brauchen einen gemeinsamen Speicher und damit einen neuen
+  Entscheid zu E1.
+- LMVZ verlangt das Zugriffstoken aus dem angemeldeten Browser; ein eigener Login ist nicht aufgezeichnet.
+- IDA hat noch keine Schnittstelle.
+
+## 5. Issues
+
+| Issue | Inhalt | Status |
+|---|---|---|
+| #317 | Öffentlicher Service | In Arbeit |
+| #318–#322 | SBB, Schulferien, GeoAdmin, Glossary, IDA | In Arbeit |
+| #323 | Entra: Benutzer:innen anlegen und ändern | In Arbeit |
+| #301 | DSFA | Offen |
+
+## 6. Verlauf
+
+- 2026-12-23: Konzept angelegt, erste Fassung gebaut.

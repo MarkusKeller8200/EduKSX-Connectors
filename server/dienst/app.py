@@ -34,14 +34,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 HIER = Path(__file__).resolve().parent
-REPO = Path(os.environ.get("CONNECTORS_REPO", HIER.parent.parent))
-if str(REPO) not in sys.path:
-    sys.path.append(str(REPO))
 from shared.plugin_export import manifest  # noqa: E402
 from shared.sitzung import RECHTE, Sitzung  # noqa: E402
 from shared.vertrag import Abruflimit, einrichten as vertrag_einrichten  # noqa: E402
 
-from . import VERSION, basis  # noqa: E402
+from . import REPO, VERSION, basis  # noqa: E402
 from .anmeldung import CONNECTORS, AnmeldeFehler, anmelden, zwei_faktor  # noqa: E402
 from .intern import Antwort, Rufer  # noqa: E402
 from .kante import Abgewiesen, Kante, bearer  # noqa: E402

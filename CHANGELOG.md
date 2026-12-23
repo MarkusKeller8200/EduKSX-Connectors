@@ -6,11 +6,23 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- **Öffentlicher Service (#317):** `server/dienst` mit Anmeldung am Fremdsystem (Escola mit zweitem Faktor, CMI, SL-Planer und
+  zwölf weitere Systeme), Sitzungstoken, einheitlichen Basisdiensten (Personen, Gruppen, Dokumente, Geräte, Verbindungen, Ferien,
+  Adressen, Begriffe), erweitertem Modus mit allen Endpunkten und Oberfläche. Er speichert nichts und ist auf dem Server
+  ausgeschaltet (Profil `oeffentlich`). Anleitung: `docs/OEFFENTLICHER-SERVICE.md`.
+- **Fünf neue APIs:** SBB (#318), Schulferien (#319), GeoAdmin (#320), Glossary (#321) und IDA (#322, vorbereitet).
+  **Übernahme nötig:** Der Connector-Server bindet sie erst mit `<NAME>_API_KEY` ein (`einrichten.sh` ergänzt die Schlüssel).
+- **Entra-API 0.3.0 (#323):** Benutzer:innen anlegen und ändern, Folgeseiten mit `$skiptoken`.
+
 ### Behoben
 - **Einzel-Image der Escola-API (#305):** Das Image wird aus dem Wurzelordner des Repositorys gebaut und enthält `shared/`;
   vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
 
 ### Geändert
+- **Zugang je Person (#317):** Escola-API 2.1.0, CMI-API 0.11.0, SL-Planer-API 0.4.0 und Deepsign-API 0.4.0 arbeiten in einer
+  Sitzung des öffentlichen Service nur mit deren Zugang und Rechten (`shared/sitzung.py`). Ohne Sitzung ändert sich nichts.
+  Jamf-API 0.2.1: `section` lässt sich mehrfach angeben.
 - **Testplattform DEV: PHP-Pakete aktualisiert (#315):** Guzzle 8.8.1 (mit `guzzlehttp/psr7` 3.7.0), CommonMark 2.11.1 und
   sechs Symfony-Pakete 8.2.2; Lizenzen unverändert.
 - **Testplattform DEV: OpenSpout 5.16.2 (#313):** Bibliothek für den Import von Excel- und CSV-Dateien von 5.16.0

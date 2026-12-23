@@ -40,4 +40,4 @@ Jeder Aufruf braucht `X-API-Key`, sobald `SBB_API_KEY` gesetzt ist. Parameter he
 
 | Version | Datum | Änderung |
 |---|---|---|
-| 0.1.0 | 23.12.2026 | Erste Version |
+| 0.1.0 | 23.12.2026 | Erste Version (#318) |

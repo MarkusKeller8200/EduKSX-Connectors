@@ -5,8 +5,9 @@ die Testplattform DEV, getrennt vom Intranet (`sekbuelach-dev` bleibt bei «nur 
 
 | Dienst | Was | Erreichbar |
 |---|---|---|
-| `connectors` | alle APIs aus `apis/` in einem Python-Prozess: `/escola`, `/cmi`, `/slplaner`, `/deepsign`, `/clicktime`, `/entra`, `/jamf`, `/inventory360`, `/epost`, `/lmvz`, `/health` | nur intern (keine Ports nach aussen) |
+| `connectors` | alle APIs aus `apis/` in einem Python-Prozess: `/escola`, `/cmi`, `/slplaner`, `/deepsign`, `/clicktime`, `/entra`, `/jamf`, `/inventory360`, `/epost`, `/lmvz`, `/ida`, `/glossary`, `/sbb`, `/geoadmin`, `/schulferien`, `/health` | nur intern (keine Ports nach aussen) |
 | `testplattform` | Testplattform DEV (`testplattform-dev/`), Anmeldung mit 2FA | `https://connectors-dev.sekbuelach.ch` |
+| `dienst` | öffentlicher Service (`server/dienst`), Anmeldung mit dem eigenen Konto am Fremdsystem; ohne Zugangsdaten und ohne Verbindung zu `connectors` | ausgeschaltet; mit `COMPOSE_PROFILES=oeffentlich` unter `CONNECTORS_DIENST_HOST` |
 | `traefik` | HTTPS mit Let's Encrypt, leitet HTTP auf HTTPS um | Ports 80 und 443 |
 
 Ein Worker, weil die Escola-Sitzung im Speicher liegt. Die Testplattform ruft die APIs über das interne Netz auf
@@ -14,7 +15,7 @@ Ein Worker, weil die Escola-Sitzung im Speicher liegt. Die Testplattform ruft di
 
 **Schlüsselpflicht (#239):** Der Connector-Server bindet nur APIs ein, deren `<NAME>_API_KEY` in `connectors.env` gesetzt
 ist. Eine API ohne Schlüssel antwortet unter ihrem Pfad mit 404; `/health` nennt sie unter `ohne_schluessel`, das
-Protokoll beim Start ebenfalls. Vor einem Update prüfen, dass alle zehn Schlüssel gesetzt sind (`einrichten.sh` ergänzt
+Protokoll beim Start ebenfalls. Vor einem Update prüfen, dass alle 15 Schlüssel gesetzt sind (`einrichten.sh` ergänzt
 fehlende; denselben Wert als `<NAME>_LIVE_API_KEY` in `testplattform.env`). `CONNECTORS_KEY_PFLICHT=0` schaltet die
 Pflicht ab und ist nur für lokale Versuche gedacht.
 
@@ -50,7 +51,8 @@ schlägt neue Stände vor. Traefik pflegt nur die neuesten Nebenversionen, darum
 |---|---|
 | `connectors_server.py` | hängt jede API unter ihren Pfad (`uvicorn connectors_server:app`) |
 | `Dockerfile` | Image des Connector-Servers (Build-Kontext = Repository) |
-| `compose.yaml` | Traefik, Connector-Server, Testplattform DEV |
+| `dienst/` | öffentlicher Service (`uvicorn dienst.app:app`), siehe [Anleitung](../docs/OEFFENTLICHER-SERVICE.md) |
+| `compose.yaml` | Traefik, Connector-Server, Testplattform DEV, öffentlicher Service |
 | `traefik/` | Routen und Antwortköpfe für Traefik |
 | `einrichten.sh` | einmalige Einrichtung des VPS (Firewall, Docker, Benutzer `deploy`, Klon, Konfiguration mit API-Keys) |
 | `protokolle.sh` | Aufbewahrung der Protokolle: Systemjournal höchstens 30 Tage (ruft `einrichten.sh` auf; auf einem bestehenden Server einmal von Hand) |

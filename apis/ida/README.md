@@ -39,4 +39,4 @@ Personendaten von Mitarbeitenden und Schüler:innen, sobald IDA seine Schnittste
 
 | Version | Datum | Änderung |
 |---|---|---|
-| 0.1.0 | 23.12.2026 | Erste Version |
+| 0.1.0 | 23.12.2026 | Erste Version (#322) |

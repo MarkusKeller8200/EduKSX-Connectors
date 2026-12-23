@@ -1,0 +1,108 @@
+# Öffentlicher Service – Anleitung
+
+`server/dienst` stellt alle APIs aus `apis/` hinter einer Anmeldung bereit. Eine Person meldet sich mit dem eigenen
+Konto am Fremdsystem an und arbeitet danach mit einem Sitzungstoken. Gespeichert wird nichts. Hintergründe und offene
+Entscheide: [KONZEPT-OEFFENTLICHER-SERVICE.md](KONZEPT-OEFFENTLICHER-SERVICE.md).
+
+## Lokal starten
+
+```bash
+pip install -r apis/cmi/requirements.txt -r apis/escola/requirements.txt
+cd server
+uvicorn dienst.app:app --port 8096 --no-access-log
+```
+
+Danach <http://localhost:8096> öffnen. Die Beschreibung der Schnittstelle liegt unter `/openapi.json`.
+
+## Anmelden und abmelden
+
+`GET /api/v1/connectors` nennt je System die Anmeldewege mit ihren Feldern, die wählbaren Rechte und die Basisdienste.
+
+```bash
+curl -X POST http://localhost:8096/api/v1/sessions -H 'Content-Type: application/json' -d '{
+  "connector": "escola",
+  "zugang": {"base_url": "https://www.schule.example", "benutzer": "…", "passwort": "…"},
+  "rechte": ["dokumente"]
+}'
+```
+
+Die Antwort enthält einmalig das `token` (`eks_…`). Es kommt bei jedem weiteren Aufruf in die Kopfzeile
+`Authorization: Bearer eks_…`. Zugangsdaten in der Befehlszeile bleiben im Verlauf der Shell; für echte Konten die
+Oberfläche oder ein eigenes Programm verwenden.
+
+| Aufruf | Zweck |
+|---|---|
+| `POST /api/v1/sessions` | anmelden; `status` ist `angemeldet` oder `2fa_erforderlich` |
+| `POST /api/v1/sessions/current/2fa` | Code bestätigen (`{"code": "123456"}`) |
+| `POST …/2fa/method`, `POST …/2fa/resend`, `POST` und `GET …/2fa/app` | Methode wechseln, Code erneut senden, in der App bestätigen |
+| `GET /api/v1/sessions/current` | Zustand und Restzeit |
+| `PATCH /api/v1/sessions/current` | Modus wechseln (`{"modus": "erweitert"}`) |
+| `DELETE /api/v1/sessions/current` | abmelden (bei Escola auch im System) |
+
+Eine Sitzung endet nach 30 Minuten ohne Aufruf, spätestens nach 8 Stunden und bei jedem Neustart.
+
+## Rechte
+
+Lesen ist immer erlaubt, alles andere wählt die Person bei der Anmeldung. Es gilt nie mehr, als das Konto im
+Fremdsystem darf.
+
+| Recht | erlaubt |
+|---|---|
+| `dokumente` | Dokumente lesen und herunterladen |
+| `schreiben` | Einträge anlegen und ändern |
+| `loeschen` | Einträge löschen |
+| `versand` | Nachrichten, Briefe und Unterschriftsanfragen auslösen |
+| `schuetzenswert` | besonders schützenswerte Angaben zeigen |
+
+## Normaler Modus: Basisdienste
+
+Gleiche Pfade und Feldnamen für jedes System. Fehlt ein Dienst, antwortet er mit 501.
+`GET /api/v1/services` nennt die Dienste der eigenen Sitzung.
+
+| Aufruf | Zweck | Systeme |
+|---|---|---|
+| `GET /api/v1/services/users` | Personen auflisten | `escola`, `cmi`, `slplaner`, `entra`, `clicktime`, `inventory360`, `lmvz` |
+| `POST /api/v1/services/users` | Person anlegen | `escola`, `cmi`, `entra`, `clicktime`, `lmvz` |
+| `GET /api/v1/services/groups` | Klassen und Gruppen auflisten | `escola`, `cmi`, `entra`, `clicktime`, `lmvz` |
+| `GET /api/v1/services/groups/{id}/members` | Mitglieder einer Gruppe | `escola`, `entra` |
+| `GET /api/v1/services/documents` | Dokumente auflisten | `escola`, `cmi`, `slplaner`, `epost`, `deepsign` |
+| `GET /api/v1/services/documents/{id}/content` | Dokument herunterladen | `escola`, `cmi`, `slplaner`, `epost`, `deepsign` |
+| `POST /api/v1/services/documents` | Dokument hochladen | `escola`, `cmi`, `deepsign` |
+| `GET /api/v1/services/devices` | Geräte auflisten | `inventory360`, `jamf` |
+| `GET /api/v1/services/connections` | Verbindungen suchen | `sbb` |
+| `GET /api/v1/services/holidays` | Schulferien und Feiertage | `schulferien` |
+| `GET /api/v1/services/addresses` | Adressen und Orte suchen | `geoadmin` |
+| `GET /api/v1/services/terms` | Begriffe nachschlagen | `glossary` |
+
+Schreibende Aufrufe kennen `?probelauf=true`: geprüft wird alles, geändert nichts.
+
+## Erweiterter Modus: alle Endpunkte
+
+Nach dem Wechsel auf `erweitert` ist jeder Endpunkt des angemeldeten Systems unter `/<system>/api/v1/…` erreichbar, mit
+denselben Pfaden wie am Connector-Server. `GET /api/v1/connectors/<system>/endpoints` listet sie,
+`GET /api/v1/connectors/<system>/openapi.json` beschreibt sie vollständig. Nicht erreichbar sind die Anmelde- und
+Webhook-Endpunkte der APIs.
+
+## Einstellungen
+
+| Variable | Vorgabe | Bedeutung |
+|---|---|---|
+| `DIENST_CONNECTORS` | alle | nur diese Systeme anbieten, z. B. `escola,cmi,sbb` |
+| `DIENST_ERLAUBTE_HOSTS` | leer | nur diese Server als Ziel; `.name` erlaubt alle Unternamen |
+| `DIENST_LEERLAUF_MINUTEN`, `DIENST_SITZUNG_STUNDEN` | 30, 8 | Lebensdauer einer Sitzung |
+| `DIENST_SITZUNGEN`, `DIENST_SITZUNGEN_JE_ABSENDER` | 2000, 50 | Höchstzahl der Sitzungen |
+| `DIENST_ANMELDUNGEN_PRO_MINUTE` | 10 | Anmeldeversuche je Absender |
+| `DIENST_FEHLVERSUCHE` | 5 | falsche Anmeldungen je Konto in 15 Minuten |
+| `DIENST_LIMIT_PRO_MINUTE` | 300 | Aufrufe je Sitzung bzw. Absender |
+| `DIENST_OBERFLAECHE` | 1 | `0` schaltet die Webseite ab, die API bleibt |
+| `DIENST_HILFE_URL`, `DIENST_DATENSCHUTZ_URL`, `DIENST_RECHTLICHES_URL` | – | Links der Fusszeile (nur `https`) |
+
+Zugangsdaten des Connector-Servers (`ESCOLA_…`, `JAMF_…`) wirken in keiner Sitzung. Der Dienst läuft darum in einem
+eigenen Container ohne `connectors.env`. Es darf nur **ein** Worker laufen, weil die Sitzungen im Speicher liegen.
+
+## Auf dem Server einschalten
+
+Erst nach den offenen Entscheiden im Konzept. Dann in `server/.env` `COMPOSE_PROFILES=oeffentlich` und
+`CONNECTORS_DIENST_HOST` setzen, den DNS-Eintrag anlegen und `docker compose -f server/compose.yaml up -d --build`
+ausführen. Ausschalten: `docker compose -f server/compose.yaml --profile oeffentlich stop dienst`, danach beide Zeilen
+entfernen.

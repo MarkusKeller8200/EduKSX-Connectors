@@ -36,6 +36,8 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 | GET | `/api/v1/status` | 🔓 | Version, eingerichtet ja/nein, Schalter, Aufrufzähler (ohne Geheimnisse) | – |
 | GET | `/api/v1/organization` | 🔓 | Organisation (Tenant) | `GET /organization` |
 | GET | `/api/v1/users` | 🔓 | Benutzer | `GET /users` |
+| POST | `/api/v1/users` | ✏️ | Benutzer:in anlegen (Startpasswort, Wechsel bei der ersten Anmeldung) | `POST /users` |
+| PATCH | `/api/v1/users/{id}` | ✏️ | Benutzer:in ändern oder sperren | `PATCH /users/{id}` |
 | GET | `/api/v1/users/{id}` | 🔓 | Ein Benutzer | `GET /users/{id}` |
 | GET | `/api/v1/users/{id}/groups` | 🔓 | Gruppen eines Benutzers | `GET /users/{id}/memberOf` |
 | GET | `/api/v1/groups` | 🔓 | Gruppen | `GET /groups` |
@@ -56,3 +58,4 @@ gesetzt ist. Parameter heissen wie im Fremdsystem; Antworten kommen unverändert
 |---|---|---|
 | 0.1.0 | 11.12.2026 | Erste Version: Endpunkte aus dem Intranet-Plugin übernommen (#225) |
 | 0.2.0 | 17.12.2026 | **Bruch (Vertrag 2.0, #250):** alle 8 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
+| 0.3.0 | 23.12.2026 | Neu: Benutzer:in anlegen (`POST /api/v1/users`) und ändern (`PATCH /api/v1/users/{id}`); Folgeseiten mit `$skiptoken` (#323) |

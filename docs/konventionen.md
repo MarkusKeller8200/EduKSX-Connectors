@@ -13,6 +13,8 @@ CONNECT und weitere Module alle Schnittstellen gleich ansprechen können.
 - Zugangsdaten des Fremdsystems werden nie gespeichert oder geloggt; Sitzungen nur im Arbeitsspeicher.
 - Eigener Schutz der API über Header `X-API-Key` (`<SYSTEM>_API_KEY`). Geprüft wird überall mit `shared/zugang.py`
   (`schluessel_stimmt`), nie mit einem eigenen Vergleich. Auf dem Connector-Server ist der Schlüssel Pflicht (#239).
+- **Zugang je Person (#317):** Einstellungen, Schalter und Clients kommen über `shared/sitzung.py` (`aktuell()`). In einer
+  Sitzung gelten nur deren Werte, nie die Umgebung des Servers. Nichts zwischen Sitzungen teilen (Client, Zwischenspeicher, Token).
 - Schreiben ist standardmässig **aus** (`<SYSTEM>_SCHREIBEN=1`) und verlangt einen gesetzten API-Key.
 - Besonders schützenswerte Daten (Gesundheit, AHV, Bank) nur mit eigenem Schalter bzw. maskiert (`***`).
 - **Ausgehende Aufrufe (#298):** Jeder `httpx.Client` zu einem Fremdsystem bekommt `transport=ausgehend.transport(transport)`

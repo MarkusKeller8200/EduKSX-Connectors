@@ -97,6 +97,7 @@ Nur `GET`: `/ressourcentypen`, `/einheiten`, `/personen`, `/{bereich}`, `/pensen
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.0 | 2026-12-23 | Anmeldung über die Weboberfläche für den öffentlichen Dienst (`slplaner_api/web.py`); in einer Sitzung gelten nur deren Zugang und Rechte (#317) |
 | 0.3.1 | 2026-12-22 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298); gilt auch für den `next`-Link |
 | 0.3.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 18 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |
 | 0.2.0 | 2026-11-27 | Plugin-Beschreibung für Testplattform und Intranet: `GET /plugin.json`, Beschriftungen für alle Endpunkte, `api.json` → `plugin` (#42, #46) |

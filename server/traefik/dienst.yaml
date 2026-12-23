@@ -1,0 +1,24 @@
+# Route des öffentlichen Service (#317). Ohne CONNECTORS_DIENST_HOST in server/.env entsteht keine Route.
+# Die Antwortköpfe setzt der Service selbst (server/dienst/kante.py).
+{{ if env "CONNECTORS_DIENST_HOST" }}
+http:
+    routers:
+        dienst:
+            rule: 'Host(`{{ env "CONNECTORS_DIENST_HOST" }}`)'
+            entryPoints: [websecure]
+            service: dienst
+            middlewares: [dienst-hsts]
+            tls:
+                certResolver: le
+
+    middlewares:
+        dienst-hsts:
+            headers:
+                stsSeconds: 31536000
+
+    services:
+        dienst:
+            loadBalancer:
+                servers:
+                    - url: 'http://dienst:8080'
+{{ end }}
