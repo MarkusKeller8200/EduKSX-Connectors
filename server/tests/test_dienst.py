@@ -426,6 +426,14 @@ def confluence(r: httpx.Request) -> httpx.Response:
     return httpx.Response(404)
 
 
+def test_unlesbare_antwort_ist_kein_interner_fehler(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from sbb_api import app as sbb
+
+    monkeypatch.setattr(sbb.fa, "transport", httpx.MockTransport(lambda r: httpx.Response(200, json="Wartung")))
+    r = client.get("/api/v1/services/connections?von=A&nach=B", headers=kopf(anmelden(client, "sbb", {})))
+    assert r.status_code == 502 and r.json()["detail"] == "Das Fremdsystem hat fehlerhaft geantwortet."
+
+
 def test_confluence_bereiche_seiten_und_anhaenge(client: TestClient) -> None:
     system("confluence", confluence)
     zugang = {"seite": "schule", "benutzer": "lea@schule.example", "token": PASSWORT}

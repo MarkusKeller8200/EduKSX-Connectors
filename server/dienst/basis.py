@@ -16,6 +16,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from shared.ausgehend import objekt
+
 from .intern import Antwort, Rufer, teil
 from .kante import Abgewiesen
 
@@ -318,7 +320,7 @@ async def _entra_seiten(r: Rufer, pfad: str, abfrage: dict[str, Any]) -> list[di
     for _ in range(10):
         d = await r.json("GET", pfad, {**abfrage, "$top": 999, **({"$skiptoken": marke} if marke else {})})
         aus += _liste(d)
-        marke = parse_qs(urlsplit(str(d.get("@odata.nextLink") or "")).query).get("$skiptoken", [None])[0]
+        marke = parse_qs(urlsplit(str(objekt(d).get("@odata.nextLink") or "")).query).get("$skiptoken", [None])[0]
         if not marke or len(aus) >= HOECHSTENS:
             break
     return aus
@@ -553,7 +555,7 @@ async def _sbb_verbindungen(r: Rufer, **w: Any) -> list[dict]:
     return [{"von": _text(_feld(v, "from.station.name")), "ab": _feld(v, "from.departure"),
              "gleis": _feld(v, "from.platform"), "nach": _text(_feld(v, "to.station.name")),
              "an": _feld(v, "to.arrival"), "dauer": v.get("duration"), "umsteigen": v.get("transfers"),
-             "linien": v.get("products") or []} for v in (d or {}).get("connections") or []]
+             "linien": v.get("products") or []} for v in objekt(d or {}).get("connections") or []]
 
 
 async def _ferien(r: Rufer, **w: Any) -> list[dict]:
