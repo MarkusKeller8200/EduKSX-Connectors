@@ -319,6 +319,15 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste.
 
 ## Sitzungen
 
+### Sitzung 2026-12-24 (01:00) – Chat «CMI – ESCOLA Importer» archiviert
+
+- Aus dem Chat vom 23./24.11.2026 ins Repo übernommen (Branch `doku/escola-cmi-converter`, Escola 2.2.1, nur Doku):
+  CMI-Converter `apis/escola/werkzeuge/cmi2escola/` (Skript, Beschreibung, erfundene Testdaten-Generatoren) und
+  Testprotokoll `apis/escola/felder/IMPORTTEST-2026-11-24.md`. Alles Übrige stand schon in `ESCOLA-SUPPORT.md`, `felder/`,
+  README und WORKFLOWS.
+- Offen (Status Offen, #335 `triage`): Converter an die Escola-Korrekturen vom 27.11.2026 anpassen (Abteilung (Firma), Vertreter-Geburtstag,
+  Berechtigung EB/IB), Tests für den Converter, `openpyxl` als lokale Abhängigkeit freigeben bzw. in `docs/third-party.json`.
+
 ### Sitzung 2026-11-25 (16:00) – CMI erkundet, Kontakt lesen (#25)
 
 - Im eingebauten Browser die CMI-Weboberfläche (sekbuelach.cmicloud.ch) beim Öffnen eines Kontakts mitgelesen:
@@ -356,8 +365,8 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste.
 - **Offen:** Issue für L19 anlegen (gh-Token in der Sitzung ungültig) und mit `Refs` verknüpfen; Branch prüfen und
   nach `main` übernehmen; Live-Test der laufenden API `PUT …/klasse/beginn` mit SuS SuS (650, aktuell H_A1a) (lesen → Probelauf → schreiben →
   zurücksetzen → lesen).
-- Converter CMI → Escola (`cmi2escola.py`, ein Blatt pro Klasse) und Feldkataloge liegen im Claude-Projekt ESCOLA
-  (`cmi-escola-converter.md`, `escola-import-feldtest.md`, `escola-export-alle-felder.md`).
+- Converter CMI → Escola (`cmi2escola.py`, ein Blatt pro Klasse) und Feldkataloge lagen im Claude-Projekt ESCOLA; seit
+  24.12.2026 im Repo: `apis/escola/werkzeuge/cmi2escola/`, `apis/escola/felder/IMPORTTEST-2026-11-24.md` (Export: `felder/EXPORT.md`).
 
 ### Sitzung 2026-11-16 (23:15) – SL-Planer-API (#20)
 

@@ -265,7 +265,7 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 
 | Schritt | Wer | Aufruf |
 |---|---|---|
-| 1 | IDA/CONNECT | Datenlieferung einlesen, aufbereiten (Migration aus CMI: `cmi2escola.py`, ein Blatt pro Klasse) |
+| 1 | IDA/CONNECT | Datenlieferung einlesen, aufbereiten (Migration aus CMI: [`werkzeuge/cmi2escola/`](werkzeuge/cmi2escola/README.md), ein Blatt pro Klasse) |
 | 2 | Wrapper | `POST /api/v1/import/validate` `{"personen": [{nachname, vorname, geschlecht, art, schulhaus}]}` → `neu` / `moegliche_duplikate` / `fehler`, legt nichts an |
 | 3 | IDA/CONNECT | Importdatei erzeugen (Excel, Kopfzeile = Escola-Feldnamen; Berechtigung als „EB“/„IB“/„Keine“, Ja/Nein als „ja“/„nein“; Werte wie im Escola-Export) |
 | 4 | Escola-Import | pro Klasse: „Schüler:innen (Klassen)“ → Klasse → Import → einfügen → Zuordnung prüfen → importieren; SuS ohne Klasse über „Zukünftige Schüler:innen“; Personal in Batches bis 200 |
