@@ -1,0 +1,37 @@
+name: oberflaeche
+
+# Oberfläche des öffentlichen Dienstes (server/oberflaeche, #339): Typen prüfen und bauen, wie im server/Dockerfile.
+# Läuft nur, wenn sich die Oberfläche oder dieser Workflow ändert.
+on:
+  push:
+    branches: [main]
+    paths: ["server/oberflaeche/**", ".github/workflows/oberflaeche.yml"]
+  pull_request:
+    paths: ["server/oberflaeche/**", ".github/workflows/oberflaeche.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oberflaeche-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  oberflaeche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server/oberflaeche
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: npm-Pakete
+        run: npm ci --no-audit --no-fund
+      - name: Typen prüfen und bauen
+        run: npm run build

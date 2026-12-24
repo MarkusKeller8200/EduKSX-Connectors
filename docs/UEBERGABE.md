@@ -16,7 +16,9 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 ## Nachtrag 2026-12-24 – Öffentlicher Service nachgeprüft (#317)
 
 - Konzept nachgeführt (E8 erledigt, Issues im Test). Die Oberfläche heisst jetzt «EduKSX-Connectors». Status: Im Test.
-- Oberfläche noch nicht vollständig nach EduKSX-UI: #339 (`triage`). Status: Offen.
+- Oberfläche mit `@eduksx/ui` neu gebaut (#339): Quelle `server/oberflaeche`, Bau im `server/Dockerfile` und im Workflow
+  `oberflaeche.yml`; `server/dienst/seite` entsteht beim Bau und ist nicht mehr im Repository. Status: Im Test.
+- Einmalpasswort-Datei: nicht nötig (E20). Status: Erledigt.
 - Der Service nutzt EduKSX-Core nicht (Python, keine eigenen Konten, E6); Core steckt nur in `testplattform-dev`. Status: Erledigt.
 
 ## Nachtrag 2026-12-23 (20) – Ganze Schnittstellen und Abläufe des Intranets (#330)

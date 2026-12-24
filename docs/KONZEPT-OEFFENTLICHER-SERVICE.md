@@ -47,6 +47,8 @@ Umstellung der Intranet-Plugins.
 | E16 | PHP-Client (EduKSX-Connectors-Client #8) | jetzt / später | nach dem Merge und dem Test mit echten Konten | BESCHLOSSEN 23.12.2026 | Offen |
 | E17 | Test mit echten Konten | – | Projektverantwortliche:r meldet sich selbst an, zuerst nur lesend; Zugangsdaten gehen nie in den Chat | BESCHLOSSEN 23.12.2026 | Offen |
 | E18 | Umfang der APIs | nur Alltag / ganze Schnittstelle | alles aus den offiziellen Beschreibungen, mindestens alle Funktionen der Intranet-Plugins (`docs/VERGLEICH-INTRANET.md`) | BESCHLOSSEN 23.12.2026 | Im Test |
+| E19 | Oberfläche | statische Seite ergänzen / mit `@eduksx/ui` neu bauen | mit den Bausteinen aus `@eduksx/ui` neu gebaut, Bau im Dockerfile (#339) | BESCHLOSSEN 24.12.2026 | Im Test |
+| E20 | Einmalpasswort-Datei | Testplattform DEV / Service / keine | nicht nötig, der Service hat keine eigenen Konten | BESCHLOSSEN 24.12.2026 | Erledigt |
 
 ## 4. Umsetzung
 
@@ -78,11 +80,11 @@ Umstellung der Intranet-Plugins.
 
 ### Abweichungen von EduKSX-UI und Core
 
-- Die Oberfläche ist statisch und enthält eine Kopie der Tokens, weil das Image weder Node noch Laravel hat. Eine spätere
-  Fassung kann `@eduksx/ui/tokens.css` beim Bau des Images übernehmen. Status: Offen.
-- Keine Seite `/sitemap`: Es gibt nur eine Seite. Status: Offen (#339).
-- Es fehlen Ansichtsbreite und Vollbild (DS9), die Suche in der Kopfzeile (DS23), der Beta-Stempel und der Baustein
-  `ColorSchemeToggle` (DS8; die Auswahlliste nutzt dieselben Schlüssel). Status: Offen (#339).
+- Die Oberfläche ist eine React-Seite mit den Bausteinen aus `@eduksx/ui` (`server/oberflaeche`, #339). Sie wird beim Bau des
+  Images zu statischen Dateien; Node und Laravel sind im fertigen Image nicht enthalten. Status: Im Test.
+- `/sitemap` ist mit `ItemList` gebaut, weil `@eduksx/ui` 0.13.0 den Baustein `Sitemap` noch nicht enthält; mit dem nächsten
+  stabilen Release ersetzen. Status: Offen.
+- Kein Modulwechsel und kein Menü der Person: Der Service ist öffentlich und hat keine Konten. Status: Erledigt.
 - Keine eigenen Konten aus Core/Ident (E6). Status: Erledigt.
 
 ### Grenzen
@@ -106,7 +108,7 @@ Umstellung der Intranet-Plugins.
 | #323 | Entra: Benutzer:innen anlegen und ändern | Im Test |
 | #326 | Entra: Anmeldung mit Microsoft-Konto (`triage`) | Offen |
 | #330 | Ganze offizielle Schnittstellen und Abläufe der Intranet-Plugins | Im Test |
-| #339 | Oberfläche vollständig nach EduKSX-UI (`triage`) | Offen |
+| #339 | Oberfläche mit den Bausteinen aus EduKSX-UI | Im Test |
 | #301 | DSFA | Offen |
 
 ## 6. Verlauf
@@ -114,3 +116,4 @@ Umstellung der Intranet-Plugins.
 - 2026-12-23: Konzept angelegt, erste Fassung gebaut; 17 offene Fragen entschieden (E5–E17), Freigabeliste und Vorgabe ohne Personendaten umgesetzt.
 - 2026-12-23: E18, ganze offizielle Schnittstellen und Abläufe der Intranet-Plugins (#330).
 - 2026-12-24: Stand nachgeprüft: Status nachgeführt, fehlende Punkte der Oberfläche erfasst (#339), Name der Oberfläche «EduKSX-Connectors» statt «EduKSX-Connect» (Modulregister).
+- 2026-12-24: E19 und E20; Oberfläche mit `@eduksx/ui` neu gebaut (#339).

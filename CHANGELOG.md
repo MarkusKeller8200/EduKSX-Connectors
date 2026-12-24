@@ -54,7 +54,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Geändert
 - **Öffentlicher Service (#317):** Die Oberfläche heisst «EduKSX-Connectors» statt «EduKSX-Connect»; so heisst im Modulregister
-  ein anderes Modul. Konzept nachgeführt, fehlende Punkte nach EduKSX-UI als #339 erfasst.
+  ein anderes Modul. Konzept nachgeführt.
+- **Oberfläche des Service (#339):** neu mit den Bausteinen aus `@eduksx/ui` 0.13.0: Seitenleiste, Suche mit Ctrl/⌘ K,
+  Ansichtsbreite und Vollbild, Farbschema und Kontrast, `/sitemap`, eigene Adresse je System (`/systeme/escola`), Beta-Stempel
+  (`DIENST_STUFE`) und selbst gehostete Schriften. Bau im `server/Dockerfile`; ohne Docker zuerst `npm ci` und `npm run build`
+  in `server/oberflaeche`.
 - **Zugang je Person (#317):** Escola-API 2.1.0, CMI-API 0.11.0, SL-Planer-API 0.4.0 und Deepsign-API 0.4.0 arbeiten in einer
   Sitzung des öffentlichen Service nur mit deren Zugang und Rechten (`shared/sitzung.py`). Ohne Sitzung ändert sich nichts.
   Jamf-API 0.2.1: `section` lässt sich mehrfach angeben.
