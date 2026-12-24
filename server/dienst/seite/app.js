@@ -181,7 +181,7 @@ function waehlen() {
   $('inhalt').focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
-function titel(text, ...unter) { document.title = `${text} – EduKSX-Connect`; return h('div', { class: 'titel' }, h('h1', {}, text), ...unter); }
+function titel(text, ...unter) { document.title = `${text} – EduKSX-Connectors`; return h('div', { class: 'titel' }, h('h1', {}, text), ...unter); }
 
 function startZeigen() {
   $('inhalt').replaceChildren(

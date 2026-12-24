@@ -13,6 +13,12 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Zu entscheiden: Umwandlung als Connectors-Werkzeug oder in IDA/CONNECT (WF-16 sagt bisher IDA/CONNECT). Status: Offen.
 - Entscheid 24.12.2026: nur Doku und Issue übernehmen, die Skripte aus dem Chat nicht einchecken. Status: Erledigt.
 
+## Nachtrag 2026-12-24 – Öffentlicher Service nachgeprüft (#317)
+
+- Konzept nachgeführt (E8 erledigt, Issues im Test). Die Oberfläche heisst jetzt «EduKSX-Connectors». Status: Im Test.
+- Oberfläche noch nicht vollständig nach EduKSX-UI: #339 (`triage`). Status: Offen.
+- Der Service nutzt EduKSX-Core nicht (Python, keine eigenen Konten, E6); Core steckt nur in `testplattform-dev`. Status: Erledigt.
+
 ## Nachtrag 2026-12-23 (20) – Ganze Schnittstellen und Abläufe des Intranets (#330)
 
 - Zehn Systeme bieten alle offiziellen Aufrufe unter `/api/v1/original/…` (`shared/katalog.py`, erzeugt mit

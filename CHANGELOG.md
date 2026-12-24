@@ -53,6 +53,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
 
 ### Geändert
+- **Öffentlicher Service (#317):** Die Oberfläche heisst «EduKSX-Connectors» statt «EduKSX-Connect»; so heisst im Modulregister
+  ein anderes Modul. Konzept nachgeführt, fehlende Punkte nach EduKSX-UI als #339 erfasst.
 - **Zugang je Person (#317):** Escola-API 2.1.0, CMI-API 0.11.0, SL-Planer-API 0.4.0 und Deepsign-API 0.4.0 arbeiten in einer
   Sitzung des öffentlichen Service nur mit deren Zugang und Rechten (`shared/sitzung.py`). Ohne Sitzung ändert sich nichts.
   Jamf-API 0.2.1: `section` lässt sich mehrfach angeben.
