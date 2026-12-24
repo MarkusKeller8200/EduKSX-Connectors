@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Escola 2.2.3 (Doku):** `apis/escola/ERKUNDUNG.md` mit den Erkenntnissen aus der Erkundung der Weboberfläche
+  (14.–16.11.2026) und dem Kontakt mit Escola aus dem Chat «Escola-API», damit er archiviert werden kann; ohne Personendaten.
 - **Escola 2.2.2 (Doku):** Erkenntnisse zur Umwandlung der Stundenplan-PDFs (Mettmenriet und Hinterbirch) in eine Tabelle
   mit einer Zeile pro Lektion (`apis/escola/STUNDENPLAN-PDF.md`, Verweis in WF-16) aus dem Claude-Projekt ESCOLA übernommen, damit
   der Chat archiviert werden kann; das Werkzeug ist als Issue #336 (`triage`) erfasst.

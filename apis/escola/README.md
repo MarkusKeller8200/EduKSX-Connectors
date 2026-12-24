@@ -863,6 +863,8 @@ Felder abgewiesen werden und dass das Passwort nirgends gespeichert wird.
 
 ## Verwendete Escola-Aufrufe
 
+Weitere beobachtete, aber (noch) nicht genutzte Aufrufe, Raster und HTML-Strukturen: [`ERKUNDUNG.md`](ERKUNDUNG.md).
+
 | Zweck | Aufruf |
 |---|---|
 | Login | `GET escola/login`, `POST login.php` (multipart `username`, `password`, Header `Referer`) |
@@ -928,3 +930,4 @@ Felder abgewiesen werden und dass das Passwort nirgends gespeichert wird.
 | 2.2.0 | 23.12.2026 | Neu: Escola-Adressliste (.xlsx, .csv) lesen (`POST /api/v1/employees/address-list`), wie im Intranet-Plugin «Escola»; die Datei wird nicht gespeichert (#330) |
 | 2.2.1 | 24.12.2026 | Doku: CMI-Converter `werkzeuge/cmi2escola/` (Skript, Beschreibung, erfundene Testdaten) und Testprotokoll `felder/IMPORTTEST-2026-11-24.md` aus dem Claude-Projekt ESCOLA übernommen (#2); keine Änderung am Service |
 | 2.2.2 | 24.12.2026 | Doku: Erkenntnisse zur Umwandlung der Stundenplan-PDFs des Stundenplaners in eine Tabelle (`STUNDENPLAN-PDF.md`, WF-16) aus dem Claude-Projekt ESCOLA übernommen; Werkzeug als Issue #336; keine Änderung am Service |
+| 2.2.3 | 24.12.2026 | Doku: [`ERKUNDUNG.md`](ERKUNDUNG.md) – Erkenntnisse aus der Erkundung der Weboberfläche (14.–16.11.2026: Raster, Stundenplan-HTML, weitere Escola-Aufrufe, Dokumente, Kontakt Escola) aus dem Chat «Escola-API» übernommen, damit er archiviert werden kann; keine Änderung am Service |
