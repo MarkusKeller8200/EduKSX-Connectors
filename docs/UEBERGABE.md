@@ -327,6 +327,15 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste.
 
 ## Sitzungen
 
+### Sitzung 2026-12-24 (01:30) – Chat «Escola-API» (14.–16.11.2026) archiviert
+
+- Abgeglichen mit Repo und `_old/projekt-escola/`: Login, Testseite, Workflows WF-01–20, Lücken, Issues, Pseudonymisierung,
+  Dokument «Escola-Workflows» (claude.ai-Original und `docs/workflows-escola.md` inhaltsgleich, Rev. 28) standen schon im Repo.
+- Neu `apis/escola/ERKUNDUNG.md` (Escola 2.2.3, nur Doku): Raster mit Zeiten, Stundenplan-HTML, nicht genutzte
+  Escola-Aufrufe (Fussnoten, Semester-Flag, Doppelbelegung, PDF, Widerruf, Sammeltransfer, Dokumenten-Sets), Stammdaten-Skript
+  als überholt markiert, Kontakt Escola (Information 15.11.2026). Status der einzelnen Punkte dort.
+- Offen: #7 und #10 warten weiter auf die Antwort von Escola. Status: Offen.
+
 ### Sitzung 2026-12-24 (01:00) – Chat «CMI – ESCOLA Importer» archiviert
 
 - Aus dem Chat vom 23./24.11.2026 ins Repo übernommen (Branch `doku/escola-cmi-converter`, Escola 2.2.1, nur Doku):
