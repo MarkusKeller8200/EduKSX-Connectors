@@ -5,6 +5,14 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-24 (1) – Stundenplan-PDF in eine Tabelle (Chat ESCOLA, #336)
+
+- Erkenntnisse aus dem Chat vom 16.11.2026 (einmalige Umwandlung der Stundenplan-PDFs beider Schulhäuser in Excel) in
+  `apis/escola/STUNDENPLAN-PDF.md`, Verweis in WF-16, Escola-API 2.2.2 (nur Doku). Status: Im Test.
+- Werkzeug Stundenplan-PDF → Tabelle: #336 (`triage`). Status: Offen.
+- Zu entscheiden: Umwandlung als Connectors-Werkzeug oder in IDA/CONNECT (WF-16 sagt bisher IDA/CONNECT). Status: Offen.
+- Entscheid 24.12.2026: nur Doku und Issue übernehmen, die Skripte aus dem Chat nicht einchecken. Status: Erledigt.
+
 ## Nachtrag 2026-12-23 (20) – Ganze Schnittstellen und Abläufe des Intranets (#330)
 
 - Zehn Systeme bieten alle offiziellen Aufrufe unter `/api/v1/original/…` (`shared/katalog.py`, erzeugt mit

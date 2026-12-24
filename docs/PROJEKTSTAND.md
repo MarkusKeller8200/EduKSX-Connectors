@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-24: Escola-Doku 2.2.2 – Erkenntnisse zur Umwandlung der Stundenplan-PDFs (`apis/escola/STUNDENPLAN-PDF.md`),
+> Werkzeug als Issue #336 (`triage`). Status: Im Test.
+>
 > Stand 2026-12-23 (Nacht): Ganze offizielle Schnittstellen von zehn Systemen und alle Funktionen der Intranet-Plugins (#330),
 > `docs/VERGLEICH-INTRANET.md`. Als Nächstes: Test mit echten Konten, zuerst nur lesend.
 >

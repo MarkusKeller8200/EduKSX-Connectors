@@ -316,6 +316,7 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 
 - **Ziel:** Finaler Stundenplan als Export aus dem Stundenplaner nach Escola; ab dann sichtbar für Eltern.
 - **Status:** ⚠️ – Einzelschreiben ✅; Abgleich ✅ `POST /api/v1/classes/{id}/timetable/matching` `{eintraege: [{tag, lektion_id, fach_id, raum_ids?, lehrperson_ids?}], loeschen}` – Standard Probelauf, Fehler (Fach nicht zugeteilt) → nichts geschrieben. Offen: Exportformat des Stundenplaners → IDA/CONNECT wandelt um; Live-Test mit TEST_A1a.
+- **Stundenplan-PDF:** Der Stundenplaner liefert je Schulhaus PDFs in zwei verschiedenen Formaten; Erkenntnisse zur Umwandlung in eine Tabelle (eine Zeile pro Lektion, Zuordnung der Uhrzeiten zu den Escola-Lektions-IDs): [`STUNDENPLAN-PDF.md`](STUNDENPLAN-PDF.md). Werkzeug: [#336](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/336) (Offen).
 
 ### WF-17: ICT – Klassenlisten, Zugänge, Geräte, Nutzungsvereinbarung
 
