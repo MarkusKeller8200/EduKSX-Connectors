@@ -1,7 +1,8 @@
 import { Alert, Button, EmptyState, InlineCode, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs } from '@eduksx/ui';
-import { Download, LogOut } from '@eduksx/ui/lucide';
+import { CircleCheck, Download, LogOut } from '@eduksx/ui/lucide';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { abmelden, dateiHolen, mitSitzung, speichern, type Connector, type Dienst, type Liste, type Sitzung, type Zeile } from './dienst';
+import { oeffentlich } from './anmeldung';
 import { alsCsv, ANSICHTEN, anzeige, NAMEN } from './dienste';
 import { Endpunkte, OffizielleApi } from './endpunkte';
 import { Eingabe, feldDateien, Hinweis, RASTER, RECHT_KURZ, RechtFehlt, useArbeit, werte } from './felder';
@@ -44,20 +45,23 @@ export function Arbeitsbereich({ c, s, start }: { c: Connector; s: Sitzung; star
         const vorgabe = d === dokumente ? person : null;
         return <Aufgabe key={vorgabe?.nr ?? 0} c={c} s={s} d={d} person={vorgabe?.id} zuDokumenten={zuDokumenten} />;
     };
-    const titel = (id: string) => ({ endpunkte: c.original ? 'Endpunkte' : 'Alle Endpunkte', original: 'Offizielle API' })[id] ?? dienste.find((d) => d.id === id)!.titel;
+    const titel = (id: string) => ({ endpunkte: c.original ? 'Endpunkte' : 'Alle Endpunkte', original: 'Offizielle API' })[id] ?? dienste.find((d) => d.id === id)!.titel.replace(/ auflisten$/, '');
     return (
         <>
-            <Alert
-                variant="success"
-                action={
+            {!oeffentlich(c) && (
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-border bg-muted/50 px-4 py-2 text-sm">
+                    <p className="flex min-w-0 items-start gap-2">
+                        <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+                        <span>
+                            Angemeldet. Erlaubt: {['Lesen', ...s.zustand.rechte.map((r) => RECHT_KURZ[r])].join(', ')}. Endet spätestens um{' '}
+                            {new Date(s.bis).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })} Uhr.
+                        </span>
+                    </p>
                     <Button variant="outline" size="sm" icon={<LogOut />} onClick={() => void abmelden(c.name)}>
                         Abmelden
                     </Button>
-                }
-            >
-                Angemeldet. Erlaubt: {['Lesen', ...s.zustand.rechte.map((r) => RECHT_KURZ[r])].join(', ')}. Endet spätestens um{' '}
-                {new Date(s.bis).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })} Uhr.
-            </Alert>
+                </div>
+            )}
             <Tabs label="Aufgaben" value={offen} onValueChange={oeffnen} tabs={ids.map((id) => ({ id, title: titel(id), content: inhalt(id) }))} />
         </>
     );

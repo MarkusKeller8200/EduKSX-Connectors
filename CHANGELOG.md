@@ -55,6 +55,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ### Geändert
 - **Öffentlicher Service (#317):** Die Oberfläche heisst «EduKSX-Connectors» statt «EduKSX-Connect»; so heisst im Modulregister
   ein anderes Modul. Konzept nachgeführt.
+- **Erscheinungsbild des Service (#339):** Knopf in der Kopfzeile und Eintrag in der Suche für Theme (Orange, Blau, Violett,
+  Neutral), Dichte, Ausrichtung, Animationen und Transparenz; gilt schon vor dem ersten Zeichnen. Behoben: Felder einer Zeile
+  stehen auf gleicher Höhe, Auswahl- und Dateifelder wirken nicht mehr gesperrt, kurze Beschreibungen statt abgeschnittener,
+  Tooltips bleiben im Fenster, Kopfzeile auf dem Handy einzeilig. SBB, Schulferien und GeoAdmin öffnen ohne Anmeldeschritt.
 - **Oberfläche des Service (#339):** neu mit den Bausteinen aus `@eduksx/ui` 0.13.0: Seitenleiste, Suche mit Ctrl/⌘ K,
   Ansichtsbreite und Vollbild, Farbschema und Kontrast, `/sitemap`, eigene Adresse je System (`/systeme/escola`), Beta-Stempel
   (`DIENST_STUFE`) und selbst gehostete Schriften. Bau im `server/Dockerfile`; ohne Docker zuerst `npm ci` und `npm run build`

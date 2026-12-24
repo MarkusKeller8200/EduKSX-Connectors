@@ -117,3 +117,4 @@ Umstellung der Intranet-Plugins.
 - 2026-12-23: E18, ganze offizielle Schnittstellen und Abläufe der Intranet-Plugins (#330).
 - 2026-12-24: Stand nachgeprüft: Status nachgeführt, fehlende Punkte der Oberfläche erfasst (#339), Name der Oberfläche «EduKSX-Connectors» statt «EduKSX-Connect» (Modulregister).
 - 2026-12-24: E19 und E20; Oberfläche mit `@eduksx/ui` neu gebaut (#339).
+- 2026-12-24: Theme-Umschaltung («Erscheinungsbild») ergänzt; Systeme ohne Zugang und Rechte öffnen ihre Sitzung selbst (#339).

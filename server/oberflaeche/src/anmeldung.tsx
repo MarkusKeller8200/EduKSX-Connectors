@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, Checkbox, Collapsible, FieldGroup } from '@eduksx/ui';
+import { Alert, Button, Card, CardContent, Checkbox, Collapsible, FieldGroup, Spinner } from '@eduksx/ui';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { abmelden, aendern, anmelden, hinweise, mitSitzung, text, type Connector, type Sitzung, type Zustand } from './dienst';
 import { angekreuzt, Eingabe, feldWert, Hinweis, RASTER, useArbeit, werte } from './felder';
@@ -67,6 +67,31 @@ export function Anmeldung({ c }: { c: Connector }) {
                 </CardContent>
             </Card>
         </>
+    );
+}
+
+/** Systeme ohne Zugang und ohne Rechte öffnen ihre Sitzung selbst; eine Anmeldung gäbe es dort nicht. */
+export const oeffentlich = (c: Connector) => c.rechte.length === 0 && c.anmeldung.length === 1 && c.anmeldung[0].felder.length === 0;
+export function Oeffnen({ c }: { c: Connector }) {
+    const [fehler, setFehler] = useState('');
+    const [versuch, setVersuch] = useState(0);
+    useEffect(() => {
+        setFehler('');
+        anmelden(c.name, { art: c.anmeldung[0].id, zugang: {}, rechte: [] }).catch((f) => setFehler(text(f)));
+    }, [c, versuch]);
+    if (!fehler) return <Spinner showLabel label="Wird geöffnet …" />;
+    return (
+        <Alert
+            variant="destructive"
+            announce
+            action={
+                <Button variant="outline" size="sm" onClick={() => setVersuch((n) => n + 1)}>
+                    Erneut versuchen
+                </Button>
+            }
+        >
+            {fehler}
+        </Alert>
     );
 }
 

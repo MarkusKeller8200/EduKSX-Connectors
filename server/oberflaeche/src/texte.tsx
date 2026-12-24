@@ -1,6 +1,7 @@
 import { Alert, ItemList, Item, Lead } from '@eduksx/ui';
 import type { ReactNode } from 'react';
 import type { Connector, Uebersicht } from './dienst';
+import { KURZ } from './dienste';
 import { systemPfad } from './wege';
 
 const LINK = 'underline underline-offset-4';
@@ -21,7 +22,7 @@ const Systeme = ({ gruppen }: { gruppen: Gruppen }) =>
             <h2 className="typo-h3">{titel}</h2>
             <ItemList label={titel}>
                 {liste.map((c) => (
-                    <Item key={c.name} title={c.titel} description={c.beschreibung} href={systemPfad(c.name)} />
+                    <Item key={c.name} title={c.titel} description={<span className="whitespace-normal">{KURZ[c.name] ?? c.beschreibung}</span>} href={systemPfad(c.name)} />
                 ))}
             </ItemList>
         </section>
@@ -119,7 +120,7 @@ const DATENSCHUTZ: [string, string][] = [
     ],
     [
         'Dieser Browser',
-        'Das Sitzungstoken steht nur in dieser Seite, es gibt keine Cookies. Gemerkt werden einzig Einstellungen der Anzeige: Farbschema, Kontrast, Ansichtsbreite und Menü.',
+        'Das Sitzungstoken steht nur in dieser Seite, es gibt keine Cookies. Gemerkt werden einzig Einstellungen der Anzeige: Farbschema, Kontrast, Erscheinungsbild, Ansichtsbreite und Menü.',
     ],
     [
         'Rechte',

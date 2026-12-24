@@ -1,14 +1,15 @@
 import {
-    Alert, AppFooter, BrandWordmark, Breadcrumbs, cn, ColorSchemeToggle, CommandPaletteButton, ContrastToggle, FullscreenButton, SideNav, SideNavHeader, SidebarLayout, Spinner,
+    Alert, APPEARANCE_COMMAND, AppearanceButton, AppFooter, BrandWordmark, Breadcrumbs, cn, ColorSchemeToggle, CommandPaletteButton, ContrastToggle, FullscreenButton, SideNav, SideNavHeader, SidebarLayout, Spinner,
     useColorScheme, useContrast, useViewAlign, useViewWidth, viewAlignClass, ViewWidthToggle, viewWidthClass, type CommandItem, type NavGroup,
 } from '@eduksx/ui';
 import { CircleCheck, FileText, Globe, House, Laptop, Layers, LogOut, Map as Karte, Plug, Scale, School, ShieldCheck, Users } from '@eduksx/ui/lucide';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Anmeldung, ZweiterSchritt } from './anmeldung';
+import { Anmeldung, oeffentlich, Oeffnen, ZweiterSchritt } from './anmeldung';
 import './app.css';
 import { Arbeitsbereich, aufgabenVon, reiter } from './arbeitsbereich';
 import { abmelden, holen, text, useSitzungen, type Connector, type Uebersicht } from './dienst';
+import { KURZ } from './dienste';
 import { Datenschutz, Rechtliches, Sitemap, Start } from './texte';
 import { gehen, systemPfad, usePfad } from './wege';
 
@@ -44,14 +45,14 @@ function App({ u }: { u: Uebersicht }) {
         document.title = `${titel} – EduKSX-Connectors`;
     }, [titel]);
 
-    const offen = (name: string) => sitzungen.get(name)?.zustand.status === 'angemeldet';
+    const offen = (x: Connector) => !oeffentlich(x) && sitzungen.get(x.name)?.zustand.status === 'angemeldet';
     const menue: NavGroup[] = [
         { id: '/', label: 'Start', icon: <House />, href: '/' },
         ...gruppen.map(([label, icon, liste]) => ({
             id: label,
             label,
             icon,
-            items: liste.map((x) => ({ id: systemPfad(x.name), href: systemPfad(x.name), label: offen(x.name) ? `${x.titel} (angemeldet)` : x.titel, icon: offen(x.name) ? <CircleCheck /> : <Plug /> })),
+            items: liste.map((x) => ({ id: systemPfad(x.name), href: systemPfad(x.name), label: offen(x) ? `${x.titel} (angemeldet)` : x.titel, icon: offen(x) ? <CircleCheck /> : <Plug /> })),
         })),
         { id: '/sitemap', label: 'Sitemap', icon: <Karte />, href: '/sitemap' },
     ];
@@ -70,7 +71,8 @@ function App({ u }: { u: Uebersicht }) {
                 },
             })),
         ),
-        ...u.connectors.filter((x) => offen(x.name)).map((x) => ({ id: `ab:${x.name}`, group: 'Aktionen', label: `Abmelden von ${x.titel}`, icon: <LogOut />, suggested: true, onSelect: () => void abmelden(x.name) })),
+        ...u.connectors.filter(offen).map((x) => ({ id: `ab:${x.name}`, group: 'Aktionen', label: `Abmelden von ${x.titel}`, icon: <LogOut />, suggested: true, onSelect: () => void abmelden(x.name) })),
+        APPEARANCE_COMMAND,
         ...Object.entries(SEITEN).map(([p, label]) => ({ id: p, group: 'Seiten', label, icon: p === '/datenschutz' ? <ShieldCheck /> : p === '/rechtliches' ? <Scale /> : p === '/' ? <House /> : <Karte />, onSelect: () => gehen(p) })),
     ];
     const breite = viewWidthClass(ansicht);
@@ -84,9 +86,11 @@ function App({ u }: { u: Uebersicht }) {
             <>
                 <div className="grid gap-2">
                     <h1 className="typo-h1">{c.titel}</h1>
-                    <p className="max-w-prose text-muted-foreground">{c.beschreibung}</p>
+                    <p className="max-w-prose text-muted-foreground">{KURZ[c.name] ?? c.beschreibung}</p>
                 </div>
-                {!s ? (
+                {!s && oeffentlich(c) ? (
+                    <Oeffnen key={c.name} c={c} />
+                ) : !s ? (
                     <Anmeldung key={c.name} c={c} />
                 ) : s.zustand.status !== 'angemeldet' ? (
                     <ZweiterSchritt key={c.name} c={c} s={s} />
@@ -135,7 +139,7 @@ function App({ u }: { u: Uebersicht }) {
                             <a href="/" aria-label="Zur Startseite" className="desk:hidden">
                                 <img src="/icon.svg" alt="" width={28} height={28} />
                             </a>
-                            <Breadcrumbs items={pfad === '/' ? [{ label: 'Start' }] : [{ label: 'Start', href: '/' }, { label: titel }]} />
+                            <Breadcrumbs className="hidden desk:block" items={pfad === '/' ? [{ label: 'Start' }] : [{ label: 'Start', href: '/' }, { label: titel }]} />
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <CommandPaletteButton items={befehle} placeholder="System, Aufgabe oder Seite suchen" />
@@ -144,7 +148,11 @@ function App({ u }: { u: Uebersicht }) {
                                 <FullscreenButton />
                             </span>
                             <ColorSchemeToggle value={schema} onChange={setSchema} />
-                            <ContrastToggle value={kontrast} onChange={setKontrast} />
+                            {/* Tooltips am rechten Rand rechtsbündig, sonst ragen sie aus dem Fenster */}
+                            <span className="flex items-center gap-2 **:data-[slot=tooltip]:right-0 **:data-[slot=tooltip]:left-auto **:data-[slot=tooltip]:translate-x-0">
+                                <ContrastToggle value={kontrast} onChange={setKontrast} />
+                                <AppearanceButton />
+                            </span>
                         </div>
                     </div>
                 }
@@ -165,7 +173,7 @@ function App({ u }: { u: Uebersicht }) {
                         sourceLicense="alle Rechte vorbehalten"
                         issuesUrl={u.links.fehler}
                         widthClassName={breite}
-                        alignClassName={rand}
+                        alignClassName={cn(rand, 'sm:px-6 lg:px-8')}
                     />
                 </div>
             </SidebarLayout>

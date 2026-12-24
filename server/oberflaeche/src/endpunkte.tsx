@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, Checkbox, cn, CodeBlock, SearchField, Spinner } from '@eduksx/ui';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { aendern, dateiname, Fehler, holen, mitSitzung, rohMitSitzung, speichern, text, type Connector, type Feld, type Mehr, type Sitzung, type Zustand } from './dienst';
-import { angekreuzt, Eingabe, feldDateien, feldWert, Hinweis, RechtFehlt, useArbeit, type Meldung } from './felder';
+import { angekreuzt, Eingabe, feldDateien, feldWert, Hinweis, RASTER2, RechtFehlt, useArbeit, type Meldung } from './felder';
 
 type Parameter = { name: string; in?: string; required?: boolean; help?: string; example?: string; default?: unknown; choices?: unknown[] };
 type Inhalt = { art: string; felder: { name: string; pflicht?: boolean }[] };
@@ -361,7 +361,7 @@ function Formular({ c, e, offiziell }: { c: Connector; e: Endpunkt; offiziell?: 
                     void starten('senden', () => senden(f));
                 }}
             >
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className={RASTER2}>
                     {params.map((p) => (
                         <Eingabe
                             key={p.name}

@@ -1,4 +1,4 @@
-import { Alert, Button, Field, Input, NativeSelect, Textarea, type AlertVariant } from '@eduksx/ui';
+import { Alert, Button, cn, Field, Input, NativeSelect, Textarea, type AlertVariant } from '@eduksx/ui';
 import { useState, type ReactNode } from 'react';
 import { abmelden, text, type Feld } from './dienst';
 
@@ -9,16 +9,22 @@ export const RECHT_KURZ: Record<string, string> = {
     versand: 'Versand',
     schuetzenswert: 'Schützenswertes',
 };
-export const RASTER = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3';
+/** Beschriftung, Hinweis und Feld liegen über alle Spalten auf gleicher Höhe, auch wenn nur einzelne Felder einen Hinweis haben. */
+const ZEILEN = 'row-span-3 grid-rows-subgrid gap-y-0! pb-4 [&>:last-child]:row-start-3 [&>:not(:last-child)]:mb-1.5';
+export const RASTER2 = '-mb-4 grid gap-x-4 sm:grid-cols-2';
+export const RASTER = `${RASTER2} xl:grid-cols-3`;
+
+/** `@eduksx/ui` 0.13 färbt Auswahl- und Dateifelder grau wie gesperrte, weil der Browser sie als «read-only» zählt. */
+const WEISS = 'read-only:bg-background! read-only:hover:border-muted-foreground!';
 
 /** Ein Feld aus der Beschreibung des Dienstes; Werte bleiben im Formular und werden erst beim Senden gelesen. */
 export function Eingabe({ feld: f, attribute, onChange }: { feld: Feld; attribute?: Record<string, string>; onChange?: (wert: string) => void }) {
     const hilfe = [f.hilfe, f.beispiel && `z. B. ${f.beispiel}`].filter(Boolean).join(' – ');
     const gemeinsam = { name: f.name, spellCheck: false };
     return (
-        <Field label={f.label} hint={hilfe || undefined} required={f.pflicht} className={f.typ === 'textarea' ? 'content-start sm:col-span-full' : 'content-start'}>
+        <Field label={f.label} hint={hilfe || undefined} required={f.pflicht} className={cn(ZEILEN, f.typ === 'textarea' && 'sm:col-span-full')}>
             {f.auswahl ? (
-                <NativeSelect {...gemeinsam} defaultValue={f.vorgabe ?? f.auswahl[0]?.wert} onChange={(e) => onChange?.(e.target.value)}>
+                <NativeSelect {...gemeinsam} className={WEISS} defaultValue={f.vorgabe ?? f.auswahl[0]?.wert} onChange={(e) => onChange?.(e.target.value)}>
                     {f.auswahl.map((o) => (
                         <option key={o.wert} value={o.wert}>
                             {o.label}
@@ -34,6 +40,7 @@ export function Eingabe({ feld: f, attribute, onChange }: { feld: Feld; attribut
                     inputMode={f.typ === 'url' ? 'url' : undefined}
                     autoComplete={f.typ === 'password' ? 'current-password' : f.name === 'benutzer' ? 'username' : 'off'}
                     autoCapitalize="none"
+                    className={f.typ === 'file' ? cn(WEISS, 'cursor-pointer file:mr-3 file:h-6 file:cursor-pointer file:rounded-sm file:bg-secondary file:px-2 file:text-sm file:font-medium file:text-secondary-foreground') : undefined}
                     defaultValue={f.typ === 'file' ? undefined : f.vorgabe}
                     {...attribute}
                 />
