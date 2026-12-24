@@ -32,7 +32,7 @@ function ablageFelder(c: string, d: Dienst): Feld[] {
         c === 'deepsign'
             ? []
             : c === 'confluence'
-              ? [{ name: 'ordner', label: 'Seiten-ID', pflicht: true, hilfe: 'aus der Ansicht «Dokumente auflisten»' }]
+              ? [{ name: 'ordner', label: 'Seiten-ID', pflicht: true, hilfe: 'aus der Ansicht «Dokumente»' }]
               : [{ name: 'ordner', label: 'Ordner', hilfe: c === 'cmi' ? 'Pfad oder GUID' : 'leer = oberster Ordner' }];
     return [
         ...person(d),
@@ -83,6 +83,26 @@ export const ANSICHTEN: Record<string, Ansicht> = {
     },
     'addresses.list': { liste: 'adressen', felder: () => [{ ...q, pflicht: true, label: 'Adresse oder Ort' }] },
     'terms.list': { liste: 'begriffe', felder: () => [{ ...q, label: 'Begriff' }] },
+};
+
+/** Kurze Beschreibung für Start, Sitemap und Seitenkopf; die ausführliche steht in der Schnittstelle. */
+export const KURZ: Record<string, string> = {
+    escola: 'Schüler:innen, Personen, Klassen, Stundenplan und Zeugnisse',
+    cmi: 'Kontakte, Dossiers, Klassen und Dokumente',
+    slplaner: 'Pensen, Einheiten und Personaldossiers, nur lesend',
+    lmvz: 'Lizenzen, Benutzer und Gruppen von LMVZ Digital, Artikel im Webshop',
+    clicktime: 'Zeiterfassung mit Buchungen, Salden, Spesen und Genehmigungen',
+    entra: 'Konten, Gruppen und Mitglieder bei Microsoft',
+    ida: 'Personen, Geräte und Lizenzen',
+    confluence: 'Bereiche, Seiten und Anhänge des Wikis',
+    deepsign: 'PDF hochladen, unterschreiben lassen und wieder abholen',
+    epost: 'Briefkasten, Briefversand und Versandstatus',
+    jamf: 'iPads und Macs der Schule',
+    inventory360: 'Hardware, Software, Verträge und Standorte',
+    sbb: 'Verbindungen, Haltestellen und Abfahrten im öffentlichen Verkehr',
+    schulferien: 'Schulferien und Feiertage je Kanton',
+    geoadmin: 'Adressen, Orte und Gemeinden aus den Geodaten des Bundes',
+    glossary: 'Begriffe und Abkürzungen der Bildung',
 };
 
 export const NAMEN: Record<string, string> = {

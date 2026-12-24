@@ -18,6 +18,8 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Konzept nachgeführt (E8 erledigt, Issues im Test). Die Oberfläche heisst jetzt «EduKSX-Connectors». Status: Im Test.
 - Oberfläche mit `@eduksx/ui` neu gebaut (#339): Quelle `server/oberflaeche`, Bau im `server/Dockerfile` und im Workflow
   `oberflaeche.yml`; `server/dienst/seite` entsteht beim Bau und ist nicht mehr im Repository. Status: Im Test.
+- Erscheinungsbild (Theme, Dichte) und Korrekturen der Oberfläche (#339); Behelfe für `@eduksx/ui` 0.13 (Farbe der
+  Auswahlfelder, Tooltips am Rand) entfallen, sobald das Paket sie löst. Status: Im Test.
 - Einmalpasswort-Datei: nicht nötig (E20). Status: Erledigt.
 - Der Service nutzt EduKSX-Core nicht (Python, keine eigenen Konten, E6); Core steckt nur in `testplattform-dev`. Status: Erledigt.
 

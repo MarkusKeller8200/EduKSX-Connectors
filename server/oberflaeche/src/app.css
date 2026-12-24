@@ -22,3 +22,9 @@
     code, kbd, pre { font-family: var(--font-mono); }
     :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
+
+/* Tooltips am linken Rand linksbündig, sonst schneidet das Fenster sie ab (rechts: siehe Kopfzeile in main.tsx) */
+@layer utilities {
+    [data-slot='side-nav-controls'] [data-slot='tooltip'],
+    [data-slot='sidebar-topbar'] > [data-slot='tooltip-trigger'] [data-slot='tooltip'] { left: 0; translate: 0; }
+}
