@@ -5,6 +5,15 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-24 (2) – Restpunkte aus dem Konzept des öffentlichen Service (#326, #301)
+
+- Entra mit dem Microsoft-Konto (`server/dienst/microsoft.py`): nur gegen ein nachgebautes Microsoft getestet. Es fehlt die
+  App-Registrierung (Anleitung in `OEFFENTLICHER-SERVICE.md`), danach mit echtem Konto prüfen. Status: Im Test.
+- Oberfläche auf `@eduksx/ui` 0.14.0, Sitemap mit dem Baustein des Pakets. Status: Im Test.
+- Entwurf der DSFA in `DSFA-OEFFENTLICHER-SERVICE.md`: Prüfung, Rechtsgrundlagen und Einreichung bei Projektverantwortliche:r
+  bzw. Schule; Vorabkontrolle voraussichtlich nötig. Status: In Arbeit.
+- Aus dem Konzept bleiben: Test mit echten Konten (E17), VPS und DNS (E11), SL-Planer (#202), danach PHP-Client (E16). Status: Offen.
+
 ## Nachtrag 2026-12-24 (1) – Stundenplan-PDF in eine Tabelle (Chat ESCOLA, #336)
 
 - Erkenntnisse aus dem Chat vom 16.11.2026 (einmalige Umwandlung der Stundenplan-PDFs beider Schulhäuser in Excel) in

@@ -22,6 +22,8 @@ import httpx
 from shared.ausgehend import ZielGesperrt
 from shared.sitzung import RECHTE, Sitzung, mit
 
+from . import microsoft
+
 
 class AnmeldeFehler(RuntimeError):
     """Anmeldung nicht möglich; der Text ist für die Person am Formular bestimmt."""
@@ -69,6 +71,7 @@ class Art:
     halten: Callable[[Sitzung], bool] | None = None
     zwei_faktor: bool = False
     basisdienste: bool = True  # False: nur der erweiterte Modus bringt etwas
+    verfuegbar: Callable[[], bool] = lambda: True  # False: hier nicht eingerichtet, wird nicht angeboten
 
 
 @dataclass(frozen=True)
@@ -77,6 +80,10 @@ class Connector:
     arten: tuple[Art, ...]
     rechte: tuple[str, ...] = ()
     hinweis: str = ""
+
+    @property
+    def wege(self) -> tuple[Art, ...]:
+        return tuple(a for a in self.arten if a.verfuegbar())
 
 
 # Transport der Fremdsysteme für Tests ohne Netzwerk (Name des Connectors → Transport)
@@ -387,6 +394,29 @@ def _epost(s: Sitzung) -> Ergebnis:
     return _fremd()(s)
 
 
+# ----------------------------------------------------------------------------------------------- Microsoft-Konto
+def _microsoft(s: Sitzung) -> Ergebnis:
+    try:
+        return microsoft.beginnen(s)
+    except microsoft.Abgelehnt as e:
+        raise AnmeldeFehler(str(e), e.status) from None
+
+
+def weiterleitung(s: Sitzung, code: str, zustand: str) -> None:
+    """Rückkehr von Microsoft: Code einlösen, danach die Freigabe des Mandanten prüfen (vorher ist er nicht bekannt)."""
+    if s.connector != "entra" or s.art != "microsoft":
+        raise AnmeldeFehler("Diese Sitzung wartet auf keine Anmeldung bei Microsoft", 409)
+    app = next(a for a in CONNECTORS["entra"].arten if a.id == "app")
+    try:
+        with mit(s):
+            microsoft.abschliessen(s, code, zustand, lambda tid: freigegeben("entra", app, {"tenant_id": tid}),
+                                   TRANSPORT.get("entra"))
+    except microsoft.Abgelehnt as e:
+        raise AnmeldeFehler(str(e), e.status) from None
+    except httpx.HTTPError as e:
+        raise _nicht_erreichbar(e) from None
+
+
 # ----------------------------------------------------------------------------------------------- Verzeichnis
 BENUTZER = Feld("benutzer", "Benutzername")
 PASSWORT = Feld("passwort", "Passwort", "password")
@@ -454,7 +484,10 @@ CONNECTORS: dict[str, Connector] = {c.name: c for c in (
     Connector("entra", (
         Art("app", "App-Registrierung (Microsoft Graph)", (
             Feld("tenant_id", "Mandant (Tenant-ID)", muster=GUID), CLIENT_ID, CLIENT_SECRET), _fremd(),
-            "Anwendungsberechtigungen in Entra, z. B. User.Read.All. " + _BEHALTEN),),
+            "Anwendungsberechtigungen in Entra, z. B. User.Read.All. " + _BEHALTEN),
+        Art("microsoft", "Mit dem Microsoft-Konto", (), _microsoft,
+            "Das Passwort bleibt bei Microsoft. Hier liegen nur Zugriffstoken, bis zum Ende der Sitzung im Arbeitsspeicher.",
+            verfuegbar=lambda: microsoft.einrichtung() is not None)),
         ("dokumente", "schreiben", "loeschen", "versand", "schuetzenswert")),
     Connector("jamf", (
         Art("api", "API-Rolle in Jamf Pro", (Feld("base_url", "Adresse", "url", beispiel="https://schule.jamfcloud.com"),
@@ -525,9 +558,9 @@ def anmelden(connector: str, art_id: str | None, zugang: Mapping[str, Any], rech
     c = CONNECTORS.get(connector)
     if c is None:
         raise AnmeldeFehler("Diesen Connector gibt es nicht", 404)
-    art = next((a for a in c.arten if a.id == art_id), None) if art_id else c.arten[0]
+    art = next((a for a in c.wege if a.id == art_id), None) if art_id else c.arten[0]
     if art is None:
-        raise AnmeldeFehler("Diesen Anmeldeweg gibt es nicht: " + ", ".join(a.id for a in c.arten), 400)
+        raise AnmeldeFehler("Diesen Anmeldeweg gibt es nicht: " + ", ".join(a.id for a in c.wege), 400)
     unpassend = sorted(set(rechte) - set(c.rechte))
     if unpassend:
         raise AnmeldeFehler("Rechte, die dieser Connector nicht kennt: "

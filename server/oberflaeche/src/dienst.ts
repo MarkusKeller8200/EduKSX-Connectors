@@ -40,6 +40,7 @@ export type Zustand = {
     geprueft?: boolean;
     spaetestens_in: number;
     methode?: string;
+    weiterleitung?: string;
     methoden?: { id?: string; label?: string; name?: string }[];
 };
 export type Sitzung = { token: string; zustand: Zustand; bis: number };
@@ -123,6 +124,7 @@ export async function anmelden(name: string, angaben: { art: string; zugang: Rec
     );
     hinweise.delete(name);
     setzen(name, { token, zustand, bis: Date.now() + zustand.spaetestens_in * 1000 });
+    return zustand;
 }
 export function aendern(name: string, teil: Partial<Zustand>) {
     const s = sitzungen.get(name);

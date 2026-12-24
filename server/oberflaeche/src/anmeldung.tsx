@@ -2,6 +2,7 @@ import { Alert, Button, Card, CardContent, Checkbox, Collapsible, FieldGroup, Sp
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { abmelden, aendern, anmelden, hinweise, mitSitzung, text, type Connector, type Sitzung, type Zustand } from './dienst';
 import { angekreuzt, Eingabe, feldWert, Hinweis, RASTER, useArbeit, werte } from './felder';
+import { fensterOeffnen } from './microsoft';
 
 export function Anmeldung({ c }: { c: Connector }) {
     const [wegId, setWegId] = useState(c.anmeldung[0].id);
@@ -11,10 +12,13 @@ export function Anmeldung({ c }: { c: Connector }) {
     const senden = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const f = e.currentTarget;
+        const fenster = weg.id === 'microsoft' ? fensterOeffnen() : null;
         void starten('anmelden', async () => {
             try {
-                await anmelden(c.name, { art: weg.id, zugang: werte(f), rechte: c.rechte.map((r) => r.id).filter((r) => angekreuzt(f, `recht-${r}`)) });
+                const { weiterleitung } = await anmelden(c.name, { art: weg.id, zugang: werte(f), rechte: c.rechte.map((r) => r.id).filter((r) => angekreuzt(f, `recht-${r}`)) });
+                if (weiterleitung) fenster?.location.replace(weiterleitung);
             } catch (fehler) {
+                fenster?.close();
                 f.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((p) => (p.value = ''));
                 throw fehler;
             }
@@ -34,11 +38,13 @@ export function Anmeldung({ c }: { c: Connector }) {
                             </div>
                         )}
                         <div key={weg.id} className="grid gap-4">
-                            <div className={RASTER}>
-                                {weg.felder.filter((f) => f.pflicht).map((f) => (
-                                    <Eingabe key={f.name} feld={f} />
-                                ))}
-                            </div>
+                            {weg.felder.length > frei.length && (
+                                <div className={RASTER}>
+                                    {weg.felder.filter((f) => f.pflicht).map((f) => (
+                                        <Eingabe key={f.name} feld={f} />
+                                    ))}
+                                </div>
+                            )}
                             {frei.length > 0 && (
                                 <Collapsible title="Weitere Angaben">
                                     <div className={`${RASTER} pt-3`}>
@@ -60,7 +66,7 @@ export function Anmeldung({ c }: { c: Connector }) {
                         <Hinweis meldung={meldung} />
                         <div>
                             <Button type="submit" loading={Boolean(laeuft)}>
-                                {weg.felder.length ? 'Anmelden' : 'Sitzung öffnen'}
+                                {weg.id === 'microsoft' ? 'Bei Microsoft anmelden' : weg.felder.length ? 'Anmelden' : 'Sitzung öffnen'}
                             </Button>
                         </div>
                     </form>

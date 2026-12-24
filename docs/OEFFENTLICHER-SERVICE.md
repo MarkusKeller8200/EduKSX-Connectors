@@ -64,9 +64,10 @@ Oberfläche oder ein eigenes Programm verwenden.
 
 | Aufruf | Zweck |
 |---|---|
-| `POST /api/v1/sessions` | anmelden; `status` ist `angemeldet` oder `2fa_erforderlich` |
+| `POST /api/v1/sessions` | anmelden; `status` ist `angemeldet`, `2fa_erforderlich` oder `weiterleitung_erforderlich` |
 | `POST /api/v1/sessions/current/2fa` | Code bestätigen (`{"code": "123456"}`) |
 | `POST …/2fa/method`, `POST …/2fa/resend`, `POST` und `GET …/2fa/app` | Methode wechseln, Code erneut senden, in der App bestätigen |
+| `POST /api/v1/sessions/current/redirect` | nach der Anmeldung bei Microsoft: `code` und `zustand` (Wert `state`) einlösen |
 | `GET /api/v1/sessions/current` | Zustand und Restzeit |
 | `PATCH /api/v1/sessions/current` | Modus wechseln (`{"modus": "erweitert"}`) |
 | `DELETE /api/v1/sessions/current` | abmelden (bei Escola auch im System) |
@@ -146,6 +147,8 @@ immer zuerst `?probelauf=true`.
 | `DIENST_FREIGABEN` | leer | freigegebene Schulen, siehe unten; leer = keine Anmeldung an Systemen mit Personendaten |
 | `DIENST_STUFE` | `beta` | Stempel hinter der Version: `alpha`, `beta`, `rc` oder `stabil` (ohne Stempel) |
 | `DIENST_BETREIBER`, `DIENST_KONTAKT` | – | Name und Ort der Betreiberin, Kontakt; ohne Betreiberin sind «Datenschutz» und «Rechtliches» als Entwurf bezeichnet |
+| `DIENST_ADRESSE` | aus `CONNECTORS_DIENST_HOST` | Adresse des Service ohne Pfad, z. B. `https://connectors.eduksx.ch`; nur für die Anmeldung mit Microsoft-Konto |
+| `DIENST_MICROSOFT_CLIENT_ID`, `DIENST_MICROSOFT_CLIENT_SECRET`, `DIENST_MICROSOFT_MANDANT` | –, –, `organizations` | App-Registrierung für die Anmeldung mit Microsoft-Konto, siehe unten; ohne Client-ID wird der Weg nicht angeboten |
 | `DIENST_LEERLAUF_MINUTEN`, `DIENST_SITZUNG_STUNDEN` | 30, 8 | Lebensdauer einer Sitzung |
 | `DIENST_SITZUNGEN`, `DIENST_SITZUNGEN_JE_ABSENDER` | 2000, 50 | Höchstzahl der Sitzungen |
 | `DIENST_ANMELDUNGEN_PRO_MINUTE` | 10 | Anmeldeversuche je Absender (IPv6: je /64-Netz); eine Schule hinter einer gemeinsamen Adresse zählt als ein Absender |
@@ -167,6 +170,29 @@ Einträge in `DIENST_FREIGABEN` stehen mit Komma getrennt. Die Freigabe gilt sof
 | `*` | alles, nur für lokale Versuche |
 
 `slplaner.ch` ist für alle Schulen derselbe Server: Dieser Eintrag lässt jedes Konto des SL-Planers zu.
+
+### Anmeldung mit Microsoft-Konto einrichten
+
+Für Entra gibt es zwei Wege: mit einer App-Registrierung der Schule (wie bisher) oder mit dem eigenen Microsoft-Konto. Der
+zweite Weg braucht einmalig eine App-Registrierung für den Service. Im Entra Admin Center unter «App-Registrierungen»:
+
+1. Neue Registrierung. Kontotypen: nur die eigene Organisation oder mehrere Organisationen.
+2. Umleitungs-URI, Pfad immer `/anmeldung/microsoft`:
+
+   | Einsatz | Plattform | URI | Geheimnis |
+   |---|---|---|---|
+   | Server | Web | `https://connectors.eduksx.ch/anmeldung/microsoft` | nötig |
+   | eigener Rechner | Mobilgerät- und Desktopanwendungen | `http://localhost/anmeldung/microsoft` | keines |
+
+3. API-Berechtigungen, Microsoft Graph, **delegiert**: zum Lesen `User.Read.All` und `GroupMember.Read.All`; zum Schreiben
+   zusätzlich `User.ReadWrite.All` und `GroupMember.ReadWrite.All`. Nur vergeben, was nötig ist. Danach die
+   Administratorzustimmung erteilen; bei mehreren Schulen macht das jede für ihren Mandanten.
+4. Auf dem Server die Variablen in `server/.env` setzen, dazu `entra:<Tenant-ID>` in `DIENST_FREIGABEN`.
+   Lokal genügt `DIENST_MICROSOFT_CLIENT_ID` als Umgebungsvariable vor `start-docker`. Bei nur einer Schule
+   `DIENST_MICROSOFT_MANDANT` auf deren Tenant-ID setzen.
+
+Die Person sieht nie mehr, als ihr Konto in Entra darf. Den Weg gibt es nur im Browser: Eigene Programme verwenden die
+App-Registrierung. Abmelden verwirft die Token im Service; die Anmeldung bei Microsoft im Browser bleibt bestehen.
 
 Zugangsdaten des Connector-Servers (`ESCOLA_…`, `JAMF_…`) wirken in keiner Sitzung. Der Dienst läuft darum in einem
 eigenen Container ohne `connectors.env`. Es darf nur **ein** Worker laufen, weil die Sitzungen im Speicher liegen.

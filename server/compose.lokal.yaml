@@ -19,6 +19,9 @@ services:
         environment:
             DIENST_CONNECTORS: alle
             DIENST_FREIGABEN: '*'
+            DIENST_ADRESSE: 'http://localhost:${EDUKSX_PORT:-8096}'
+            DIENST_MICROSOFT_CLIENT_ID: ${DIENST_MICROSOFT_CLIENT_ID:-}
+            DIENST_MICROSOFT_MANDANT: ${DIENST_MICROSOFT_MANDANT:-}
         ports:
             - '127.0.0.1:${EDUKSX_PORT:-8096}:8080'
         healthcheck:
