@@ -88,7 +88,7 @@ vertauschte Eltern-E-Mails, Ersetzungslisten, `KLASSEN_ID` = Escola-Klassen-IDs)
 |---|---|
 | Escola hat am 27.11.2026 die Fehler behoben (Abbruch bei «Vertreter n Abteilung (Firma)», Vertreter-Geburtstag, Berechtigung, Jod, Auto-Zuordnung). Der Converter lässt Abteilung (Firma) und Vertreter-Geburtstag noch weg und schreibt die Berechtigung als «Erziehung»/«Information» (wird erkannt; Exportwerte sind «EB»/«IB»/«Keine»). Ob diese Felder neu mitgegeben werden sollen, entscheidet Projektverantwortliche:r. | Offen |
 | Hinweis im Skriptkopf («Abteilung (Firma) NIE mitgeben») ist seit 27.11.2026 überholt | Offen |
-| Tests für den Converter (mit erfundenem CMI-Export) | Offen |
+| Tests für den Converter (mit erfundenem CMI-Export) – #335 | Offen |
 | Abhängigkeit `openpyxl` (nur lokal, nicht im Service): Aufnahme in `docs/third-party.json` bzw. Freigabe per Issue | Offen |
 
 ## Testdaten (erfunden)

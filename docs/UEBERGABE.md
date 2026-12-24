@@ -325,7 +325,7 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste.
   CMI-Converter `apis/escola/werkzeuge/cmi2escola/` (Skript, Beschreibung, erfundene Testdaten-Generatoren) und
   Testprotokoll `apis/escola/felder/IMPORTTEST-2026-11-24.md`. Alles Übrige stand schon in `ESCOLA-SUPPORT.md`, `felder/`,
   README und WORKFLOWS.
-- Offen (Status Offen): Converter an die Escola-Korrekturen vom 27.11.2026 anpassen (Abteilung (Firma), Vertreter-Geburtstag,
+- Offen (Status Offen, #335 `triage`): Converter an die Escola-Korrekturen vom 27.11.2026 anpassen (Abteilung (Firma), Vertreter-Geburtstag,
   Berechtigung EB/IB), Tests für den Converter, `openpyxl` als lokale Abhängigkeit freigeben bzw. in `docs/third-party.json`.
 
 ### Sitzung 2026-11-25 (16:00) – CMI erkundet, Kontakt lesen (#25)
