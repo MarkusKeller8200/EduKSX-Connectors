@@ -5,6 +5,8 @@
 **/__pycache__
 **/*.pyc
 **/cookies*.txt
+**/node_modules
+server/dienst/seite
 .git
 _old
 testplattform

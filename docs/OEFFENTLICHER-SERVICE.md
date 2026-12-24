@@ -38,10 +38,13 @@ Anwendung. Diese Datei nie auf einem Server verwenden. Anmeldungen enden mit dem
 ```bash
 pip install -r apis/cmi/requirements.txt -r apis/escola/requirements.txt
 cd server
+(cd oberflaeche && npm ci && npm run build)
 DIENST_CONNECTORS=alle DIENST_FREIGABEN='*' uvicorn dienst.app:app --port 8096 --no-access-log
 ```
 
-Danach <http://localhost:8096> öffnen. Die Beschreibung der Schnittstelle liegt unter `/openapi.json`.
+Danach <http://localhost:8096> öffnen. Die Oberfläche (`server/oberflaeche`, React mit `@eduksx/ui`) braucht Node ab 22 und
+wird nach `server/dienst/seite` gebaut; ohne diesen Schritt läuft nur die Schnittstelle. Beim Ändern der Oberfläche zeigt
+`npm run dev` jede Änderung sofort. Die Beschreibung der Schnittstelle liegt unter `/openapi.json`.
 
 ## Anmelden und abmelden
 
@@ -141,6 +144,7 @@ immer zuerst `?probelauf=true`.
 |---|---|---|
 | `DIENST_CONNECTORS` | `sbb,schulferien,geoadmin,glossary` | angebotene Systeme, z. B. `escola,cmi,sbb`, oder `alle`. Systeme mit Personendaten erst nach der DSFA (#301) |
 | `DIENST_FREIGABEN` | leer | freigegebene Schulen, siehe unten; leer = keine Anmeldung an Systemen mit Personendaten |
+| `DIENST_STUFE` | `beta` | Stempel hinter der Version: `alpha`, `beta`, `rc` oder `stabil` (ohne Stempel) |
 | `DIENST_BETREIBER`, `DIENST_KONTAKT` | – | Name und Ort der Betreiberin, Kontakt; ohne Betreiberin sind «Datenschutz» und «Rechtliches» als Entwurf bezeichnet |
 | `DIENST_LEERLAUF_MINUTEN`, `DIENST_SITZUNG_STUNDEN` | 30, 8 | Lebensdauer einer Sitzung |
 | `DIENST_SITZUNGEN`, `DIENST_SITZUNGEN_JE_ABSENDER` | 2000, 50 | Höchstzahl der Sitzungen |

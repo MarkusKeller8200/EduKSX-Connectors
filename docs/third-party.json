@@ -242,7 +242,7 @@
       "id": "eduksx-ui",
       "group": "laufzeit",
       "name": "EduKSX UI",
-      "use": "Seitenleiste und Bausteine der Oberfläche (Testplattform DEV); Farben und Masse als Kopie in server/dienst/seite/tokens.css (Stand 0.13.0)",
+      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV 0.10.0, öffentlicher Service 0.13.0)",
       "license": "MIT",
       "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
       "check": {
@@ -276,7 +276,7 @@
       "id": "react",
       "group": "laufzeit",
       "name": "React",
-      "use": "Oberfläche der Testplattform DEV",
+      "use": "Oberflächen der Testplattform DEV und des öffentlichen Service",
       "license": "MIT",
       "url": "https://github.com/facebook/react",
       "check": {
@@ -293,7 +293,7 @@
       "id": "lucide-react",
       "group": "laufzeit",
       "name": "Lucide",
-      "use": "Symbole der Testplattform DEV; vier Symbole als Pfade in server/dienst/seite/app.js",
+      "use": "Symbole der Testplattform DEV und des öffentlichen Service (über @eduksx/ui)",
       "license": "ISC",
       "url": "https://github.com/lucide-icons/lucide",
       "check": {
@@ -310,7 +310,7 @@
       "id": "tailwindcss",
       "group": "entwicklung",
       "name": "Tailwind CSS",
-      "use": "Gestaltung der Testplattform DEV (beim Bau)",
+      "use": "Gestaltung der Testplattform DEV und des öffentlichen Service (beim Bau)",
       "license": "MIT",
       "url": "https://github.com/tailwindlabs/tailwindcss",
       "check": {
@@ -321,6 +321,57 @@
         "version": "4.3.5",
         "license": "MIT",
         "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "fontsource-inter",
+      "group": "laufzeit",
+      "name": "Inter (Fontsource)",
+      "use": "Schrift der Oberfläche des öffentlichen Service, selbst gehostet",
+      "license": "OFL-1.1",
+      "url": "https://github.com/rsms/inter",
+      "check": {
+        "type": "npm",
+        "package": "@fontsource-variable/inter"
+      },
+      "checked": {
+        "version": "5.3.2",
+        "license": "OFL-1.1",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "fontsource-jetbrains-mono",
+      "group": "laufzeit",
+      "name": "JetBrains Mono (Fontsource)",
+      "use": "Schrift für Code in der Oberfläche des öffentlichen Service, selbst gehostet",
+      "license": "OFL-1.1",
+      "url": "https://github.com/JetBrains/JetBrainsMono",
+      "check": {
+        "type": "npm",
+        "package": "@fontsource-variable/jetbrains-mono"
+      },
+      "checked": {
+        "version": "5.3.1",
+        "license": "OFL-1.1",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "vite",
+      "group": "entwicklung",
+      "name": "Vite",
+      "use": "Bau der Oberfläche des öffentlichen Service",
+      "license": "MIT",
+      "url": "https://github.com/vitejs/vite",
+      "check": {
+        "type": "npm",
+        "package": "vite"
+      },
+      "checked": {
+        "version": "8.4.5",
+        "license": "MIT",
+        "date": "2026-12-24"
       }
     },
     {

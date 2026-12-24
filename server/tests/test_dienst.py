@@ -14,6 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from dienst import app as dienst_app  # noqa: E402
 from dienst import anmeldung, basis, intern  # noqa: E402
 from dienst.app import create_app  # noqa: E402
 from dienst.speicher import Speicher  # noqa: E402
@@ -730,14 +731,41 @@ def test_unerreichbares_system(client: TestClient) -> None:
 
 
 # ----------------------------------------------------------------------------------------------- Oberfläche
-def test_oberflaeche_mit_strenger_richtlinie(client: TestClient) -> None:
-    r = client.get("/")
-    assert r.status_code == 200 and "script-src 'self'" in r.headers["content-security-policy"]
-    assert "<script>" not in r.text and "style=" not in r.text and " onclick" not in r.text
-    for pfad in ("/app.js", "/schema.js", "/stil.css", "/tokens.css", "/icon.svg"):
-        assert client.get(pfad).status_code == 200
-    js = client.get("/app.js").text
-    assert "localStorage" not in js and "sessionStorage" not in js and "innerHTML" not in js
+def test_oberflaeche_mit_strenger_richtlinie(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<!doctype html><title>Oberfläche</title>", encoding="utf-8")
+    (tmp_path / "schema.js").write_text("1", encoding="utf-8")
+    (tmp_path / "assets" / "index-abc.js").write_text("1", encoding="utf-8")
+    (tmp_path / "geheim.txt").write_text("nein", encoding="utf-8")
+    monkeypatch.setattr(dienst_app, "OBERFLAECHE", tmp_path)
+    c = TestClient(dienst_app.create_app())
+    for pfad in ("/", "/systeme/escola", "/sitemap", "/datenschutz", "/rechtliches"):
+        r = c.get(pfad)
+        assert r.status_code == 200 and "Oberfläche" in r.text and r.headers["cache-control"] == "no-cache"
+        assert "script-src 'self'" in r.headers["content-security-policy"] and "unsafe" not in r.headers["content-security-policy"]
+    assert c.get("/schema.js").headers["cache-control"] == "no-cache"
+    assert "immutable" in c.get("/assets/index-abc.js").headers["cache-control"]
+    assert c.get("/geheim.txt").status_code == 404
+
+
+def test_ohne_gebaute_oberflaeche_laeuft_die_schnittstelle(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(dienst_app, "OBERFLAECHE", tmp_path)
+    c = TestClient(dienst_app.create_app())
+    assert c.get("/").status_code == 404 and c.get("/api/v1/connectors").status_code == 200
+
+
+def test_oberflaeche_behaelt_keine_token_im_browser() -> None:
+    quellen = list((dienst_app.HIER.parent / "oberflaeche").glob("src/*.ts*"))
+    assert quellen
+    for datei in quellen:
+        text = datei.read_text(encoding="utf-8")
+        assert not re.search(r"localStorage|sessionStorage|document\.cookie|innerHTML|dangerouslySet", text), datei.name
+
+
+@pytest.mark.parametrize(("wert", "stufe"), [("", "beta"), ("rc", "rc"), ("stabil", "stabil"), ("<b>", "beta")])
+def test_stufe_des_builds(client: TestClient, monkeypatch: pytest.MonkeyPatch, wert: str, stufe: str) -> None:
+    monkeypatch.setenv("DIENST_STUFE", wert)
+    assert client.get("/api/v1/connectors").json()["stufe"] == stufe
 
 
 # ----------------------------------------------------------------------------------------------- Rechte über alle Endpunkte

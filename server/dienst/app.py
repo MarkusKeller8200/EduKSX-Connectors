@@ -49,11 +49,13 @@ from .speicher import Speicher, ZuVieleSitzungen  # noqa: E402
 log = logging.getLogger("connectors.dienst")
 # Hochgeladene Dateien bleiben im Arbeitsspeicher; Starlette legt sie sonst ab 1 MB im Temp-Ordner ab
 MultiPartParser.spool_max_size = KOERPER_GRENZE
-SEITE = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-         "/stil.css": ("stil.css", "text/css; charset=utf-8"), "/tokens.css": ("tokens.css", "text/css; charset=utf-8"),
-         "/schema.js": ("schema.js", "text/javascript; charset=utf-8"),
-         "/icon.svg": ("icon.svg", "image/svg+xml")}
-SEITEN_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
+# Gebaute Oberfläche (Quelle: server/oberflaeche, Bau im Dockerfile oder mit «npm run build»), nicht im Repository
+OBERFLAECHE = HIER / "seite"
+SEITEN = ("/", "/systeme/{name}", "/sitemap", "/datenschutz", "/rechtliches")  # Wege der Oberfläche, alle index.html
+ARTEN = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+         ".svg": "image/svg+xml", ".woff2": "font/woff2"}
+STUFEN = ("alpha", "beta", "rc", "stabil")
+SEITEN_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; "
               "form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
 RECHTE_TEXT = {
     "dokumente": "Dokumente lesen und herunterladen",
@@ -75,12 +77,18 @@ def links() -> dict[str, str]:
     """Links der Fusszeile (EduKSX-UI, Guideline 4.1). Für Datenschutz und Rechtliches gibt es eingebaute Seiten; der
     Betrieb kann eigene nennen (nur https)."""
     quelle = "https://github.com/MarkusKeller8200/EduKSX-Connectors"
-    aus = {"hilfe": f"{quelle}/blob/main/docs/OEFFENTLICHER-SERVICE.md", "quellcode": quelle, "fehler": f"{quelle}/issues/new/choose"}
+    aus = {"versionen": f"{quelle}/blob/main/CHANGELOG.md", "hilfe": f"{quelle}/blob/main/docs/OEFFENTLICHER-SERVICE.md", "quellcode": quelle, "fehler": f"{quelle}/issues/new/choose"}
     for name in ("hilfe", "datenschutz", "rechtliches"):
         wert = os.environ.get(f"DIENST_{name.upper()}_URL", "").strip()
         if wert.startswith("https://"):
             aus[name] = wert
     return aus
+
+
+def stufe() -> str:
+    """Stufe des Builds für den Stempel hinter der Version; ohne gültige Angabe «beta», bis es ein Release gibt."""
+    wert = os.environ.get("DIENST_STUFE", "").strip().lower()
+    return wert if wert in STUFEN else "beta"
 
 
 def betrieb() -> dict[str, str | None]:
@@ -277,7 +285,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
 
     @app.get("/api/v1/connectors", tags=["Verzeichnis"], summary="Alle Connectors mit Anmeldewegen und Basisdiensten")
     async def connectors() -> dict:
-        return {"dienst": VERSION, "links": links(), "betrieb": betrieb(), "connectors": [connector_info(n) for n in apis]}
+        return {"dienst": VERSION, "stufe": stufe(), "links": links(), "betrieb": betrieb(), "connectors": [connector_info(n) for n in apis]}
 
     @app.get("/api/v1/connectors/{name}", tags=["Verzeichnis"], summary="Ein Connector")
     async def connector(name: str) -> dict:
@@ -530,16 +538,24 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
         return liste(r.s, "begriffe", await basis.dienst(r.s.connector, "terms.list")(r, q=q), 500)
 
     # ------------------------------------------------------------------------------------------- Oberfläche
-    def seite(datei: str, art: str) -> Any:
+    def seite(datei: Path, fest: bool) -> Any:
+        """Eine Datei der gebauten Oberfläche; Dateien mit Prüfsumme im Namen (`assets/`) darf der Browser behalten."""
         async def liefern() -> Response:
-            inhalt = await asyncio.to_thread((HIER / "seite" / datei).read_bytes)
-            return Response(inhalt, media_type=art, headers={
-                "Content-Security-Policy": SEITEN_CSP, "Cache-Control": "no-cache"})
+            return Response(await asyncio.to_thread(datei.read_bytes), media_type=ARTEN[datei.suffix], headers={
+                "Content-Security-Policy": SEITEN_CSP,
+                "Cache-Control": "public, max-age=31536000, immutable" if fest else "no-cache"})
         return liefern
 
     if os.environ.get("DIENST_OBERFLAECHE", "1").strip() != "0":
-        for pfad, (datei, art) in SEITE.items():
-            app.add_api_route(pfad, seite(datei, art), methods=["GET"], include_in_schema=False)
+        if (OBERFLAECHE / "index.html").is_file():
+            for pfad in SEITEN:
+                app.add_api_route(pfad, seite(OBERFLAECHE / "index.html", False), methods=["GET"], include_in_schema=False)
+            for datei in OBERFLAECHE.rglob("*"):
+                if datei.suffix in ARTEN and datei.name != "index.html":
+                    app.add_api_route("/" + datei.relative_to(OBERFLAECHE).as_posix(), seite(datei, datei.parent != OBERFLAECHE),
+                                      methods=["GET"], include_in_schema=False)
+        else:
+            log.warning("Oberfläche ist nicht gebaut (server/oberflaeche: npm ci, npm run build); die Schnittstelle läuft ohne sie")
 
     for name, (teil_app, _) in apis.items():
         app.mount(f"/{name}", teil_app)

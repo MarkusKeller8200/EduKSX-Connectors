@@ -23,3 +23,7 @@ exports/
 .idea/
 .vscode/
 _site/
+
+# Oberfläche des Dienstes: Pakete und Bau (server/oberflaeche)
+node_modules/
+server/dienst/seite/
