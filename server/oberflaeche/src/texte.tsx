@@ -1,4 +1,4 @@
-import { Alert, ItemList, Item, Lead } from '@eduksx/ui';
+import { Alert, buildSitemap, Item, ItemList, Lead, Sitemap as Baum, type NavGroup, type SitemapPage } from '@eduksx/ui';
 import type { ReactNode } from 'react';
 import type { Connector, Uebersicht } from './dienst';
 import { KURZ } from './dienste';
@@ -52,19 +52,16 @@ export function Start({ gruppen }: { gruppen: Gruppen }) {
     );
 }
 
-export function Sitemap({ gruppen }: { gruppen: Gruppen }) {
+/** Seiten ohne Menüpunkt; das Menü selbst kommt aus der Seitenleiste. */
+const OHNE_MENUE: SitemapPage[] = [
+    { path: '/datenschutz', label: 'Datenschutz', reach: 'link', via: 'Fusszeile' },
+    { path: '/rechtliches', label: 'Rechtliches', reach: 'link', via: 'Fusszeile' },
+    { path: '/openapi.json', label: 'Beschreibung der Schnittstelle (OpenAPI)', reach: 'link', via: 'Fusszeile' },
+];
+export function Sitemap({ menue }: { menue: NavGroup[] }) {
     return (
         <Seite titel="Sitemap" lead="Alle Seiten auf einen Blick.">
-            <Systeme gruppen={gruppen} />
-            <section className="grid gap-3">
-                <h2 className="typo-h3">Über diesen Dienst</h2>
-                <ItemList label="Über diesen Dienst">
-                    <Item title="Start" href="/" />
-                    <Item title="Datenschutz" href="/datenschutz" />
-                    <Item title="Rechtliches" href="/rechtliches" />
-                    <Item title="Beschreibung der Schnittstelle (OpenAPI)" href="/openapi.json" />
-                </ItemList>
-            </section>
+            <Baum sections={buildSitemap(menue, { '/': OHNE_MENUE })} />
         </Seite>
     );
 }
@@ -100,7 +97,7 @@ const DATENSCHUTZ: [string, string][] = [
     ],
     [
         'Zugangsdaten',
-        'Bei Escola, CMI und dem SL-Planer gehen Benutzername und Passwort einmal an das System und werden danach verworfen. Bei Systemen mit offizieller API bleiben die Angaben zur Anmeldung, auch Passwörter und Schlüssel, bis zum Ende der Sitzung im Arbeitsspeicher, um das Zugriffstoken zu erneuern.',
+        'Bei Escola, CMI und dem SL-Planer gehen Benutzername und Passwort einmal an das System und werden danach verworfen. Bei Systemen mit offizieller API bleiben die Angaben zur Anmeldung, auch Passwörter und Schlüssel, bis zum Ende der Sitzung im Arbeitsspeicher, um das Zugriffstoken zu erneuern. Mit dem Microsoft-Konto gibt man das Passwort nur bei Microsoft ein; hier liegen bis zum Ende der Sitzung einzig die Zugriffstoken.',
     ],
     [
         'Inhalte',

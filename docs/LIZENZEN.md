@@ -28,7 +28,7 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 | [Inertia.js (Laravel)](https://github.com/inertiajs/inertia-laravel)      | Seiten der Testplattform DEV (Server-Seite)                                                         | MIT          | ❔ offen   |
 | [EduKSX Core](https://github.com/MarkusKeller8200/EduKSX-Core)            | Anmeldung mit 2FA, Rollen, Mail-Verbindungen (Testplattform DEV)                                    | MIT          | ❔ offen   |
 | [OpenSpout](https://github.com/openspout/openspout)                       | CSV/XLSX lesen im Import-Assistenten (Testplattform DEV)                                            | MIT          | ❔ offen   |
-| [EduKSX UI](https://github.com/MarkusKeller8200/EduKSX-UI)                | Bausteine, Farben und Masse der Oberflächen (Testplattform DEV 0.10.0, öffentlicher Service 0.13.0) | MIT          | ❔ offen   |
+| [EduKSX UI](https://github.com/MarkusKeller8200/EduKSX-UI)                | Bausteine, Farben und Masse der Oberflächen (Testplattform DEV 0.10.0, öffentlicher Service 0.14.0) | MIT          | ❔ offen   |
 | [Inertia.js (React)](https://github.com/inertiajs/inertia)                | Seiten der Testplattform DEV (Browser-Seite)                                                        | MIT          | ❔ offen   |
 | [React](https://github.com/facebook/react)                                | Oberflächen der Testplattform DEV und des öffentlichen Service                                      | MIT          | ❔ offen   |
 | [Lucide](https://github.com/lucide-icons/lucide)                          | Symbole der Testplattform DEV und des öffentlichen Service (über @eduksx/ui)                        | ISC          | ❔ offen   |

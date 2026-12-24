@@ -58,6 +58,7 @@ class Anmeldung:
     """Anmeldung beim Fremdsystem.
 
     art: ``keine`` | ``client_credentials`` | ``passwort`` (OAuth2 Password-Grant) | ``kopfzeile`` (festes Token)
+    | ``konto`` (eine Person hat sich im Browser angemeldet; Token und Erneuerung setzt der Dienst)
     """
     art: str = "keine"
     token_url: str = ""
@@ -68,6 +69,7 @@ class Anmeldung:
     passwort: str = ""
     formular: dict[str, str] = field(default_factory=dict)   # Zusatzfelder beim Token-Abruf (z. B. tenant_id)
     token: str = ""                                          # für art=kopfzeile (oder fertiges Zugriffstoken)
+    erneuern: str = field(default="", repr=False)             # Refresh-Token für art=konto
     kopfzeile: str = "Authorization"
     praefix: str = "Bearer"                                   # leer oder «none» = Token ohne Präfix
     hosts: tuple[str, ...] = ("",)                            # Hosts, an die die Anmeldung geht ("" = Basis)
@@ -78,6 +80,8 @@ class Anmeldung:
         """Namen der fehlenden Angaben (ohne Werte)."""
         if self.art == "client_credentials":
             pflicht = {"token_url": self.token_url, "client_id": self.client_id, "client_secret": self.client_secret}
+        elif self.art == "konto":
+            pflicht = {"token_url": self.token_url, "client_id": self.client_id}
         elif self.art == "passwort":
             pflicht = {"token_url": self.token_url, "benutzer": self.benutzer, "passwort": self.passwort,
                        **{k: v for k, v in self.formular.items()}}
@@ -144,8 +148,14 @@ class FremdClient:
         if self.v.anmeldung.art in ("client_credentials", "passwort") and not self.v.anmeldung.token:
             self._zugriffstoken()
 
+    def token_setzen(self, token: str, dauer: Any = None) -> None:
+        """Zugriffstoken mit Gültigkeit in Sekunden; erneuert wird zwei Minuten vor dem Ablauf."""
+        self._token = token
+        self._token_bis = time.time() + max(60, int(dauer or 3600) - 120)
+
     def close(self) -> None:
         self.abmelden()
+        self.v.anmeldung.erneuern = ""
         self._http.close()
 
     def _basis(self, host: str | None) -> str:
@@ -161,7 +171,13 @@ class FremdClient:
             return a.token  # fertiges Token bzw. API-Schlüssel
         if self._token and time.time() < self._token_bis:
             return self._token
-        if a.art == "client_credentials":
+        if a.art == "konto":
+            if not a.erneuern:
+                raise AnmeldungFehlt("Die Anmeldung ist abgelaufen, bitte neu anmelden")
+            daten = {"grant_type": "refresh_token", "refresh_token": a.erneuern, "client_id": a.client_id}
+            if a.client_secret:
+                daten["client_secret"] = a.client_secret
+        elif a.art == "client_credentials":
             daten = {"grant_type": "client_credentials", "client_id": a.client_id, "client_secret": a.client_secret}
         else:
             daten = {"grant_type": "password", "username": a.benutzer, "password": a.passwort}
@@ -183,9 +199,10 @@ class FremdClient:
         token = d.get("access_token") if isinstance(d, dict) else None
         if not isinstance(token, str) or not token:
             raise AnmeldungFehlt(f"Anmeldung beim Fremdsystem fehlgeschlagen ({r.status_code})")
-        self._token = token
-        self._token_bis = time.time() + max(60, int(d.get("expires_in") or 3600) - 120)
-        return self._token
+        if a.art == "konto" and isinstance(d.get("refresh_token"), str):
+            a.erneuern = d["refresh_token"]
+        self.token_setzen(token, d.get("expires_in"))
+        return token
 
     def _kopf(self, host: str | None) -> dict[str, str]:
         a = self.v.anmeldung
@@ -214,7 +231,7 @@ class FremdClient:
         else:
             self.zaehler.schreiben += 1
         self.log.info("%s %s %s → %s", aktuelle_id(), methode, muster, r.status_code)  # nur Muster, keine eingesetzten Werte
-        if r.status_code == 401 and erneut and self.v.anmeldung.art in ("client_credentials", "passwort"):
+        if r.status_code == 401 and erneut and self.v.anmeldung.art in ("client_credentials", "passwort", "konto"):
             self.abmelden()
             return self.aufruf(methode, pfad, muster, host, query, json_body, dateien, daten, False, roh, kopfzeilen)
         return r

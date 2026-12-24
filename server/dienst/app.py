@@ -40,8 +40,8 @@ from shared.plugin_export import manifest  # noqa: E402
 from shared.sitzung import RECHTE, Sitzung  # noqa: E402
 from shared.vertrag import Abruflimit, absender as absender_kennung, einrichten as vertrag_einrichten  # noqa: E402
 
-from . import REPO, VERSION, basis  # noqa: E402
-from .anmeldung import CONNECTORS, OHNE_PERSONENDATEN, AnmeldeFehler, anmelden, konto as kontokennung, zwei_faktor  # noqa: E402
+from . import REPO, VERSION, basis, microsoft  # noqa: E402
+from .anmeldung import CONNECTORS, OHNE_PERSONENDATEN, AnmeldeFehler, anmelden, konto as kontokennung, weiterleitung, zwei_faktor  # noqa: E402
 from .intern import Antwort, Rufer  # noqa: E402
 from .kante import KOERPER_GRENZE, Abgewiesen, Kante, bearer  # noqa: E402
 from .speicher import Speicher, ZuVieleSitzungen  # noqa: E402
@@ -51,7 +51,7 @@ log = logging.getLogger("connectors.dienst")
 MultiPartParser.spool_max_size = KOERPER_GRENZE
 # Gebaute Oberfläche (Quelle: server/oberflaeche, Bau im Dockerfile oder mit «npm run build»), nicht im Repository
 OBERFLAECHE = HIER / "seite"
-SEITEN = ("/", "/systeme/{name}", "/sitemap", "/datenschutz", "/rechtliches")  # Wege der Oberfläche, alle index.html
+SEITEN = ("/", "/systeme/{name}", "/sitemap", "/datenschutz", "/rechtliches", microsoft.RUECKWEG)  # Wege der Oberfläche, alle index.html
 ARTEN = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 STUFEN = ("alpha", "beta", "rc", "stabil")
@@ -117,6 +117,12 @@ class Aenderung(BaseModel):
 class Code(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     code: str = Field(..., pattern=r"^[0-9 ]{4,12}$")
+
+
+class Rueckkehr(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    code: str = Field(..., min_length=1, max_length=8000)
+    zustand: str = Field(..., min_length=1, max_length=200, description="Wert «state» aus der Adresse")
 
 
 class Methode(BaseModel):
@@ -275,7 +281,7 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
             "beschreibung": p.get("beschreibung"), "datenhinweis": p.get("data_notice"), "stand": p.get("status"),
             "hinweis": c.hinweis or None, "rechte": [{"id": r, "text": RECHTE_TEXT[r]} for r in c.rechte],
             "anmeldung": [{"id": a.id, "titel": a.titel, "hinweis": a.hinweis or None, "zwei_faktor": a.zwei_faktor, "basisdienste": a.basisdienste,
-                           "felder": [f.beschreibung() for f in a.felder]} for a in c.arten],
+                           "felder": [f.beschreibung() for f in a.felder]} for a in c.wege],
             "original": hasattr(apis[name][0].state, "schnittstelle"), "basisdienste": basis.verzeichnis(name)}
 
     def bekannt(name: str) -> str:
@@ -326,7 +332,8 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
     @app.post("/api/v1/sessions", tags=["Sitzung"], status_code=201,
               summary="Am Fremdsystem anmelden und ein Sitzungstoken erhalten",
               description="Benutzername und Passwort gehen an das Fremdsystem und werden nicht gespeichert. `status` ist "
-                          "`angemeldet` oder `2fa_erforderlich` (dann `POST /api/v1/sessions/current/2fa`). Das Token "
+                          "`angemeldet` oder `2fa_erforderlich` (dann `POST /api/v1/sessions/current/2fa`)"
+                          " oder `weiterleitung_erforderlich` (dann `weiterleitung` im Browser öffnen). Das Token "
                           "steht nur in dieser Antwort.")
     async def neu(a: Anmeldung, request: Request) -> dict:
         bekannt(a.connector)
@@ -418,6 +425,19 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
     @app.get("/api/v1/sessions/current/2fa/app", tags=["Sitzung"], summary="Zweiter Schritt: Ist in der App bestätigt?")
     async def zf_app_status(request: Request, s: Belegt) -> dict:
         return await zweiter_schritt(request, s, "app_status")
+
+    @app.post("/api/v1/sessions/current/redirect", tags=["Sitzung"],
+              summary="Rückkehr von Microsoft: Code einlösen (nur aus dem Browser, in dem die Anmeldung begann)")
+    async def rueckkehr(b: Rueckkehr, request: Request, s: Belegt) -> dict:
+        try:
+            await run_in_threadpool(weiterleitung, s, b.code, b.zustand)
+        except AnmeldeFehler as e:
+            log.info("Anmeldung %s: abgelehnt (%s)", s.connector, e.status)
+            if s.status == microsoft.WARTET:  # der Code gilt nur einmal, ein zweiter Versuch beginnt von vorn
+                await run_in_threadpool(speicher.beenden, bearer(request.scope["headers"]))
+            raise
+        log.info("Anmeldung %s: %s", s.connector, s.status)
+        return zustand(s)
 
     # ------------------------------------------------------------------------------------------- Basisdienste
     def rufer(s: Belegt) -> Rufer:

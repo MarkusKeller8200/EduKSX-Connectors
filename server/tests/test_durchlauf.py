@@ -16,7 +16,7 @@ from dienst import anmeldung, basis
 from shared import ausgehend
 
 APIS = Path(__file__).resolve().parents[2] / "apis"
-WEGE = [(c.name, a.id) for c in anmeldung.CONNECTORS.values() for a in c.arten]
+WEGE = [(c.name, a.id) for c in anmeldung.CONNECTORS.values() for a in c.wege]
 EINTRAG = {"id": "1", "name": "Muster", "title": "Muster", "vorname": "Lea", "email": "lea@schule.example", "guid": GUID, "tenant_id": "m1", "company_id": "f1"}
 ANGABEN = {"base_url": "https://schule.example", "benutzer": "lea@schule.example", "passwort": PASSWORT,
            "entra_tenant_id": GUID, "tenant_id": GUID}

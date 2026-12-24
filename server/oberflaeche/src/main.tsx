@@ -10,6 +10,7 @@ import './app.css';
 import { Arbeitsbereich, aufgabenVon, reiter } from './arbeitsbereich';
 import { abmelden, holen, text, useSitzungen, type Connector, type Uebersicht } from './dienst';
 import { KURZ } from './dienste';
+import { MicrosoftRueckkehr, MicrosoftSchritt, RUECKWEG, WARTET } from './microsoft';
 import { Datenschutz, Rechtliches, Sitemap, Start } from './texte';
 import { gehen, systemPfad, usePfad } from './wege';
 
@@ -92,6 +93,8 @@ function App({ u }: { u: Uebersicht }) {
                     <Oeffnen key={c.name} c={c} />
                 ) : !s ? (
                     <Anmeldung key={c.name} c={c} />
+                ) : s.zustand.status === WARTET ? (
+                    <MicrosoftSchritt key={c.name} c={c} s={s} />
                 ) : s.zustand.status !== 'angemeldet' ? (
                     <ZweiterSchritt key={c.name} c={c} s={s} />
                 ) : (
@@ -103,7 +106,7 @@ function App({ u }: { u: Uebersicht }) {
             </>
         );
     } else if (pfad === '/') seite = <Start gruppen={listen} />;
-    else if (pfad === '/sitemap') seite = <Sitemap gruppen={listen} />;
+    else if (pfad === '/sitemap') seite = <Sitemap menue={menue} />;
     else if (pfad === '/datenschutz') seite = <Datenschutz b={u.betrieb} />;
     else if (pfad === '/rechtliches') seite = <Rechtliches b={u.betrieb} />;
     else {
@@ -198,4 +201,4 @@ function Laden() {
     return <main className="p-6">{fehler ? <Alert variant="destructive">{fehler}</Alert> : <Spinner showLabel label="Wird geladen …" />}</main>;
 }
 
-createRoot(document.getElementById('wurzel')!).render(<Laden />);
+createRoot(document.getElementById('wurzel')!).render(location.pathname === RUECKWEG ? <MicrosoftRueckkehr /> : <Laden />);

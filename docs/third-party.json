@@ -242,7 +242,7 @@
       "id": "eduksx-ui",
       "group": "laufzeit",
       "name": "EduKSX UI",
-      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV 0.10.0, öffentlicher Service 0.13.0)",
+      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV 0.10.0, öffentlicher Service 0.14.0)",
       "license": "MIT",
       "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
       "check": {

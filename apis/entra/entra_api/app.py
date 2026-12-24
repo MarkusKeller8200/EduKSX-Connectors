@@ -2,7 +2,8 @@
 
 Übernommen aus dem Intranet-Plugin «Microsoft 365 / Entra ID» 1.0 (sek-intranet, plugins/Entra): Organisation,
 Benutzer, Gruppen und Mitglieder, Mitglied hinzufügen. Anmeldung OAuth 2 Client Credentials am Tenant (App-
-Registrierung mit Anwendungsberechtigungen), Token nur im Speicher.
+Registrierung mit Anwendungsberechtigungen), Token nur im Speicher. Im öffentlichen Service auch mit dem Microsoft-Konto
+einer Person (``server/dienst/microsoft.py``).
 
 Lesen ist immer erlaubt. Schreiben (Mitglied hinzufügen) nur mit ENTRA_SCHREIBEN=1 und API-Key, mit
 ``?probelauf=true``. Protokolle ohne Personendaten. Regeln: docs/konventionen.md.
@@ -41,7 +42,7 @@ def verbindung() -> Verbindung:
     tenant = env("TENANT_ID")
     return Verbindung(base_url=env("BASE_URL", GRAPH), timeout=float(env("TIMEOUT", "60")),
                       user_agent="eduksx-entra-api", pflicht={"tenant_id": tenant},
-                      anmeldung=Anmeldung(art="client_credentials",
+                      anmeldung=Anmeldung(art="konto" if env("ANMELDEWEG") == "konto" else "client_credentials",
                                           token_url=f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
                                           scope="https://graph.microsoft.com/.default",
                                           client_id=env("CLIENT_ID"), client_secret=env("CLIENT_SECRET")))

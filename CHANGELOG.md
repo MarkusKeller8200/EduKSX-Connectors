@@ -29,6 +29,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Stempeln, Person anlegen), Entra (Personenliste, per E-Mail in eine Gruppe), Jamf (Geräte je Person, zuweisen), LMVZ
   (Artikel, Lizenzübersicht, Passwort-Funktion), ePost (Mandanten, Posteingang, Versand), Deepsign (Entwurf auf der
   DeepSign-Seite, Beobachtende, Nachricht) und Escola (Adressliste lesen). Vergleich: `docs/VERGLEICH-INTRANET.md`.
+- **Entra mit dem Microsoft-Konto (#326), Entra-API 0.4.1:** Im öffentlichen Service meldet man sich wahlweise direkt bei Microsoft an, mit
+  eigenem Passwort und zweitem Faktor; es gelten die Rechte des Kontos.
+  **Übernahme nötig:** App-Registrierung anlegen und `DIENST_MICROSOFT_CLIENT_ID` setzen (`docs/OEFFENTLICHER-SERVICE.md`);
+  ohne sie bleibt nur der bisherige Weg.
+- **Entwurf der DSFA (#301):** `docs/DSFA-OEFFENTLICHER-SERVICE.md` mit Risiken, Massnahmen und offenen Punkten für die Schule.
 - **Lokal in Docker starten (#328):** `start-docker.bat` (Windows) und `start-docker.command` (macOS, Linux) bauen den
   Connector-Service als Image, starten ihn und öffnen <http://localhost:8096>; erreichbar nur vom eigenen Rechner.
 - **Lokalen Container aktualisieren (#331):** `docker-aktualisieren.bat` und `docker-aktualisieren.command` checken `main` aus,
