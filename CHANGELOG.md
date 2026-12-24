@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Escola 2.2.2 (Doku):** Konzept Schülerdossier `apis/escola/SCHUELERDOSSIER.md` – Ordnerstruktur `10_` bis `95_` nach dem
+  Escola-Vorlagenordner, Ablage nach Positiv-/Negativliste und Musteraktenplan des Staatsarchivs ZH, separat geführte
+  Akten, Rechte je Escola-Personenkategorie; WF-12, WF-17, WF-18 und WF-20 angepasst (Entscheide 24.12.2026). Aus dem Claude-Projekt
+  ESCOLA übernommen, damit der Chat archiviert werden kann (#3).
 - **Escola 2.2.1 (Doku):** CMI-Converter `apis/escola/werkzeuge/cmi2escola/` mit Beschreibung und erfundenen Testdaten sowie
   Testprotokoll des Personenimports vom 24.11.2026 (`apis/escola/felder/IMPORTTEST-2026-11-24.md`) aus dem Claude-Projekt
   ESCOLA übernommen, damit der Chat archiviert werden kann (#2).

@@ -319,6 +319,17 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste.
 
 ## Sitzungen
 
+### Sitzung 2026-12-24 (01:30) – Chat «Schülerdossier» archiviert
+
+- Aus dem Chat vom 16.11.2026 ins Repo übernommen (Branch `doku/escola-schuelerdossier`, Escola 2.2.2, nur Doku):
+  `apis/escola/SCHUELERDOSSIER.md` (Ordnerstruktur, Ablage nach Staatsarchiv ZH, separat geführte Akten, Rechte je
+  Escola-Personenkategorie). Status: Im Test.
+- Entscheide 24.12.2026: Ordnernamen zweistellig wie «10_Schülergrunddaten» (65); Arzt-/Zahnarztkontrolle nur Erhaltsbestätigung
+  im Dossier (WF-18), medizinischer Inhalt in eigene Fallakte; Login-Blatt und Nutzungsvereinbarung temporär in `93_` (WF-17).
+- `docs/workflows-escola.md` (Zeile Arztkontrolle) angepasst; das Original in claude.ai ist noch nachzuführen. Status: Offen.
+- Offen (Status Offen): Punkte in `SCHUELERDOSSIER.md` › Offene Punkte, v. a. Rechtestufen und Konfigurator-Recht in
+  Escola prüfen, Rollenmatrix verabschieden, Ordner in Escola anlegen.
+
 ### Sitzung 2026-12-24 (01:00) – Chat «CMI – ESCOLA Importer» archiviert
 
 - Aus dem Chat vom 23./24.11.2026 ins Repo übernommen (Branch `doku/escola-cmi-converter`, Escola 2.2.1, nur Doku):

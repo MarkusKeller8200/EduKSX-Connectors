@@ -30,7 +30,7 @@ Test-Arbeitsgruppe TEST 3).
 | WF-15 | Zuteilungsbrief, Rekurs, Zuteilung definitiv | ⚠️ | 🧪 | Umteilung ✅ (WF-08); Brief ([#5](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/5)), Sichtbarkeit App ([#7](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/7)) |
 | WF-16 | Stundenpläne aus dem Stundenplaner einspielen | ⚠️ | ◐ | Einzelschreiben ✅, Abgleich ✅ live über die API ✔️ 28.11.2026 ([#6](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/6)) |
 | WF-17 | ICT: Klassenlisten, Zugänge, Geräte, Nutzungsvereinbarung | ⚠️ | 🧪 | Klassenlisten ✅; Vereinbarung + Rücklauf ([#5](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/5)), Ablage ([#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3)) |
-| WF-18 | Arzt- und Zahnarztkontrollen | ❌ | – | Gutscheine ([#5](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/5)), Rückmeldung ablegen ([#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3)), Status/Liste ([#8](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/8)) |
+| WF-18 | Arzt- und Zahnarztkontrollen | ❌ | – | Gutscheine ([#5](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/5)), Erhaltsbestätigung ablegen ([#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3)), Status/Liste ([#8](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/8)) |
 | WF-19 | Prüfungen mit Note an Eltern | ❌ | – | ([#10](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/10)), hängt an [#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3), [#9](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/9) |
 | WF-20 | Überführung nach CMI | ⚠️ | 🧪 | Stammdaten ✅; Absenzen/Verhalten/Prüfungen ([#9](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/9)), Dokumente ([#3](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/3)) |
 
@@ -283,7 +283,7 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 
 ### WF-12: Übertrittsformular ins Schülerdossier
 
-- **Ziel:** Lehrpersonen der 6. Klassen reichen das Formular in Escola oder in unserer Anwendung ein; Ablage im Dossier für SL, Zuteilende und später die LP.
+- **Ziel:** Lehrpersonen der 6. Klassen reichen das Formular in Escola oder in unserer Anwendung ein; Ablage im Dossier für SL, Zuteilende und später die LP (Ordner `10_Schülergrunddaten`, [`SCHUELERDOSSIER.md`](SCHUELERDOSSIER.md)).
 - **Status:** ❌ – Dokumente ablegen (L11).
 
 ### WF-13: Klasseneinteilung durch die Schulleitung
@@ -326,12 +326,12 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 |---|---|---|
 | 1 | Wrapper | `GET /api/v1/class-lists?format=csv` |
 | 2 | IDA/CONNECT | Zugänge Entra/ASM, Erstanmeldung Gerät, Inventar |
-| 3 | Wrapper | Klassenliste/Login-Blatt ins Dossier (L11) |
+| 3 | Wrapper | Login-Blatt und unterschriebene Nutzungsvereinbarung ins Dossier, Ordner `93_Anmeldungen_Bestätigungen` (L11; temporär: Login-Blatt nach der ersten Anmeldung löschen, Vereinbarung bei Geräterückgabe/Austritt; Entscheid 24.12.2026, [`SCHUELERDOSSIER.md`](SCHUELERDOSSIER.md)) |
 | 4 | Wrapper | Nutzungsvereinbarung senden, Rücklauf lesen (L13) |
 
 ### WF-18: Arzt- und Zahnarztkontrollen
 
-- **Ziel:** Gutscheine einmal jährlich bzw. einmal im Sekundarschulzyklus per Escola; Rückmeldungen der Ärzt:innen über unsere Plattform ins Dossier, Erhalt markieren; Liste der offenen für die Fachstelle.
+- **Ziel:** Gutscheine einmal jährlich bzw. einmal im Sekundarschulzyklus per Escola; Rückmeldungen der Ärzt:innen über unsere Plattform entgegennehmen, Erhalt markieren; Liste der offenen für die Fachstelle. **Entscheid 24.12.2026:** Im Escola-Dossier liegt nur die Erhaltsbestätigung (temporär, `91_Medizinisches`); der medizinische Inhalt kommt in eine eigene schulärztliche Fallakte ausserhalb Escola (Musteraktenplan 4.3.1/4.3.2, 20 Jahre; Ort offen, #8) – [`SCHUELERDOSSIER.md`](SCHUELERDOSSIER.md).
 - **Status:** ❌/⚠️ – Gutscheine senden (L13), Rückmeldung ablegen (L11); Liste der offenen ✅ über `GET /api/v1/classes/{id}/fields?namen=<feld>&nur_leer=true`, sobald das Feld in Escola existiert (L16).
 
 ### WF-19: Prüfungen mit Note an Eltern
@@ -341,7 +341,7 @@ Erhoben am 15.11.2026 aus dem Gesamtablauf (siehe `docs/workflows-escola.md`). T
 
 ### WF-20: Überführung nach CMI
 
-- **Ziel:** Zentrales Dossier und Archiv in CMI. Überführt werden Stammdaten/Klassenzuteilung (Mutationen), Absenzen/Verhalten/Prüfungsresultate (Einzeldatensätze oder mindestens PDF pro SJ), Dokumente des Dossiers (täglich, mindestens Semesterende, v. a. Zeugnisse), Schuljahresdossier (Absenzen, Zeugnisse, Klassenlisten als PDF).
+- **Ziel:** Zentrales Dossier und Archiv in CMI. Überführt werden Stammdaten/Klassenzuteilung (Mutationen), Absenzen/Verhalten/Prüfungsresultate (Einzeldatensätze oder mindestens PDF pro SJ), Dokumente des Dossiers (täglich, mindestens Semesterende, v. a. Zeugnisse; nur Ordner mit «CMI ja», nie `80_Prüfungen` und `90_Temporär`; Zeugniskopien als eigene Serie pro Schuljahr/Klasse), Schuljahresdossier (Absenzen, Zeugnisse, Klassenlisten als PDF). Ordner, Fristen und Rechte: [`SCHUELERDOSSIER.md`](SCHUELERDOSSIER.md).
 - **Status:** ⚠️ – Stammdaten ✅ (`/api/v1/students`, `/api/v1/class-lists`, `/api/v1/students/{id}/guardians`); L17, L11; CMI-Seite: CMI-API (`apis/cmi`, #23) bzw. IDA/CONNECT.
 
 ---

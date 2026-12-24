@@ -62,7 +62,7 @@ Absenzen, Verhaltenseinträge und Lernberichte sind in Escola vollständig gelö
 | Thema | Ablauf | System | Anforderung an Escola |
 |---|---|---|---|
 | Absenzen, Verhalten, Lernberichte | vollständig in Escola | Escola | keine |
-| Arzt- und Zahnarztkontrolle | Gutscheine einmal jährlich bzw. einmal im Sekundarschulzyklus per Escola; die Rückmeldungen der Ärzt:innen nehmen wir auf unserer Plattform entgegen, legen sie automatisch im Dossier ab und markieren den Erhalt. Die Fachstelle braucht eine Liste, wer noch offen ist. | Escola, unsere Plattform | Kontrollen als Teil der Schülerdaten, Liste der offenen |
+| Arzt- und Zahnarztkontrolle | Gutscheine einmal jährlich bzw. einmal im Sekundarschulzyklus per Escola; die Rückmeldungen der Ärzt:innen nehmen wir auf unserer Plattform entgegen, markieren den Erhalt und legen im Escola-Dossier nur die Erhaltsbestätigung ab; der medizinische Inhalt gehört in die schulärztliche Fallakte (Entscheid 24.12.2026). Die Fachstelle braucht eine Liste, wer noch offen ist. | Escola, unsere Plattform | Kontrollen als Teil der Schülerdaten, Liste der offenen |
 | Prüfungen an Eltern | Deckblätter tragen einen Schüler- und möglichst einen Prüfungscode. Nach der Korrektur werden sie gesammelt gescannt; unser System trennt und ordnet sie zu. Die Lehrperson kontrolliert die Zuordnung, dann gehen Prüfung und Note zur Bestätigung in die App. Das Visum kann geprüft werden, muss aber nicht. | unsere Plattform, Escola-App | Prüfung als Dokument mit der Note zustellen, Bestätigung durch die Eltern |
 | Mutationen | über ein Formularsystem ausgelöst und in allen Systemen nachgeführt | Portal, unsere Plattform, Escola | siehe Abläufe WF-01 bis WF-10 |
 

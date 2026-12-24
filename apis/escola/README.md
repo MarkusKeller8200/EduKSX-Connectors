@@ -12,7 +12,7 @@ REST-API für **Escola (sekbuelach.ch)** zur Weiterverwendung in anderen Projekt
 - **Schüler:innen & Personen** lesen, anlegen (auch ohne Klasse), einer Klasse zuordnen und (optional) schreiben
 - **Schuljahr vorbereiten:** Klassenlisten, Eltern je Klasse, Vorprüfung von Importlisten auf Duplikate
 - **Zeugnisse** aus dem Zeugnis-/Formular-Archiv lesen und als PDF herunterladen (Schalter `ESCOLA_ZEUGNISSE`)
-- **Dokumente** als Platzhalter vorbereitet
+- **Dokumente** im Schülerdossier lesen, hochladen und löschen (Schalter `ESCOLA_DOKUMENTE`); Ordnerstruktur, Ablage und Rechte: [`SCHUELERDOSSIER.md`](SCHUELERDOSSIER.md)
 
 Escola hat keine offizielle API. Diese Schnittstelle nutzt dieselben internen Aufrufe wie die
 Escola-Weboberfläche und wertet deren Antworten aus.
@@ -215,7 +215,8 @@ docker run -p 8080:8080 --env-file apis/escola/.env escola-api
 
 ### Dokumente (L11, #3)
 
-📁 = nur mit `ESCOLA_DOKUMENTE=1` **und** `ESCOLA_API_KEY` (sonst `403`).
+📁 = nur mit `ESCOLA_DOKUMENTE=1` **und** `ESCOLA_API_KEY` (sonst `403`). Welche Dokumente in welchen Ordner gehören und wer
+lesen bzw. schreiben darf: [`SCHUELERDOSSIER.md`](SCHUELERDOSSIER.md).
 
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
@@ -719,7 +720,8 @@ H_A1a 92, Arbeitsgruppe TEST 3). Ins Repo kamen nur Aufrufe, Feldnamen und erfun
   `/escola/api/docs/root/global/students/{id}` → `rootFolderId`; `…/folders/{ordner}` → Ordner, Unterordner,
   Dateien, `accessLevel`, Sichtbarkeit für Eltern/SuS; Hochladen `POST …/folders/{ordner}/files` (multipart,
   Feld `file`), Herunterladen `GET …/folder-files/{datei}`, Löschen `DELETE …/folder-files/{datei}`. Bei 650:
-  Wurzel «Schüler:innen-Dokumente» (63) mit Vorlagenordner «10_Schülergrunddaten» (65), noch ohne Dateien.
+  Wurzel «Schüler:innen-Dokumente» (63) mit Vorlagenordner «10_Schülergrunddaten» (65), noch ohne Dateien. Geplante
+  Struktur `10_` bis `95_`: [`SCHUELERDOSSIER.md`](SCHUELERDOSSIER.md).
   **Live geprüft 28.11.2026** mit einer Testdatei bei 650 in «10_Schülergrunddaten»: hochladen → lesen →
   herunterladen → löschen («File deleted.») → lesen, Endstand gleich Anfang. Datei-Felder: `folderFileId` (für
   Download/Löschen), `name` **ohne** Endung plus `extension`, `mimeType`, `size`, `createdByName`, `createdAt`,
@@ -927,3 +929,4 @@ Felder abgewiesen werden und dass das Passwort nirgends gespeichert wird.
 | 2.1.0 | 23.12.2026 | Je Person eine eigene Escola-Sitzung im öffentlichen Dienst; in einer Sitzung gelten nur deren Rechte. Stundenplan-Abgleich mit `loeschen` und leerer Liste → 400, unbekannte Klasse → 404 statt 500; unbekannte Person bei Schulmail, Austritt und AHV-Nummer → 404 statt 500 (#317) |
 | 2.2.0 | 23.12.2026 | Neu: Escola-Adressliste (.xlsx, .csv) lesen (`POST /api/v1/employees/address-list`), wie im Intranet-Plugin «Escola»; die Datei wird nicht gespeichert (#330) |
 | 2.2.1 | 24.12.2026 | Doku: CMI-Converter `werkzeuge/cmi2escola/` (Skript, Beschreibung, erfundene Testdaten) und Testprotokoll `felder/IMPORTTEST-2026-11-24.md` aus dem Claude-Projekt ESCOLA übernommen (#2); keine Änderung am Service |
+| 2.2.2 | 24.12.2026 | Doku: Schülerdossier – Ordnerstruktur `10_` bis `95_`, Ablage nach Staatsarchiv ZH (Positiv-/Negativliste, Musteraktenplan), Rechte je Escola-Personenkategorie (`SCHUELERDOSSIER.md`); WF-12, WF-17, WF-18, WF-20 angepasst (#3); keine Änderung am Service |
