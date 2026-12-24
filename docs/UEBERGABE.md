@@ -334,6 +334,10 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste.
 - Neu `apis/escola/ERKUNDUNG.md` (Escola 2.2.3, nur Doku): Raster mit Zeiten, Stundenplan-HTML, nicht genutzte
   Escola-Aufrufe (Fussnoten, Semester-Flag, Doppelbelegung, PDF, Widerruf, Sammeltransfer, Dokumenten-Sets), Stammdaten-Skript
   als überholt markiert, Kontakt Escola (Information 15.11.2026). Status der einzelnen Punkte dort.
+- Entscheid 24.12.2026: Die veralteten Kopien im Claude-Projekt ESCOLA (`escola-api-readme.md`, `escola-api-workflows.md`,
+  `escola-personen-anlegen-transfer.md`, `escola-schueler-felder.md`, `escola-schueler-dokumente.md`, `escola-stammdaten.js`,
+  `escola-stundenplan-api.md`) sind durch Verweise aufs Repo ersetzt; der frühere Inhalt liegt in `_old/projekt-escola/`.
+  Status: Erledigt.
 - Offen: #7 und #10 warten weiter auf die Antwort von Escola. Status: Offen.
 
 ### Sitzung 2026-12-24 (01:00) – Chat «CMI – ESCOLA Importer» archiviert

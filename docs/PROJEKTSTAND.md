@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-24 (01:30): Escola-Doku 2.2.3 – Erkundung der Weboberfläche aus dem Chat «Escola-API» (`apis/escola/ERKUNDUNG.md`,
+> PR #338); Kopien im Claude-Projekt ESCOLA durch Verweise aufs Repo ersetzt. Status: Im Test.
+>
 > Stand 2026-12-24: Escola-Doku 2.2.2 – Erkenntnisse zur Umwandlung der Stundenplan-PDFs (`apis/escola/STUNDENPLAN-PDF.md`),
 > Werkzeug als Issue #336 (`triage`). Status: Im Test.
 >
