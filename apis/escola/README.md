@@ -415,7 +415,8 @@ und korrigiert danach den Klassenbeginn über die API (Ablauf: [`ESCOLA-SUPPORT.
 
 Der Massenimport läuft in Escola selbst (nicht über die API): Personen → Gruppe wählen → „Import“ → ERGÄNZEN/ÜBERSCHREIBEN →
 Excel-Zeilen **inkl. Kopfzeile in ein Textfeld einfügen** (kein Datei-Upload) → Spaltenzuordnung → „Daten importieren“.
-Die Datei dafür erzeugt der CMI-Converter (`cmi2escola.py`, Claude-Projekt ESCOLA: `cmi-escola-converter.md`).
+Die Datei dafür erzeugt der CMI-Converter [`werkzeuge/cmi2escola/`](werkzeuge/cmi2escola/README.md) (lokal, ein Blatt pro Klasse);
+Testprotokoll vom 24.11.2026: [`felder/IMPORTTEST-2026-11-24.md`](felder/IMPORTTEST-2026-11-24.md).
 
 | Gruppe vor dem Import | Wirkung | Zielfelder |
 |---|---|---|
@@ -925,3 +926,4 @@ Felder abgewiesen werden und dass das Passwort nirgends gespeichert wird.
 | 2.0.1 | 22.12.2026 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298); Einzel-Image neu aus dem Repository-Wurzelordner gebaut (mit `shared/`), Basis per Digest (#305); Testseite fragt den Fortschritt alle 2 Sekunden ab (Abruflimit) |
 | 2.1.0 | 23.12.2026 | Je Person eine eigene Escola-Sitzung im öffentlichen Dienst; in einer Sitzung gelten nur deren Rechte. Stundenplan-Abgleich mit `loeschen` und leerer Liste → 400, unbekannte Klasse → 404 statt 500; unbekannte Person bei Schulmail, Austritt und AHV-Nummer → 404 statt 500 (#317) |
 | 2.2.0 | 23.12.2026 | Neu: Escola-Adressliste (.xlsx, .csv) lesen (`POST /api/v1/employees/address-list`), wie im Intranet-Plugin «Escola»; die Datei wird nicht gespeichert (#330) |
+| 2.2.1 | 24.12.2026 | Doku: CMI-Converter `werkzeuge/cmi2escola/` (Skript, Beschreibung, erfundene Testdaten) und Testprotokoll `felder/IMPORTTEST-2026-11-24.md` aus dem Claude-Projekt ESCOLA übernommen (#2); keine Änderung am Service |

@@ -7,6 +7,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Escola 2.2.1 (Doku):** CMI-Converter `apis/escola/werkzeuge/cmi2escola/` mit Beschreibung und erfundenen Testdaten sowie
+  Testprotokoll des Personenimports vom 24.11.2026 (`apis/escola/felder/IMPORTTEST-2026-11-24.md`) aus dem Claude-Projekt
+  ESCOLA übernommen, damit der Chat archiviert werden kann (#2).
 - **Öffentlicher Service (#317):** `server/dienst` mit Anmeldung am Fremdsystem (Escola mit zweitem Faktor, CMI, SL-Planer und
   dreizehn weitere Systeme), Sitzungstoken, einheitlichen Basisdiensten (Personen, Gruppen, Dokumente, Geräte, Verbindungen, Ferien,
   Adressen, Begriffe), erweitertem Modus mit allen Endpunkten und Oberfläche. Er speichert nichts und ist auf dem Server
