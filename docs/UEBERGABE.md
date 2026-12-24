@@ -69,12 +69,14 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 
 - `testplattform-dev/composer.lock`: Guzzle 8.8.1 (Folgepaket `guzzlehttp/psr7` 3.7.0), CommonMark 2.11.1,
   Symfony `error-handler`, `http-foundation`, `http-kernel`, `mailer`, `mime`, `routing` 8.2.2. Lizenzen unverändert;
-  die Pakete kommen über Laravel mit und stehen nicht einzeln in `docs/third-party.json`. Status: Im Test.
+  die Pakete kommen über Laravel mit und stehen nicht einzeln in `docs/third-party.json`. Status: Erledigt.
+- Am 25.12.2026 im Browser geprüft (Simulation, erfundene Daten): Anmeldung mit zweitem Faktor, Testseite Escola, Import
+  einer Excel-Datei bis zur Prüfung (#313). Eine Anmeldung mit eigenen Konten hat nur `testplattform-dev`. Status: Erledigt.
 
 ## Nachtrag 2026-12-23 (15) – OpenSpout 5.16.2 in der Testplattform DEV (#313)
 
 - `testplattform-dev/composer.lock`: nur OpenSpout, 5.16.0 → 5.16.2; Lizenz unverändert MIT
-  (`docs/third-party.json`). Status: Im Test.
+  (`docs/third-party.json`). Status: Erledigt.
 - Ausrollen ist nicht nötig: Der Connectors-Server ist noch nicht eingerichtet, `deploy-dev` lief noch nie. Beim ersten
   Deploy kommt der aktuelle Stand von `main` mit. Status: Erledigt.
 
