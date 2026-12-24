@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 HIER = Path(__file__).resolve().parent
 sys.path[:0] = [str(HIER), str(HIER.parent), str(HIER.parents[1])]
-from dienst import anmeldung, microsoft  # noqa: E402
+from dienst import anmeldung, app as dienst_app, microsoft  # noqa: E402
 from test_dienst import Uhr, client, kopf, system, uhr  # noqa: E402, F401  (Fixtures)
 
 APP, SCHULE = "11111111-2222-3333-4444-555555555555", "99999999-8888-7777-6666-555555555555"
@@ -165,6 +165,6 @@ def test_ohne_einrichtung_nicht_angeboten(client, ms, monkeypatch, name, wert): 
 
 def test_rueckweg_ist_eine_seite_und_app_bleibt_vorgabe(client, ms):  # noqa: F811
     assert anmeldung.CONNECTORS["entra"].arten[0].id == "app"
-    assert client.get(microsoft.RUECKWEG).status_code in (200, 503)
+    assert microsoft.RUECKWEG in dienst_app.SEITEN  # ausgeliefert wird sie erst mit gebauter Oberfläche
     assert client.post(WEG, headers=kopf(client.post("/api/v1/sessions", json={"connector": "sbb", "zugang": {}})),
                        json={"code": "x", "zustand": "y"}).status_code == 409
