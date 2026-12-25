@@ -64,6 +64,7 @@ ABSENDER = _env("ABSENDER", "Sekundarschule Bülach")      # initiatorAliasName 
 MAIL = _env("MAIL", "others")                              # sendMail: all | others | none
 WEBHOOK_URL = _env("WEBHOOK_URL")                          # Vorgabe für callbackUrl (leer = kein Webhook)
 WEBHOOK_SECRET = _env("WEBHOOK_SECRET")                    # callbackSecret, prüft auch POST /api/v1/webhook
+WEBHOOK_PFAD = "/api/v1/webhook"                            # einzige Route ohne API-Key (HMAC-Signatur)
 POLL_SEKUNDEN = int(float(_env("POLL_MINUTEN", "15")) * 60)
 
 STATUS_DE = {"draft": "entwurf", "in-progress": "zur_unterschrift", "signed": "unterschrieben",
@@ -114,7 +115,9 @@ def client() -> DeepsignClient:
 
 
 def api_key_pruefen(request: Request, x_api_key: str | None = Header(None)):
-    if request.url.path == "/api/v1/webhook":  # Deepsign kennt den API-Key nicht; dort gilt die HMAC-Signatur
+    # Deepsign kennt den API-Key nicht; dort gilt die HMAC-Signatur. Verglichen wird die getroffene Route, nicht der
+    # Pfad der Anfrage: im Connector-Server steht davor noch /deepsign (#263).
+    if getattr(request.scope.get("route"), "path", None) == WEBHOOK_PFAD:
         return
     if sitzung.aktuell("deepsign"):
         return  # der Dienst hat das Sitzungstoken geprüft
@@ -596,7 +599,7 @@ def loeschen(document_id: str, probelauf: bool = Query(False), _=Depends(schreib
 
 # ================================================================ Webhook
 
-@app.post("/api/v1/webhook", tags=["Webhook"], summary="Benachrichtigung von Deepsign empfangen (HMAC-geprüft)",
+@app.post(WEBHOOK_PFAD, tags=["Webhook"], summary="Benachrichtigung von Deepsign empfangen (HMAC-geprüft)",
           openapi_extra={"x-eduksx": {"effect": "read", "danger": False,
                                       "note": "Wird von Deepsign aufgerufen (ohne X-API-Key). Prüft "
                                               "X-DeepSign-Signature-256; speichert nur Ereignis, Dokument- und "

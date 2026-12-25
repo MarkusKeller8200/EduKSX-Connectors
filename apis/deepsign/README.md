@@ -102,6 +102,10 @@ Deepsign sendet `POST` mit JSON `{"eventType", "documentId", "signeeId"?, "times
 (zeitkonstant), merkt sich nur Ereignis, Dokument-ID, Signee-ID und Zeit und macht den Status-Zwischenspeicher des
 Dokuments ungültig. Ohne `DEEPSIGN_WEBHOOK_SECRET` → 501, falsche Signatur → 401.
 
+Im Connector-Server lautet der Pfad `/deepsign/api/v1/webhook`; auch dort gilt die Signatur statt des API-Keys (#263).
+Der Connector-Server ist nur intern erreichbar: Soll Deepsign ihn direkt aufrufen statt registry (U23), braucht es
+zusätzlich eine Route in `server/traefik/`, die nur diesen einen Pfad öffnet.
+
 ## Direkte Endpunkte (0.2.0, #228)
 
 Die übrigen Endpunkte des Intranet-Plugins «DeepSign» 0.8.2 (sek-intranet, `plugins/Deepsign`), übernommen im
@@ -259,6 +263,7 @@ Quelle: <https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html> (abgerufe
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.5.1 | 2026-12-25 | Webhook wird auch im Connector-Server unter `/deepsign/api/v1/webhook` angenommen; vorher verlangte er dort den API-Key (#263) |
 | 0.5.0 | 2026-12-23 | Alle 53 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330). Entwurf auf der DeepSign-Seite vorbereiten, Nachricht und Beobachtende, Stufe `timestamp`; Unterschriftsfelder je Datei (`fileSignatureFields`) und PDF über `files[].fileUrl` wie im Intranet-Plugin. **Anpassen:** `position.y` zählt ab dem unteren Rand |
 | 0.4.0 | 2026-12-23 | Zugang und Rechte je Person im öffentlichen Dienst; Starten, Erinnern und Anlegen mit `starten` brauchen dort das Recht «Versand» (#317) |
 | 0.3.1 | 2026-12-22 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298); gilt auch für die `documentUrl` aus der Antwort |

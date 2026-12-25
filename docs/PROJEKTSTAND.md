@@ -1,5 +1,7 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-25: Deepsign-API 0.5.1 – Webhook auch hinter dem Connector-Server (#263). Status: Erledigt.
+>
 > Stand 2026-12-24 (01:30): Escola-Doku 2.2.3 – Erkundung der Weboberfläche aus dem Chat «Escola-API» (`apis/escola/ERKUNDUNG.md`,
 > PR #338); Kopien im Claude-Projekt ESCOLA durch Verweise aufs Repo ersetzt. Status: Im Test.
 >
