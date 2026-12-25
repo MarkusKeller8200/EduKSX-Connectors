@@ -1,6 +1,9 @@
 """Connector-Server (#52): alle APIs unter ihrem Pfad, /health ohne Zugangsdaten."""
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
 import os
 import re
 import sys
@@ -99,3 +102,44 @@ def test_oeffentlicher_service_ist_aus_und_ohne_zugangsdaten() -> None:
     assert '{{ if env "CONNECTORS_DIENST_HOST" }}\nhttp:' in route and route.endswith("{{ end }}\n")
     beispiel = (repo / "server/.env.example").read_text(encoding="utf-8")
     assert not re.search(r"^(COMPOSE_PROFILES|CONNECTORS_DIENST_HOST)=", beispiel, re.M)
+
+
+def test_deepsign_webhook_ueber_den_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    """#263: Der Webhook braucht auch unter /deepsign keinen API-Key, aber eine gültige Signatur; alles andere den Key."""
+    from deepsign_api import app as deepsign
+
+    monkeypatch.setattr(deepsign, "API_KEY", "nur-fuer-den-test")
+    monkeypatch.setattr(deepsign, "WEBHOOK_SECRET", "geheimnis-fuer-den-test")
+    deepsign._ereignisse.clear()
+    client = TestClient(connectors_server.create_app())
+    body = json.dumps({"eventType": "document-completed", "documentId": "abc"}).encode()
+    signatur = hmac.new(b"geheimnis-fuer-den-test", body, hashlib.sha256).hexdigest()
+    kopf = {"X-DeepSign-Signature-256": signatur}
+
+    assert client.post("/deepsign/api/v1/webhook", content=body).status_code == 401
+    assert client.post("/deepsign/api/v1/webhook", content=body + b" ", headers=kopf).status_code == 401
+    # Der API-Key ersetzt die Signatur nicht
+    assert client.post("/deepsign/api/v1/webhook", content=body,
+                       headers={"X-API-Key": "nur-fuer-den-test"}).status_code == 401
+    assert len(deepsign._ereignisse) == 0
+
+    r = client.post("/deepsign/api/v1/webhook", content=body, headers=kopf)
+    assert r.status_code == 200, r.text
+    assert [e["dokument_id"] for e in deepsign._ereignisse] == ["abc"]
+    deepsign._ereignisse.clear()
+
+    # Alle übrigen Endpunkte verlangen den Key, auch mit gültiger Signatur
+    geprueft = 0
+    for pfad, methoden in deepsign.app.openapi()["paths"].items():
+        for methode in methoden:
+            if pfad == deepsign.WEBHOOK_PFAD:
+                assert methode == "post"
+                continue
+            ziel = "/deepsign" + re.sub(r"\{[^}]+\}", "abc", pfad)
+            assert client.request(methode, ziel, content=body, headers=kopf).status_code == 401, (methode, pfad)
+            geprueft += 1
+    assert geprueft > 10
+    for ziel in ("/deepsign/plugin.json", "/deepsign/api/v1/events?x=/api/v1/webhook"):
+        assert client.get(ziel, headers=kopf).status_code == 401, ziel
+    for ziel in ("/deepsign/api/v1/webhook/", "/deepsign/api/v1/webhook/abc", "/deepsign/deepsign/api/v1/webhook"):
+        assert client.post(ziel, content=body, headers=kopf, follow_redirects=False).status_code != 200, ziel

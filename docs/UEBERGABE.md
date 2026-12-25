@@ -5,6 +5,13 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-25 – Deepsign-Webhook hinter dem Connector-Server (#263)
+
+- Die Ausnahme vom API-Key hängt an der getroffenen Route statt am Pfad der Anfrage; Test über den Server in
+  `server/tests/test_server.py`. Nur gegen nachgebaute Aufrufe geprüft. Status: Im Test.
+- Von aussen erreicht Deepsign den Connector-Server nicht (nur intern). Vorgesehen bleibt der Webhook direkt an registry (U23);
+  eine Traefik-Route braucht es nur, wenn das ändert. Status: Offen.
+
 ## Nachtrag 2026-12-24 (2) – Restpunkte aus dem Konzept des öffentlichen Service (#326, #301)
 
 - Entra mit dem Microsoft-Konto (`server/dienst/microsoft.py`): nur gegen ein nachgebautes Microsoft getestet. Es fehlt die

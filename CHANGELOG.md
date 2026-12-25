@@ -44,6 +44,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Entra-API 0.3.0 (#323):** Benutzer:innen anlegen und ändern, Termine eines Kalenders, Folgeseiten mit `$skiptoken`.
 
 ### Behoben
+- **Deepsign-API 0.5.1 (#263):** Der Connector-Server nimmt den Webhook von Deepsign unter `/deepsign/api/v1/webhook` an. Vorher
+  verlangte er dort den API-Key, den Deepsign nicht kennt. Die Signatur bleibt Pflicht, alle anderen Pfade verlangen den Key.
 - **Deepsign-API 0.5.0 (#330):** Unterschriftsfelder gehen je Datei mit (`fileSignatureFields`), das PDF kommt aus
   `files[].fileUrl`, wie es die offizielle Beschreibung verlangt. **Übernahme nötig:** `y` zählt ab dem unteren Rand.
 - **Prüfung von Servernamen (#327):** läuft auch bei sehr langen Eingaben in gleichbleibender Zeit.
