@@ -8,9 +8,9 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 ## Nachtrag 2026-12-25 – Deepsign-Webhook hinter dem Connector-Server (#263)
 
 - Die Ausnahme vom API-Key hängt an der getroffenen Route statt am Pfad der Anfrage; Test über den Server in
-  `server/tests/test_server.py`. Nur gegen nachgebaute Aufrufe geprüft. Status: Im Test.
+  `server/tests/test_server.py`. Nur gegen nachgebaute Aufrufe geprüft. Status: Erledigt.
 - Von aussen erreicht Deepsign den Connector-Server nicht (nur intern). Vorgesehen bleibt der Webhook direkt an registry (U23);
-  eine Traefik-Route braucht es nur, wenn das ändert. Status: Offen.
+  darum ist keine Traefik-Route nötig, solange U23 gilt. Status: Erledigt.
 
 ## Nachtrag 2026-12-24 (2) – Restpunkte aus dem Konzept des öffentlichen Service (#326, #301)
 
