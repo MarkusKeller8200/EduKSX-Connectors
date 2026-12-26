@@ -46,6 +46,29 @@ Danach <http://localhost:8096> öffnen. Die Oberfläche (`server/oberflaeche`, R
 wird nach `server/dienst/seite` gebaut; ohne diesen Schritt läuft nur die Schnittstelle. Beim Ändern der Oberfläche zeigt
 `npm run dev` jede Änderung sofort. Die Beschreibung der Schnittstelle liegt unter `/openapi.json`.
 
+## Logindaten im Passwortmanager
+
+Der Service speichert keine Logindaten; das übernimmt der Passwortmanager. Nach der ersten Anmeldung bietet er an, sie zu
+speichern. Beim nächsten Mal im Feld «Eintrag im Passwortmanager» den Eintrag wählen: Er füllt auch Benutzername, Adresse bzw.
+Mandant und Passwort. Den Code des zweiten Faktors gibt man weiterhin ein.
+
+Der Name des Eintrags beginnt mit System und Anmeldeweg, z. B. `escola.web: name | www.schule.example`, weil alle Systeme
+unter derselben Adresse laufen. Den Namen nicht ändern, sonst füllt er nur noch den Benutzernamen.
+
+**Bereits gespeicherte Logins verwenden.** Passwortmanager schlagen einen Login nur an der Adresse vor, für die er gespeichert ist:
+
+| Programm | So geht es | Status |
+|---|---|---|
+| 1Password | Eintrag bearbeiten, als weitere Website `http://localhost:8096` hinzufügen und dort «nur auf genau diesem Host ausfüllen» wählen. Er füllt Benutzername und Passwort; die Adresse der Schule bzw. den Mandanten gibt man ein | Offen (nicht geprüft) |
+| Chrome | Rechtsklick ins Feld «Benutzername» → «Passwort auswählen» → bestehenden Eintrag öffnen und den Benutzernamen wählen, dann dasselbe im Feld «Passwort». Nach der Anmeldung speichern, danach genügt die Auswahl | Im Test |
+| Edge | Benutzername und Passwort einmal aus den Edge-Einstellungen kopieren, nach der Anmeldung speichern | Offen (nicht geprüft) |
+| Firefox | Benutzername und Passwort einmal aus `about:logins` kopieren, nach der Anmeldung speichern (die Adresse eines Eintrags lässt sich dort nicht ändern) | Im Test |
+
+- Läuft der Service später unter einer anderen Adresse, gelten die Einträge von `localhost` dort nicht.
+- Token ohne Benutzername heissen z. B. `lmvz.token: Zugriffstoken`. Bei Deepsign wird nur das Passwort gespeichert, das
+  Client-Secret nicht: Ein Eintrag fasst nur eine geheime Angabe.
+- An gemeinsam genutzten Geräten nichts speichern.
+
 ## Anmelden und abmelden
 
 `GET /api/v1/connectors` nennt je System die Anmeldewege mit ihren Feldern, die wählbaren Rechte und die Basisdienste.
