@@ -151,11 +151,8 @@ function App({ u }: { u: Uebersicht }) {
                                 <FullscreenButton />
                             </span>
                             <ColorSchemeToggle value={schema} onChange={setSchema} />
-                            {/* Tooltips am rechten Rand rechtsbündig, sonst ragen sie aus dem Fenster */}
-                            <span className="flex items-center gap-2 **:data-[slot=tooltip]:right-0 **:data-[slot=tooltip]:left-auto **:data-[slot=tooltip]:translate-x-0">
-                                <ContrastToggle value={kontrast} onChange={setKontrast} />
-                                <AppearanceButton />
-                            </span>
+                            <ContrastToggle value={kontrast} onChange={setKontrast} />
+                            <AppearanceButton />
                         </div>
                     </div>
                 }
@@ -171,7 +168,8 @@ function App({ u }: { u: Uebersicht }) {
                         helpHref={u.links.hilfe}
                         privacyHref={u.links.datenschutz ?? '/datenschutz'}
                         legalHref={u.links.rechtliches ?? '/rechtliches'}
-                        links={[{ label: 'API', href: '/openapi.json' }, { label: 'Sitemap', href: '/sitemap' }]}
+                        apiHref="/openapi.json"
+                        links={[{ label: 'Sitemap', href: '/sitemap' }]}
                         sourceUrl={u.links.quellcode}
                         sourceLicense="alle Rechte vorbehalten"
                         issuesUrl={u.links.fehler}

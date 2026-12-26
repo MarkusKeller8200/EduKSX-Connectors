@@ -1,5 +1,7 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-26 (2): Oberfläche des öffentlichen Service auf `@eduksx/ui` 0.16.0, Stil wählbar (#339). Status: Im Test.
+>
 > Stand 2026-12-26: Escola-API 2.3.0 – Personen als einfache Liste oder mit allen Daten (#347). Status: Im Test.
 >
 > Stand 2026-12-25: Deepsign-API 0.5.1 – Webhook auch hinter dem Connector-Server (#263). Status: Erledigt.

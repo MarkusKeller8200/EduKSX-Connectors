@@ -62,7 +62,7 @@ Umstellung der Intranet-Plugins.
 | Basisdienste | `server/dienst/basis.py` | einheitliche Felder über den Endpunkten der APIs |
 | Offizielle Aufrufe | `shared/katalog.py`, `<system>_api/schnittstelle.tsv` | jeder beschriebene Aufruf unter dem Originalpfad, mit Rechten je Aufruf |
 | Microsoft-Konto | `server/dienst/microsoft.py`, `server/oberflaeche/src/microsoft.tsx` | Anmeldung bei Microsoft im eigenen Fenster (Authorization Code mit PKCE) |
-| Oberfläche | `server/oberflaeche` | React mit `@eduksx/ui` 0.14.0, gebaut nach `server/dienst/seite` |
+| Oberfläche | `server/oberflaeche` | React mit `@eduksx/ui` 0.16.0, gebaut nach `server/dienst/seite` |
 
 ### Sicherheit
 
@@ -87,6 +87,8 @@ Umstellung der Intranet-Plugins.
 - Die Oberfläche ist eine React-Seite mit den Bausteinen aus `@eduksx/ui` (`server/oberflaeche`, #339). Sie wird beim Bau des
   Images zu statischen Dateien; Node und Laravel sind im fertigen Image nicht enthalten. Status: Im Test.
 - `/sitemap` nutzt den Baustein `Sitemap` aus `@eduksx/ui` 0.14.0 mit den Daten des Menüs. Status: Im Test.
+- Alle drei Stile (Klassisch als Vorgabe, Campus, Bühne) sind freigegeben. Die Inhaltsrichtlinie der Seiten erlaubt dafür
+  `data:` bei Bildern (Modul-Symbole), bei Skripten nicht. Status: Im Test.
 - Kein Modulwechsel und kein Menü der Person: Der Service ist öffentlich und hat keine Konten. Status: Erledigt.
 - Keine eigenen Konten aus Core/Ident (E6). Status: Erledigt.
 
@@ -123,3 +125,4 @@ Umstellung der Intranet-Plugins.
 - 2026-12-24: E15 umgesetzt (#326), `@eduksx/ui` 0.14.0 mit Baustein `Sitemap`, Entwurf der DSFA (#301).
 - 2026-12-24: Theme-Umschaltung («Erscheinungsbild») ergänzt; Systeme ohne Zugang und Rechte öffnen ihre Sitzung selbst (#339).
 - 2026-12-26: E21, Logindaten im Passwortmanager (#349).
+- 2026-12-26: `@eduksx/ui` 0.16.0 mit wählbarem Stil (#339).

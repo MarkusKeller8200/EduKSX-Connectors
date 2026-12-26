@@ -242,7 +242,7 @@
       "id": "eduksx-ui",
       "group": "laufzeit",
       "name": "EduKSX UI",
-      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV 0.10.0, öffentlicher Service 0.14.0)",
+      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV 0.10.0, öffentlicher Service 0.16.0)",
       "license": "MIT",
       "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
       "check": {
@@ -355,6 +355,23 @@
         "version": "5.3.1",
         "license": "OFL-1.1",
         "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "fontsource-space-grotesk",
+      "group": "laufzeit",
+      "name": "Space Grotesk (Fontsource)",
+      "use": "Titelschrift der Stile Campus und Bühne im öffentlichen Service, selbst gehostet",
+      "license": "OFL-1.1",
+      "url": "https://github.com/floriankarsten/space-grotesk",
+      "check": {
+        "type": "npm",
+        "package": "@fontsource-variable/space-grotesk"
+      },
+      "checked": {
+        "version": "6.0.0",
+        "license": "OFL-1.1",
+        "date": "2026-12-26"
       }
     },
     {
