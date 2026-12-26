@@ -5,6 +5,12 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-26 (3) – Oberfläche auf `@eduksx/ui` 0.16.0 (#339)
+
+- Paket 0.14.0 → 0.16.0, Space Grotesk selbst gehostet, `data:` für Bilder in der Inhaltsrichtlinie, Behelfe für Tooltips und graue
+  Felder entfernt (im Paket behoben, EduKSX-UI #276). In Chromium hell, dunkel, mit Kontrast und auf 360 px geprüft. Status: Im Test.
+- Die Testplattform DEV bleibt auf `@eduksx/ui` 0.10.0. Status: Offen.
+
 ## Nachtrag 2026-12-26 (2) – Logindaten im Passwortmanager (#349)
 
 - Neues Feld «Eintrag im Passwortmanager» (`server/oberflaeche/src/kennung.ts`, `anmeldung.tsx`), Entscheid E21. In Chromium und

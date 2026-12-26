@@ -9,6 +9,8 @@
     document.documentElement.classList.toggle('dark', dunkel);
     if (localStorage.getItem('eduksx:kontrast') === 'an') document.documentElement.setAttribute('data-kontrast', 'an');
     for (const [schluessel, attribut, muster] of [
+      ['eduksx:stil', 'data-stil', /^(campus|buehne)$/],
+      ['eduksx:modul-symbole', 'data-symbole', /^(klar|campus-2d|campus-3d)$/],
       ['eduksx:theme', 'data-theme', /^(blau|violett|neutral)$/],
       ['eduksx:dichte', 'data-dichte', /^(kompakt|komfortabel)$/],
       ['eduksx:bewegung', 'data-bewegung', /^aus$/],

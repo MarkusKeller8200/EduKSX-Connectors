@@ -55,7 +55,8 @@ SEITEN = ("/", "/systeme/{name}", "/sitemap", "/datenschutz", "/rechtliches", mi
 ARTEN = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 STUFEN = ("alpha", "beta", "rc", "stabil")
-SEITEN_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; "
+# «data:» nur für Bilder: die Modul-Symbole im Fenster «Erscheinungsbild» (@eduksx/ui ab 0.16)
+SEITEN_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; "
               "form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
 RECHTE_TEXT = {
     "dokumente": "Dokumente lesen und herunterladen",

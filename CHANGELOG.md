@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Stile im öffentlichen Service (#339):** Oberfläche auf `@eduksx/ui` 0.16.0. Unter «Erscheinungsbild» wählt man neu Klassisch (wie
+  bisher), Campus oder Bühne und die Modul-Symbole. Dazu das Orange nach CI, die neue Fusszeile und Korrekturen für das Handy.
 - **Logindaten im Passwortmanager (#349):** Im öffentlichen Service lassen sich Logins in 1Password, Chrome, Edge und Firefox speichern und
   einfüllen. Der Eintrag nennt das System (z. B. `escola.web: name | www.schule.example`), damit sich Logins verschiedener Systeme
   nicht überschreiben, und füllt auch Adresse bzw. Mandant. Einen Eintrag eines anderen Systems schickt das Formular nicht ab.
