@@ -8,8 +8,10 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 ## Nachtrag 2026-12-26 (4) – Einheitlicher Einstieg für lokales Docker (#346)
 
 - `docker/lokal.sh` nach dem Vertrag des Blueprints, Abschnitt `[lokal]` in `.github/blueprint.toml`, `start-docker` ruft ihn auf.
-  Mit echtem Image unter Linux geprüft, auch der Umstieg vom bisherigen Container. Status: Im Test.
-- Doppelklick auf `start-docker.bat` unter Windows und die Übernahme durch den Wächter prüfen. Status: Offen.
+  Mit echtem Image unter Linux geprüft, auch der Umstieg vom bisherigen Container. Status: Erledigt.
+- Der Wächter baut neue Stände von `main` auf dem Entwicklungsrechner von selbst (erster Build am 26.12.2026, Container gesund,
+  Port gleich). Status: Erledigt.
+- Doppelklick auf `start-docker.bat` unter Windows, gehört zur Testliste von #328. Status: Offen.
 
 ## Nachtrag 2026-12-26 (3) – Oberfläche auf `@eduksx/ui` 0.16.0 (#339)
 
