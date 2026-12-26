@@ -5,6 +5,12 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-26 (4) – Einheitlicher Einstieg für lokales Docker (#346)
+
+- `docker/lokal.sh` nach dem Vertrag des Blueprints, Abschnitt `[lokal]` in `.github/blueprint.toml`, `start-docker` ruft ihn auf.
+  Mit echtem Image unter Linux geprüft, auch der Umstieg vom bisherigen Container. Status: Im Test.
+- Doppelklick auf `start-docker.bat` unter Windows und die Übernahme durch den Wächter prüfen. Status: Offen.
+
 ## Nachtrag 2026-12-26 (3) – Oberfläche auf `@eduksx/ui` 0.16.0 (#339)
 
 - Paket 0.14.0 → 0.16.0, Space Grotesk selbst gehostet, `data:` für Bilder in der Inhaltsrichtlinie, Behelfe für Tooltips und graue

@@ -517,6 +517,17 @@ basis = false
 images = []
 signieren = true                  # cosign-Signatur und Herkunftsnachweis bei jedem Push (nicht bei Pull Requests)
 
+[lokal]
+# Auf dem eigenen Rechner in Docker bauen und starten (#346, my-github-blueprint#246). Einstieg docker/lokal.sh mit festem
+# Vertrag (docs/GITHUB-ABLAUF.md §6, ab Blueprint 0.17.0).
+aktiv = true
+projekt = "eduksx-connectors"     # Compose-Projektname, gleich wie «name:» in server/compose.lokal.yaml
+compose = ["server/compose.lokal.yaml"]
+dienst = "dienst"                 # Dienst, dessen Adresse am Schluss genannt wird
+port = 8080                       # Port dieses Dienstes im Container
+dateien = []                      # nicht versionierte Dateien, die der Start braucht
+volumes = []                      # keine: der Service speichert nichts
+
 [geschuetzte_pfade]
 # Dateien, die Workflows, KI-Agenten und Werkzeuge steuern (#219): Ein Pull Request, der sie ändert, braucht die
 # Bestätigung «/geprueft <Code>» der verantwortlichen Person auf GitHub. Kommentare über eine App (Agenten) zählen nicht.

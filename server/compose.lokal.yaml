@@ -1,6 +1,6 @@
 # Connector-Service auf dem eigenen Rechner (#328): ohne Domain, Traefik und Zertifikat, für Docker Desktop.
 # Start per Doppelklick auf start-docker.bat bzw. start-docker.command oder vom Repository aus:
-#   docker compose -f server/compose.lokal.yaml up -d --build --wait
+#   bash docker/lokal.sh --ohne-pull
 # Nur für lokale Versuche: Alle Systeme und Schulen sind freigegeben, darum nie auf einem Server verwenden
 # (dort server/compose.yaml) und den Port nie ohne «127.0.0.1» veröffentlichen.
 name: eduksx-connectors
@@ -31,4 +31,4 @@ services:
         cap_drop: [ALL]
         security_opt: ['no-new-privileges:true']
         mem_limit: 1g
-        restart: 'no'
+        restart: unless-stopped # läuft nach einem Neustart des Rechners weiter (#346)
