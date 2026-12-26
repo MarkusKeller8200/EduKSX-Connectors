@@ -5,6 +5,13 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-26 (2) – Logindaten im Passwortmanager (#349)
+
+- Neues Feld «Eintrag im Passwortmanager» (`server/oberflaeche/src/kennung.ts`, `anmeldung.tsx`), Entscheid E21. In Chromium und
+  Firefox mit nachgebauten Systemen geprüft: speichern, wählen, anmelden, fremder Eintrag. Status: Im Test.
+- Mit 1Password und Edge nicht geprüft. Status: Offen.
+- Deepsign hat zwei geheime Angaben; gespeichert wird nur das Passwort, das Client-Secret nicht. Status: Offen.
+
 ## Nachtrag 2026-12-26 – Escola-Personen: einfache Liste oder alles (#347)
 
 - Escola-API 2.3.0: `?umfang=alles` und `GET /api/v1/persons/{id}/complete` (`person_komplett` in `client.py`), Basisdienst

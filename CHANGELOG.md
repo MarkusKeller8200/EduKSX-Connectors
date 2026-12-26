@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Logindaten im Passwortmanager (#349):** Im öffentlichen Service lassen sich Logins in 1Password, Chrome, Edge und Firefox speichern und
+  einfüllen. Der Eintrag nennt das System (z. B. `escola.web: name | www.schule.example`), damit sich Logins verschiedener Systeme
+  nicht überschreiben, und füllt auch Adresse bzw. Mandant. Einen Eintrag eines anderen Systems schickt das Formular nicht ab.
+  Anleitung, auch für bereits gespeicherte Logins: `docs/OEFFENTLICHER-SERVICE.md`.
 - **Escola 2.3.0, Personen mit zwei Modi (#347):** «Einfache Liste» wie bisher und «Alles» mit sämtlichen Daten je Person (alle Felder, Rollen,
   Bezugspersonen, Schullaufbahn, Absenzen, Dokumente …), in der Escola-API (`?umfang=alles`, `GET /api/v1/persons/{id}/complete`),
   im Basisdienst `GET /api/v1/services/users` und in der Oberfläche mit Fortschritt, Abbrechen und Export als CSV und JSON.

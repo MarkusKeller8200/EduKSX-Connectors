@@ -49,6 +49,7 @@ Umstellung der Intranet-Plugins.
 | E18 | Umfang der APIs | nur Alltag / ganze Schnittstelle | alles aus den offiziellen Beschreibungen, mindestens alle Funktionen der Intranet-Plugins (`docs/VERGLEICH-INTRANET.md`) | BESCHLOSSEN 23.12.2026 | Im Test |
 | E19 | Oberfläche | statische Seite ergänzen / mit `@eduksx/ui` neu bauen | mit den Bausteinen aus `@eduksx/ui` neu gebaut, Bau im Dockerfile (#339) | BESCHLOSSEN 24.12.2026 | Im Test |
 | E20 | Einmalpasswort-Datei | Testplattform DEV / Service / keine | nicht nötig, der Service hat keine eigenen Konten | BESCHLOSSEN 24.12.2026 | Erledigt |
+| E21 | Logindaten nicht jedes Mal eingeben | Passwortmanager / eigener verschlüsselter Tresor im Browser | Passwortmanager (1Password, Chrome, Edge, Firefox), Einträge mit System im Namen (#349); ein eigener Tresor höchstens später und freiwillig. E1 bleibt | BESCHLOSSEN 26.12.2026 | Im Test |
 
 ## 4. Umsetzung
 
@@ -78,6 +79,7 @@ Umstellung der Intranet-Plugins.
 | Konto absichtlich sperren (fünf falsche Passwörter) | hingenommen: Sperre gilt nur hier und 15 Minuten, die Anmeldung direkt am Fremdsystem bleibt möglich | Offen |
 | Viele grosse Antworten gleichzeitig von einem selbst betriebenen Server | nur freigegebene Server sind erreichbar (`DIENST_FREIGABEN`); der Container startet bei Speichermangel neu, Sitzungen gehen verloren | Offen |
 | Fremde Inhalte im Browser | Antworten mit `sandbox`, Dateien nur als Download, strenge Inhaltsrichtlinie | Im Test |
+| Login eines Systems geht an ein anderes (gleiche Adresse für alle) | Eintrag im Passwortmanager nennt System und Anmeldeweg; ein fremder Eintrag wird nicht abgeschickt. Einträge ohne System (z. B. aus 1Password) lassen sich nicht prüfen | Im Test |
 | Versehentliches Schreiben | Rechte einzeln, Probelauf, Löschen und Versand getrennt | Im Test |
 
 ### Abweichungen von EduKSX-UI und Core
@@ -120,3 +122,4 @@ Umstellung der Intranet-Plugins.
 - 2026-12-24: E19 und E20; Oberfläche mit `@eduksx/ui` neu gebaut (#339).
 - 2026-12-24: E15 umgesetzt (#326), `@eduksx/ui` 0.14.0 mit Baustein `Sitemap`, Entwurf der DSFA (#301).
 - 2026-12-24: Theme-Umschaltung («Erscheinungsbild») ergänzt; Systeme ohne Zugang und Rechte öffnen ihre Sitzung selbst (#339).
+- 2026-12-26: E21, Logindaten im Passwortmanager (#349).

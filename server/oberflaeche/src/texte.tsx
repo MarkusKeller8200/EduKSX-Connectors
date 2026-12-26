@@ -117,7 +117,7 @@ const DATENSCHUTZ: [string, string][] = [
     ],
     [
         'Dieser Browser',
-        'Das Sitzungstoken steht nur in dieser Seite, es gibt keine Cookies. Gemerkt werden einzig Einstellungen der Anzeige: Farbschema, Kontrast, Erscheinungsbild, Ansichtsbreite und Menü.',
+        'Das Sitzungstoken steht nur in dieser Seite, es gibt keine Cookies. Gemerkt werden einzig Einstellungen der Anzeige: Farbschema, Kontrast, Erscheinungsbild, Ansichtsbreite und Menü. Logindaten speichert nur der Passwortmanager, und nur, wenn man es dort bestätigt; der Eintrag enthält neben dem Benutzernamen auch das System und die Adresse der Schule.',
     ],
     [
         'Rechte',
