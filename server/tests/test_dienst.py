@@ -920,3 +920,42 @@ def test_escola_adressliste_geht_ohne_schreibrecht(client: TestClient) -> None:
     assert client.post(pfad, content=liste).status_code == 401
     r = client.post(pfad, content=liste, headers=k)
     assert r.status_code == 200 and r.json()["personen"][0]["last_name"] == "Muster", r.text
+
+
+def test_escola_personen_liste_und_alles(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from escola_api.client import EscolaClient
+    leute = [{"id": i, "nachname": f"Muster{i}", "vorname": "Lea", "klasse_id": 92, "klasse": "A1a", "schulhaus": "Nord"} for i in range(1, 31)]
+    gelesen: list[tuple] = []
+
+    def komplett(self, pid, kategorie, gesundheit, sensibel, zeugnisse, dokumente):
+        gelesen.append((pid, gesundheit, sensibel, zeugnisse, dokumente))
+        if pid == 2:
+            raise KeyError("Person 2 nicht gefunden oder nicht sichtbar")
+        return {"id": pid, "felder": {"email": f"p{pid}@schule.example"}, "abschnitte": {}, "ausgeblendet": [], "fehler": {}}
+    monkeypatch.setattr(EscolaClient, "schueler", lambda *_a, **_k: leute)
+    monkeypatch.setattr(EscolaClient, "person_komplett", komplett)
+    system("escola", Escola(zwei_faktor=False))
+    h = kopf(anmelden(client, "escola", ESCOLA, rechte=["dokumente"]))
+
+    def holen(**p):
+        return client.get("/api/v1/services/users", headers=h, params={"art": "schueler", **p})
+    liste = holen().json()
+    assert liste["anzahl"] == 30 and "alles" not in liste["personen"][0] and gelesen == []
+    d = holen(umfang="alles", limit=3).json()
+    assert d["anzahl"] == 30 and d["gekuerzt"] and [p["id"] for p in d["personen"]] == ["1", "2", "3"]
+    assert d["personen"][0]["email"] == "p1@schule.example" and d["personen"][0]["alles"]["abschnitte"] == {}
+    assert d["personen"][1]["alles"] is None and d["personen"][1]["fehler"]
+    assert gelesen[0] == (1, False, False, False, True)  # nur die Rechte dieser Sitzung, nicht die des Servers
+    assert len(holen(umfang="alles", limit=500).json()["personen"]) == 25
+    rest = holen(umfang="alles", ab=28).json()
+    assert [p["id"] for p in rest["personen"]] == ["29", "30"] and not rest["gekuerzt"]
+    assert holen(umfang="alles", q="Muster30").json()["anzahl"] == 1
+    dienste = {x["id"]: x for x in client.get("/api/v1/services", headers=h).json()["dienste"]}
+    assert dienste["users.list"]["umfang"] == ["liste", "alles"]
+
+
+def test_umfang_alles_nur_wo_es_ihn_gibt(client: TestClient) -> None:
+    system("slplaner", slplaner)
+    h = kopf(anmelden(client, "slplaner", {"base_url": "https://plan.example", "benutzer": "lea", "passwort": PASSWORT}))
+    assert client.get("/api/v1/services/users", headers=h, params={"umfang": "alles"}).status_code == 501
+    assert client.get("/api/v1/services/users", headers=h).status_code == 200

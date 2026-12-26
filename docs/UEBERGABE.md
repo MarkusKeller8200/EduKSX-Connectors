@@ -5,6 +5,14 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-26 – Escola-Personen: einfache Liste oder alles (#347)
+
+- Escola-API 2.3.0: `?umfang=alles` und `GET /api/v1/persons/{id}/complete` (`person_komplett` in `client.py`), Basisdienst
+  `users.list` mit `umfang`, Oberfläche `server/oberflaeche/src/alles.tsx`. Nur mit nachgebautem Escola geprüft. Status: Im Test.
+- Mit echtem Konto prüfen, zuerst eine Testperson: vor allem der Reiter «Gesundheit & Ernährung» wurde noch nie live gelesen, und
+  die Dauer je Person ist unbekannt (rund 30 Anfragen). Status: Offen.
+- Nicht ausgelesen: Geschwister, Erreichbarkeit, angemeldete Geräte, Passkeys. Status: Offen.
+
 ## Nachtrag 2026-12-25 – Deepsign-Webhook hinter dem Connector-Server (#263)
 
 - Die Ausnahme vom API-Key hängt an der getroffenen Route statt am Pfad der Anfrage; Test über den Server in

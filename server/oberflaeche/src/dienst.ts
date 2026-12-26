@@ -14,7 +14,7 @@ export type Feld = {
     auswahl?: Auswahl[];
 };
 export type Anmeldeweg = { id: string; titel: string; felder: Feld[]; hinweis?: string; basisdienste?: boolean };
-export type Dienst = { id: string; titel: string; pfad: string; rechte: string[]; person?: string };
+export type Dienst = { id: string; titel: string; pfad: string; rechte: string[]; person?: string; umfang?: string[] };
 export type Connector = {
     name: string;
     titel: string;

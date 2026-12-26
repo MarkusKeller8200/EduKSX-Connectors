@@ -156,6 +156,7 @@ docker run -p 8080:8080 --env-file apis/escola/.env escola-api
 | GET | `/api/v1/persons` | 🔑 | Personen einer Rolle, z. B. `?rolle=lehrperson` (Standard: alle aktiven); `?rolle=allInactive` = deaktivierte |
 | POST | `/api/v1/persons` | 🔑 ✏️ | Person mit einer Rolle anlegen, z. B. Lehrperson oder „_neu“ |
 | GET | `/api/v1/persons/{id}` | 🔑 | Alle Felder einer Person, nach Reitern gruppiert |
+| GET | `/api/v1/persons/{id}/complete` | 🔑 | Alles zu einer Person: Felder, Rollen, App-Status, Bezugspersonen bzw. Kinder, Schullaufbahn, Absenzen … (Abschnitt «Umfang») |
 | PATCH | `/api/v1/persons/{id}` | 🔑 ✏️ | Felder einer Person ändern |
 | POST | `/api/v1/persons/{id}/deactivate` | 🔑 ✏️ | Person deaktivieren (z. B. Austritt Mitarbeitende), umkehrbar |
 | POST | `/api/v1/persons/{id}/activate` | 🔑 ✏️ | Deaktivierte Person wieder aktivieren |
@@ -777,6 +778,27 @@ H_A1a 92, Arbeitsgruppe TEST 3). Ins Repo kamen nur Aufrufe, Feldnamen und erfun
 - Feldtypen: `text`, `zahl`, `mehrzeilig`, `auswahl`, `auswahlknopf`, `checkbox`, `datum`.
 - Alle speicherbaren Felder (API, Import, Export im Vergleich): [`FELDER.md`](FELDER.md).
 
+### Umfang: einfache Liste oder alles
+
+`GET /api/v1/students` und `GET /api/v1/persons` kennen zwei Modi:
+
+| `umfang` | Antwort |
+|---|---|
+| `liste` (Vorgabe) | eine Zeile je Person: ID, Name, Vorname, Klasse bzw. Schulhäuser |
+| `alles` | je Person sämtliche Daten, gleich wie `GET /api/v1/persons/{id}/complete` |
+
+- «Alles» umfasst alle Felder aller lesbaren Reiter (auch leere), `rollen` und `app`. Bei Schüler:innen dazu `klasse`,
+  `bezugspersonen`, `schullaufbahn`, `arbeitsgruppen`, `absenzen` (alle Semester), `dokumente` und `zeugnisse` (nur das
+  Verzeichnis, nicht die Dateien); bei anderen Personen `kinder`.
+- **Rechte gelten weiter:** Ohne `ESCOLA_GESUNDHEIT`, `ESCOLA_SENSIBEL_ZEIGEN`, `ESCOLA_ZEUGNISSE` bzw. `ESCOLA_DOKUMENTE` (im
+  öffentlichen Service die Rechte `schuetzenswert` und `dokumente`) fehlen diese Teile; `ausgeblendet` nennt sie.
+- `nicht_gelesen` nennt Reiter, die Escola zeigt, die API aber nicht ausliest (z. B. Geschwister, Erreichbarkeit, angemeldete Geräte,
+  Passkeys). `fehler` nennt Teile, die Escola nicht geliefert hat; der Rest kommt trotzdem.
+- Jede Schüler:in braucht rund 30 Anfragen an Escola. Darum kommen je Aufruf höchstens 25 (`anzahl`, Vorgabe 10) ab Position
+  `ab`; die Gesamtzahl steht in der Kopfzeile `X-Total-Count`.
+- Der Einsatz von Lehrpersonen (Fächer, Stundenplan) gehört nicht dazu: `GET /api/v1/teachers/{id}/assignment`.
+- Status: nur gegen nachgebaute Antworten geprüft, noch nicht mit dem echten Escola.
+
 ### Schreiben
 
 ```bash
@@ -931,3 +953,4 @@ Weitere beobachtete, aber (noch) nicht genutzte Aufrufe, Raster und HTML-Struktu
 | 2.2.1 | 24.12.2026 | Doku: CMI-Converter `werkzeuge/cmi2escola/` (Skript, Beschreibung, erfundene Testdaten) und Testprotokoll `felder/IMPORTTEST-2026-11-24.md` aus dem Claude-Projekt ESCOLA übernommen (#2); keine Änderung am Service |
 | 2.2.2 | 24.12.2026 | Doku: Erkenntnisse zur Umwandlung der Stundenplan-PDFs des Stundenplaners in eine Tabelle (`STUNDENPLAN-PDF.md`, WF-16) aus dem Claude-Projekt ESCOLA übernommen; Werkzeug als Issue #336; keine Änderung am Service |
 | 2.2.3 | 24.12.2026 | Doku: [`ERKUNDUNG.md`](ERKUNDUNG.md) – Erkenntnisse aus der Erkundung der Weboberfläche (14.–16.11.2026: Raster, Stundenplan-HTML, weitere Escola-Aufrufe, Dokumente, Kontakt Escola) aus dem Chat «Escola-API» übernommen, damit er archiviert werden kann; keine Änderung am Service |
+| 2.3.0 | 26.12.2026 | Neu: Personenlisten mit `?umfang=liste` (Vorgabe) oder `alles` und `GET /api/v1/persons/{id}/complete` mit sämtlichen Daten einer Person; fehlende Rechte und nicht gelesene Reiter werden genannt. Nur gegen nachgebaute Antworten geprüft (#347) |

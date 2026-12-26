@@ -52,11 +52,14 @@ type Ansicht = { liste?: string; schreiben?: string; felder: (c: string, d: Dien
 export const ANSICHTEN: Record<string, Ansicht> = {
     'users.list': {
         liste: 'personen',
-        felder: (c) => [
+        felder: (c, d) => [
             ...(c === 'lmvz' ? [organisation] : []),
             c === 'cmi' ? { name: 'q', label: 'Nachname', pflicht: true, hilfe: 'Nachname, Nachname Vorname oder E-Mail' } : q,
             ...(c === 'escola'
                 ? [{ name: 'art', label: 'Art', auswahl: [{ wert: '', label: 'Alle' }, { wert: 'schueler', label: 'Schüler:innen' }, { wert: 'mitarbeitende', label: 'Lehrpersonen' }] }]
+                : []),
+            ...(d.umfang?.includes('alles')
+                ? [{ name: 'umfang', label: 'Umfang', auswahl: [{ wert: '', label: 'Einfache Liste' }, { wert: 'alles', label: 'Alles (sämtliche Daten je Person)' }] }]
                 : []),
         ],
     },

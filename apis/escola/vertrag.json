@@ -23,6 +23,7 @@
     "api-v1-persons-pid": "GET /api/v1/persons/{pid}",
     "api-v1-persons-pid-app": "GET /api/v1/persons/{pid}/app",
     "api-v1-persons-pid-children": "GET /api/v1/persons/{pid}/children",
+    "api-v1-persons-pid-complete": "GET /api/v1/persons/{pid}/complete",
     "api-v1-persons-pid-roles": "GET /api/v1/persons/{pid}/roles",
     "api-v1-persons-roles": "GET /api/v1/persons/roles",
     "api-v1-progress": "GET /api/v1/progress",

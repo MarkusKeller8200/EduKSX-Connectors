@@ -461,10 +461,25 @@ def create_app(speicher: Speicher | None = None) -> FastAPI:
     @app.get("/api/v1/services/users", tags=["Basisdienste"], summary="Personen auflisten")
     async def personen(r: R, q: Q = None, limit: Grenze = 500,
                        art: Annotated[Literal["person", "schueler", "mitarbeitende"] | None, Query()] = None,
-                       organisation: Annotated[Kennung, Query(description="nur LMVZ")] = None) -> dict:
+                       organisation: Annotated[Kennung, Query(description="nur LMVZ")] = None,
+                       umfang: Annotated[Literal["liste", "alles"], Query(
+                           description="liste = einfache Liste; alles = je Person sämtliche Daten (nur Escola, "
+                                       f"höchstens {basis.ALLES_HOECHSTENS} je Aufruf)")] = "liste",
+                       ab: Annotated[int, Query(ge=0, description="ab welcher Person der Liste")] = 0) -> dict:
+        """Mit `umfang=alles` steht je Person unter `alles`, was das System liefert und die Sitzung lesen darf. Jede Person
+        wird einzeln gelesen; für grosse Listen mit `ab` und `limit` in Teilen abrufen, bis `gekuerzt` falsch ist."""
         fn = basis.dienst(r.s.connector, "users.list")
         mehr = {"organisation": organisation} if r.s.connector == "lmvz" else {}
-        return liste(r.s, "personen", await fn(r, q, art, **mehr), limit)
+        if umfang == "alles" and r.s.connector not in basis.ALLES:
+            raise HTTPException(501, "«umfang=alles» gibt es für diesen Connector nicht")
+        zeilen = await fn(r, q, art, **mehr)
+        if umfang == "alles":
+            limit = min(limit, basis.ALLES_HOECHSTENS)
+        teil = zeilen[ab:ab + limit]
+        if umfang == "alles":
+            teil = await basis.ALLES[r.s.connector](r, teil)
+        return {"connector": r.s.connector, "anzahl": len(zeilen), "gekuerzt": len(zeilen) > ab + limit, "umfang": umfang,
+                "personen": teil}
 
     @app.post("/api/v1/services/users", tags=["Basisdienste"], status_code=201, summary="Person anlegen")
     async def person_neu(p: basis.PersonNeu, r: R, response: Response,

@@ -160,6 +160,23 @@ async def _escola_personen(r: Rufer, q: str | None, art: str | None) -> list[dic
     return _filtern(aus, q)
 
 
+async def _escola_personen_alles(r: Rufer, zeilen: list[dict]) -> list[dict]:
+    """Modus «alles»: zu jeder Zeile der einfachen Liste sämtliche Daten; eine fehlerhafte Person hält die übrigen nicht auf."""
+    aus = []
+    for z in zeilen:
+        try:
+            d = await r.json("GET", f"/api/v1/persons/{teil(z['id'])}/complete")
+        except Antwort as e:
+            if e.status in (401, 403, 503):  # Sitzung beendet: gilt für alle, nicht nur für diese Person
+                raise
+            meldung = e.inhalt.get("detail") if isinstance(e.inhalt, dict) else None
+            aus.append({**z, "alles": None, "fehler": str(meldung or "Die Person liess sich nicht lesen")})
+            continue
+        email = _text(_feld(d, "felder.email", "felder.email_privat"))
+        aus.append({**z, "email": email, "alles": {k: v for k, v in d.items() if k != "felder"}})
+    return aus
+
+
 async def _escola_person_neu(r: Rufer, p: PersonNeu, probelauf: bool) -> dict:
     _pflicht(p, "geschlecht", "schulhaus")
     if p.art != "schueler":
@@ -672,12 +689,19 @@ def verzeichnis(connector: str, rechte: Iterable[str] | None = None, art: str = 
             noetig = ["schuetzenswert"]
         d: dict[str, Any] = {"id": name, "methode": methode, "pfad": pfad, "titel": titel, "rechte": noetig,
                              "pflicht": list(PFLICHT.get((connector, name), ()))}
+        if name == "users.list":
+            d["umfang"] = ["liste", "alles"] if connector in ALLES else ["liste"]
         if name.startswith("documents.") and connector in PERSON_HINWEIS:
             d["person"] = PERSON_HINWEIS[connector]
         if rechte is not None:
             d["erlaubt"] = set(noetig) <= set(rechte)
         aus.append(d)
     return aus
+
+
+# Systeme mit dem Modus «alles» bei «Personen auflisten»; je Aufruf höchstens so viele Personen
+ALLES: dict[str, Callable[[Rufer, list[dict]], Awaitable[list[dict]]]] = {"escola": _escola_personen_alles}
+ALLES_HOECHSTENS = 25
 
 
 def dienst(connector: str, name: str) -> Fn:

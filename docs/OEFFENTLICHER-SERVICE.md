@@ -109,6 +109,9 @@ Gleiche Pfade und Feldnamen für jedes System. Fehlt ein Dienst, antwortet er mi
 
 Schreibende Aufrufe kennen `?probelauf=true`: geprüft wird alles, geändert nichts.
 
+- **Escola, Umfang der Personen:** `GET /api/v1/services/users` liefert mit `umfang=liste` (Vorgabe) die einfache Liste, mit
+  `umfang=alles` je Person unter `alles` sämtliche Daten, die die Sitzung lesen darf. Höchstens 25 Personen je Aufruf; mit `ab` und
+  `limit` weiterlesen, bis `gekuerzt` falsch ist. Andere Systeme antworten auf `umfang=alles` mit 501.
 - **CMI:** `person` ist bei Dokumenten die GUID des Kontakts oder des Dossiers. Hat ein Kontakt mehrere Dossiers, stehen sie
   in `unterordner`; `ordner=<GUID>` wählt eines. Beim Hochladen ist dann die GUID des Dossiers nötig (sonst 409).
 - **ePost:** Hochladen fehlt absichtlich, weil ePost damit einen kostenpflichtigen Versand auslöst (erweiterter Modus, Recht `versand`).
