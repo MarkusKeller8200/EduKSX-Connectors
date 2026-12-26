@@ -58,6 +58,7 @@ except ImportError:  # pragma: no cover – nur im Einzel-Image
         return bool(erhalten) and _hmac.compare_digest(erwartet.encode("utf-8"), erhalten.encode("utf-8"))
 
 Format = Literal["json", "csv"]
+Umfang = Literal["liste", "alles"]
 
 
 
@@ -320,6 +321,9 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     deps = [Depends(auth)]
     R = Query(False, description="Cache ignorieren und neu aus Escola laden")
     F = Query("json", description="json oder csv")
+    U = Query("liste", description="liste = einfache Liste, alles = je Person sämtliche Daten (liest jede Person einzeln)")
+    AB = Query(0, ge=0, description="nur bei umfang=alles: ab welcher Person der Liste")
+    ANZAHL = Query(10, ge=1, le=25, description="nur bei umfang=alles: Personen je Aufruf; Gesamtzahl in X-Total-Count")
 
     # ------------------------------------------------------------------ Anmeldung
     def _sitzung(token: str) -> A.Sitzung:
@@ -549,6 +553,43 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             return out(rows, "csv", f"person_{pid}")
         return d
 
+    def _komplett(c, pid: int, kategorie: str = "allActive") -> dict:
+        """Eine Person mit allem, was der Zugang lesen darf (Schalter wie bei den einzelnen Endpunkten)."""
+        return c.person_komplett(pid, kategorie, _an("GESUNDHEIT"), _an("SENSIBEL_ZEIGEN"),
+                                 _an("ZEUGNISSE") and _geschuetzt(), _an("DOKUMENTE") and _geschuetzt())
+
+    def _flach(d: dict) -> dict:
+        """Eine CSV-Zeile: Felder als Spalten, Listen als Text."""
+        z = {k: d.get(k) for k in ("id", "nachname", "vorname", "art")}
+        z.update({f"{a}.{f['name']}": f.get("text", f["wert"])
+                  for a, x in (d.get("abschnitte") or {}).items() for f in x["felder"]})
+        for k in ("klasse", "rollen", "app", "bezugspersonen", "kinder", "schullaufbahn", "arbeitsgruppen", "absenzen",
+                  "dokumente", "zeugnisse", "ausgeblendet", "nicht_gelesen", "fehler"):
+            if d.get(k):
+                z[k] = json.dumps(d[k], ensure_ascii=False)
+        return z
+
+    def _alles(c, rows: list[dict], kategorie: str, ab: int, anzahl: int, format: str, name: str):
+        """Modus «alles» der Personenlisten: jede Person einzeln, darum nur ein Ausschnitt je Aufruf."""
+        aus = []
+        for p in rows[ab:ab + anzahl]:
+            try:
+                aus.append({**p, **_komplett(c, p["id"], kategorie)})
+            except KeyError as e:  # inzwischen gelöscht oder nicht sichtbar: die übrigen trotzdem liefern
+                aus.append({**p, "fehler": {"person": _nicht_gefunden(e)}})
+            except SessionAbgelaufen:
+                raise
+            except (RuntimeError, httpx.HTTPStatusError) as e:
+                aus.append({**p, "fehler": {"person": _allgemein(502, e, "personen_alles")}})
+        if format == "csv":
+            zeilen = [_flach(d) for d in aus]
+            spalten = dict.fromkeys(k for z in zeilen for k in z)
+            r = out([{k: z.get(k) for k in spalten} for z in zeilen], "csv", name)
+        else:
+            r = JSONResponse(aus)
+        r.headers["X-Total-Count"] = str(len(rows))
+        return r
+
     def _schreiben(c, pid, kategorie, body: Aenderung, probelauf: bool):
         if not _an("SCHREIBEN") and not probelauf:
             raise HTTPException(403, "Schreiben ist deaktiviert (ESCOLA_SCHREIBEN=1 setzen). Mit ?probelauf=true testen.")
@@ -594,11 +635,15 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     def schueler_liste(klasse_id: int | None = None, schulhaus: str | None = None,
                        schuljahr: int = Query(0, description="0 = aktuelles, 1 = kommendes Schuljahr"),
                        ohne_klasse: bool = Query(False, description="nur Schüler:innen ohne Klasse (inkl. zukünftige)"),
+                       umfang: Umfang = U, ab: int = AB, anzahl: int = ANZAHL,
                        format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
-        """Alle Schüler:innen mit Klasse (ID, Nachname, Vorname, Klasse, Schulhaus) – oder ohne Klasse."""
+        """Alle Schüler:innen mit Klasse (ID, Nachname, Vorname, Klasse, Schulhaus) – oder ohne Klasse.
+        `umfang=alles` liefert je Person sämtliche Daten, in Ausschnitten (`ab`, `anzahl`)."""
         quelle = c.schueler_ohne_klasse(refresh) if ohne_klasse else c.schueler(refresh, schuljahr)
         rows = [s for s in quelle if (klasse_id is None or s["klasse_id"] == klasse_id)
                 and (not schulhaus or s["schulhaus"] == schulhaus)]
+        if umfang == "alles":
+            return _alles(c, rows, "schueler", ab, anzahl, format, "schueler_alles")
         return out(rows, format, "schueler")
 
     @app.post("/api/v1/students", dependencies=deps, tags=["Schüler:innen"], status_code=201)
@@ -882,15 +927,18 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     @app.get("/api/v1/persons", dependencies=deps, tags=["Personen"])
     def personen_liste(rolle: str = Query("allActive", description="Rolle oder Ansicht, siehe /api/v1/persons/roles"),
                        kategorie: str | None = Query(None, include_in_schema=False),
-                       schulhaus: str | None = None, format: Format = F, refresh: bool = R,
-                       c: EscolaClient = Depends(get_client)):
-        """Personen einer Rolle (z. B. lehrperson, gruppe_4) oder Ansicht (Standard: alle aktiven Personen)."""
+                       schulhaus: str | None = None, umfang: Umfang = U, ab: int = AB, anzahl: int = ANZAHL,
+                       format: Format = F, refresh: bool = R, c: EscolaClient = Depends(get_client)):
+        """Personen einer Rolle (z. B. lehrperson, gruppe_4) oder Ansicht (Standard: alle aktiven Personen).
+        `umfang=alles` liefert je Person sämtliche Daten, in Ausschnitten (`ab`, `anzahl`)."""
         kategorie = kategorie or rolle
         try:
             rows = c.personen(kategorie, refresh)
         except ValueError as e:
             raise HTTPException(400, str(e))
         rows = [p for p in rows if not schulhaus or schulhaus in p.get("schulhaeuser", [p.get("schulhaus")])]
+        if umfang == "alles":
+            return _alles(c, rows, kategorie, ab, anzahl, format, f"personen_{kategorie}_alles")
         return out(rows, format, f"personen_{kategorie}")
 
     @app.post("/api/v1/persons", dependencies=deps, tags=["Personen"], status_code=201)
@@ -1337,6 +1385,17 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
                         format: Format = F, c: EscolaClient = Depends(get_client)):
         """Alle Felder einer beliebigen Person (Lehrperson, Mitarbeitende, Eltern …)."""
         return _detail(c, pid, "allActive", abschnitte, optionen, format)
+
+    @app.get("/api/v1/persons/{pid}/complete", dependencies=deps, tags=["Personen"], summary="Alles zu einer Person")
+    def person_komplett(pid: int, format: Format = F, c: EscolaClient = Depends(get_client)):
+        """Alle Felder, Rollen, App-Status und je nach Person Bezugspersonen, Klasse, Schullaufbahn, Arbeitsgruppen,
+        Absenzen, Dokumente und Zeugnisse (Verzeichnis) bzw. Kinder. `ausgeblendet` nennt, wofür ein Recht fehlt,
+        `nicht_gelesen` die Reiter ohne Ausgabe, `fehler` die Teile, die Escola nicht geliefert hat."""
+        try:
+            d = _komplett(c, pid)
+        except KeyError as e:
+            raise HTTPException(404, _nicht_gefunden(e))
+        return out([_flach(d)], "csv", f"person_{pid}_alles") if format == "csv" else d
 
     @app.patch("/api/v1/persons/{pid}", dependencies=deps, tags=["Personen"], summary="Felder einer Person ändern (nur Genanntes)")
     def personen_schreiben(pid: int, body: Aenderung, probelauf: bool = False, c: EscolaClient = Depends(get_client)):

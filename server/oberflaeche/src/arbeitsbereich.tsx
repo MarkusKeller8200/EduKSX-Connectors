@@ -2,6 +2,7 @@ import { Alert, Button, EmptyState, InlineCode, Table, TableBody, TableCell, Tab
 import { CircleCheck, Download, LogOut } from '@eduksx/ui/lucide';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { abmelden, dateiHolen, mitSitzung, speichern, type Connector, type Dienst, type Liste, type Sitzung, type Zeile } from './dienst';
+import { AlleDaten } from './alles';
 import { oeffentlich } from './anmeldung';
 import { alsCsv, ANSICHTEN, anzeige, NAMEN } from './dienste';
 import { Endpunkte, OffizielleApi } from './endpunkte';
@@ -80,6 +81,7 @@ function Aufgabe({ c, s, d, person, zuDokumenten }: { c: Connector; s: Sitzung; 
 
     const lesen = async (f: HTMLFormElement) => {
         const w = werte(f);
+        if (w.umfang === 'alles') return setErgebnis(<AlleDaten key={Date.now()} connector={c.name} abfrage={Object.entries(w)} />);
         const r = await mitSitzung<Liste>(c.name, 'GET', d.pfad, { abfrage: Object.entries(w) });
         const kann = (id: string) => c.basisdienste.some((x) => x.id === id);
         const aktionen: Aktion[] = d.id === 'users.list' ? [...zuDokumenten] : [];

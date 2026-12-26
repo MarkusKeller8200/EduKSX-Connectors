@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Escola 2.3.0, Personen mit zwei Modi (#347):** «Einfache Liste» wie bisher und «Alles» mit sämtlichen Daten je Person (alle Felder, Rollen,
+  Bezugspersonen, Schullaufbahn, Absenzen, Dokumente …), in der Escola-API (`?umfang=alles`, `GET /api/v1/persons/{id}/complete`),
+  im Basisdienst `GET /api/v1/services/users` und in der Oberfläche mit Fortschritt, Abbrechen und Export als CSV und JSON.
+  Schützenswertes und Dokumente erscheinen nur mit dem passenden Recht.
 - **Escola 2.2.3 (Doku):** `apis/escola/ERKUNDUNG.md` mit den Erkenntnissen aus der Erkundung der Weboberfläche
   (14.–16.11.2026) und dem Kontakt mit Escola aus dem Chat «Escola-API», damit er archiviert werden kann; ohne Personendaten.
 - **Escola 2.2.2 (Doku):** Erkenntnisse zur Umwandlung der Stundenplan-PDFs (Mettmenriet und Hinterbirch) in eine Tabelle

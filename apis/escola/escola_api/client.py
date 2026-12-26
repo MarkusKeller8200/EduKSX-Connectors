@@ -2164,6 +2164,74 @@ class EscolaClient:
             data = self._abs_get(pfad, {"semester": int(semester), "sorting": sortierung})
         return data if isinstance(data, list) else []
 
+    # Reiter, deren Inhalt `person_komplett` liest (Felder oder eigener Teil). Alle übrigen stehen in `nicht_gelesen`.
+    _REITER_TEILE = {"eltern", "rollen", "documents", "mobile", "activity", "schoolCareer", "certificates"}
+
+    def person_komplett(self, pid: int, kategorie: str = "allActive", gesundheit: bool = False,
+                        sensibel_zeigen: bool = False, zeugnisse: bool = False, dokumente: bool = False) -> dict:
+        """Alles, was die API zu einer Person lesen kann: alle Felder, Rollen, App-Status und je nach Person
+        Bezugspersonen, Klasse, Schullaufbahn, Arbeitsgruppen, Absenzen, Dokumente und Zeugnisse bzw. Kinder.
+        Dokumente und Zeugnisse nur als Verzeichnis. Scheitert ein Teil, steht er in `fehler`, der Rest kommt trotzdem.
+        `ausgeblendet` nennt, was vorhanden, aber nicht erlaubt ist."""
+        from . import personen as PP
+        pid = int(pid)
+        eintrag = next((s for s in self.schueler() if s["id"] == pid), None)
+        if eintrag or kategorie in ("students-without-schoolclass", "future-students"):
+            kategorie = "schueler"
+        try:
+            d = self.person(pid, kategorie, None, False, gesundheit, sensibel_zeigen)
+        except KeyError:
+            if kategorie == "allInactive":
+                raise
+            # Escola findet eine Person nur in der zuletzt geladenen Personengruppe (#15, siehe _person_rollen_html)
+            self.personen("allActive", refresh=True)
+            d = self.person(pid, "allActive", None, False, gesundheit, sensibel_zeigen)
+        ist_schueler = kategorie == "schueler" or "student_number" in d["felder"]
+        reiter = d["reiter"]
+        d["art"] = "schueler" if ist_schueler else "person"
+        fehler: dict[str, str] = {}
+
+        def teil(name: str, fn) -> None:
+            try:
+                d[name] = fn()
+            except SessionAbgelaufen:
+                raise
+            except (KeyError, ValueError, RuntimeError, httpx.HTTPError) as e:
+                d[name] = None
+                fehler[name] = _schritt_fehler(e, f"person_komplett {name}")
+
+        teil("rollen", lambda: [r for r in self.person_rollen(pid) if r["zugewiesen"]])
+        teil("app", lambda: self.app_status(pid))
+        if ist_schueler:
+            d["klasse"] = {k: eintrag[k] for k in ("klasse_id", "klasse", "schulhaus")} if eintrag else None
+            teil("bezugspersonen", lambda: self.bezugspersonen(pid))
+            teil("schullaufbahn", lambda: self.schullaufbahn(pid))
+            teil("arbeitsgruppen", lambda: self.schueler_arbeitsgruppen(pid))
+            if eintrag:
+                teil("absenzen", lambda: self._absenzen_alle(pid, eintrag["klasse_id"]))
+            if dokumente:
+                teil("dokumente", lambda: self.dokumente_alle(pid))
+        else:
+            teil("kinder", lambda: self.kinder(pid))
+        if zeugnisse and "certificates" in reiter:
+            teil("zeugnisse", lambda: [{k: v for k, v in z.items() if k != "url"} for z in self.zeugnisse(pid, kategorie)])
+        versteckt = [("Gesundheit & Ernährung", "health" in reiter and not gesundheit),
+                     ("AHV-Nummer und Bankverbindung", not sensibel_zeigen and any(
+                         f["wert"] == "***" for a in d["abschnitte"].values() for f in a["felder"])),
+                     ("Zeugnisse", "certificates" in reiter and not zeugnisse),
+                     ("Dokumente", ist_schueler and "documents" in reiter and not dokumente)]
+        d["ausgeblendet"] = [name for name, ja in versteckt if ja]
+        d["nicht_gelesen"] = [r for r in reiter if r != "aktionen" and r not in PP.DATEN_ABSCHNITTE
+                              and r not in self._REITER_TEILE]
+        d["fehler"] = fehler
+        return d
+
+    def _absenzen_alle(self, pid: int, klasse_id: int) -> list[dict]:
+        """Absenzen aller Semester, die Escola für die Klasse anbietet."""
+        semester = self._cached(f"absenzen_semester:{klasse_id}", lambda: self.absenzen_auswahl(klasse_id)["semester"])
+        return [{"semester": s["text"], **self.absenz_kurz(a)} for s in semester
+                for a in self.absenzen(s["id"], schueler_id=pid)]
+
     def app_status(self, pid: int) -> dict:
         """App freigeschaltet? je angemeldet? (Reiter „Escola App“ und „Aktivität“, nur lesen, L12/#4)."""
         from . import personen as PP
