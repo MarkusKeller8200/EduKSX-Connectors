@@ -3,11 +3,12 @@ rem Anwendung im lokalen Docker bauen und starten (Windows, #328). Doppelklick g
 rem   start-docker.bat             Image bauen, starten, Browser oeffnen (auch nach Aenderungen am Code)
 rem   start-docker.bat stop        beenden
 rem   start-docker.bat protokoll   Meldungen der Anwendung zeigen (Ctrl+C beendet nur die Anzeige)
+rem Der Ablauf steht in docker\lokal.sh und laeuft in der Git Bash (kommt mit Git fuer Windows, #346).
 rem Neusten Stand holen und Container ersetzen: docker-aktualisieren.bat
 rem Anderer Port: vorher "set EDUKSX_PORT=8097"
 setlocal
+chcp 65001 >nul
 cd /d "%~dp0"
-if not defined EDUKSX_PORT set "EDUKSX_PORT=8096"
 set "COMPOSE=docker compose -f server\compose.lokal.yaml"
 
 where docker >nul 2>nul
@@ -37,20 +38,21 @@ if not "%~1"=="" (
   goto :fehler
 )
 
-echo Image wird gebaut und gestartet. Der erste Lauf dauert einige Minuten ...
-%COMPOSE% up -d --build --force-recreate --wait
+rem Git Bash ueber den Ordner von Git suchen: "bash" allein waere unter Windows oft WSL.
+set "GITBASH="
+for /f "delims=" %%i in ('git --exec-path 2^>nul') do set "GITBASH=%%~fi\..\..\..\bin\bash.exe"
+if not defined GITBASH goto :kein_git
+if not exist "%GITBASH%" goto :kein_git
+
+"%GITBASH%" docker/lokal.sh --ohne-pull
 if errorlevel 1 (
   echo.
-  echo Start fehlgeschlagen. Meldungen zeigt: .\start-docker.bat protokoll
-  echo Ist der Port %EDUKSX_PORT% besetzt, zuerst "set EDUKSX_PORT=8097" eingeben und erneut starten.
+  echo Meldungen der Anwendung zeigt: .\start-docker.bat protokoll
+  echo Ist der Port besetzt, zuerst "set EDUKSX_PORT=8097" eingeben und erneut starten.
   goto :fehler
 )
-rem Vom Neubau abgeloeste Images dieser Anwendung entfernen, andere bleiben
-docker image prune -f --filter "label=ch.eduksx.lokal=connectors" >nul 2>nul
-echo.
-echo Bereit: http://localhost:%EDUKSX_PORT%
 echo Beenden: .\start-docker.bat stop
-start "" "http://localhost:%EDUKSX_PORT%"
+for /f "tokens=2 delims=:" %%p in ('docker port eduksx-connectors 8080') do start "" "http://localhost:%%p"
 pause
 exit /b 0
 
@@ -61,6 +63,9 @@ exit /b %errorlevel%
 :protokoll
 %COMPOSE% logs -f
 exit /b %errorlevel%
+
+:kein_git
+echo Git Bash fehlt. Bitte Git fuer Windows installieren: https://git-scm.com/download/win
 
 :fehler
 pause

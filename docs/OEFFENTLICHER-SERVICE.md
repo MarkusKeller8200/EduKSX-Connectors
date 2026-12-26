@@ -8,7 +8,7 @@ Entscheide: [KONZEPT-OEFFENTLICHER-SERVICE.md](KONZEPT-OEFFENTLICHER-SERVICE.md)
 
 ### Mit Docker
 
-Nötig ist nur ein laufendes Docker (z. B. Docker Desktop), kein Python.
+Nötig ist ein laufendes Docker (z. B. Docker Desktop), unter Windows dazu Git für Windows (bringt die Git Bash mit). Kein Python.
 
 | System | Datei |
 |---|---|
@@ -24,6 +24,11 @@ am Code die Datei erneut starten. In einer Eingabeaufforderung im Projektordner:
 | beenden | `.\start-docker.bat stop` | `./start-docker.command stop` |
 | Meldungen ansehen | `.\start-docker.bat protokoll` | `./start-docker.command protokoll` |
 | anderer Port | `set EDUKSX_PORT=8097` (PowerShell: `$env:EDUKSX_PORT=8097`), dann starten | `EDUKSX_PORT=8097 ./start-docker.command` |
+
+Der Ablauf steht in `docker/lokal.sh`, dem gleichen Einstieg wie in den anderen Modulen: `bash docker/lokal.sh --ohne-pull` baut
+den ausgecheckten Stand und ersetzt den Container, `--nur-bauen` lässt den laufenden Container stehen. Schlägt das Bauen
+fehl, läuft der bisherige weiter. Port und Microsoft-Angaben übernimmt das Skript vom bisherigen Container. Der Container
+startet nach einem Neustart des Rechners wieder von selbst, bis man ihn mit `stop` beendet.
 
 **Aktualisieren:** `docker-aktualisieren.bat` bzw. `docker-aktualisieren.command` checkt den neusten Stand von `main` aus
 (nötig ist Git), baut das Image neu und ersetzt den Container. Fehlt der Projektordner, lädt die Datei ihn neben sich
