@@ -7,7 +7,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 
 ## Nachtrag 2026-12-28 – API-Versionen abgeschlossen, nächste angelegt
 
-- Auftrag von Projektverantwortliche:r (28.12.2026): 18 API-Meilensteine geschlossen, je API genau ein neuer angelegt. Status: Erledigt.
+- Auftrag von Projektverantwortliche:r (28.12.2026): 19 API-Meilensteine geschlossen, je API genau ein neuer angelegt. Status: Erledigt.
 - Nicht fertig Getestetes ist nicht abgehakt, sondern in die nächste Version verschoben. Status: Offen.
 - `api.json` bleibt unverändert: Die Version steigt erst mit der nächsten Änderung an der API. Wird es eine andere Nummer als
   geplant, den Meilenstein umbenennen. Status: Erledigt.
