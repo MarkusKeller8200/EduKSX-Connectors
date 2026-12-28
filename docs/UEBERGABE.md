@@ -22,7 +22,8 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Zweiter Auftrag (28.12.2026): auch die Issues im Test bei den APIs gesammelt abgehakt und geschlossen: #285, #318 bis #323, #325, #335,
   #345, #347. Nicht einzeln belegt, vor allem Escola «Alles» (#347), Import in TEST_A1a (#335), Entra (#323), Confluence (#325) und
   IDA (#322) mit echten Konten. Status: Offen.
-- #7 und #10 tragen «_3 Beta-Test», sind aber nicht umgesetzt (hängen an der Antwort von Escola) und bleiben offen. Status: Offen.
+- #7 und #10 sind nicht umgesetzt (hängen an der Antwort von Escola). Sie bleiben offen und stehen wieder auf «_1 bereit» statt
+  «_3 Beta-Test» (Entscheid 28.12.2026). Status: Offen.
 - Release 0.2.0: Die Freigabe durch Projektverantwortliche:r fehlt. Status: Offen.
 
 ## Nachtrag 2026-12-28 (6) – Entscheide per Karte, Escola 2.3.1, Profile der Connectors
