@@ -14,7 +14,7 @@ class LegalTest extends TestCase
     public function test_ohne_anmeldung_lesbar(): void
     {
         $this->get('/datenschutz')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('datenschutz')->where('auditDays', 90)->where('auth', null)->where('platform', null));
+            ->component('datenschutz')->where('auditDays', 90)->where('testRunDays', 90)->where('auth', null)->where('platform', null));
         $this->get('/impressum')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->component('impressum'));
     }
 

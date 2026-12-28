@@ -42,7 +42,7 @@ Fehlerprotokoll des Webservers meldet nur schwere Störungen des Servers selbst 
 PHP schreibt selbst nichts ins Protokoll (`log_errors=Off`); Abbrüche meldet die Anwendung über ihren Kanal (#290).
 Startet die Anwendung gar nicht, hilft `docker exec <container> php -d display_errors=1 artisan about`. Jede Zeile
 trägt die `request_id` der Anfrage (`X-Request-Id`). Die Prüfspur wird nach 90 Tagen gelöscht
-(`testplattform:pruefspur-aufraeumen`, täglich); den Zeitplan startet `docker/entrypoint.sh` mit
+(`testplattform:pruefspur-aufraeumen`, täglich), ebenso die Testläufe (`testplattform:testlaeufe-aufraeumen`, #367; Testfälle bleiben); den Zeitplan startet `docker/entrypoint.sh` mit
 (`TESTPLATTFORM_ZEITPLAN=0` schaltet ihn ab, dann laufen auch die Aufräumläufe von `eduksx/core` nicht). `MAIL_MAILER=log` gehört nicht auf einen Server (ganze Mails im Protokoll; das Image
 setzt `array`). Das Escola-Sitzungstoken
 bleibt auf dem Server. Mails gehen auf DEV nur an `.example`-Adressen; alles andere wird an

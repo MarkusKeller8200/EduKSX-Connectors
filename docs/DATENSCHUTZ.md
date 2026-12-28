@@ -75,7 +75,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Systemjournal des Servers (#295) | 30 Tage (Entscheid 17.12.2026; technisch eingerichtet mit `server/protokolle.sh`, am Server noch auszuführen; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
 | Testplattform DEV: Prüfspur (Konto, Zeit, API, Ziel, Methode, Pfad-Vorlage, Status; bei Konten und Importen eine Notiz mit Kontoname bzw. Titel des Imports) | eigene Datenbank der Testplattform | 90 Tage (Entscheid 18.12.2026, #290; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
-| Testplattform DEV: Testszenarien und Testläufe | eigene Datenbank der Testplattform | Testläufe 90 Tage (Entscheid 28.12.2026, Umsetzung #367), Szenarien bis zum Löschen von Hand | In Arbeit |
+| Testplattform DEV: Testszenarien und Testläufe | eigene Datenbank der Testplattform | Testläufe 90 Tage (Entscheid 28.12.2026, täglicher Löschlauf, #367), Szenarien bis zum Löschen von Hand | Im Test |
 | Testplattform DEV: Importe | eigene Datenbank, verschlüsselt | Zeilen bis nach der Kontrolle; der Bericht eines ausgeführten Imports bleibt | Im Test |
 
 Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsystem und dem Modul, das sie abruft.
@@ -85,7 +85,7 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Frist der Server-Protokolle: 30 Tage festgelegt (17.12.2026); Löschung über das Systemjournal (#295, `server/protokolle.sh`) wird beim Einrichten des Servers gesetzt (Server am 19.12.2026 noch nicht eingerichtet), nach dem ersten Deploy prüfen; Frist mit der Schule bestätigen | In Arbeit |
 | Sicherungen oder Schnappschüsse des Servers (Anbieter oder eigene) enthalten das Journal mit: klären, ob es sie gibt und wie lange sie bleiben | Offen |
 | Weitere Protokolldateien des Servers (`/var/log/auth.log`, `syslog`, falls `rsyslog` läuft) folgen `logrotate`, nicht der Grenze des Journals: prüfen und auf 30 Tage bringen oder ausweisen | Offen |
-| Fristen für Testszenarien und Testläufe der Testplattform DEV: Testläufe 90 Tage wie die Prüfspur, Szenarien bleiben (28.12.2026); Löschlauf bauen (#367) | In Arbeit |
+| Fristen für Testszenarien und Testläufe der Testplattform DEV: Testläufe 90 Tage wie die Prüfspur, Szenarien bleiben (28.12.2026); täglicher Löschlauf `testplattform:testlaeufe-aufraeumen` (#367) | Im Test |
 | Testdaten: nur erfundene bzw. pseudonymisierte Daten; Wortlaut in `docs/konventionen.md` («Tests») damit abgleichen | Offen |
 
 ## 3. Zugriffskonzept

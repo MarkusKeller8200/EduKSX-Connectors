@@ -15,6 +15,7 @@ class LegalController extends Controller
         return Inertia::render('datenschutz', [
             'operator' => $this->operator(),
             'auditDays' => (int) config('testplattform.audit.retention_days'),
+            'testRunDays' => (int) config('testplattform.test_runs.retention_days'),
         ]);
     }
 

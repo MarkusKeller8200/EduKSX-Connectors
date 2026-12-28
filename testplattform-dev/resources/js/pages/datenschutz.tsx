@@ -6,9 +6,11 @@ import Public, { Abschnitt } from '@/layouts/public';
 export default function Datenschutz({
     operator,
     auditDays,
+    testRunDays,
 }: {
     operator: Operator;
     auditDays: number;
+    testRunDays: number;
 }) {
     return (
         <Public
@@ -50,8 +52,9 @@ export default function Datenschutz({
                     </li>
                     <li>
                         <strong>Testfälle, Testläufe und Importe:</strong> Sie
-                        enthalten erfundene Testdaten. Importe sind
-                        verschlüsselt gespeichert.
+                        enthalten erfundene Testdaten. Testläufe löschen wir
+                        nach {testRunDays} Tagen, Testfälle bleiben, bis jemand
+                        sie löscht. Importe sind verschlüsselt gespeichert.
                     </li>
                 </ul>
             </Abschnitt>

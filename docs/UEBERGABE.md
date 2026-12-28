@@ -13,6 +13,12 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
   weiteren Workflows). prod-01 legt darum den Digest fest. Status: Offen.
 - Noch zu tun: Tabelle in `docs/OEFFENTLICHER-SERVICE.md`, Abschnitt «Auf dem Server einschalten». Status: Offen.
 
+## Nachtrag 2026-12-28 (10) – Testläufe nach 90 Tagen löschen (#367)
+
+- `testplattform:testlaeufe-aufraeumen` täglich um 02:50, Frist `testplattform.test_runs.retention_days` (90 Tage). Testszenarien
+  bleiben. Die Seite «Datenschutz» nennt die Frist. Status: Im Test.
+- #366 (CMI «In Planung aufnehmen») ist freigegeben; der Assistent wird vorerst nur angesehen, ohne zu speichern (Entscheid 28.12.2026). Status: In Arbeit.
+
 ## Nachtrag 2026-12-28 (9) – Escola «Alles» mit den vier restlichen Reitern (#357)
 
 | Punkt | Status |
