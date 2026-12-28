@@ -5,6 +5,15 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-28 (12) – CMI: Klassen, SuS und Mitarbeitende gesammelt lesen (#383)
+
+| Punkt | Status |
+|---|---|
+| Aufbau der Objekte in CMI nachgesehen (nur lesend, nur Feldnamen notiert), `apis/cmi/ERKUNDUNG.md` | Erledigt |
+| CMI-API 0.13.0: `GET /api/v1/classes/overview`, `/students`, `/employees`, geprüft gegen einen Nachbau | Im Test |
+| Gegen das echte CMI prüfen: Form der Suche, Verweislisten in `GetEntities`, Dauer bei allen SuS | Offen |
+| Weg für EduKSX-Registry: Module nutzen laut Konzept nur den internen Connector-Server, diese Abfragen brauchen die Anmeldung einer Person | Offen |
+
 ## Nachtrag 2026-12-28 (11) – CMI: Schuljahreswechsel planen (#366)
 
 | Punkt | Status |

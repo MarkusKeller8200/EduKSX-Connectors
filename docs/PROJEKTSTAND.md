@@ -1,5 +1,7 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-28 (12): CMI-API 0.13.0 – Klassen, SuS und Mitarbeitende gesammelt lesen (#383), gegen einen Nachbau geprüft. Status: Im Test.
+>
 > Stand 2026-12-28 (11): CMI-API 0.12.0 – Schuljahreswechsel planen (#366), gegen einen Nachbau geprüft. Status: Im Test.
 >
 > Stand 2026-12-28 (10): Testplattform DEV löscht Testläufe nach 90 Tagen (#367). Status: Im Test.

@@ -330,3 +330,22 @@ Beim Umteilen ist `actionArguments` die GUID der Schullaufbahn. Beim Anlegen gil
 
 **Bleibt in CMI:** Schuljahr 2027/28 (Entscheid), TEST_A2a 2027/28, TEST_Sammelklasse 2027/28 und die Planung am Testdossier. Nicht
 ausgelöst: «Klassenzuteilung schreiben» und «Löschen».
+
+## Gesammelt lesen (28.12.2026, #383)
+
+Nur gelesen, festgehalten sind nur Feldnamen und Formen. Verweise sind Listen von GUIDs.
+
+| Objekt (`typeKey`) | Felder für die Abfragen |
+|---|---|
+| Klasse (`schulklassendossier`) | `computedBestand` («21 (10m, 11w)»), `computedKlassenlehrpersonen` (Text), `klassenzuteilungenLernende`, `klassenzuteilungenLehrpersonen`, `standort`, `teilklassen`, `schuljahr`, `beginn`, `ende` |
+| Zuteilung Lehrperson (`klassenzuteilungLehrperson`) | `personalanstellung`, `hatKlassenverantwortung`, `zuteilungsfunktion`, `vonBis` |
+| Personalanstellung (`personalanstellung`) | `personaldossier` |
+| Zuteilung Lernende → Schullaufbahn → Lernendendossier | `schullaufbahn` → `lernendedossier` → `person` (Kontakt) |
+| Lernendendossier (`lernendedossier`) | `bezugspersonen`, `notfallkontakte`, `computedGeschwister`, `computedAktiverHaushalt`, `arztuntersuche`, `soPaeMassnahmen`, `medizinischeInformationen`, `bistaCode…` |
+| Personaldossier (`personaldossier`) | `anstellungen`, `personalQualifikationen`, `personalbeurteilungen`, `absenzen`, `customEffektiverEintritt`, `customFiktiverEintritt`, `bISTAJahreSchuldienst` |
+| Kontakt (`kontakt`) | dazu `sozialversNr`, `heimatorte`, `nationalitaeten`, `korrespondenzsprache`, `aufenthaltsbewilligungen`, `mediennutzungEinwilligungFotos`, `…Videos` |
+| Beziehung (`beziehung`) | `beziehungsart`, `mitSorgerecht`, `beiAdressierungBeruecksichtigen`, `personB`, `dauer` |
+
+- `access.invisibleFields` nennt die Felder, welche die angemeldete Person nicht sieht.
+- Die Listen der Oberfläche enthalten nur einen Teil der Felder; vollständig kommen Objekte über `core/Objekt/GetEntities`.
+- ZU PRÜFEN: ob `GetEntities` die Verweislisten der Klasse immer mitliefert. Fehlen sie, meldet die API einen Fehler statt einer leeren Klasse.

@@ -61,6 +61,12 @@ Zeugnisse überträgt die API nicht.
 2. `POST /api/v1/classes/plan?probelauf=true` mit `schuljahr`, `ab` und den Planungen; Aktionen prüfen.
 3. Ausführen, zuerst mit einem Testdossier. Kontrolle in CMI: Lernendendossier → Zuteilungen → Schuljahreswechsel.
 
+### Klassen und Personen für ein anderes System lesen
+
+1. `GET /api/v1/classes/overview`: Klassen des laufenden Schuljahres auswählen.
+2. `GET /api/v1/students?klasse=…` je gewählte Klasse, ohne `klasse` für alle. Weiterlesen, bis `naechster_skip` leer ist.
+3. `GET /api/v1/employees` für die Mitarbeitenden, gleich weiterlesen.
+
 ## WF-26 Dokumente ins Dossier ablegen
 
 1. Dossier finden: `GET /api/v1/dossiers?art=schueler&fremdkey=…`.
