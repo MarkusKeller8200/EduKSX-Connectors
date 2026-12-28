@@ -209,6 +209,8 @@ class FakeDocs:
             assert b'name="file"; filename="neu.pdf"' in req.content
             self.dateien[65].append(self._datei(901, "neu", "pdf"))
             return httpx.Response(200, json={"status": 200, "data": self._datei(901, "neu", "pdf")})
+        if rest == "/folder-files/903":  # vorhanden, das Konto darf aber nicht (#345)
+            return httpx.Response(403, json={"status": 403})
         if rest == "/folder-files/900" and req.method == "GET":
             return httpx.Response(200, content=b"%PDF erfunden", headers={"content-type": "application/pdf",
                                                                          "content-disposition": 'attachment; filename="alt.pdf"'})
@@ -251,6 +253,15 @@ def test_dokument_hochladen_und_zuruecksetzen(monkeypatch):
     assert api.delete("/api/v1/students/650/documents/901").json()["probelauf"] is True and len(fake.dateien[65]) == 2
     assert api.delete("/api/v1/students/650/documents/901", params={"probelauf": False}).json()["geloescht"] is True
     assert [d["folderFileId"] for d in fake.dateien[65]] == [900]
+
+
+def test_dokument_verweigert_ist_nicht_nicht_gefunden(monkeypatch):
+    """Verweigert Escola den Zugriff, meldet die API 403; 404 heisst «gibt es nicht» (#345)."""
+    api = _docs_api(monkeypatch, FakeDocs())
+    for methode, params in (("DELETE", {"probelauf": False}), ("GET", {})):
+        r = api.request(methode, "/api/v1/students/650/documents/903", params=params)
+        assert r.status_code == 403 and "verweigert" in r.text
+        assert api.request(methode, "/api/v1/students/650/documents/777", params=params).status_code == 404
 
 
 def test_dokumente_schreiben_gesperrt(monkeypatch):

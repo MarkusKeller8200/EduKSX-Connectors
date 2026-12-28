@@ -171,6 +171,40 @@
       }
     },
     {
+      "id": "jsonschema",
+      "group": "entwicklung",
+      "name": "jsonschema",
+      "use": "Tests: Antworten von Escola und Deepsign gegen die Profile der Connectors",
+      "license": "MIT",
+      "url": "https://github.com/python-jsonschema/jsonschema",
+      "check": {
+        "type": "pypi",
+        "package": "jsonschema"
+      },
+      "checked": {
+        "version": "4.26.0",
+        "license": "MIT",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "id": "openpyxl",
+      "group": "entwicklung",
+      "name": "openpyxl",
+      "use": "CMI-Converter für Escola (nur lokal, nicht im Service) und dessen Tests",
+      "license": "MIT",
+      "url": "https://foss.heptapod.net/openpyxl/openpyxl",
+      "check": {
+        "type": "pypi",
+        "package": "openpyxl"
+      },
+      "checked": {
+        "version": "3.1.5",
+        "license": "MIT",
+        "date": "2026-12-28"
+      }
+    },
+    {
       "id": "laravel-framework",
       "group": "laufzeit",
       "name": "Laravel",

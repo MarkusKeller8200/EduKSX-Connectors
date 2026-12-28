@@ -33,6 +33,10 @@ class SessionAbgelaufen(RuntimeError):
     """Escola hat auf die Login-Seite umgeleitet – Cookie erneuern."""
 
 
+class ZugriffVerweigert(RuntimeError):
+    """Escola kennt den Eintrag, das Konto darf ihn aber nicht lesen, ändern oder löschen (HTTP 403)."""
+
+
 @dataclass
 class EscolaConfig:
     base_url: str = "https://www.sekbuelach.ch/"
@@ -2028,8 +2032,10 @@ class EscolaClient:
     def _docs(self, methode: str, pfad: str, **kw):
         import json as _json
         r = self._http.request(methode, self.DOCS + pfad, headers={"Accept": "application/json"}, **kw)
-        if r.status_code in (403, 404):
-            raise KeyError(f"Escola: {r.status_code} für Dokumente {pfad}")
+        if r.status_code == 403:  # nicht als «nicht gefunden» melden: Wer löscht, hielte die Datei für entfernt (#345)
+            raise ZugriffVerweigert("Escola verweigert den Zugriff auf die Dokumente")
+        if r.status_code == 404:
+            raise KeyError(f"Escola: 404 für Dokumente {pfad}")
         text = self._check(r)
         data = _json.loads(text) if text.strip() else {}
         return data.get("data", data) if isinstance(data, dict) else data
@@ -2068,7 +2074,9 @@ class EscolaClient:
     def dokument_herunterladen(self, pid: int, datei_id: int) -> tuple[bytes, str, str]:
         with self._lock:
             r = self._http.get(f"{self.DOCS}{int(pid)}/folder-files/{int(datei_id)}")
-        if r.status_code in (403, 404):
+        if r.status_code == 403:
+            raise ZugriffVerweigert("Escola verweigert den Zugriff auf die Datei")
+        if r.status_code == 404:
             raise KeyError(f"Datei {datei_id} nicht gefunden")
         self._check(r) if "text/html" in r.headers.get("content-type", "") else r.raise_for_status()
         name = r.headers.get("content-disposition", "")

@@ -13,7 +13,7 @@ Bildschirmfotos.** Beispiele hier sind erfunden.
 |---|---|
 | Einmalige Umwandlung beider Schulhäuser (Chat 16.11.2026) | Erledigt |
 | Werkzeug im Repo ([#336](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/336)) | Offen |
-| Zuständigkeit Umwandlung: Connectors-Werkzeug oder IDA/CONNECT (WF-16) | Offen |
+| Zuständigkeit: lokales Werkzeug hier im Repo neben dem CMI-Converter (Entscheid 28.12.2026) | Erledigt |
 | Abgleich der Fach-, Raum- und LP-Kürzel mit den Escola-IDs | Offen |
 
 ## Zielformat (Excel, ein Blatt «Stundenplan» und ein Blatt «Hinweise»)

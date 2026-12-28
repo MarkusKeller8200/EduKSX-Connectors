@@ -75,7 +75,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Systemjournal des Servers (#295) | 30 Tage (Entscheid 17.12.2026; technisch eingerichtet mit `server/protokolle.sh`, am Server noch auszuführen; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
 | Testplattform DEV: Sicherheitsprotokoll, Mailprotokoll, Ereignisse, Rollenanträge | eigene Datenbank der Testplattform | 365, 90, 30 und 365 Tage | Im Test |
 | Testplattform DEV: Prüfspur (Konto, Zeit, API, Ziel, Methode, Pfad-Vorlage, Status; bei Konten und Importen eine Notiz mit Kontoname bzw. Titel des Imports) | eigene Datenbank der Testplattform | 90 Tage (Entscheid 18.12.2026, #290; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
-| Testplattform DEV: Testszenarien und Testläufe | eigene Datenbank der Testplattform | nicht festgelegt | Offen |
+| Testplattform DEV: Testszenarien und Testläufe | eigene Datenbank der Testplattform | Testläufe 90 Tage (Entscheid 28.12.2026, Umsetzung #367), Szenarien bis zum Löschen von Hand | In Arbeit |
 | Testplattform DEV: Importe | eigene Datenbank, verschlüsselt | Zeilen bis nach der Kontrolle; der Bericht eines ausgeführten Imports bleibt | Im Test |
 
 Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsystem und dem Modul, das sie abruft.
@@ -85,7 +85,7 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Frist der Server-Protokolle: 30 Tage festgelegt (17.12.2026); Löschung über das Systemjournal (#295, `server/protokolle.sh`) wird beim Einrichten des Servers gesetzt (Server am 19.12.2026 noch nicht eingerichtet), nach dem ersten Deploy prüfen; Frist mit der Schule bestätigen | In Arbeit |
 | Sicherungen oder Schnappschüsse des Servers (Anbieter oder eigene) enthalten das Journal mit: klären, ob es sie gibt und wie lange sie bleiben | Offen |
 | Weitere Protokolldateien des Servers (`/var/log/auth.log`, `syslog`, falls `rsyslog` läuft) folgen `logrotate`, nicht der Grenze des Journals: prüfen und auf 30 Tage bringen oder ausweisen | Offen |
-| Fristen für Testszenarien und Testläufe der Testplattform DEV festlegen (Prüfspur: 90 Tage, #290) | Offen |
+| Fristen für Testszenarien und Testläufe der Testplattform DEV: Testläufe 90 Tage wie die Prüfspur, Szenarien bleiben (28.12.2026); Löschlauf bauen (#367) | In Arbeit |
 | Testdaten: nur erfundene bzw. pseudonymisierte Daten; Wortlaut in `docs/konventionen.md` («Tests») damit abgleichen | Offen |
 
 ## 3. Zugriffskonzept
@@ -147,3 +147,7 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | ----- | ----- | --------- | ------ |
 | 17.12.2026 | Vertrag | Eigener Vertrag `spec/v1/connector` mit benannten Ausnahmen im Architektur-Repo | `docs/PLAN-VERTRAG-2026-12.md` Abschnitt 6, EduKSX-Architektur #188 |
 | 17.12.2026 | Zugriff | Schlüssel je Abnehmer erst nach dem Echtbetrieb der Registry | `docs/PLAN-VERTRAG-2026-12.md` Abschnitt 6, #251 |
+| 28.12.2026 | Tests mit echten Konten | Lesen echter Daten ist im lokalen Docker erlaubt, Schreiben nicht (ändert den Rahmen in #279 und #281, der nur den Server zuliess). Die Freigabe der Schule holt die projektverantwortliche Person ein, sie steht noch aus. | Projektverantwortliche:r, Entscheidkarte |
+| 28.12.2026 | Aufbewahrung | Testläufe der Testplattform DEV 90 Tage, Testszenarien bis zum Löschen von Hand | Projektverantwortliche:r, #367 |
+| 28.12.2026 | Betreiberin des öffentlichen Service | Die projektverantwortliche Person mit EduKSX, für mehrere Schulen; je Schule ein Vertrag zur Auftragsbearbeitung | Projektverantwortliche:r, #301 |
+| 28.12.2026 | Vorabkontrolle | Die Datenschutzbeauftragte wird jetzt mit einer Voranfrage informiert, die projektverantwortliche Person verschickt sie | Projektverantwortliche:r, #301 |

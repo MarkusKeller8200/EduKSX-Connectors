@@ -1,0 +1,2 @@
+# nur für Tests: Antworten gegen die Profile der Connectors prüfen (shared/profil.py)
+jsonschema>=4.25.0
