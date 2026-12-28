@@ -1,8 +1,9 @@
 import { Alert, Button, Card, CardContent, Checkbox, Collapsible, FieldGroup, Spinner } from '@eduksx/ui';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { abmelden, aendern, anmelden, hinweise, mitSitzung, text, type Anmeldeweg, type Connector, type Feld, type Sitzung, type Zustand } from './dienst';
-import { angekreuzt, Eingabe, feldWert, Hinweis, RASTER, useArbeit, werte } from './felder';
-import { geheim, kennung, KENNUNG, konto, lesen } from './kennung';
+import { angekreuzt, Eingabe, feldWert, Hinweis, RASTER, RASTER2, useArbeit, werte } from './felder';
+import { BUENDEL, buendeln, entbuendeln, geheim, geheime, kennung, KENNUNG, konto, lesen } from './kennung';
 import { fensterOeffnen } from './microsoft';
 
 const anfang = (system: string, w: Anmeldeweg) => kennung(system, w, (n) => w.felder.find((f) => f.name === n)?.vorgabe ?? '');
@@ -12,14 +13,38 @@ export function Anmeldung({ c }: { c: Connector }) {
     const weg = c.anmeldung.find((a) => a.id === wegId) ?? c.anmeldung[0];
     const { laeuft, meldung, setMeldung, starten } = useArbeit();
     const speicherbar = geheim(weg);
+    const mehrere = geheime(weg).length > 1;
+    const [buendelNr, setBuendelNr] = useState(0);
+    const gebuendelt = useRef('');
     /** Neues Element statt neuer Wert, wenn der alte vom Browser kam: Sonst speichert Chrome weiterhin den alten Namen. */
     const [eintrag, setEintrag] = useState(() => ({ nr: 0, wert: anfang(c.name, weg) }));
     const erzeugt = useRef(eintrag.wert);
     const fremd = (system: string) => `Dieser Eintrag gehört zu «${system === c.name ? 'einem anderen Anmeldeweg' : system}». Bitte den passenden wählen oder das Feld leeren.`;
+    /** Hält die geheimen Felder und ihr gemeinsames Feld für den Passwortmanager gleich. Der Wert steht nie im React-Zustand oder als Attribut. */
+    const geheimesAbgleichen = (f: HTMLFormElement, ziel: EventTarget) => {
+        const feld = f.elements.namedItem(BUENDEL);
+        if (!mehrere || !(feld instanceof HTMLInputElement) || !(ziel instanceof HTMLInputElement)) return;
+        if (ziel === feld) {
+            for (const [name, wert] of Object.entries(entbuendeln(c.name, weg, feld.value))) {
+                const z = f.elements.namedItem(name);
+                if (z instanceof HTMLInputElement) z.value = wert;
+            }
+            return;
+        }
+        if (!geheime(weg).some((g) => g.name === ziel.name)) return;
+        const alle = werte(f);
+        const neu = buendeln(c.name, weg, (n) => alle[n] ?? '');
+        if (neu === feld.value) return;
+        if (feld.value !== gebuendelt.current) flushSync(() => setBuendelNr((n) => n + 1));
+        const aktuell = f.elements.namedItem(BUENDEL);
+        if (aktuell instanceof HTMLInputElement) aktuell.value = neu;
+        gebuendelt.current = neu;
+    };
     /** Hält den Namen im Passwortmanager und die übrigen Felder gleich, in beide Richtungen. */
     const abgleichen = (e: FormEvent<HTMLFormElement>) => {
         const f = e.currentTarget;
         const ziel = e.target;
+        geheimesAbgleichen(f, ziel);
         const feld = f.elements.namedItem(KENNUNG);
         if (!(feld instanceof HTMLInputElement) || !(ziel instanceof HTMLInputElement || ziel instanceof HTMLSelectElement)) return;
         // Manche Passwortmanager schreiben ins Feld «Benutzername» statt in das dafür vorgesehene
@@ -49,10 +74,11 @@ export function Anmeldung({ c }: { c: Connector }) {
     const wechseln = (id: string) => {
         erzeugt.current = anfang(c.name, c.anmeldung.find((a) => a.id === id) ?? weg);
         setEintrag((v) => ({ nr: v.nr + 1, wert: erzeugt.current }));
+        gebuendelt.current = '';
         setMeldung(null);
         setWegId(id);
     };
-    const feldVon = (f: Feld) => <Eingabe key={f.name} feld={f} attribute={f.typ === 'password' ? { autoComplete: f === speicherbar ? 'current-password' : 'off' } : undefined} />;
+    const feldVon = (f: Feld) => <Eingabe key={f.name} feld={f} attribute={f.typ === 'password' ? { autoComplete: f === speicherbar && !mehrere ? 'current-password' : 'off' } : undefined} />;
     const ende = hinweise.get(c.name);
     const senden = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -63,6 +89,7 @@ export function Anmeldung({ c }: { c: Connector }) {
         void starten('anmelden', async () => {
             try {
                 const { [KENNUNG]: name = '', ...zugang } = werte(f);
+                if (mehrere) delete zugang[BUENDEL];
                 const g = lesen(c.name, weg, name);
                 if (g.art === 'fremd') throw new Error(fremd(g.system));
                 const { weiterleitung } = await anmelden(c.name, { art: weg.id, zugang, rechte: c.rechte.map((r) => r.id).filter((r) => angekreuzt(f, `recht-${r}`)) });
@@ -70,6 +97,7 @@ export function Anmeldung({ c }: { c: Connector }) {
             } catch (fehler) {
                 fenster?.close();
                 f.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((p) => (p.value = ''));
+                gebuendelt.current = '';
                 throw fehler;
             }
         });
@@ -89,12 +117,19 @@ export function Anmeldung({ c }: { c: Connector }) {
                         )}
                         <div key={weg.id} className="grid gap-4">
                             {speicherbar && (
-                                <div className="grid max-w-xl">
+                                <div className={mehrere ? RASTER2 : 'grid max-w-xl'}>
                                     <Eingabe
                                         key={eintrag.nr}
                                         feld={{ name: KENNUNG, label: 'Eintrag im Passwortmanager', hilfe: 'Gespeicherten Eintrag wählen, er füllt die Felder darunter. Beim ersten Mal nichts eintragen.', vorgabe: eintrag.wert }}
                                         attribute={{ autoComplete: 'username' }}
                                     />
+                                    {mehrere && (
+                                        <Eingabe
+                                            key={`geheim-${buendelNr}`}
+                                            feld={{ name: BUENDEL, label: `${geheime(weg).map((f) => f.label).reverse().join(' und ')} aus dem Eintrag`, typ: 'password', hilfe: 'Kommt mit dem Eintrag. Beim ersten Mal nichts eintragen.' }}
+                                            attribute={{ autoComplete: 'current-password' }}
+                                        />
+                                    )}
                                 </div>
                             )}
                             {weg.felder.length > frei.length && (
