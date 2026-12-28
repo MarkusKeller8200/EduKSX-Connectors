@@ -1,6 +1,6 @@
 # Konzept: Öffentlicher Service (#317)
 
-Stand: 2026-12-24 (Meilenstein «Öffentlicher Service 0.1.0») · Status: **IM TEST**
+Stand: 2026-12-28 (Meilenstein «Öffentlicher Service 0.1.0») · Status: **IM TEST**
 
 Ein Konzept ist eine Entscheidungsgrundlage. Gebaut ist der Service nach dem Auftrag vom 23.12.2026; der öffentliche
 Betrieb bleibt aus, bis Server, Texte und Freigaben stehen; Systeme mit Personendaten folgen erst nach der DSFA (#301).
@@ -44,12 +44,12 @@ Umstellung der Intranet-Plugins.
 | E13 | IDA, Glossary, Confluence, LMVZ (inoffiziell), SBB über freien Dienst | je aufnehmen / weglassen | alle aufnehmen; der Ausschluss von IDA und Glossary vom 11.12.2026 gilt nicht mehr | BESCHLOSSEN 23.12.2026 | Im Test |
 | E14 | ePost Produktion | – | `https://api.epost.ch`; Vorgabe im Formular bleibt die Testumgebung | BESCHLOSSEN 23.12.2026 | Im Test |
 | E15 | Entra | App-Registrierung / Microsoft-Konto / beides | beides; Anmeldung mit Microsoft-Konto als eigenes Issue (#326), umgesetzt; ein Mandant oder mehrere (`DIENST_MICROSOFT_MANDANT`), Freigabe je Mandant wie bisher | BESCHLOSSEN 23.12.2026 | Im Test |
-| E16 | PHP-Client (EduKSX-Connectors-Client #8) | jetzt / später | nach dem Merge und dem Test mit echten Konten | BESCHLOSSEN 23.12.2026 | Offen |
+| E16 | PHP-Client (EduKSX-Connectors-Client #8) | jetzt / später | nach dem Merge und dem Test mit echten Konten | BESCHLOSSEN 23.12.2026 | Im Test |
 | E17 | Test mit echten Konten | – | Projektverantwortliche:r meldet sich selbst an, zuerst nur lesend; Zugangsdaten gehen nie in den Chat | BESCHLOSSEN 23.12.2026 | Offen |
 | E18 | Umfang der APIs | nur Alltag / ganze Schnittstelle | alles aus den offiziellen Beschreibungen, mindestens alle Funktionen der Intranet-Plugins (`docs/VERGLEICH-INTRANET.md`) | BESCHLOSSEN 23.12.2026 | Im Test |
 | E19 | Oberfläche | statische Seite ergänzen / mit `@eduksx/ui` neu bauen | mit den Bausteinen aus `@eduksx/ui` neu gebaut, Bau im Dockerfile (#339) | BESCHLOSSEN 24.12.2026 | Im Test |
 | E20 | Einmalpasswort-Datei | Testplattform DEV / Service / keine | nicht nötig, der Service hat keine eigenen Konten | BESCHLOSSEN 24.12.2026 | Erledigt |
-| E21 | Logindaten nicht jedes Mal eingeben | Passwortmanager / eigener verschlüsselter Tresor im Browser | Passwortmanager (1Password, Chrome, Edge, Firefox), Einträge mit System im Namen (#349); ein eigener Tresor höchstens später und freiwillig. E1 bleibt | BESCHLOSSEN 26.12.2026 | Im Test |
+| E21 | Logindaten nicht jedes Mal eingeben | Passwortmanager / eigener verschlüsselter Tresor im Browser | Passwortmanager (1Password, Chrome, Edge, Firefox), Einträge mit System im Namen (#349), bei Deepsign Passwort und Client-Secret in einem Eintrag (#356); ein eigener Tresor höchstens später und freiwillig. E1 bleibt | BESCHLOSSEN 26.12.2026 | Im Test |
 
 ## 4. Umsetzung
 
@@ -126,3 +126,5 @@ Umstellung der Intranet-Plugins.
 - 2026-12-24: Theme-Umschaltung («Erscheinungsbild») ergänzt; Systeme ohne Zugang und Rechte öffnen ihre Sitzung selbst (#339).
 - 2026-12-26: E21, Logindaten im Passwortmanager (#349).
 - 2026-12-26: `@eduksx/ui` 0.16.0 mit wählbarem Stil (#339).
+- 2026-12-28: E16, PHP-Client für den Service gemergt (EduKSX-Connectors-Client #8), noch nicht mit echten Konten geprüft.
+- 2026-12-28: E21 ergänzt, Client-Secret von Deepsign im Passwortmanager (#356).
