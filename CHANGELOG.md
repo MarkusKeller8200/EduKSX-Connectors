@@ -6,6 +6,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+## [0.2.0] – 2026-12-28
+
+### In Kürze
+Neu gibt es einen gemeinsamen Dienst, über den man sich bei vielen Schulsystemen anmelden und Daten lesen kann; öffentlich ist er noch
+nicht eingeschaltet. Es sind viele neue Schnittstellen dazugekommen, zum Beispiel für ClickTime, Entra, Jamf, ePost, SBB und
+Schulferien. Der Server prüft Aufrufe strenger als bisher, und eine neue Testplattform hilft den Entwickler:innen beim Testen.
+
 ### Hinzugefügt
 - **Testplattform DEV, Fusszeile (#299):** Jede Seite verlinkt Version, Datenschutz, Impressum, Quellcode mit Lizenz und «Fehler melden».
   Datenschutz und Impressum sind ohne Anmeldung lesbar; die Angaben zur Betreiberin kommen aus der Umgebung.
