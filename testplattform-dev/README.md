@@ -48,6 +48,11 @@ setzt `array`). Das Escola-Sitzungstoken
 bleibt auf dem Server. Mails gehen auf DEV nur an `.example`-Adressen; alles andere wird an
 `TESTPLATTFORM_MAIL_REDIRECT` umgeleitet oder verworfen. `APP_ENV=production` verweigert den Start.
 
+Fusszeile (MV8-O1, #299): Impressum und Datenschutz zeigen die Betreiberin aus `TESTPLATTFORM_BETREIBERIN_NAME`, `_ANSCHRIFT` (Zeilen
+mit `|` trennen), `_KONTAKT` und `TESTPLATTFORM_DATENSCHUTZ_KONTAKT`; was fehlt, steht dort als Hinweis. `TESTPLATTFORM_LINK_VERSION`,
+`_LINK_QUELLCODE` und `_LINK_FEHLER` ersetzen die Links auf GitHub, leer gesetzt entfällt der Link. Ändert sich eine Bearbeitung von
+Personendaten, `resources/js/pages/datenschutz.tsx` im selben Pull Request nachführen.
+
 ## Lokal starten
 
 Braucht **PHP 8.5**, Composer, Node 22 und für die Manifeste Python 3.12 mit den `requirements.txt` der APIs.

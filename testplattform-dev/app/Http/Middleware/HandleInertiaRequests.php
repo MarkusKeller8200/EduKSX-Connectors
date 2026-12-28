@@ -39,8 +39,22 @@ class HandleInertiaRequests extends Middleware
                 'error' => $request->hasSession() ? $request->session()->get('error') : null,
             ],
             'version' => fn (): array => Version::info(),
+            'links' => fn (): array => $this->links(),
             'platform' => fn (): ?array => $user instanceof User ? $this->platform($request) : null,
         ];
+    }
+
+    /**
+     * Adressen der Fusszeile (#299); leer = null, der Link entfällt.
+     *
+     * @return array<string, string|null>
+     */
+    private function links(): array
+    {
+        return array_map(
+            fn (mixed $adresse): ?string => is_string($adresse) && trim($adresse) !== '' ? trim($adresse) : null,
+            (array) config('testplattform.links'),
+        );
     }
 
     /** @return array<string, mixed> */

@@ -105,6 +105,26 @@ return [
     // Import-Freigabe durch eine zweite Person (Vier-Augen, E3): Entscheid 11.12.2026 «nie Pflicht», Projektleitung gibt selbst frei
     'import_four_eyes' => (bool) env('TESTPLATTFORM_IMPORT_FOUR_EYES', false),
 
+    /*
+    | Links der Fusszeile (MV8-O1, #299). Leer = der Link erscheint nicht.
+    */
+    'links' => [
+        'version' => env('TESTPLATTFORM_LINK_VERSION', 'https://github.com/MarkusKeller8200/EduKSX-Connectors/blob/main/CHANGELOG.md'),
+        'source' => env('TESTPLATTFORM_LINK_QUELLCODE', 'https://github.com/MarkusKeller8200/EduKSX-Connectors'),
+        'issues' => env('TESTPLATTFORM_LINK_FEHLER', 'https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/new/choose'),
+    ],
+
+    /*
+    | Angaben zur Betreiberin für Impressum und Datenschutz (#299): nur in der Umgebung, nie im Repository. Zeilen der
+    | Anschrift mit | trennen. Fehlt eine Angabe, sagt es die Seite.
+    */
+    'operator' => [
+        'name' => env('TESTPLATTFORM_BETREIBERIN_NAME'),
+        'address' => env('TESTPLATTFORM_BETREIBERIN_ANSCHRIFT'),
+        'contact' => env('TESTPLATTFORM_BETREIBERIN_KONTAKT'),
+        'privacy_contact' => env('TESTPLATTFORM_DATENSCHUTZ_KONTAKT'),
+    ],
+
     // Höchstgrösse einer Importdatei (KB)
     'import_max_kb' => 5120,
 ];
