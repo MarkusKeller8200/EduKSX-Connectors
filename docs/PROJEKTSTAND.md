@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-28 (4): Escola-API 2.3.1 (#345), CMI-Converter (#335), Prüfung gegen die Profile der Connectors (#285). Entscheide
+> vom 28.12.2026 in Konzept, Datenschutz und DSFA nachgeführt. Status: Im Test.
+>
 > Stand 2026-12-28 (3): GitHub-Blueprint 0.17.0 übernommen, Dependabot auch für npm und Composer. Status: Im Test.
 >
 > Stand 2026-12-28 (2): Öffentlicher Service und Testplattform DEV auf `@eduksx/ui` 0.18.0 (#339, #352). Status: Im Test.

@@ -13,14 +13,14 @@ also die Schule bzw. Schulgemeinde; sie prüft, ergänzt und reicht ein. Punkte 
 | DSFA nötig? | Ja, für alle Systeme mit Personendaten: Sie ist vor jeder neuen Bearbeitung von Personendaten zu erstellen (Merkblatt DSFA) | Im Test |
 | Vorabkontrolle nötig? | Voraussichtlich ja. Es liegen mehrere besondere Risikofaktoren vor (Abschnitt 4); dann ist das Vorhaben der Datenschutzbeauftragten vor dem Einsatz vorzulegen (§ 10 IDG, § 24 IDV) | Offen |
 | SBB, Schulferien, GeoAdmin, Glossary | keine Personendaten aus Schulsystemen; dürfen vorher öffentlich sein (Entscheid E7). Rest: Suchbegriffe und Internetadresse | Im Test |
-| Empfehlung | Datenschutzbeauftragte früh informieren, wie das Merkblatt es vorsieht; bis zum Ergebnis bleibt `DIENST_CONNECTORS` ohne Systeme mit Personendaten | Offen |
+| Empfehlung | Datenschutzbeauftragte früh informieren, wie das Merkblatt es vorsieht (Entscheid 28.12.2026: Voranfrage jetzt); bis zum Ergebnis bleibt `DIENST_CONNECTORS` ohne Systeme mit Personendaten | In Arbeit |
 
 ## 1. Verantwortliches öffentliches Organ
 
 | Angabe | Inhalt | Status |
 | --- | --- | --- |
 | Organ, Kontaktperson, Telefon, E-Mail | durch die Schule einzutragen, nicht in diesem öffentlichen Repository | Offen |
-| Betreiberin des Service | festzulegen (`DIENST_BETREIBER`). Nutzen ihn weitere Schulen, bearbeitet die Betreiberin deren Daten im Auftrag (§ 6 IDG) und braucht mit jeder einen Vertrag | Offen |
+| Betreiberin des Service | die projektverantwortliche Person mit EduKSX, für mehrere Schulen (Entscheid 28.12.2026). Sie bearbeitet deren Daten im Auftrag (§ 6 IDG) und braucht mit jeder Schule einen Vertrag. Name und Ort für `DIENST_BETREIBER` trägt sie vor dem Einschalten ein | In Arbeit |
 
 ## 2. Beabsichtigte Bearbeitung
 
@@ -33,7 +33,7 @@ also die Schule bzw. Schulgemeinde; sie prüft, ergänzt und reicht ein. Punkte 
 | Aufgabe der Schule und Rechtsgrundlage je System | gesetzliche Aufgabe benennen (§ 8 IDG); für besondere Personendaten eine hinreichend bestimmte Grundlage in einem Gesetz | Offen |
 | Umfang | nur freigegebene Schulen (`DIENST_FREIGABEN`); höchstens das, was das Konto im Fremdsystem darf. Zahl der Schulen und Personen festhalten | Offen |
 | Aufbewahrung | keine Datenbank, keine Dateien. Sitzung im Arbeitsspeicher: 30 Minuten ohne Aktivität, höchstens 8 Stunden. Protokoll ohne Personenangaben, vorgesehen 30 Tage | Im Test |
-| Empfänger und Orte | Server bei Infomaniak in der Schweiz; Fremdsystem nach Wahl der Person. Microsoft, Jamf und Atlassian sind Anbieter mit Sitz im Ausland | Im Test |
+| Empfänger und Orte | Server prod-01 von EduKSX (Entscheid 28.12.2026; Anbieter und Standort vor dem Einreichen eintragen); Fremdsystem nach Wahl der Person. Microsoft, Jamf und Atlassian sind Anbieter mit Sitz im Ausland | Im Test |
 
 ## 3. Risiken, Bewertung und Massnahmen
 
@@ -81,7 +81,7 @@ Schwere und Wahrscheinlichkeit sind ein Vorschlag (gering, mittel, hoch), bewert
 | DSFA auf dem Formular der Datenschutzbeauftragten | dieser Entwurf, ins Formular zu übertragen | In Arbeit |
 | Informationssicherheits- und Datenschutzkonzept (ISDS) | Grundlagen in [KONZEPT-OEFFENTLICHER-SERVICE.md](KONZEPT-OEFFENTLICHER-SERVICE.md) («Sicherheit») und [DATENSCHUTZ.md](DATENSCHUTZ.md); es fehlen Schutzstufe, Rollen im Betrieb und Notfallplanung | Offen |
 | Analyse der Rechtsgrundlagen (§§ 8, 16 und 17 IDG, Bezug zum Ausland) | fehlt | Offen |
-| bei Auslagerung: Vertrag mit Infomaniak und Geheimhaltung (§ 6 IDG) | Ablageort festhalten | Offen |
+| bei Auslagerung: Vertrag mit dem Anbieter von prod-01 und Geheimhaltung (§ 6 IDG) | Ablageort festhalten | Offen |
 
 ## 7. Neues Recht
 

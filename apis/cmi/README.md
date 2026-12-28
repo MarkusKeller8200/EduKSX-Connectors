@@ -140,7 +140,8 @@ Nicht nachgebildet: Übertragung offener Zeugnisse («Bestehende Leistungen übe
 Klasse ohne Klassenstufe oder fehlendes Lernendendossier → `400`, mehrere aktive Einträge → `409`, alles vor dem
 Schreiben. Klassen ohne Klassenstufe: beim Anlegen `klassenlehrplan` mitgeben (`POST /api/v1/classes`).
 
-Noch nicht in der API: «In Planung für Schuljahreswechsel aufnehmen» (Sammelklassendossier).
+Noch nicht in der API: «In Planung für Schuljahreswechsel aufnehmen» (Sammelklassendossier),
+[#366](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/366). Status: Offen.
 
 ### Dokument hochladen
 

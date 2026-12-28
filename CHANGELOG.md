@@ -7,6 +7,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Prüfung gegen die Profile der Connectors (#285):** `python3 pruefen.py` schlägt fehl, wenn Escola oder Deepsign eine Operation der Profile
+  aus EduKSX-Architektur nicht mehr anbietet; Tests prüfen die Antworten gegen dieselben Profile.
+- **CMI-Converter (#335):** gibt Geburtstag, Firma und Abteilung der Vertreter mit, wenn der CMI-Export sie enthält, und schreibt die
+  Berechtigung als «EB»/«IB». Neu mit Tests.
 - **Client-Secret von Deepsign im Passwortmanager (#356):** Der gespeicherte Eintrag füllt im öffentlichen Service neu Passwort und
   Client-Secret. Früher gespeicherte Einträge gelten weiterhin und lassen sich nach der nächsten Anmeldung aktualisieren.
 - **`@eduksx/ui` 0.18.0 im Service und in der Testplattform DEV (#339, #352):** vierter Stil «Clay», Icon des Moduls oben links, eingeklappte
@@ -60,6 +64,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - **Entra-API 0.3.0 (#323):** Benutzer:innen anlegen und ändern, Termine eines Kalenders, Folgeseiten mit `$skiptoken`.
 
 ### Behoben
+- **Escola 2.3.1, Dokumente (#345):** Verweigert Escola den Zugriff, meldet die API 403 statt «nicht gefunden». Ein Modul hält ein Dokument
+  damit nicht mehr für gelöscht, obwohl es noch im Dossier liegt.
 - **Deepsign-API 0.5.1 (#263):** Der Connector-Server nimmt den Webhook von Deepsign unter `/deepsign/api/v1/webhook` an. Vorher
   verlangte er dort den API-Key, den Deepsign nicht kennt. Die Signatur bleibt Pflicht, alle anderen Pfade verlangen den Key.
 - **Deepsign-API 0.5.0 (#330):** Unterschriftsfelder gehen je Datei mit (`fileSignatureFields`), das PDF kommt aus

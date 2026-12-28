@@ -1,0 +1,2 @@
+# CMI-Converter, nur lokal (nicht im Connector-Service)
+openpyxl>=3.1.5

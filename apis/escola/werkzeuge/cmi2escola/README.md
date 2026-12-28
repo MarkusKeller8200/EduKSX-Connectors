@@ -12,7 +12,7 @@ Personendaten: **nie ins Repo, in Issues oder Bildschirmfotos.**
 ## Verwendung
 
 ```bash
-pip install openpyxl
+pip install -r requirements.txt
 python3 cmi2escola.py CMI_Export_Lernendedossier.xlsx
 # → Escola_Import_pro_Klasse_<CMI>.xlsx  und  …_Bericht.xlsx
 ```
@@ -62,7 +62,8 @@ SuS ohne Klasse (Blatt OHNE_KLASSE) in «Zukünftige Schüler:innen (ohne Klasse
 | Vertreter Telefon privat / 2 privat / Mobil / Geschäft / Geschäft 2 | ERZ Tel Privat / Mobil / Tel Geschäft | «A / B» wird aufgeteilt |
 | Vertreter E-Mail privat | ERZ **Email Geschäft** | in CMI faktisch vertauscht (gmail/hotmail usw.) |
 | Vertreter E-Mail Geschäft | ERZ **Email** | Firmenadressen |
-| Vertreter ist erziehungs-/informationsberechtigt | ERZ Korr. berechtigt | True → «Erziehung», False → «Information» (seit 27.11.2026 von Escola übernommen) |
+| Vertreter ist erziehungs-/informationsberechtigt | ERZ Korr. berechtigt | True → «EB», False → «IB» (seit 27.11.2026 von Escola übernommen; bei bestehenden Personen nur mit ÜBERSCHREIBEN) |
+| Vertreter Geburtstag, Firma, Abteilung (Firma) | ERZ Geburtsdatum, Firma, Abteilung (Block `ERZ_ZUSATZ`) | nur wenn die Spalte im CMI-Export vorhanden ist; Spaltennamen sind Annahmen |
 | Notfall-Telefon (1 und 2): Nummer / Person | Notfallkontakte | Einträge «1. …» und «2. …» |
 | Eintrittsdatum, Eintrittsdatum Oberstufe | Schuleintritt | – |
 | Austrittsdatum, Fremd-ID | Schulaustritt, Schlüssel Fremdsystem | – |
@@ -86,10 +87,11 @@ vertauschte Eltern-E-Mails, Ersetzungslisten, `KLASSEN_ID` = Escola-Klassen-IDs)
 
 | Punkt | Status |
 |---|---|
-| Escola hat am 27.11.2026 die Fehler behoben (Abbruch bei «Vertreter n Abteilung (Firma)», Vertreter-Geburtstag, Berechtigung, Jod, Auto-Zuordnung). Der Converter lässt Abteilung (Firma) und Vertreter-Geburtstag noch weg und schreibt die Berechtigung als «Erziehung»/«Information» (wird erkannt; Exportwerte sind «EB»/«IB»/«Keine»). Ob diese Felder neu mitgegeben werden sollen, entscheidet Projektverantwortliche:r. | Offen |
-| Hinweis im Skriptkopf («Abteilung (Firma) NIE mitgeben») ist seit 27.11.2026 überholt | Offen |
-| Tests für den Converter (mit erfundenem CMI-Export) – #335 | Offen |
-| Abhängigkeit `openpyxl` (nur lokal, nicht im Service): Aufnahme in `docs/third-party.json` bzw. Freigabe per Issue | Offen |
+| Anpassung an die Korrekturen vom 27.11.2026: Geburtstag, Firma und Abteilung der Vertreter mitgeben, Berechtigung als «EB»/«IB» (#335) | Im Test |
+| Spaltennamen für Geburtstag, Firma und Abteilung im echten CMI-Export prüfen und in `ERZ_ZUSATZ` nachführen | Offen |
+| Tests mit erfundenem CMI-Export (`apis/escola/tests/test_cmi2escola.py`, #335) | Erledigt |
+| `openpyxl` nur für dieses Werkzeug freigegeben (Entscheid 28.12.2026), in `docs/third-party.json` eingetragen | Erledigt |
+| Import eines Blatts in TEST_A1a mit den neuen Spalten | Offen |
 
 ## Testdaten (erfunden)
 
