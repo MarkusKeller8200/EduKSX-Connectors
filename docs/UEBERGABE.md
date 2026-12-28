@@ -5,6 +5,12 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-28 (3) – Beide Oberflächen auf `@eduksx/ui` 0.18.0 (#339, #352)
+
+- Service und Testplattform DEV von 0.16.0 auf 0.18.0. Übernommen: `module="connect"` und Kurzwörter der Seitenleiste, neuer Text des
+  Startskripts (`public/schema.js`, `app.blade.php`; gespeichertes «Campus 3D» wird Campus 2D). Status: Im Test.
+- In Chromium geprüft; mit echten Konten und Live-Verbindungen nicht. Status: Offen.
+
 ## Nachtrag 2026-12-28 (2) – Testplattform DEV auf `@eduksx/ui` 0.16.0 (#352)
 
 - Paket 0.10.0 → 0.16.0, `lucide-react` durch `@eduksx/ui/lucide` ersetzt, Schriften selbst gehostet, Kopfzeile mit Farbschema, Kontrast
@@ -12,7 +18,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
   Status: Im Test.
 - `PagesTest` suchte Escola an fester Stelle und schlug fehl, seit weitere APIs dazukamen; sucht jetzt nach dem Namen. Änderungen in `apis/`
   lösen den Workflow `testplattform-dev` nicht aus, darum blieb es unbemerkt. Status: Erledigt.
-- `@eduksx/ui` 0.17.0 und 0.18.0 sind erschienen und weder hier noch im Service übernommen. Status: Offen.
+- 0.17.0 und 0.18.0: siehe Nachtrag (3). Status: Im Test.
 
 ## Nachtrag 2026-12-28 – API-Versionen abgeschlossen, nächste angelegt
 

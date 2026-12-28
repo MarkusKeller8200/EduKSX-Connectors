@@ -14,6 +14,8 @@ import { MicrosoftRueckkehr, MicrosoftSchritt, RUECKWEG, WARTET } from './micros
 import { Datenschutz, Rechtliches, Sitemap, Start } from './texte';
 import { gehen, systemPfad, usePfad } from './wege';
 
+/** Kurzwort je Hauptmenü für die eingeklappte Seitenleiste. */
+const KURZWORT: Record<string, string> = { Schulverwaltung: 'Schule', 'Personal und Konten': 'Personal', 'Dokumente und Post': 'Dokumente', 'Öffentliche Daten': 'Öffentlich' };
 const GRUPPEN: [string, ReactNode, string[]][] = [
     ['Schulverwaltung', <School />, ['escola', 'cmi', 'slplaner', 'lmvz']],
     ['Personal und Konten', <Users />, ['clicktime', 'entra', 'ida']],
@@ -52,6 +54,7 @@ function App({ u }: { u: Uebersicht }) {
         ...gruppen.map(([label, icon, liste]) => ({
             id: label,
             label,
+            short: KURZWORT[label],
             icon,
             items: liste.map((x) => ({ id: systemPfad(x.name), href: systemPfad(x.name), label: offen(x) ? `${x.titel} (angemeldet)` : x.titel, icon: offen(x) ? <CircleCheck /> : <Plug /> })),
         })),
@@ -133,7 +136,7 @@ function App({ u }: { u: Uebersicht }) {
                 Zum Inhalt springen
             </button>
             <SidebarLayout
-                header={<SideNavHeader brand={<BrandWordmark suffix="Connectors" />} mark={<img src="/icon.svg" alt="" width={28} height={28} />} />}
+                header={<SideNavHeader module="connect" brand={<BrandWordmark suffix="Connectors" />} />}
                 nav={<SideNav groups={menue} current={pfad} storageKey="connectors" label="Systeme" />}
                 sheetTitle="Systeme"
                 topbar={
