@@ -17,7 +17,7 @@ CM Informatik beschreibt (`microsoft/PowerPlatformConnectors`, Ordner `certified
 
 ## Stand
 
-Version 0.10.1 – Gerüst nach der Swagger-Beschreibung, ergänzt um die Erkundung im CMI der Sek Bülach vom 25.11.2026
+Version 0.12.0 – Gerüst nach der Swagger-Beschreibung, ergänzt um die Erkundung im CMI der Sek Bülach vom 25.11.2026
 ([ERKUNDUNG.md](ERKUNDUNG.md)). **Noch nicht live geprüft** (kein Zugang zur offiziellen Schnittstelle). Tests laufen gegen
 ein nachgebautes CMI mit erfundenen Personen.
 
@@ -32,6 +32,7 @@ ein nachgebautes CMI mit erfundenen Personen.
 | Dossiervorlagen und Typnamen | **Typen bestätigt:** `Lernendendossier`, `Personaldossier`, `Schulklassendossier`; Vorlagen offen. Schüler-, Personal- und Klassendossier über Vorlage (`?Vorlage=`) und `typeName`; Vorlage setzt Laufnummer, Registraturplan und Eigner | `CMI_DOSSIER_*` |
 | Verknüpfung Kontakt ↔ Dossier | über `schluesselFremdsystem` = `fremdkey`; optional zusätzlich eine Beteiligung | `CMI_BETEILIGUNG_ENTITAET`, `CMI_BETEILIGUNG_ROLLE` |
 | Klassenzuteilung | **bestätigt (Test 25.11.2026):** Lernendendossier → Schullaufbahn (Schuljahr, von–bis, Eintrittsgrund) → Klassenzuteilung Lernende → Klassenstufe («Teilklasse») → Schulklassendossier; Entitätsnamen der offiziellen API offen | `CMI_SCHULLAUFBAHN_ENTITAET`, `CMI_KLASSENZUTEILUNG_ENTITAET`, `CMI_KLASSENSTUFE_ENTITAET` |
+| Schuljahreswechsel planen | Ablauf aufgezeichnet (28.12.2026); die Nummern im `contextId` gehören zum Seitenaufbau, bei anderen Mandanten offen | – |
 | Ordner | Ordner der obersten Ebene haben keinen Eltern-Ordner im Dossier; Dokument kennt Feld `ordner` | – |
 | Datei beim Anlegen | Base64 in `eDokument.renditions[]` (`fileName`, `file`); Alternative: anlegen, auschecken, einchecken (multipart, im Swagger belegt) | `CMI_UPLOAD_ART=rendition\|checkin` |
 | Rate-Limit | Connector: 100 Aufrufe pro Minute und Verbindung | – |
@@ -71,6 +72,7 @@ Listen mit `?format=csv` (Semikolon, UTF-8 mit BOM).
 | `GET /api/v1/classes/{guid}/students` | 🔓 ⏳ | Klassenstufe → Zuteilung → Schullaufbahn | Schüler:innen am Stichtag (`?stichtag=`, `?alle=true`) |
 | `GET /api/v1/students/{foreign_key}/classes` | 🔓 ⏳ | Schullaufbahn, Zuteilung | Schullaufbahn mit Klasse, Klassenstufe, Eintrittsgrund, von–bis |
 | `POST /api/v1/classes/assign` | ✏️ ⏳ | Schullaufbahn + Klassenzuteilung (POST, PUT) | in die aktuelle Klasse einteilen, umteilen, korrigieren ab Datum |
+| `POST /api/v1/classes/plan` | ✏️ | nur Weboberfläche: Assistent «Klassenumteilung», «Planklasse zuweisen» | Schuljahreswechsel: in ein Sammelklassendossier eintragen, optional einer Klasse zuplanen |
 | `POST /api/v1/dossiers/{guid}/documents` | ✏️ | `Ordner`, `Dokument`, `FileContent` | Datei hochladen (multipart) |
 | `POST /api/v1/report-cards` | ✏️ | `Dokument`, `FileContent` | Zeugnis-PDFs gesammelt in die Lernendendossiers (Ordner `CMI_ZEUGNIS_ORDNER`) |
 | `GET /api/v1/documents/{guid}` | 🔓 | `GET /Dokument/{guid}` | Metadaten |
@@ -140,8 +142,27 @@ Nicht nachgebildet: Übertragung offener Zeugnisse («Bestehende Leistungen übe
 Klasse ohne Klassenstufe oder fehlendes Lernendendossier → `400`, mehrere aktive Einträge → `409`, alles vor dem
 Schreiben. Klassen ohne Klassenstufe: beim Anlegen `klassenlehrplan` mitgeben (`POST /api/v1/classes`).
 
-Noch nicht in der API: «In Planung für Schuljahreswechsel aufnehmen» (Sammelklassendossier),
-[#366](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/366). Status: Offen.
+### Schuljahreswechsel planen
+
+```json
+POST /api/v1/classes/plan?probelauf=true
+{"schuljahr": "<GUID 2027/28>", "ab": "2027-08-01",
+ "planungen": [{"fremdkey": "escola-650", "sammelklasse": "Sammelklasse 2027/28", "planklasse": "2b 2027/28"}]}
+```
+
+Wie «In Planung für Schuljahreswechsel aufnehmen» in CMI ([#366](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/366)):
+
+- **Nur eintragen:** ohne `planklasse` steht die Person im Sammelklassendossier, noch ohne künftige Klasse.
+- **Einplanen:** mit `planklasse` setzt der Aufruf danach das künftige Schulklassendossier («Planklasse zuweisen»). Es muss zum
+  Zielschuljahr gehören und genau eine Klassenstufe haben.
+
+Klassen per GUID oder vollständigem Titel. Aktionen: `eintragen`, `eintragen_und_zuplanen`, `zuplanen`, `unveraendert`. Unbekannte
+Klasse, fehlendes Dossier oder keine eindeutige Schullaufbahn am Vortag → `400`; eine andere Planung per diesem Datum → `409`, sie wird
+nie überschrieben. Alles wird vor dem Schreiben geprüft, danach liest die API den Eintrag neu. Die heutige Klasse bleibt unverändert.
+
+Geht nur mit der Anmeldung über die Weboberfläche (öffentlicher Service); über die offizielle CMI-API kommt `501`. Eine Planung entfernen:
+in CMI von Hand («Planklasse entfernen» bzw. «Löschen»), die API löscht nicht. Mit einem Nachbau geprüft, der Endpunkt selbst noch nicht
+gegen CMI. Status: Im Test.
 
 ### Dokument hochladen
 
@@ -211,6 +232,7 @@ Token: `POST https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`.
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.12.0 | 2026-12-28 | `POST /api/v1/classes/plan`: Schuljahreswechsel planen (Sammelklassendossier, Planklasse) über die Weboberfläche; GUIDs ohne Bindestriche, Verweise als Liste und Suchen über Verweise auf diesem Weg korrigiert (#366) |
 | 0.11.0 | 2026-12-23 | Anmeldung über die Weboberfläche für den öffentlichen Dienst (`cmi_api/web.py`); in einer Sitzung gelten nur deren Zugang und Rechte (#317) |
 | 0.10.1 | 2026-12-22 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298) |
 | 0.10.0 | 2026-12-17 | **Bruch (Vertrag 2.0, #250):** alle 29 Endpunkte heissen englisch und liegen unter `/api/v1/…` (Zuordnung alt → neu: `docs/PFADE-ZUORDNUNG-2026-12.md`); alte Pfade liefern 404; Feldnamen unverändert; Endpunkt-IDs aus dem Pfad ändern sich mit |

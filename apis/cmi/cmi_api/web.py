@@ -35,7 +35,9 @@ from shared import ausgehend  # noqa: E402 – Suchpfad setzt client.py
 from shared.sitzung import Sitzung  # noqa: E402
 
 MANDANT = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$")
-GUID = re.compile(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", re.I)
+# Die Weboberfläche liefert GUIDs ohne Bindestriche, die offizielle API mit (aufgezeichnet 28.12.2026)
+GUID = re.compile(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|[0-9a-f]{32}", re.I)
+_GUID_LANG = re.compile(GUID.pattern.split("|")[0], re.I)
 DOMAIN = ".cmicloud.ch"
 BEREICH = "openid profile metatool"  # Umfang, den der Web-Client verlangt
 SUCHE_HOECHSTENS = 500
@@ -45,6 +47,13 @@ ASSISTENTEN = {"kontakt": "cmi-creation.Kontakt", "lernendendossier": "cmi-creat
                "personaldossier": "cmi-creation.Personaldossier",
                "schulklassendossier": "cmi-creation.Schulklassendossier",
                "externesschulklassendossier": "cmi-creation.ExternesSchulklassendossier"}
+
+# Planung des Schuljahreswechsels (Aufzeichnung 28.12.2026, #366): Aktion und Ort im Menü. Die Nummern gehören zum
+# Seitenaufbau von CMI; ob sie bei anderen Mandanten gleich sind, ist ZU PRÜFEN.
+_SCHULE = "workspaces.cmiaxioma.schulverwaltung."
+UMTEILUNG = (_SCHULE + "klassenumteilung.klassenumteilunglernendecommand", "assocentry.383185;schullaufbahneintraege")
+PLANKLASSE = (_SCHULE + "menucommands.schuljahreswechsel.schuljahreswechselklassenauswahlcommand",
+              "menushortcutslayout.412464")
 
 
 class AnmeldungFehlgeschlagen(RuntimeError):
@@ -244,7 +253,7 @@ class CMIWebClient(CMIClient):
     def lesen(self, entitaet: str, guid: str) -> dict:
         if not GUID.fullmatch(str(guid)):
             raise NichtGefunden(entitaet)
-        treffer = [e for e in self._laden([guid]) if str(e.get("guid", "")).lower() == guid.lower()]
+        treffer = [e for e in self._laden([guid]) if _nackt(e.get("guid", "")) == _nackt(guid)]
         if not treffer:
             raise NichtGefunden(entitaet)
         o = _normal(treffer[0])
@@ -374,15 +383,53 @@ class CMIWebClient(CMIClient):
         raise CMIFehler(409, "Der Assistent von CMI verlangt weitere Angaben, nichts angelegt")
 
     def _fortschritt(self, token: str) -> str:
+        return _guid_suchen(self._abwarten(token, "global"))
+
+    def _abwarten(self, token: str, kontext: str) -> httpx.Response:
         for versuch in range(40):
-            r = self._senden("GET", "core/Menu/GetProgressInfo", params={"token": token, "contextId": "global"})
+            r = self._senden("GET", "core/Menu/GetProgressInfo", params={"token": token, "contextId": kontext})
             zustand = ausgehend.objekt(r.json()).get("state")
             if zustand == "Complete":
-                return _guid_suchen(r)
+                return r
             if zustand in ("Faulted", "Cancelled"):
-                raise CMIFehler(409, "CMI hat das Anlegen abgebrochen")
+                raise CMIFehler(409, "CMI hat den Vorgang abgebrochen")
             time.sleep(min(0.25 * (versuch + 1), 1.0))
-        raise CMIFehler(502, "CMI meldet kein Ende des Anlegens, bitte in CMI nachsehen")
+        raise CMIFehler(502, "CMI meldet kein Ende des Vorgangs, bitte in CMI nachsehen")
+
+    # ------------------------------------------------------------ Planung des Schuljahreswechsels
+
+    def einplanen(self, schullaufbahn: str, schuljahr: str, ab: str, sammelklasse: str) -> None:
+        """«Klassenumteilung → In Planung für Schuljahreswechsel aufnehmen». CMI speichert erst beim letzten Schritt."""
+        self._ablauf(UMTEILUNG, _nackt(schullaufbahn), [
+            {"klasseneinteilungsoptionWizardOptionChoice": ["planungSchuljahreswechsel"]},
+            {"schuljahr": [_nackt(schuljahr)], "umteilungPer": _assistentenwert(ab)},
+            {"planungSammelklassendossier": [_nackt(sammelklasse)]},
+            {"klassenumteilungSummaryTakeNotice": True}])
+
+    def planklasse_zuweisen(self, wechsel: str, klasse: str) -> None:
+        """«Planklasse zuweisen» am Eintrag «Schuljahreswechsel»; CMI speichert ohne Zusammenfassung."""
+        self._ablauf(PLANKLASSE, _nackt(wechsel), [{"schulklassendossier": [_nackt(klasse)]}])
+
+    def _ablauf(self, aktion: tuple[str, str], objekt: str, schritte: list[dict[str, Any]]) -> None:
+        """Assistenten mit bekannten Schritten durchlaufen. Zeigt CMI einen anderen Schritt als aufgezeichnet, bricht
+        der Ablauf ab. Ablehnungen kommen mit HTTP 200: CMI bleibt dann im selben Schritt."""
+        kontext = {"contextId": aktion[1], "actionId": aktion[0], "actionArguments": objekt}
+        d = ausgehend.objekt(self._senden("POST", "core/Menu/ExecuteAction", json=kontext).json())
+        zustand: dict[str, Any] = {}
+        for index, felder in enumerate(schritte):
+            w = d.get("wizard")
+            offen = len(w.get("steps") or []) if isinstance(w, dict) else 0
+            if offen <= index or any(f not in str(w) for f in felder):
+                raise CMIFehler(409, f"Der Assistent von CMI zeigt nicht den erwarteten Schritt {index + 1}, "
+                                     "nichts gespeichert")
+            zustand.update(felder)
+            d = ausgehend.objekt(self._senden("POST", "core/Menu/ExecuteAction",
+                                              json={**kontext, "state": zustand, "stepIndex": index}).json())
+            if d.get("progressInfoToken") and index < len(schritte) - 1:
+                raise CMIFehler(502, "CMI hat früher gespeichert als erwartet, bitte in CMI nachsehen")
+        if not d.get("progressInfoToken"):
+            raise CMIFehler(409, "CMI hat den letzten Schritt abgelehnt")
+        self._abwarten(d["progressInfoToken"], aktion[1])
 
     def auschecken(self, guid: str) -> None:
         """Entfällt: Die Oberfläche lädt eine neue Version in einem Aufruf hoch."""
@@ -429,9 +476,18 @@ def _aenderung(alt: Any, neu: Any) -> Any:
     return neu
 
 
+def _nackt(guid: Any) -> str:
+    return str(guid).replace("-", "").lower()
+
+
 def _passt(e: dict, tentaql: str) -> bool:
     """Prüft die einfachen Gleichheiten einer Abfrage, soweit das Feld in der Antwort steht."""
-    for feld, wert in re.findall(r'([A-Za-z][\w]*)\["([^"]*)"\]', tentaql):
+    for feld, wert in re.findall(r'([A-Za-z][\w.]*)\["([^"]*)"\]', tentaql):
+        if feld.endswith(".guid"):  # Verweis, z. B. «schuljahr.guid»
+            ist = guid_von(e.get(feld[:-5]))
+            if ist and _nackt(ist) != _nackt(wert):
+                return False
+            continue
         ist = e.get("plz" if feld == "pLZ" else feld)
         if feld == "typeName" or ist in (None, "") or isinstance(ist, (dict, list)):
             continue
@@ -468,7 +524,7 @@ def _vorlage_waehlen(wizard: dict, vorlage: str) -> dict[str, Any]:
 
 def _guid_suchen(r: httpx.Response) -> str:
     """GUID des neuen Objekts aus der Antwort (Form nicht dokumentiert): Feld ``guid`` zuerst, sonst die erste GUID."""
-    m = re.search(r'"(?:guid|objGuid|objectGuid)"\s*:\s*"(' + GUID.pattern + ')"', r.text, re.I) or GUID.search(r.text)
+    m = re.search(r'"(?:guid|objGuid|objectGuid)"\s*:\s*"(' + GUID.pattern + ')"', r.text, re.I) or _GUID_LANG.search(r.text)
     if not m:
         raise CMIFehler(502, "CMI hat keine GUID zurückgegeben, bitte in CMI nachsehen")
     return m.group(1) if m.re.groups else m.group(0)

@@ -55,6 +55,12 @@ Zeugnisse überträgt die API nicht.
 
 **Lücke:** Zugriff der offiziellen API auf Schullaufbahn und Klassenzuteilung (bis dahin `501`).
 
+### Schuljahreswechsel planen
+
+1. In CMI müssen Zielschuljahr, Sammelklassendossier und für das Einplanen die künftigen Klassen mit Klassenstufe bestehen.
+2. `POST /api/v1/classes/plan?probelauf=true` mit `schuljahr`, `ab` und den Planungen; Aktionen prüfen.
+3. Ausführen, zuerst mit einem Testdossier. Kontrolle in CMI: Lernendendossier → Zuteilungen → Schuljahreswechsel.
+
 ## WF-26 Dokumente ins Dossier ablegen
 
 1. Dossier finden: `GET /api/v1/dossiers?art=schueler&fremdkey=…`.

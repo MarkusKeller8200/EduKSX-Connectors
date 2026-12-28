@@ -22,6 +22,7 @@
     "patch-api-v1-contacts-guid": "PATCH /api/v1/contacts/{guid}",
     "post-api-v1-classes": "POST /api/v1/classes",
     "post-api-v1-classes-assign": "POST /api/v1/classes/assign",
+    "post-api-v1-classes-plan": "POST /api/v1/classes/plan",
     "post-api-v1-contacts": "POST /api/v1/contacts",
     "post-api-v1-contacts-sync": "POST /api/v1/contacts/sync",
     "post-api-v1-dossiers-guid-documents": "POST /api/v1/dossiers/{guid}/documents",

@@ -5,6 +5,15 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-28 (11) – CMI: Schuljahreswechsel planen (#366)
+
+| Punkt | Status |
+|---|---|
+| Beide Wege (Sammelklassendossier, Planklasse) an Testobjekten aufgezeichnet, Protokoll in `apis/cmi/ERKUNDUNG.md` | Erledigt |
+| CMI-API 0.12.0: `POST /api/v1/classes/plan` mit Probelauf, geprüft gegen einen Nachbau | Im Test |
+| Endpunkt über den öffentlichen Service am Testdossier gegen CMI prüfen (Suche und `contextId` sind Annahmen) | Offen |
+| In CMI bleiben: Schuljahr 2027/28, TEST_A2a 2027/28, TEST_Sammelklasse 2027/28 und die Planung am Testdossier | Erledigt |
+
 ## Nachtrag 2026-12-28 (10) – Image für den öffentlichen Service (#374)
 
 - `[container]` in `.github/blueprint.toml` eingeschaltet, `container.yml` unverändert aus dem Blueprint 0.17.0. Ein Image für
@@ -17,8 +26,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 
 - `testplattform:testlaeufe-aufraeumen` täglich um 02:50, Frist `testplattform.test_runs.retention_days` (90 Tage). Testszenarien
   bleiben. Die Seite «Datenschutz» nennt die Frist. Status: Im Test.
-- #366 (CMI «In Planung aufnehmen»): Assistent am 28.12.2026 angesehen, nichts gespeichert; Befund in `apis/cmi/ERKUNDUNG.md`. Es fehlen
-  das Schuljahr 2027/28, eine Test-Sammelklasse und die Freigabe zum Speichern am Testdossier. Status: Offen.
+- #366 (CMI «In Planung aufnehmen»): siehe Nachtrag (11). Status: Im Test.
 
 ## Nachtrag 2026-12-28 (9) – Escola «Alles» mit den vier restlichen Reitern (#357)
 

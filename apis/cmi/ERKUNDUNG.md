@@ -255,22 +255,78 @@ und POST neue `KlassenzuteilungLernende` mit `schullaufbahn`, `teilklasse`, `von
 anderes Schuljahr endet auch die Schullaufbahn und eine neue wird angelegt. Die Übertragung offener Zeugnisse macht
 nur der Assistent; über das Objektmodell ist sie nicht nachgebildet (ZU PRÜFEN).
 
-## «In Planung für Schuljahreswechsel aufnehmen» angesehen (_TEST_Schueler, 28.12.2026, #366)
+## Schuljahreswechsel planen (Testobjekte 2027/28, 28.12.2026, #366)
 
-Nur angesehen, nichts gespeichert (Entscheid der projektverantwortlichen Person). Weg: Übersicht → Schullaufbahneinträge → «⋮» →
-Klassenumteilung, Option `planungSchuljahreswechsel`. Der Schullaufbahneintrag war danach unverändert.
+Aufgezeichnet mit Freigabe der projektverantwortlichen Person, nur an Testobjekten. Zwei Wege:
 
-| Schritt | Felder |
-|---|---|
-| 1 Option (`stepIndex: 0`) | `klasseneinteilungsoptionWizardOptionChoice: ["planungSchuljahreswechsel"]` |
-| 2 Schuljahr – «Zielschuljahr und Datum für die Schuljahreswechsel-Planung wählen» | `schuljahr` (Pflicht, Verweis «Schuljahr», ohne Vorgabe), `umteilungPer` (Pflicht, Tag, ohne Vorgabe) |
-| 3 und folgende | nicht erreicht |
+- **Nur eintragen:** Lernende kommen in ein **Sammelklassendossier**, ohne künftige Klasse.
+- **Einplanen:** Am Eintrag «Schuljahreswechsel» wird danach das künftige **Schulklassendossier** als Planklasse gesetzt.
 
-- **Ablauf der Aufrufe:** Jeder Schritt ist ein `POST core/Menu/ExecuteAction` mit `state`, `stepIndex`, `actionId`, `actionArguments`
-  (Schullaufbahn-GUID) und `contextId`. Die Antwort enthält den Stand und die nächsten Schritte.
-- **Kein Zielschuljahr:** Die Auswahl der Schuljahre blieb leer. Vermutung: Sie bietet nur künftige Schuljahre an, und 2027/28 ist im
-  Mandanten noch nicht angelegt (im November gab es 2021/22 bis 2026/27).
-- **Unterschied zur Ersteinteilung:** Dort heissen die Felder `schuljahr` und `vonBis`, hier `schuljahr` und `umteilungPer`.
+### Protokoll
 
-**Offen (#366):** Schritt 3 mit dem Sammelklassendossier und das Ergebnis in CMI. Nötig sind das Schuljahr 2027/28, eine
-Test-Sammelklasse und die Freigabe, am Testdossier zu speichern. Vorher entsteht kein Endpunkt.
+| Nr. | Schritt | Ergebnis | Gespeichert | Status |
+|---|---|---|---|---|
+| 1 | `sekbuelach.cmicloud.ch` öffnen, Anmeldung über Microsoft | Leeres Dashboard | nein | Erledigt |
+| 2 | Kachel «Stammdaten» → Bereich «Personal» | Filter «Semester» war vorgewählt | nein | Erledigt |
+| 3 | Filter «Semester» entfernen, Typ «Schuljahr» wählen | 8 Schuljahre, 2019/20 bis 2026/27 (2 inaktiv). 2027/28 fehlt | nein | Erledigt |
+| 4 | «+» → Schule → Schuljahr | Formular mit nur zwei Pflichtfeldern: Dauer (von), Dauer (bis). Knopf «Erstellen» | nein | Erledigt |
+| 5 | Dauer 01.08.2027 – 31.07.2028, «Erstellen» (freigegeben, bleibt bestehen) | Schuljahr «2027/28» angelegt. CMI setzt Bezeichnung und Bearbeitungszeitraum (= Dauer) selbst, Semester: keine | **ja** | Erledigt |
+| 6 | Anwendungen → Schule → Klassen → «+» → Sammelklassendossier, Vorlage gewählt | Felder Titel, Beginn, Ende, Geschäftseigner (kein Schuljahr). Abgebrochen, zuerst Schulklassendossier | nein | Erledigt |
+| 7 | «+» → Schulklassendossier, Vorlage «Hinterbirch», Weiter | Felder Titel, Schuljahr, Beginn, Ende, Geschäftseigner (Vorgabe Klassen Hinterbirch; KLH) | nein | Erledigt |
+| 8 | Titel «TEST_A2a», Schuljahr «2027» eintippen und Feld verlassen | CMI übernimmt 2027/28 und füllt Beginn 01.08.2027 und Ende 31.07.2028 | nein | Erledigt |
+| 9 | «Erstellen» | «TEST_A2a 2027/28», Warnung: keine Schulklassenstufen zugewiesen | **ja** | Erledigt |
+| 10 | «+» → Sammelklassendossier, Titel «TEST_Sammelklasse 2027/28», 01.08.2027 – 31.07.2028, «Erstellen» | Abgelehnt, SCV102: Geschäftseigner muss eine Schuleinheit sein (Vorgabe der Vorlage ist der Schulträger) | nein | Erledigt |
+| 11 | Geschäftseigner «Klassen Hinterbirch; KLH», «Erstellen» | «TEST_Sammelklasse 2027/28» angelegt, Feld Schuljahr bleibt leer, Titel ohne Zusatz | **ja** | Erledigt |
+| 12 | Schule → Lernende → _TEST_Schueler → Schullaufbahneinträge → «⋮» → Klassenumteilung | Assistent mit zwei Optionen | nein | Erledigt |
+| 13 | «In Planung für Schuljahreswechsel aufnehmen», Weiter | Schuljahr 2027/28 und «Umteilung per» 01.08.2027 sind vorbelegt | nein | Erledigt |
+| 14 | Weiter | Schritt 3: Sammelklassendossier (Pflicht), TEST_Sammelklasse 2027/28 vorbelegt (einziges im Zieljahr) | nein | Erledigt |
+| 15 | Weiter | Schritt 4: Zusammenfassung mit Schuljahr, Sammelklassendossier, Umteilung per. Knopf «Ausführen» | nein | Erledigt |
+| 16 | «Ausführen» (freigegeben: alles mit TEST_ darf gespeichert werden) | Antwort mit `progressInfoToken`. Der Schullaufbahneintrag bleibt unverändert | **ja** | Erledigt |
+| 17 | _TEST_Schueler → Zuteilungen | Neuer Eintrag «Schuljahreswechsel»: Grund Umteilung, Status In Bearbeitung, geplant (berechnet) TEST_Sammelklasse 2027/28, geplant (definitiv) leer, Zuteilung von und bis 01.08.2027 | nein | Erledigt |
+| 18 | TEST_Sammelklasse 2027/28 → Übersicht | _TEST_Schueler steht unter «Lernende» | nein | Erledigt |
+| 19 | TEST_A2a 2027/28 → Dossierdetails → Neue Klassenstufe → Klassenlehrplan «2. Sekundarschule» → «Erstellen» | Klassenstufe «2. SST», die Warnung aus Schritt 9 ist weg | **ja** | Erledigt |
+| 20 | _TEST_Schueler → Zuteilungen → Schuljahreswechsel → «Planklasse zuweisen» → TEST_A2a 2027/28 → Weiter | Speichert sofort, ohne Zusammenfassung. Geplant (definitiv): TEST_A2a 2027/28 (2. SST) | **ja** | Erledigt |
+| 21 | «⋮» → «Planklasse entfernen» | Wirkt sofort und ohne Rückfrage, geplant (definitiv) ist wieder leer | **ja** | Erledigt |
+| 22 | Schritt 20 wiederholt | Endstand: geplant (definitiv) TEST_A2a 2027/28 (2. SST) | **ja** | Erledigt |
+| 23 | TEST_A2a 2027/28 → Übersicht | Bestand 1 (1w), die Liste «Lernende» ist noch leer | nein | Erledigt |
+
+Beobachtet: 2026/27 hat den Bearbeitungszeitraum 01.07.2026 – 31.07.2027, 2024/25 und 2025/26 je ab 1. Mai, ältere keinen. Der Versuch ohne Schuljahr 2027/28 am selben Tag zeigte eine leere Auswahl: CMI bietet hier nur künftige Schuljahre an.
+
+### Aufrufe
+
+Alle als `POST core/Menu/ExecuteAction`. `…` steht für `workspaces.cmiaxioma.schulverwaltung.`; im Zustand stehen immer auch die Felder der
+früheren Schritte.
+
+| actionId | stepIndex | state |
+|---|---|---|
+| `cmi-creation.Schuljahr` | 0 | `vonBis: "01.08.2027 - 31.07.2028"` |
+| `cmi-creation.Schulklassendossier` | 0 | `creationOptionChoice: ["mru_<Vorlage>"]` |
+| `cmi-creation.Schulklassendossier` | 1 | `creationOptionChoice`, `obj_1_titel`, `obj_1_schuljahr: [GUID]`, `obj_1_beginn`, `obj_1_ende`, `obj_1_geschaeftseigner: [GUID]`, `obj_1__abstraktesSchulklassendossierAutoFillBeginn`, `…AutoFillEnde` |
+| `cmi-creation.Sammelklassendossier` | 0 | `creationOptionChoice: ["mru_<Vorlage>"]` |
+| `cmi-creation.Sammelklassendossier` | 1 | `creationOptionChoice`, `obj_1_titel`, `obj_1_beginn`, `obj_1_ende`, `obj_1_geschaeftseigner: [GUID]` |
+| `…klassenumteilung.klassenumteilunglernendecommand` | 0 | `klasseneinteilungsoptionWizardOptionChoice: ["planungSchuljahreswechsel"]` |
+| dito | 1 | dazu `schuljahr: [GUID]`, `umteilungPer: "01.08.2027"` |
+| dito | 2 | dazu `planungSammelklassendossier: [GUID]` |
+| dito («Ausführen») | 3 | dazu `klassenumteilungSummaryTakeNotice: true` |
+| `cmi-assoc-new` | 0 | `klassenlehrplan: [GUID]`; `actionArguments: {typeKey: "Teilklasse", objektGuid: <Klasse>}` |
+| `…menucommands.schuljahreswechsel.schuljahreswechselklassenauswahlcommand` (Planklasse zuweisen) | 0 | `schulklassendossier: [GUID]`; `actionArguments` = GUID des Schuljahreswechsels |
+| `…menucommands.schuljahreswechsel.schuljahreswechselklasseloeschencommand` (Planklasse entfernen) | – | kein `state`; `actionArguments` = GUID des Schuljahreswechsels |
+
+Objekt «Schuljahreswechsel Lernender» (`schuljahreswechselLernender`): `aktuellesSchulklassendossier`, `definitivesSchulklassendossier`, `grund`, `schuljahr` (bisheriges Schuljahr), `status`. Im Menü ausserdem, nicht ausgelöst: «Klassenzuteilung schreiben», «Löschen».
+
+Beim Umteilen ist `actionArguments` die GUID der Schullaufbahn. Beim Anlegen gilt: `contextId: "global"`, `actionArguments: null`. Ablehnungen kommen mit HTTP 200.
+
+`contextId`: Umteilung `assocentry.383185;schullaufbahneintraege`, Planklasse zuweisen `menushortcutslayout.412464`, Planklasse entfernen
+`detailheader`. Die Nummern gehören zum Seitenaufbau; ob sie bei anderen Mandanten gleich sind, ist offen. Status: Offen.
+
+### Datenmodell
+
+- `schuljahreswechselLernender` hängt am Lernendendossier (Feld `schuljahreswechsel`): `aktuellesSchulklassendossier`,
+  `berechnetesSchulklassendossier` (Sammelklasse), `definitivesSchulklassendossier` (Planklasse), je mit `…Schulklassenstufe`, dazu
+  `vonBis`, `grund`, `status`.
+- **Form der Antworten:** GUIDs ohne Bindestriche, Verweise immer als Liste (auch einzelne), Zeiträume als
+  `{start: {precision, text, value}, end: …}`.
+- Ein Sammelklassendossier hat kein Schuljahr, CMI hängt nichts an den Titel. Regel SCV102 (Geschäftseigner = Schuleinheit) gilt auch hier.
+
+**Bleibt in CMI:** Schuljahr 2027/28 (Entscheid), TEST_A2a 2027/28, TEST_Sammelklasse 2027/28 und die Planung am Testdossier. Nicht
+ausgelöst: «Klassenzuteilung schreiben» und «Löschen».
