@@ -242,7 +242,7 @@
       "id": "eduksx-ui",
       "group": "laufzeit",
       "name": "EduKSX UI",
-      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV 0.10.0, öffentlicher Service 0.16.0)",
+      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV und öffentlicher Service, je 0.16.0)",
       "license": "MIT",
       "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
       "check": {
@@ -250,9 +250,9 @@
         "repo": "MarkusKeller8200/EduKSX-UI"
       },
       "checked": {
-        "version": "v0.10.0",
+        "version": "v0.16.0",
         "license": "MIT",
-        "date": "2026-12-11"
+        "date": "2026-12-28"
       }
     },
     {
@@ -327,7 +327,7 @@
       "id": "fontsource-inter",
       "group": "laufzeit",
       "name": "Inter (Fontsource)",
-      "use": "Schrift der Oberfläche des öffentlichen Service, selbst gehostet",
+      "use": "Schrift der Oberflächen (öffentlicher Service, Testplattform DEV), selbst gehostet",
       "license": "OFL-1.1",
       "url": "https://github.com/rsms/inter",
       "check": {
@@ -344,7 +344,7 @@
       "id": "fontsource-jetbrains-mono",
       "group": "laufzeit",
       "name": "JetBrains Mono (Fontsource)",
-      "use": "Schrift für Code in der Oberfläche des öffentlichen Service, selbst gehostet",
+      "use": "Schrift für Code (öffentlicher Service, Testplattform DEV), selbst gehostet",
       "license": "OFL-1.1",
       "url": "https://github.com/JetBrains/JetBrainsMono",
       "check": {
@@ -361,7 +361,7 @@
       "id": "fontsource-space-grotesk",
       "group": "laufzeit",
       "name": "Space Grotesk (Fontsource)",
-      "use": "Titelschrift der Stile Campus und Bühne im öffentlichen Service, selbst gehostet",
+      "use": "Titelschrift der Stile Campus und Bühne (öffentlicher Service, Testplattform DEV), selbst gehostet",
       "license": "OFL-1.1",
       "url": "https://github.com/floriankarsten/space-grotesk",
       "check": {

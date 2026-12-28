@@ -2,17 +2,24 @@ import { router, usePage } from '@inertiajs/react';
 // EDX-UI:menue – erweitertes Sidebar-Menü aus @eduksx/ui (KONZEPT-BAUSTEINE 2.17a)
 import {
     Alert,
+    AppearanceButton,
     Badge,
     BrandWordmark,
     Breadcrumbs,
     cn,
+    ColorSchemeToggle,
+    ContrastToggle,
     EduksxIcon,
     SidebarLayout,
     SideNav,
     SideNavHeader,
     SideNavUser,
     SideNavVersion,
+    useColorScheme,
+    useContrast,
     useSidebar,
+    useViewAlign,
+    viewAlignClass,
 } from '@eduksx/ui';
 import type { NavGroup, NavLink } from '@eduksx/ui';
 import {
@@ -24,7 +31,7 @@ import {
     ScrollText,
     Upload,
     Users,
-} from 'lucide-react';
+} from '@eduksx/ui/lucide';
 import type { ReactNode } from 'react';
 import EnvironmentBand from '@/components/environment-band';
 import InertiaLinks from '@/components/inertia-links';
@@ -203,6 +210,9 @@ export default function AppShell({
     children: ReactNode;
 }) {
     const page = usePage<SharedProps>();
+    const [scheme, setScheme] = useColorScheme();
+    const [contrast, setContrast] = useContrast();
+    const [align] = useViewAlign();
     const { auth, flash, version, platform, errors } = page.props;
     const fehler = errors?.import ?? errors?.mode;
     const apis = platform?.apis ?? [];
@@ -274,9 +284,24 @@ export default function AppShell({
                         <InertiaLinks className="min-w-0">
                             <Trail trail={match?.trail ?? []} title={title} />
                         </InertiaLinks>
-                        <Badge variant={live ? 'warning' : 'info'}>
-                            {live ? 'Live verbunden' : 'Simulation'}
-                        </Badge>
+                        <div className="flex shrink-0 items-center gap-2">
+                            {/* Auf dem Handy sagt es das Umgebungsband darunter */}
+                            <Badge
+                                variant={live ? 'warning' : 'info'}
+                                className="max-sm:hidden"
+                            >
+                                {live ? 'Live verbunden' : 'Simulation'}
+                            </Badge>
+                            <ColorSchemeToggle
+                                value={scheme}
+                                onChange={setScheme}
+                            />
+                            <ContrastToggle
+                                value={contrast}
+                                onChange={setContrast}
+                            />
+                            <AppearanceButton />
+                        </div>
                     </div>
                 }
             >
@@ -285,7 +310,8 @@ export default function AppShell({
                     <main
                         id="inhalt"
                         className={cn(
-                            'mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6',
+                            'flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6',
+                            viewAlignClass(align, true),
                         )}
                     >
                         {flash.status ? (
@@ -305,7 +331,7 @@ export default function AppShell({
                         ) : null}
                         {children}
                     </main>
-                    <footer className="border-t px-4 py-3 text-xs text-muted-foreground sm:px-6">
+                    <footer className="border-t border-border px-4 py-3 text-xs text-muted-foreground sm:px-6">
                         Testplattform DEV {version.version} · nur für
                         Entwicklung · nur erfundene Testdaten und Testobjekte
                     </footer>
@@ -333,7 +359,8 @@ function Trail({
 
     return (
         <Breadcrumbs
-            items={items}
+            // Auf dem Handy nur die aktuelle Seite, sonst fehlt der Platz
+            items={sidebar?.sheet ? items.slice(-1) : items}
             onMenu={
                 sidebar
                     ? () =>

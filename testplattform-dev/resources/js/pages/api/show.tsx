@@ -160,9 +160,9 @@ export default function ApiShow({
                                             : undefined
                                     }
                                     className={cn(
-                                        'flex w-full flex-col items-start gap-0.5 rounded-md border px-3 py-2 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2',
+                                        'flex w-full flex-col items-start gap-0.5 rounded-md border border-border px-3 py-2 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2',
                                         endpoint?.id === e.id &&
-                                            'border-primary bg-muted',
+                                            'border-primary-mark bg-muted',
                                         e.status === 'planned' && 'opacity-60',
                                     )}
                                 >

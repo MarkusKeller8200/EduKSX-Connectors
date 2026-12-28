@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\TestRun;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
@@ -26,11 +27,13 @@ class PagesTest extends TestCase
         $this->signIn('editor');
         $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('uebersicht')
-            ->where('platform.apis.1.name', 'cmi')
-            ->where('platform.apis.1.mode', 'simulation')
-            ->where('platform.apis.5.name', 'escola')
-            ->has('platform.apis.5.groups', 6)
-            ->where('platform.apis.5.needsSession', true));
+            // nach Name statt Position: jede neue API in apis/ verschiebt die Reihenfolge
+            ->where('platform.apis', function (Collection $apis): bool {
+                $cmi = $apis->firstWhere('name', 'cmi');
+                $escola = $apis->firstWhere('name', 'escola');
+
+                return $cmi['mode'] === 'simulation' && count($escola['groups']) === 6 && $escola['needsSession'] === true;
+            }));
     }
 
     public function test_testfall_speichern_und_testlauf(): void
