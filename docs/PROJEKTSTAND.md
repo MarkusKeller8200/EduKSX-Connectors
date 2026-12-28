@@ -3,7 +3,7 @@
 > Stand 2026-12-28 (6): Testplattform DEV mit Fusszeile, Datenschutz und Impressum (#299). Status: Im Test.
 >
 > Stand 2026-12-28 (5): Meilenstein «0.2.0 – Server absichern» zusammengestellt, Offenes in «0.3.0 – Server-Betrieb» geplant. Vor dem
-> Release 0.2.0 fehlen noch #285 und die Freigabe. Status: Offen.
+> Release 0.2.0 fehlen noch #299 (im Test) und die Freigabe. Status: Offen.
 >
 > Stand 2026-12-28 (4): Escola-API 2.3.1 (#345), CMI-Converter (#335), Prüfung gegen die Profile der Connectors (#285). Entscheide
 > vom 28.12.2026 in Konzept, Datenschutz und DSFA nachgeführt. Status: Im Test.

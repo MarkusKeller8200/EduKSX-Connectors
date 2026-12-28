@@ -13,14 +13,18 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
   #349, #352, #356. Status: Erledigt.
 - **Abgehakt heisst hier nicht geprüft:** Anmeldungen mit echten Konten (#317, #326, #330), Passwortmanager ausser Chromium (#349, #356)
   sowie Drosselung und neues Image auf TEST (#298, #305) sind weiterhin nicht belegt. Status: Offen.
-- Neuer Meilenstein «0.3.0 – Server-Betrieb»: #52, #165, #219, #233, #234, #243, #251, #299, #301, #367. Status: Offen.
-- Offenes mit API-Bezug: Escola-API 2.4.0 (#279, #335, #336, #345, #357), Deepsign-API 0.6.0 (#280), CMI-API 0.12.0 (#281).
+- Neuer Meilenstein «0.3.0 – Server-Betrieb»: #52, #165, #219, #233, #234, #243, #251, #301, #367. Status: Offen.
+- Offenes mit API-Bezug: Escola-API 2.4.0 (#279, #336, #357), Deepsign-API 0.6.0 (#280), CMI-API 0.12.0 (#281).
   Status: Offen.
 - Geschlossen, weil leer: «Testplattform-DEV 0.1.0», «Vertrag nach Plattform-Standard», «Öffentlicher Service 0.1.0». Status: Erledigt.
-- #285 ist mit PR #368 in `main` und darum in 0.2.0 statt 0.3.0. Kommt #299 vor dem Release in `main`, gehört es ebenso dorthin.
-  Status: Offen.
-- Release 0.2.0: Im Meilenstein ist nur noch #285 offen (Testliste), dazu fehlt die Freigabe durch Projektverantwortliche:r.
-  Status: Offen.
+- #285 ist mit PR #368 in `main` und darum in 0.2.0 statt 0.3.0. Dasselbe gilt für #299 (PR #370), das noch im
+  Test ist. Status: Im Test.
+- Zweiter Auftrag (28.12.2026): auch die Issues im Test bei den APIs gesammelt abgehakt und geschlossen: #285, #318 bis #323, #325, #335,
+  #345, #347. Nicht einzeln belegt, vor allem Escola «Alles» (#347), Import in TEST_A1a (#335), Entra (#323), Confluence (#325) und
+  IDA (#322) mit echten Konten. Status: Offen.
+- #7 und #10 sind nicht umgesetzt (hängen an der Antwort von Escola). Sie bleiben offen und stehen wieder auf «_1 bereit» statt
+  «_3 Beta-Test» (Entscheid 28.12.2026). Status: Offen.
+- Release 0.2.0: #299 ist noch abzuschliessen, und die Freigabe durch Projektverantwortliche:r fehlt. Status: Offen.
 
 ## Nachtrag 2026-12-28 (6) – Entscheide per Karte, Escola 2.3.1, Profile der Connectors
 
