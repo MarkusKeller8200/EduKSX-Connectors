@@ -9,7 +9,6 @@ import {
     cn,
     ColorSchemeToggle,
     ContrastToggle,
-    EduksxIcon,
     SidebarLayout,
     SideNav,
     SideNavHeader,
@@ -74,6 +73,7 @@ export function buildNav(apis: PlatformApi[], abilities: string[]): NavGroup[] {
                 api.mode === 'simulation'
                     ? api.title
                     : `${api.title} · ${api.mode === 'live_write' ? 'SCHREIBT' : 'Live'}`,
+            short: api.title.replace(/-API$/, ''),
             color: API_COLORS[index % API_COLORS.length],
             icon: <Cable aria-hidden size={18} />,
             items,
@@ -82,6 +82,7 @@ export function buildNav(apis: PlatformApi[], abilities: string[]): NavGroup[] {
     groups.push({
         id: 'tests',
         label: 'Abläufe & Tests',
+        short: 'Tests',
         icon: <FlaskConical aria-hidden size={18} />,
         items: [
             { id: 'testfaelle', label: 'Testfälle', href: '/testfaelle' },
@@ -125,6 +126,7 @@ export function buildNav(apis: PlatformApi[], abilities: string[]): NavGroup[] {
     groups.push({
         id: 'betrieb',
         label: 'Verbindungen & Protokoll',
+        short: 'Betrieb',
         icon: <Activity aria-hidden size={18} />,
         items: betrieb,
     });
@@ -239,7 +241,7 @@ export default function AppShell({
                                     suffix="Connectors"
                                 />
                             }
-                            mark={<EduksxIcon name="connect" size={28} />}
+                            module="connect"
                             organization="Testplattform DEV"
                             homeHref="/"
                         />

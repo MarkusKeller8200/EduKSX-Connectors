@@ -242,7 +242,7 @@
       "id": "eduksx-ui",
       "group": "laufzeit",
       "name": "EduKSX UI",
-      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV und öffentlicher Service, je 0.16.0)",
+      "use": "Bausteine, Farben und Masse der Oberflächen (Testplattform DEV und öffentlicher Service, je 0.18.0)",
       "license": "MIT",
       "url": "https://github.com/MarkusKeller8200/EduKSX-UI",
       "check": {
@@ -250,7 +250,7 @@
         "repo": "MarkusKeller8200/EduKSX-UI"
       },
       "checked": {
-        "version": "v0.16.0",
+        "version": "v0.18.0",
         "license": "MIT",
         "date": "2026-12-28"
       }

@@ -2,7 +2,7 @@
 
 > Stand 2026-12-28 (3): GitHub-Blueprint 0.17.0 übernommen, Dependabot auch für npm und Composer. Status: Im Test.
 >
-> Stand 2026-12-28 (2): Testplattform DEV auf `@eduksx/ui` 0.16.0 (#352). Status: Im Test.
+> Stand 2026-12-28 (2): Öffentlicher Service und Testplattform DEV auf `@eduksx/ui` 0.18.0 (#339, #352). Status: Im Test.
 >
 > Stand 2026-12-28: Laufende Version jeder API abgeschlossen, Meilenstein der nächsten Version angelegt; Tabelle in
 > `docs/UEBERGABE.md`. Status: Erledigt.
