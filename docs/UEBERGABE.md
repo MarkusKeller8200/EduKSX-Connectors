@@ -5,6 +5,23 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-28 (7) – Version 0.2.0 zusammengestellt, 0.3.0 geplant
+
+- Auftrag von Projektverantwortliche:r (28.12.2026): 31 geschlossene Issues ohne API-Bezug stehen neu in «0.2.0 – Server absichern».
+  «Nicht geplant» geschlossene Issues und CodeQL-Funde in `apis/` bleiben, wo sie sind. Status: Erledigt.
+- 13 Issues aus dem Beta-Test gesammelt abgehakt, geschlossen und in 0.2.0: #290, #295, #298, #305, #317, #326, #328, #330, #331, #339,
+  #349, #352, #356. Status: Erledigt.
+- **Abgehakt heisst hier nicht geprüft:** Anmeldungen mit echten Konten (#317, #326, #330), Passwortmanager ausser Chromium (#349, #356)
+  sowie Drosselung und neues Image auf TEST (#298, #305) sind weiterhin nicht belegt. Status: Offen.
+- Neuer Meilenstein «0.3.0 – Server-Betrieb»: #52, #165, #219, #233, #234, #243, #251, #299, #301, #367. Status: Offen.
+- Offenes mit API-Bezug: Escola-API 2.4.0 (#279, #335, #336, #345, #357), Deepsign-API 0.6.0 (#280), CMI-API 0.12.0 (#281).
+  Status: Offen.
+- Geschlossen, weil leer: «Testplattform-DEV 0.1.0», «Vertrag nach Plattform-Standard», «Öffentlicher Service 0.1.0». Status: Erledigt.
+- #285 ist mit PR #368 in `main` und darum in 0.2.0 statt 0.3.0. Kommt #299 vor dem Release in `main`, gehört es ebenso dorthin.
+  Status: Offen.
+- Release 0.2.0: Im Meilenstein ist nur noch #285 offen (Testliste), dazu fehlt die Freigabe durch Projektverantwortliche:r.
+  Status: Offen.
+
 ## Nachtrag 2026-12-28 (6) – Entscheide per Karte, Escola 2.3.1, Profile der Connectors
 
 | Punkt | Status |
