@@ -17,6 +17,14 @@ return [
     ],
 
     /*
+    | Testläufe (Tabelle test_runs, #367): ältere löscht der tägliche Lauf `testplattform:testlaeufe-aufraeumen`.
+    | Testszenarien bleiben, bis jemand sie löscht. Frist: docs/DATENSCHUTZ.md.
+    */
+    'test_runs' => [
+        'retention_days' => 90,
+    ],
+
+    /*
     | Ordner mit den APIs (apis/<name>/api.json). Vorgabe: Repository, in dem die Plattform liegt; im Docker-Image
     | wird er mitkopiert (TESTPLATTFORM_APIS_PATH).
     */

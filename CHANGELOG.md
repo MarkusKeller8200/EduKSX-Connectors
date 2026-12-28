@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Testplattform DEV, Frist für Testläufe (#367):** Testläufe werden nach 90 Tagen täglich gelöscht, Testszenarien bleiben. Die Seite
+  «Datenschutz» nennt die Frist.
 - **Fertiges Image für den öffentlichen Service (#374):** GitHub baut nach jedem Merge `eduksx-connectors-server`, signiert es und legt es in
   ghcr.io ab. Vorlage für den Stack auf prod-01: `server/compose.prod.yaml`. Eingeschaltet ist damit noch nichts.
 - **Escola 2.4.0, «Alles» vollständig (#357):** Der Modus «Alles» zeigt je Person neu auch Geschwister, Erreichbarkeit, angemeldete Geräte

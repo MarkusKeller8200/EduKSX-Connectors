@@ -7,3 +7,6 @@ use Illuminate\Support\Facades\Schedule;
 
 // Prüfspur nach Ablauf der Frist löschen (#290); der Zeitplan läuft im Container über docker/entrypoint.sh
 Schedule::command('testplattform:pruefspur-aufraeumen')->dailyAt('02:40')->name('testplattform-audit-prune');
+
+// Testläufe nach Ablauf der Frist löschen (#367), Testszenarien bleiben
+Schedule::command('testplattform:testlaeufe-aufraeumen')->dailyAt('02:50')->name('testplattform-test-runs-prune');

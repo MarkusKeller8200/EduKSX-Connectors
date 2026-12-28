@@ -1,5 +1,7 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-28 (10): Testplattform DEV löscht Testläufe nach 90 Tagen (#367). Status: Im Test.
+>
 > Stand 2026-12-28 (9): Escola-API 2.4.0 – «Alles» liest auch Geschwister, Erreichbarkeit, angemeldete Geräte und Passkeys (#357).
 > Status: Im Test.
 >
