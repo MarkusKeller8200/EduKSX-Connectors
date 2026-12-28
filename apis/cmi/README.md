@@ -17,7 +17,7 @@ CM Informatik beschreibt (`microsoft/PowerPlatformConnectors`, Ordner `certified
 
 ## Stand
 
-Version 0.12.0 – Gerüst nach der Swagger-Beschreibung, ergänzt um die Erkundung im CMI der Sek Bülach vom 25.11.2026
+Version 0.13.0 – Gerüst nach der Swagger-Beschreibung, ergänzt um die Erkundung im CMI der Sek Bülach vom 25.11.2026
 ([ERKUNDUNG.md](ERKUNDUNG.md)). **Noch nicht live geprüft** (kein Zugang zur offiziellen Schnittstelle). Tests laufen gegen
 ein nachgebautes CMI mit erfundenen Personen.
 
@@ -73,6 +73,9 @@ Listen mit `?format=csv` (Semikolon, UTF-8 mit BOM).
 | `GET /api/v1/students/{foreign_key}/classes` | 🔓 ⏳ | Schullaufbahn, Zuteilung | Schullaufbahn mit Klasse, Klassenstufe, Eintrittsgrund, von–bis |
 | `POST /api/v1/classes/assign` | ✏️ ⏳ | Schullaufbahn + Klassenzuteilung (POST, PUT) | in die aktuelle Klasse einteilen, umteilen, korrigieren ab Datum |
 | `POST /api/v1/classes/plan` | ✏️ | nur Weboberfläche: Assistent «Klassenumteilung», «Planklasse zuweisen» | Schuljahreswechsel: in ein Sammelklassendossier eintragen, optional einer Klasse zuplanen |
+| `GET /api/v1/classes/overview` | 🔓 | nur Weboberfläche | Klassen des laufenden Schuljahres mit Lehrpersonen, Anzahl SuS, Mädchen, Knaben (`?schuljahr=`, `?stichtag=`, CSV) |
+| `GET /api/v1/students` | 🔓 🔑 | nur Weboberfläche | alle SuS oder die gewählter Klassen (`?klasse=` mehrfach) mit Kontaktdaten, Bezugspersonen und allen sichtbaren Angaben |
+| `GET /api/v1/employees` | 🔓 🔑 | nur Weboberfläche | alle Mitarbeitenden mit Kontaktdaten; übriges Personaldossier nur mit dem Recht «schützenswert» |
 | `POST /api/v1/dossiers/{guid}/documents` | ✏️ | `Ordner`, `Dokument`, `FileContent` | Datei hochladen (multipart) |
 | `POST /api/v1/report-cards` | ✏️ | `Dokument`, `FileContent` | Zeugnis-PDFs gesammelt in die Lernendendossiers (Ordner `CMI_ZEUGNIS_ORDNER`) |
 | `GET /api/v1/documents/{guid}` | 🔓 | `GET /Dokument/{guid}` | Metadaten |
@@ -164,6 +167,35 @@ Geht nur mit der Anmeldung über die Weboberfläche (öffentlicher Service); üb
 in CMI von Hand («Planklasse entfernen» bzw. «Löschen»), die API löscht nicht. Mit einem Nachbau geprüft, der Endpunkt selbst noch nicht
 gegen CMI. Status: Im Test.
 
+### Klassen, SuS und Mitarbeitende gesammelt lesen
+
+Für EduKSX-Registry ([#383](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/383)). Es kommt nur, was die angemeldete Person in CMI
+sehen darf; Felder, die CMI für sie ausblendet, fehlen auch hier.
+
+```
+GET /api/v1/classes/overview
+[{"guid": "…", "titel": "2a 2026/27", "typ": "Schulklassendossier", "schuljahr": "2026/27", "standort": "…", "klassenstufen": ["2. SST"],
+  "klassenlehrpersonen": "Beispiel Bea", "lehrpersonen": [{"name": "Beispiel Bea", "klassenverantwortung": true, "funktion": "…",
+  "personaldossier": "…"}], "anzahl": 21, "maedchen": 11, "knaben": 10, "ohne_angabe": 0}]
+
+GET /api/v1/students?klasse=<GUID>&klasse=<GUID>&skip=0&take=200
+{"stichtag": "2026-12-28", "total": 42, "skip": 0, "naechster_skip": null, "personen": [{"dossier_guid": "…", "kontakt_guid": "…",
+  "klasse": {"guid": "…", "titel": "2a 2026/27", "von": "…", "bis": "…"}, "kontakt": {…}, "dossier": {"bezugspersonen": […], …},
+  "geschuetzt": ["sozialversNr"]}]}
+```
+
+- **Klassen:** Standard ist das laufende Schuljahr (Wechsel am 1. August), mit externen Klassen (`extern=false` lässt sie weg), ohne
+  Sammelklassen. Die Zahlen sind der Bestand aus CMI; mit `stichtag` zählt die API die Zuteilungen an diesem Tag selbst.
+- **SuS:** ohne `klasse` alle Klassen des Schuljahres. Wer keiner Klasse zugeteilt ist, fehlt. Bezugspersonen kommen mit Beziehungsart,
+  Sorgerecht und Kontaktdaten.
+- **Mitarbeitende:** nur offene Personaldossiers, mit `alle=true` auch abgeschlossene.
+- **Seiten:** höchstens 500 Personen je Aufruf. `naechster_skip` nennt den nächsten Aufruf, `null` heisst fertig.
+- **Besonders schützenswert** sind Gesundheit, AHV-Nummer, Aufenthaltsstatus, Sonderpädagogik, Zahlungsdaten und das Personaldossier ausser Titel,
+  Beginn, Ende und Status. Ohne das Recht steht unter `geschuetzt`, welche Felder gefüllt sind; Verweise darin fragt die API nicht ab.
+- Dokumente, Ordner, Aufgaben, Notizen und Beteiligungen erscheinen nur als Anzahl.
+
+Über die offizielle CMI-API kommt `501`. Mit einem Nachbau geprüft, noch nicht gegen CMI. Status: Im Test.
+
 ### Dokument hochladen
 
 ```bash
@@ -232,6 +264,7 @@ Token: `POST https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`.
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.13.0 | 2026-12-28 | `GET /api/v1/classes/overview`, `GET /api/v1/students`, `GET /api/v1/employees`: Klassen, SuS und Mitarbeitende gesammelt lesen, nur über die Weboberfläche (#383) |
 | 0.12.0 | 2026-12-28 | `POST /api/v1/classes/plan`: Schuljahreswechsel planen (Sammelklassendossier, Planklasse) über die Weboberfläche; GUIDs ohne Bindestriche, Verweise als Liste und Suchen über Verweise auf diesem Weg korrigiert (#366) |
 | 0.11.0 | 2026-12-23 | Anmeldung über die Weboberfläche für den öffentlichen Dienst (`cmi_api/web.py`); in einer Sitzung gelten nur deren Zugang und Rechte (#317) |
 | 0.10.1 | 2026-12-22 | Aufrufe an das Fremdsystem nur noch an öffentliche HTTPS-Ziele (`shared/ausgehend.py`, Ausnahmen mit `CONNECTORS_INTERNE_ZIELE`, #298) |

@@ -29,7 +29,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, 
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import web
+from . import bestand, web
 from .client import (LESBAR, CMIClient, CMIConfig, CMIFehler, NichtGefunden, SessionAbgelaufen, guid_von, ref,
                      rendition)
 
@@ -1169,6 +1169,84 @@ def klasse_schueler(guid: str, stichtag: date | None = None, alle: bool = False,
                         "name": kz.get("computedPersonName"), "vorname": kz.get("computedPersonVorname"),
                         "klassenstufe": st.get("titel"), "von": zr["von"], "bis": zr["bis"]})
     return _antwort(aus, format, "klasse")
+
+
+# ================================================================ Gesammelt lesen (Registry)
+
+SCHULJAHR = r"^\d{4}/\d\d$"
+
+
+def _lader() -> bestand.Lader:
+    c = client()
+    if not isinstance(c, web.CMIWebClient):
+        raise HTTPException(501, "Gesammelt lesen geht nur mit der Anmeldung über die Weboberfläche von CMI; der Aufbau der "
+                                 "offiziellen CMI-API ist dafür nicht bekannt")
+    return bestand.Lader(c, _schuetzenswert())
+
+
+def _klassentypen(extern: bool, sammelklassen: bool) -> list[str]:
+    return [t for t in (E.klasse_typ, E.klasse_extern_typ if extern else "", E.sammelklasse_typ if sammelklassen else "") if t]
+
+
+def _seite(lader: bestand.Lader, dossiers: list[dict], skip: int, take: int, total: int, tag: date) -> dict[str, Any]:
+    return {"stichtag": tag.isoformat(), "total": total, "skip": skip,
+            "naechster_skip": skip + take if skip + take < total else None, "personen": lader.personen(dossiers)}
+
+
+@app.get("/api/v1/classes/overview", tags=["Klassen"], dependencies=[Depends(_kz_check)],
+         summary="Klassen des laufenden Schuljahres mit Lehrpersonen und Anzahl SuS (Mädchen, Knaben)")
+def klassen_uebersicht(
+        schuljahr: str | None = Query(None, pattern=SCHULJAHR, description="z. B. 2026/27; Standard: das laufende"),
+        stichtag: date | None = Query(None, description="zählt die Zuteilungen an diesem Tag; ohne Angabe gilt der Bestand aus CMI"),
+        extern: bool = Query(True, description="auch Externe Schulklassendossiers"),
+        sammelklassen: bool = Query(False, description="auch Sammelklassendossiers"), format: Format = "json"):
+    lader, tag = _lader(), stichtag or date.today()
+    jahr = schuljahr or bestand.schuljahr_am(tag)
+    daten = bestand.uebersicht(lader, bestand.klassen(lader, _klassentypen(extern, sammelklassen), jahr), jahr, tag.isoformat(),
+                               zaehlen=stichtag is not None)
+    return _antwort(daten, format, "klassen")
+
+
+@app.get("/api/v1/students", tags=["Klassen"], dependencies=[Depends(_kz_check)],
+         summary="Alle SuS des laufenden Schuljahres oder einzelner Klassen, mit Kontaktdaten und allen sichtbaren Angaben")
+def schueler_gesammelt(
+        klasse: list[str] = Query([], max_length=200, description="GUID der Klasse, mehrfach möglich; ohne Angabe alle Klassen"),
+        schuljahr: str | None = Query(None, pattern=SCHULJAHR, description="z. B. 2026/27; gilt nur ohne «klasse»"),
+        stichtag: date | None = Query(None, description="zugeteilt an diesem Tag; Standard heute"),
+        extern: bool = Query(True, description="auch Klassen anderer Schulen; gilt nur ohne «klasse»"),
+        skip: int = Query(0, ge=0), take: int = Query(200, ge=1, le=500)):
+    lader, tag = _lader(), stichtag or date.today()
+    if ungueltig := [k for k in klasse if not web.GUID.fullmatch(k)]:
+        raise HTTPException(400, {"meldung": "klasse muss eine GUID sein", "betroffene": ungueltig})
+    if klasse:
+        klassen_ = [k for k in lader.holen(klasse) if str(k.get("typeKey", "")).lower().endswith("klassendossier")]
+        gefunden = {bestand.nackt(k["guid"]) for k in klassen_}
+        if fehlend := [k for k in klasse if bestand.nackt(k) not in gefunden]:
+            raise HTTPException(404, {"meldung": "Klasse nicht gefunden", "betroffene": fehlend})
+        klassen_ = list({bestand.nackt(k["guid"]): k for k in klassen_}.values())
+    else:
+        klassen_ = bestand.klassen(lader, _klassentypen(extern, False), schuljahr or bestand.schuljahr_am(tag))
+    zeilen = sorted(bestand.zuteilungen(lader, klassen_, tag.isoformat()),
+                    key=lambda z: ((bestand.name(z[0]) or "").lower(), (bestand.name(z[2]) or "").lower(), z[2]["guid"]))
+    seite = zeilen[skip:skip + take]
+    aus = _seite(lader, [d for _, _, d in seite], skip, take, len(zeilen), tag)
+    for person, (k, z, _) in zip(aus["personen"], seite, strict=True):
+        von, bis = bestand.zeitraum(z.get("vonBis"))
+        person["klasse"] = {"guid": k["guid"], "titel": bestand.name(k), "von": von, "bis": bis}
+    return aus
+
+
+@app.get("/api/v1/employees", tags=["Dossiers"],
+         summary="Alle Mitarbeitenden mit Kontaktdaten; das übrige Personaldossier nur mit dem Recht «schützenswert»")
+def mitarbeitende_gesammelt(
+        stichtag: date | None = Query(None, description="Dossier an diesem Tag nicht beendet; Standard heute"),
+        alle: bool = Query(False, description="auch abgeschlossene Personaldossiers"),
+        skip: int = Query(0, ge=0), take: int = Query(200, ge=1, le=500)):
+    if not E.personal_typ:
+        raise HTTPException(501, f"Personaldossier nicht eingerichtet ({PRAEFIX}DOSSIER_PERSONAL_TYP)")
+    lader, tag = _lader(), stichtag or date.today()
+    guids = bestand.mitarbeitende(lader, E.personal_typ, tag.isoformat(), alle)
+    return _seite(lader, lader.holen(guids[skip:skip + take]), skip, take, len(guids), tag)
 
 
 class Einteilung(BaseModel):

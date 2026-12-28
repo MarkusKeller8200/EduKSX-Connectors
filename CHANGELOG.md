@@ -7,6 +7,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **CMI 0.13.0, gesammelt lesen (#383):** Klassen eines Schuljahres mit Lehrpersonen und Anzahl Mädchen/Knaben, alle SuS (alle oder ausgewählte
+  Klassen) und alle Mitarbeitenden mit Kontaktdaten. Es kommt nur, was die angemeldete Person in CMI sieht; besonders schützenswerte Angaben
+  nur mit dem Recht dafür. Geht nur mit der Anmeldung über die Weboberfläche von CMI.
 - **CMI 0.12.0, Schuljahreswechsel planen (#366):** `POST /api/v1/classes/plan` trägt Lernende in ein Sammelklassendossier ein und plant sie auf
   Wunsch einer künftigen Klasse zu, mit Probelauf. Geht nur mit der Anmeldung über die Weboberfläche von CMI (öffentlicher Service).
 - **Testplattform DEV, Frist für Testläufe (#367):** Testläufe werden nach 90 Tagen täglich gelöscht, Testszenarien bleiben. Die Seite

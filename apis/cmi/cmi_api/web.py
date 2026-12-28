@@ -41,6 +41,7 @@ _GUID_LANG = re.compile(GUID.pattern.split("|")[0], re.I)
 DOMAIN = ".cmicloud.ch"
 BEREICH = "openid profile metatool"  # Umfang, den der Web-Client verlangt
 SUCHE_HOECHSTENS = 500
+PAKET = 100  # Objekte je GetEntities
 
 # Erstellungsassistenten (Aufzeichnung 25.11.2026): Entität bzw. Dossiertyp → Aktion
 ASSISTENTEN = {"kontakt": "cmi-creation.Kontakt", "lernendendossier": "cmi-creation.Lernendedossier",
@@ -221,7 +222,7 @@ class CMIWebClient(CMIClient):
             teile.append(f'{_FELD_HIN.get(feld, feld)}["{sauber}"]')
         return " AND ".join(teile)
 
-    def suchen(self, entitaet: str, tentaql: str) -> list[dict]:
+    def suchen(self, entitaet: str, tentaql: str, hoechstens: int = SUCHE_HOECHSTENS) -> list[dict]:
         typ, bedingung = entitaet, tentaql.strip()
         m = re.search(r'(?:^| AND )typeName\["([^"]+)"\]', bedingung)
         if m:  # die Oberfläche sucht im Typ selbst statt über ein Feld «typeName»
@@ -229,7 +230,7 @@ class CMIWebClient(CMIClient):
             bedingung = (bedingung[:m.start()] + bedingung[m.end():]).removeprefix(" AND ").strip()
         ql = bedingung if bedingung.startswith("(") else f"({typ} WHERE {bedingung or 'fulltext[*]'})"
         aus: list[dict] = []
-        while len(aus) < SUCHE_HOECHSTENS:
+        while len(aus) < hoechstens:
             d = ausgehend.objekt(self._senden("POST", "core/search/ExecuteFacetedSearch", json={
                 "tentaQl": ql, "fulltext": "", "bucketCodes": [], "params": {}, "clearUserSettings": False,
                 "skip": len(aus), "take": 100, "timestamp": 0}).json())
@@ -249,6 +250,13 @@ class CMIWebClient(CMIClient):
         d = self._senden("POST", "core/Objekt/GetEntities",
                          json={"entitiesToLoad": guids, "fullLoad": True, "displayedEntities": []}).json()
         return _entitaeten(d)
+
+    def laden(self, guids: list[str]) -> list[dict]:
+        """Viele Objekte beliebigen Typs vollständig, in Paketen; was die Anmeldung nicht sehen darf, fehlt."""
+        aus: list[dict] = []
+        for i in range(0, len(guids), PAKET):
+            aus += [_normal(e) for e in self._laden(guids[i:i + PAKET]) if e.get("guid")]
+        return aus
 
     def lesen(self, entitaet: str, guid: str) -> dict:
         if not GUID.fullmatch(str(guid)):
