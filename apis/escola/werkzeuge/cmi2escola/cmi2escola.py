@@ -15,8 +15,8 @@ Verwendung:
 Hauptausgabe (ab 24.11.2026): eine Arbeitsmappe mit einem Blatt pro Escola-Klasse.
 In Escola: Personen → „Schüler:innen (Klassen)“ → Klasse wählen → Import → ERGÄNZEN →
 Blatt der Klasse kopieren (inkl. Kopfzeile) → einfügen → Spaltenzuordnung prüfen → Daten importieren.
-ACHTUNG: Die Spalte „Vertreter n Abteilung (Firma)“ NIE mitgeben – sie lässt den Klassenimport beim
-ersten Vertreter 2 abbrechen (Escola-Fehler, eingegrenzt 24.11.2026). Der Converter erzeugt sie nicht.
+Stand nach den Korrekturen von Escola vom 27.11.2026 (#335): „Vertreter n Abteilung (Firma)“ bricht den Import nicht
+mehr ab, Geburtstag und Berechtigung der Vertreter werden übernommen. Der Converter gibt alle drei mit.
 Escola teilt die SuS ab dem Importtag ein → Beginn danach in der Schullaufbahn auf Schuljahresbeginn setzen.
 
 Optional --klassen: CSV aus escola-stammdaten.js (Spalten id;typ;gruppe;name;bezeichnung;klassenlehrperson).
@@ -48,19 +48,26 @@ VORLAGE_FIRST_DATA_ROW = 3
 
 # Ausgabewerte für Auswahlfelder
 GESCHLECHT = {"männlich": "m", "weiblich": "w"}
-# Escola-Werte laut Support: Erziehung / Information / Keine. CMI kennt nur „Korr. berechtigt“ True/False.
-# Test 24.11.2026: Escola ignoriert den Wert beim Import (immer „erziehungsberechtigt“) →
-# „False“ wird zusätzlich im Prüfbericht als Handarbeit gemeldet.
-BERECHTIGT = {True: "Erziehung", False: "Information"}
+# Werte wie im Escola-Export: EB / IB / Keine (seit 27.11.2026 übernommen). CMI kennt nur „Korr. berechtigt“ True/False.
+BERECHTIGT = {True: "EB", False: "IB"}
+
+# Escola-Feld der Vertreter → mögliche Spalten im CMI-Export (nach „ERZ1 “ bzw. „ERZ2 “). Die Namen sind Annahmen: Im
+# Export vom 24.11.2026 sind diese Spalten nicht belegt. Fehlt eine Spalte, bleibt das Feld weg.
+ERZ_ZUSATZ = {
+    "Geburtstag": ("Geburtsdatum", "Geburtstag"),
+    "Firma": ("Firma", "Arbeitgeber"),
+    "Abteilung (Firma)": ("Abteilung (Firma)", "Abteilung"),
+}
 
 # Spalten der Import-Arbeitsmappe (exakt die Escola-Feldnamen, damit das Auto-Matching greift).
-# Achtung: „Eintrittsdatum Oberstufe“ ordnet Escola NICHT automatisch zu → in der Zuordnung von Hand wählen.
+# „Eintrittsdatum Oberstufe“ ordnet Escola seit dem 27.11.2026 selbst zu; in der Zuordnung trotzdem kontrollieren.
 IMPORT_SPALTEN = [
     "Name", "Vorname", "Geschlecht", "Mobiltelefon", "E-Mail privat", "E-Mail Geschäft/Schule", "Heimatort",
     "Nationalität", "Konfession", "AHV-Nummer", "Geburtstag",
 ] + [f"Vertreter {n} {f}" for n in (1, 2) for f in (
-    "Name", "Vorname", "Geschlecht", "Funktion", "Umgangssprache", "Strasse", "PLZ", "Ort", "Telefon privat",
-    "Telefon 2 privat", "Mobiltelefon", "Telefon Geschäft", "Telefon Geschäft 2", "E-Mail Geschäft", "E-Mail privat",
+    "Name", "Vorname", "Geschlecht", "Funktion", "Geburtstag", "Umgangssprache", "Strasse", "PLZ", "Ort", "Telefon privat",
+    "Telefon 2 privat", "Mobiltelefon", "Firma", "Abteilung (Firma)", "Telefon Geschäft", "Telefon Geschäft 2",
+    "E-Mail Geschäft", "E-Mail privat",
     "ist erziehungsberechtigt/informationsberechtigt")] + [
     "Notfall-Telefon: Nummer", "Notfall-Telefon: Person", "Notfall-Telefon 2: Nummer", "Notfall-Telefon 2: Person",
     "Eintrittsdatum", "Eintrittsdatum Oberstufe", "Austrittsdatum", "Fremd-ID", "Weitere Bemerkungen (Gesundheit)",
@@ -268,6 +275,8 @@ def umwandeln(z: Zeile, resolver: KlassenResolver) -> tuple[dict, list[str]]:
         o[p + "Strasse"] = z[f"{erz} Strasse"]
         o[p + "PLZ"] = z[f"{erz} PLZ"]
         o[p + "Ort"] = z[f"{erz} Ort"]
+        for feld, spalten in ERZ_ZUSATZ.items():
+            o[p + feld] = next((z[f"{erz} {s}"] for s in spalten if z[f"{erz} {s}"]), "")
 
         tel = split_phones(z[f"{erz} Tel Privat"])
         mob = split_phones(z[f"{erz} Mobil"])
@@ -301,7 +310,7 @@ def umwandeln(z: Zeile, resolver: KlassenResolver) -> tuple[dict, list[str]]:
             o[f"Vertreter {n} ist erziehungsberechtigt/informationsberechtigt"] = BERECHTIGT[korr == "True"]
             if korr == "False":
                 w.append(f"{erz} {z[erz + ' Vorname']} {z[erz + ' Name']}: in CMI nicht korrespondenzberechtigt → "
-                         f"in Escola von Hand auf „informationsberechtigt“ setzen (Import ignoriert den Wert)")
+                         f"als „IB“ importiert, in Escola prüfen (bei bestehenden Personen wirkt nur ÜBERSCHREIBEN)")
 
         for ziel in KORRESPONDENZSPRACHE_ZIEL:
             if ziel.startswith(p) and sprache:
@@ -422,7 +431,7 @@ def main(argv=None) -> int:
     for t in ["1. Escola → Verwaltung → Personen → Gruppe „Schüler:innen (Klassen)“ → Klasse wählen (siehe Liste).",
               "2. „Import“ → Option ERGÄNZEN → Weiter.",
               "3. Hier das Blatt der Klasse öffnen, alles markieren (Ctrl+A), kopieren und in Escola ins Textfeld einfügen → „Datensätze importieren“.",
-              "4. Spaltenzuordnung prüfen: „Eintrittsdatum Oberstufe“ von Hand zuordnen. Keine Spalte darf doppelt belegt sein. Nie „Vertreter … Abteilung (Firma)“ zuordnen (lässt den Import abbrechen). → „Daten importieren“ (Meldung „Es wurden n Personen erstellt“).",
+              "4. Spaltenzuordnung prüfen: „Eintrittsdatum Oberstufe“ muss zugeordnet sein (seit 27.11.2026 automatisch). Keine Spalte darf doppelt belegt sein. → „Daten importieren“ (Meldung „Es wurden n Personen erstellt“).",
               "5. Escola teilt ab dem Importtag ein → in der Schullaufbahn den Beginn auf „Schuljahresbeginn“ bzw. das Eintrittsdatum setzen (Skript geplant). „Importiert am“ eintragen.",
               "6. Prüfbericht abarbeiten.",
               "OHNE_KLASSE: diese SuS haben in CMI keine Klasse – in „Zukünftige Schüler:innen (ohne Klasse)“ importieren."]:

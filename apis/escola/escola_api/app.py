@@ -24,7 +24,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 
 from . import auth as A
-from .client import EscolaClient, EscolaConfig, KonfliktFehler, SessionAbgelaufen
+from .client import EscolaClient, EscolaConfig, KonfliktFehler, SessionAbgelaufen, ZugriffVerweigert
 
 # Gemeinsame Prüfung des API-Keys (shared/zugang.py, #239). Im Docker-Image nur dieser API fehlt shared/; dort gilt
 # derselbe Vergleich in konstanter Zeit.
@@ -794,6 +794,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     def _dok(fn):
         try:
             return fn()
+        except ZugriffVerweigert as e:
+            raise HTTPException(403, str(e))
         except KeyError as e:
             raise HTTPException(404, _nicht_gefunden(e))
         except ValueError as e:

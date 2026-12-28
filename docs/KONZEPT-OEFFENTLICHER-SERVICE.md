@@ -39,7 +39,7 @@ Umstellung der Intranet-Plugins.
 | E8 | Architekturkonzept | – | Abweichung (öffentlich statt intern) als eigener Pull Request in EduKSX-Architektur (#420, gemergt 23.12.2026) | BESCHLOSSEN 23.12.2026 | Erledigt |
 | E9 | CMI: Weboberfläche oder API-Schlüssel | beide | beide Wege bleiben; Nutzung der internen Schnittstelle ist abgesprochen oder vertretbar | BESCHLOSSEN 23.12.2026 | Im Test |
 | E10 | SL-Planer: Adresse und Login der API | – | `https://slplaner.ch` annehmen und beim Test mit echtem Konto prüfen (#202) | BESCHLOSSEN 23.12.2026 | Offen |
-| E11 | Server und Adresse | VPS / anderer Server | Infomaniak-VPS, `connectors.eduksx.ch`, eigener Container | BESCHLOSSEN 23.12.2026 | Offen |
+| E11 | Server und Adresse | eigener VPS / gemeinsam mit dem Connector SekBülach / prod-01 von EduKSX | prod-01 von EduKSX, `connectors.eduksx.ch`, eigener Container (ersetzt den Infomaniak-VPS vom 23.12.2026); vorher den Platz auf prod-01 prüfen. Der Connector SekBülach mit echten Zugängen bleibt auf eigenen Servern (#233, #234) | BESCHLOSSEN 28.12.2026 | Offen |
 | E12 | Datenschutz und Rechtliches | eigene Seiten / Links | eingebaute Seiten als Entwurf, Prüfung durch Projektverantwortliche:r vor dem Einschalten | BESCHLOSSEN 23.12.2026 | Im Test |
 | E13 | IDA, Glossary, Confluence, LMVZ (inoffiziell), SBB über freien Dienst | je aufnehmen / weglassen | alle aufnehmen; der Ausschluss von IDA und Glossary vom 11.12.2026 gilt nicht mehr | BESCHLOSSEN 23.12.2026 | Im Test |
 | E14 | ePost Produktion | – | `https://api.epost.ch`; Vorgabe im Formular bleibt die Testumgebung | BESCHLOSSEN 23.12.2026 | Im Test |
@@ -50,6 +50,7 @@ Umstellung der Intranet-Plugins.
 | E19 | Oberfläche | statische Seite ergänzen / mit `@eduksx/ui` neu bauen | mit den Bausteinen aus `@eduksx/ui` neu gebaut, Bau im Dockerfile (#339) | BESCHLOSSEN 24.12.2026 | Im Test |
 | E20 | Einmalpasswort-Datei | Testplattform DEV / Service / keine | nicht nötig, der Service hat keine eigenen Konten | BESCHLOSSEN 24.12.2026 | Erledigt |
 | E21 | Logindaten nicht jedes Mal eingeben | Passwortmanager / eigener verschlüsselter Tresor im Browser | Passwortmanager (1Password, Chrome, Edge, Firefox), Einträge mit System im Namen (#349), bei Deepsign Passwort und Client-Secret in einem Eintrag (#356); ein eigener Tresor höchstens später und freiwillig. E1 bleibt | BESCHLOSSEN 26.12.2026 | Im Test |
+| E22 | Wer betreibt den Service? | Schule / projektverantwortliche Person mit EduKSX / offen lassen | projektverantwortliche Person mit EduKSX, für mehrere Schulen mit je einem Vertrag zur Auftragsbearbeitung (#301) | BESCHLOSSEN 28.12.2026 | Offen |
 
 ## 4. Umsetzung
 

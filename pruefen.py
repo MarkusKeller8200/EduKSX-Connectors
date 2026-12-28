@@ -20,7 +20,7 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
-from shared import vertragsstand  # noqa: E402
+from shared import profil, vertragsstand  # noqa: E402
 from shared.plugin_export import manifest, pruefen as manifest_pruefen  # noqa: E402
 
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
@@ -45,6 +45,8 @@ def plugin_pruefen(api: Path, info: dict, stand_schreiben: bool = False) -> list
     probleme += [f"{e.get('method')} {e.get('path')}: fachliche Pfade beginnen mit {PFAD_PRAEFIX} (Vertrag 2.0, #250)"
                  for e in (m.get("service") or {}).get("endpoints") or []
                  if not str(e.get("path")).startswith(PFAD_PRAEFIX + "/")]
+    for name in profil.namen(api.name):  # Ausschnitt, auf den sich Module verlassen (#285)
+        probleme += profil.pruefen(m, name)
     neu = vertragsstand.stand(m)
     if stand_schreiben:
         probleme += vertragsstand.schreiben(api, neu)
