@@ -1,0 +1,5 @@
+# Stundenpläne und Ausgaben enthalten Personendaten: nie ins Repo
+*.pdf
+*.zip
+*.xlsx
+*.json

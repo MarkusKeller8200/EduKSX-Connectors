@@ -1,7 +1,9 @@
 # EduKSX-Connectors – Projektstand
 
-> Stand 2026-12-28 (7): Version 0.2.0 vorbereitet, Meilenstein «0.2.0 – Server absichern» ohne offene Issues. Nächste Version:
-> «0.3.0 – Server-Betrieb». Status: In Arbeit.
+> Stand 2026-12-28 (8): Stundenplan-PDF in eine Tabelle umwandeln, lokales Werkzeug (#336). Mit echten PDFs nicht geprüft. Status: Im Test.
+>
+> Stand 2026-12-28 (7): Version 0.2.0 veröffentlicht, Meilenstein «0.2.0 – Server absichern» ohne offene Issues. Nächste Version:
+> «0.3.0 – Server-Betrieb». Status: Erledigt.
 >
 > Stand 2026-12-28 (6): Testplattform DEV mit Fusszeile, Datenschutz und Impressum (#299). Status: Erledigt.
 >

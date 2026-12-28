@@ -2,8 +2,8 @@
 
 Aus dem Chat im Claude-Projekt ESCOLA vom 16.11.2026 übernommen, damit der Chat archiviert werden kann. Dort wurden die
 Klassen-Stundenpläne des Schuljahrs 2026/27 aus den PDF-Exporten des Stundenplaners einmalig von Hand (Python-Skripte) in
-je eine Excel-Liste pro Schulhaus umgewandelt: eine Zeile pro Lektion. Das lokale Werkzeug dafür ist ein Issue
-([#336](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/336), `triage`). Zusammenhang: WF-16 in
+je eine Excel-Liste pro Schulhaus umgewandelt: eine Zeile pro Lektion. Seit dem 28.12.2026 macht das ein lokales Werkzeug
+([`werkzeuge/stundenplan2escola/`](werkzeuge/stundenplan2escola/README.md), #336). Zusammenhang: WF-16 in
 [`WORKFLOWS.md`](WORKFLOWS.md), Abgleich `POST /api/v1/classes/{id}/timetable/matching` in der [README](README.md).
 
 Die PDFs und die erzeugten Listen enthalten Namen und Kürzel von Lehrpersonen: **nie ins Repo, in Issues oder
@@ -12,7 +12,8 @@ Bildschirmfotos.** Beispiele hier sind erfunden.
 | Punkt | Status |
 |---|---|
 | Einmalige Umwandlung beider Schulhäuser (Chat 16.11.2026) | Erledigt |
-| Werkzeug im Repo ([#336](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/336)) | Offen |
+| Werkzeug im Repo ([#336](https://github.com/MarkusKeller8200/EduKSX-Connectors/issues/336)): [`werkzeuge/stundenplan2escola/`](werkzeuge/stundenplan2escola/README.md), geprüft mit erfundenen PDFs | Im Test |
+| Lauf mit den echten PDFs und Vergleich mit den Listen aus dem Chat | Offen |
 | Zuständigkeit: lokales Werkzeug hier im Repo neben dem CMI-Converter (Entscheid 28.12.2026) | Erledigt |
 | Abgleich der Fach-, Raum- und LP-Kürzel mit den Escola-IDs | Offen |
 
@@ -54,7 +55,7 @@ Lektionsstart → `lektion_id` je Schulhaus ist damit eindeutig.
   Semester als kleiner Vermerk «S1»/«S2».
 - **Nachträglich überdeckt:** Einzelne PDFs wurden in der Vorschau-App bearbeitet. Ein neuer Block liegt über dem alten,
   der alte Text bleibt im PDF. Sichtbar ist, was zuletzt gezeichnet wurde → Text und Blöcke nach Zeichenreihenfolge
-  auswerten (PyMuPDF `seqno` aus `get_drawings()` und `get_texttrace()`), nicht nach einfacher Textextraktion.
+  auswerten (im Werkzeug `pdfminer.six` ohne Layoutanalyse; PyMuPDF scheidet wegen der AGPL aus), nicht nach einfacher Textextraktion.
 - **Als Bild eingefügt:** In zwei PDFs sind zehn Felder als Bild-Anmerkung überklebt; der Text darunter ist veraltet. Diese
   Felder lassen sich nur ablesen (oder per OCR) und müssen als Hinweis markiert werden. Erkennbar an Anmerkungen bzw.
   Bildern auf der Seite.

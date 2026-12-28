@@ -6,6 +6,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- **Stundenplan-PDF in eine Tabelle umwandeln (#336):** lokales Werkzeug `apis/escola/werkzeuge/stundenplan2escola/`, eine Zeile pro
+  Lektion für beide Schulhäuser, mit Hinweisen zu allem, was im PDF fehlt oder abgeschnitten ist, und Ausgabe für den Stundenplan-Abgleich.
+
 ## [0.2.0] – 2026-12-28
 
 ### In Kürze
