@@ -19,7 +19,7 @@ Gebaut ist alles, was das Konzept vorsieht. Offen sind Nachweise, Betrieb und Da
 | O6 | Texte «Datenschutz» und «Rechtliches» prüfen, Name, Ort und Kontakt der Betreiberin festlegen (E12, E22) | Projektverantwortliche:r | O7 | #374 | Offen |
 | O7 | Einschalten in zwei Schritten: zuerst SBB, Schulferien, GeoAdmin und Glossary (braucht nur O5 und O6), Systeme mit Personendaten erst nach O1, O2 und O8 (E7) | Projektverantwortliche:r gibt frei | – | #374, #301 | Offen |
 | O8 | Voranfrage an die Datenschutzbeauftragte verschicken (Entwurf liegt vor), danach DSFA fertigstellen und einreichen; je Schule ein Vertrag zur Auftragsbearbeitung | Projektverantwortliche:r | O7, zweiter Schritt | #301 | In Arbeit |
-| O9 | Annahmen bestätigen: eigener Container (E4), Kontosperre durch Dritte und Neustart bei Speichermangel hingenommen (Abschnitt 4, Sicherheit) | Projektverantwortliche:r | – | – | Offen |
+| O9 | Annahmen bestätigt am 28.12.2026: eigener Container (E4), Kontosperre durch Dritte und Neustart bei Speichermangel hingenommen (Abschnitt 4, Sicherheit) | Projektverantwortliche:r | – | – | Erledigt |
 
 ## 1. Ziel
 
@@ -48,7 +48,7 @@ Umstellung der Intranet-Plugins.
 | E1 | Was wird gespeichert? | nichts / verschlüsselte Zugänge | nichts, auch keine Datei | BESCHLOSSEN 23.12.2026 | Erledigt |
 | E2 | Anmeldung ohne API | durchgereichter Login / Browser-Erweiterung | durchgereichter Login mit Sitzungstoken | BESCHLOSSEN 23.12.2026 | Im Test |
 | E3 | Modi | – | normal (Basisdienste) und erweitert (alle Endpunkte) | BESCHLOSSEN 23.12.2026 | Erledigt |
-| E4 | Eigener Prozess? | im Connector-Server / eigener Container | eigener Container ohne Zugangsdaten des Servers | EMPFOHLEN | Im Test |
+| E4 | Eigener Prozess? | im Connector-Server / eigener Container | eigener Container ohne Zugangsdaten des Servers | BESCHLOSSEN 28.12.2026 | Erledigt |
 | E5 | Vorgabe der Rechte | alles / nur Lesen | nur Lesen, Rest wählt die Person | BESCHLOSSEN 23.12.2026 | Erledigt |
 | E6 | Wer darf den Service nutzen? | alle / freigegebene Schulen / Konto über Ident | nur freigegebene Schulen (`DIENST_FREIGABEN`, leer = niemand), kein eigenes Konto | BESCHLOSSEN 23.12.2026 | Im Test |
 | E7 | Öffentlicher Betrieb nach IDG | alles nach DSFA / vorher nur Systeme ohne Personendaten | SBB, Schulferien, GeoAdmin und Glossary dürfen vorher öffentlich sein, alle übrigen erst nach der DSFA (#301, Entwurf: `docs/DSFA-OEFFENTLICHER-SERVICE.md`) | BESCHLOSSEN 23.12.2026 | Im Test |
@@ -94,8 +94,8 @@ Umstellung der Intranet-Plugins.
 | Fremde Anmeldung unterschieben (Link zu Microsoft an eine andere Person schicken) | den Code löst nur die Seite mit dem Sitzungstoken ein; er kommt im Fragment der Adresse und damit nie an den Server oder ins Protokoll; Zustand, Nonce und PKCE je Anmeldung, einmal gültig | Im Test |
 | Aufruf interner Adressen (SSRF) | nur HTTPS auf öffentliche Adressen (`shared/ausgehend.py`), nur freigegebene Schulen | Im Test |
 | Überlastung | Höchstzahl der Sitzungen, gleichzeitige Aufrufe, Grössen- und Abruflimit, Grenze beim Entpacken, Höchstdauer je Antwort, Dateien nur mit gültiger Sitzung | Im Test |
-| Konto absichtlich sperren (fünf falsche Passwörter) | hingenommen: Sperre gilt nur hier und 15 Minuten, die Anmeldung direkt am Fremdsystem bleibt möglich | Offen |
-| Viele grosse Antworten gleichzeitig von einem selbst betriebenen Server | nur freigegebene Server sind erreichbar (`DIENST_FREIGABEN`); der Container startet bei Speichermangel neu, Sitzungen gehen verloren | Offen |
+| Konto absichtlich sperren (fünf falsche Passwörter) | hingenommen: Sperre gilt nur hier und 15 Minuten, die Anmeldung direkt am Fremdsystem bleibt möglich (BESCHLOSSEN 28.12.2026) | Erledigt |
+| Viele grosse Antworten gleichzeitig von einem selbst betriebenen Server | nur freigegebene Server sind erreichbar (`DIENST_FREIGABEN`); hingenommen: der Container startet bei Speichermangel neu, Sitzungen gehen verloren (BESCHLOSSEN 28.12.2026) | Erledigt |
 | Fremde Inhalte im Browser | Antworten mit `sandbox`, Dateien nur als Download, strenge Inhaltsrichtlinie | Im Test |
 | Login eines Systems geht an ein anderes (gleiche Adresse für alle) | Eintrag im Passwortmanager nennt System und Anmeldeweg; ein fremder Eintrag wird nicht abgeschickt. Einträge ohne System (z. B. aus 1Password) lassen sich nicht prüfen | Im Test |
 | Versehentliches Schreiben | Rechte einzeln, Probelauf, Löschen und Versand getrennt | Im Test |
@@ -156,3 +156,4 @@ nicht, dass alles belegt ist; die Spalte «Nachweis» nennt, was fehlt.
 - 2026-12-28: E21 ergänzt, Client-Secret von Deepsign im Passwortmanager (#356).
 - 2026-12-28: `@eduksx/ui` 0.18.0 (#339).
 - 2026-12-28: Übersicht «Was noch offen ist» (O1–O9) ergänzt, Status nach dem Abschluss der Issues nachgeführt, E11 (prod-01) und E22 (Betreiberin) neu, Issues #374 und #375.
+- 2026-12-28: E4 und zwei hingenommene Risiken beschlossen (O9).
