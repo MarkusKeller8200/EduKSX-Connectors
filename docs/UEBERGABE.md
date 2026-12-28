@@ -5,6 +5,14 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-28 (9) – Image für den öffentlichen Service (#374)
+
+- `[container]` in `.github/blueprint.toml` eingeschaltet, `container.yml` unverändert aus dem Blueprint 0.17.0. Ein Image für
+  Connector-Server und Service, auch für #233 nutzbar. Lokal gebaut und mit `server/compose.prod.yaml` gestartet. Status: Im Test.
+- Tags `vX.Y.Z` entstehen beim Release nicht von selbst (`release.yml` legt den Tag mit dem `GITHUB_TOKEN` an, das startet keine
+  weiteren Workflows). prod-01 legt darum den Digest fest. Status: Offen.
+- Noch zu tun: Tabelle in `docs/OEFFENTLICHER-SERVICE.md`, Abschnitt «Auf dem Server einschalten». Status: Offen.
+
 ## Nachtrag 2026-12-28 (8) – Konzept des öffentlichen Service nachgeführt
 
 - `docs/KONZEPT-OEFFENTLICHER-SERVICE.md` beginnt neu mit «Was noch offen ist» (O1–O9). Status: Im Test.
