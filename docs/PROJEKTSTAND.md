@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-28 (4): Meilenstein «0.2.0 – Server absichern» vollständig, Offenes in «0.3.0 – Server-Betrieb» geplant. Release 0.2.0
+> wartet auf die Freigabe. Status: Offen.
+>
 > Stand 2026-12-28 (3): GitHub-Blueprint 0.17.0 übernommen, Dependabot auch für npm und Composer. Status: Im Test.
 >
 > Stand 2026-12-28 (2): Öffentlicher Service und Testplattform DEV auf `@eduksx/ui` 0.18.0 (#339, #352). Status: Im Test.
