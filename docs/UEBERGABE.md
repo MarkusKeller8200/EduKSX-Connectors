@@ -49,7 +49,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 | Voranfrage an die Datenschutzbeauftragte und Anfrage an Escola zur Anmeldung (#22): Entwürfe liegen vor, Projektverantwortliche:r verschickt | Offen |
 | Lesen echter Daten im lokalen Docker erlaubt, Freigabe der Schule steht aus (`docs/DATENSCHUTZ.md`) | Offen |
 | Neue Issues: #366 (CMI «In Planung aufnehmen»), #367 (Testläufe nach 90 Tagen löschen), EduKSX-Architektur #476 (Profil für den PHP-Client) | Offen |
-| #364 (npm): `vite-plus` 1.11.1 verlangt, dass der Alias `vite` in `testplattform-dev/package.json` an beiden Stellen mitsteigt | Offen |
+| npm-Pakete der Testplattform DEV (ersetzt #364): `vite-plus` 1.11.1 zusammen mit dem Alias `vite` (8.4.4001, zwei Stellen in `package.json`). Künftig immer beide anheben | Im Test |
 
 ## Nachtrag 2026-12-28 (5) – GitHub-Blueprint 0.17.0
 
