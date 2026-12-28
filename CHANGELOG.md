@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Escola 2.4.0, «Alles» vollständig (#357):** Der Modus «Alles» zeigt je Person neu auch Geschwister, Erreichbarkeit, angemeldete Geräte
+  und Passkeys, in der Escola-API und im öffentlichen Service. Die Kennungen der Geräte und Passkeys gibt die API nicht aus.
 - **Stundenplan-PDF in eine Tabelle umwandeln (#336):** lokales Werkzeug `apis/escola/werkzeuge/stundenplan2escola/`, eine Zeile pro
   Lektion für beide Schulhäuser, mit Hinweisen zu allem, was im PDF fehlt oder abgeschnitten ist, und Ausgabe für den Stundenplan-Abgleich.
 

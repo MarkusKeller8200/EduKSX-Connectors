@@ -10,6 +10,13 @@ HEALTH = ('<table><tr><td>Allergien</td><td><input type="text" value="Erfunden" 
           """onchange="save_field('F1','allergies','P1', 650)"></td></tr></table>""")
 ROLLE = '<input id="role_13" type="checkbox" checked><label for="role_13">Schüler:innen</label><input id="role_25" type="checkbox"><label for="role_25">Hausdienst</label>'
 
+GESCHWISTER = ("""<div><div class="alert">Hier werden Personen angezeigt, bei welchen …</div><table class="niceTableNarrow"><tr><td>
+<div class="bigger-font-size"><img src="/x.jpg">Muster Lia<a onclick="goto_person(9001,154);"></a></div>
+<div class="smaller-font-size">Klasse H_B2b</div></td><td><div>Schwester von sus</div><div><strong>Alter</strong>: 14 Jahre</div>
+<div><strong>Eltern/Bezugspersonen:</strong><div>– Beispiel Beat (Vater)</div><div>– Beispiel Eva (Mutter)</div></div></td></tr>
+<tr><td><div class="bigger-font-size">Muster Jan</div></td><td><div>Bruder von sus</div>
+<div><strong>Eltern/Bezugspersonen:</strong><div>– Beispiel Beat (Vater)</div></div></td></tr></table></div>""")
+
 
 class FakeAlles(FakePersonen):
     """Wie FakePersonen, dazu Rollen, Bezugspersonen, Schullaufbahn, Arbeitsgruppen, Absenzen."""
@@ -17,7 +24,7 @@ class FakeAlles(FakePersonen):
     def __init__(self, kaputt=(), **kw):
         super().__init__(**kw)
         self.kaputt = set(kaputt)
-        self.pages |= {"health": HEALTH, "rollen": ROLLE}
+        self.pages |= {"health": HEALTH, "rollen": ROLLE, "siblings": GESCHWISTER}
 
     def __call__(self, req):
         p = req.url.path
@@ -41,6 +48,19 @@ class FakeAlles(FakePersonen):
             return httpx.Response(200, json={"options": []})
         if p.endswith("/students/650/absences"):
             return httpx.Response(200, json=[{"id": int(req.url.params["semester"]), "typeString": "Arzt"}])
+        if p.endswith("/escola/api/person/devices"):
+            return httpx.Response(200, json={"status": 200, "data": [
+                {"id": "geheim-1", "type": "web", "platform": "Windows", "browser": "Firefox", "version": None,
+                 "lastActiveAt": "2026-12-01T08:00:00+01:00", "currentlyActive": False}]})
+        if p.endswith("/escola/api/web-authn/credentials"):
+            return httpx.Response(200, json={"status": 200, "data": [
+                {"internalId": "geheim-2", "name": "Schlüssel A", "usageCount": 3, "lastUsedAt": None}]})
+        if p.endswith("/escola/api/telephony/entries"):
+            return httpx.Response(200, json={"status": 200, "data": {
+                "absences": [{"id": 1, "title": "Weiterbildung", "start": "2026-12-07", "end": "2026-12-08",
+                              "visibleForEmployees": True, "visibleForStudentsAndGuardians": False}],
+                "presences": [{"id": 2, "rrule": "RRULE:FREQ=WEEKLY;BYDAY=MO,FR;BYHOUR=7;BYMINUTE=30;BYSECOND=0", "length": 600,
+                               "isActive": True}]}})
         if p.endswith("/global/students/650"):
             return httpx.Response(200, json={"data": {"rootFolderId": 63}})
         if p.endswith("/650/folders/63"):
@@ -65,8 +85,34 @@ def test_schueler_mit_allen_rechten(monkeypatch, rechte):
     assert d["bezugspersonen"][0]["name"] == "Beispiel Beat" and d["schullaufbahn"][0]["titel"] == "H_A1a"
     assert [(a["semester"], a["art"]) for a in d["absenzen"]] == [("1. Semester", "Arzt"), ("2. Semester", "Arzt")]
     assert d["dokumente"][0]["name"] == "Brief" and d["zeugnisse"] == [] and "kinder" not in d
-    assert "siblings" in d["nicht_gelesen"] and "eltern" not in d["nicht_gelesen"]
+    assert d["nicht_gelesen"] == ["sync"]
     assert fake.writes == [] and fake.edit_mode is False  # nur gelesen, Bearbeitungsmodus wie vorher
+
+
+def test_erreichbarkeit_geraete_und_passkeys(monkeypatch):
+    r = make(monkeypatch, FakeAlles()).get("/api/v1/persons/650/complete")
+    d = r.json()
+    assert d["fehler"] == {}
+    assert d["geraete"] == [{"typ": "web", "system": "Windows", "programm": "Firefox", "version": None,
+                             "zuletzt_aktiv": "2026-12-01T08:00:00+01:00", "gerade_aktiv": False}]
+    assert d["passkeys"] == [{"name": "Schlüssel A", "anzahl_nutzungen": 3, "zuletzt_benutzt": None}]
+    assert d["erreichbarkeit"]["abwesenheiten"][0]["titel"] == "Weiterbildung"
+    assert d["erreichbarkeit"]["zeitplaene"] == [{"tage": ["Montag", "Freitag"], "von": "07:30", "bis": "17:30", "aktiv": True}]
+    assert "geheim" not in r.text  # Kennungen der Geräte und Passkeys kommen nie heraus
+
+
+def test_geschwister(monkeypatch):
+    d = make(monkeypatch, FakeAlles()).get("/api/v1/persons/650/complete").json()
+    assert d["geschwister"] == [
+        {"id": 9001, "name": "Muster Lia", "klasse": "H_B2b", "beziehung": "Schwester von sus", "alter": 14,
+         "bezugspersonen": ["Beispiel Beat (Vater)", "Beispiel Eva (Mutter)"]},
+        {"id": None, "name": "Muster Jan", "klasse": None, "beziehung": "Bruder von sus", "alter": None,
+         "bezugspersonen": ["Beispiel Beat (Vater)"]}]
+
+
+def test_reiter_ohne_antwort_steht_in_fehler(monkeypatch):
+    d = make(monkeypatch, FakeAlles(kaputt=["person/devices"])).get("/api/v1/persons/650/complete").json()
+    assert set(d["fehler"]) == {"geraete"} and d["geraete"] is None and d["passkeys"]
 
 
 def test_ohne_rechte_ausgeblendet_statt_verschwiegen(monkeypatch):

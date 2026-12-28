@@ -787,17 +787,20 @@ H_A1a 92, Arbeitsgruppe TEST 3). Ins Repo kamen nur Aufrufe, Feldnamen und erfun
 | `liste` (Vorgabe) | eine Zeile je Person: ID, Name, Vorname, Klasse bzw. Schulhäuser |
 | `alles` | je Person sämtliche Daten, gleich wie `GET /api/v1/persons/{id}/complete` |
 
-- «Alles» umfasst alle Felder aller lesbaren Reiter (auch leere), `rollen` und `app`. Bei Schüler:innen dazu `klasse`,
-  `bezugspersonen`, `schullaufbahn`, `arbeitsgruppen`, `absenzen` (alle Semester), `dokumente` und `zeugnisse` (nur das
-  Verzeichnis, nicht die Dateien); bei anderen Personen `kinder`.
+- «Alles» umfasst alle Felder aller lesbaren Reiter (auch leere), `rollen`, `app`, `erreichbarkeit` (Abwesenheiten,
+  Zeitpläne), `geraete` und `passkeys`. Bei Schüler:innen dazu `klasse`, `bezugspersonen`,
+  `geschwister`, `schullaufbahn`, `arbeitsgruppen`, `absenzen` (alle Semester), `dokumente` und `zeugnisse` (nur das Verzeichnis, nicht die Dateien); bei anderen Personen `kinder`.
 - **Rechte gelten weiter:** Ohne `ESCOLA_GESUNDHEIT`, `ESCOLA_SENSIBEL_ZEIGEN`, `ESCOLA_ZEUGNISSE` bzw. `ESCOLA_DOKUMENTE` (im
   öffentlichen Service die Rechte `schuetzenswert` und `dokumente`) fehlen diese Teile; `ausgeblendet` nennt sie.
-- `nicht_gelesen` nennt Reiter, die Escola zeigt, die API aber nicht ausliest (z. B. Geschwister, Erreichbarkeit, angemeldete Geräte,
-  Passkeys). `fehler` nennt Teile, die Escola nicht geliefert hat; der Rest kommt trotzdem.
-- Jede Schüler:in braucht rund 30 Anfragen an Escola. Darum kommen je Aufruf höchstens 25 (`anzahl`, Vorgabe 10) ab Position
+- `nicht_gelesen` nennt Reiter, die Escola zeigt, die API aber nicht ausliest (z. B. Export, Spezial-Zugriff).
+  `fehler` nennt Teile, die Escola nicht geliefert hat; der Rest kommt trotzdem.
+- Geräte und Passkeys kommen ohne ihre Kennung in Escola; damit liessen sie sich nur abmelden oder löschen. Schreiben kann die API
+  diese vier Reiter nicht.
+- Jede Schüler:in braucht rund 35 Anfragen an Escola. Darum kommen je Aufruf höchstens 25 (`anzahl`, Vorgabe 10) ab Position
   `ab`; die Gesamtzahl steht in der Kopfzeile `X-Total-Count`.
 - Der Einsatz von Lehrpersonen (Fächer, Stundenplan) gehört nicht dazu: `GET /api/v1/teachers/{id}/assignment`.
-- Status: nur gegen nachgebaute Antworten geprüft, noch nicht mit dem echten Escola.
+- Status: Im Test, nur gegen nachgebaute Antworten geprüft. Von den vier Reitern (#357) ist der Aufbau am 28.12.2026 im echten Escola
+  angesehen; Geräte, Passkeys und Erreichbarkeit waren dort leer, ihre Felder stammen aus dem Programmcode der Escola-Seite.
 
 ### Schreiben
 
@@ -910,6 +913,8 @@ Weitere beobachtete, aber (noch) nicht genutzte Aufrufe, Raster und HTML-Struktu
 | Ressourcen | `POST inc/ajax/raumverwaltung/rooms.php` (Kategorien `tr.head_2`, Ressourcen `li#item_<id>`) |
 | Zeiteinteilung | `POST inc/ajax/raumverwaltung/stundeneinteilung.php` (`select#profileChooser`; Profil wechseln `mode=0&selectedProfile=<id>`) |
 | Arbeitsgruppen | Liste `POST inc/ajax/workgroups/ajax_functions_workgroups.php` `type=7`; Zuteilung lesen `POST …/assignments.php` `mode=2` (in neuer Sitzung zuerst `POST …/application.php` `initial=1`, `GET assignments.php` und `mode=2&updateStudent=1`); einteilen `mode=3&workgroups[]&allDisplayedWorkgroups[]`; entfernen `…/ajax_functions_workgroups.php` `type=9` |
+| Geschwister | Reiter `active_section=siblings` (HTML, nur bei Personen mit erfassten Geschwistern) |
+| Erreichbarkeit, Geräte, Passkeys | `GET escola/api/telephony/entries`, `…/person/devices`, `…/web-authn/credentials`, je `?personId=<id>` (JSON) |
 | Rollen einer Person | Reiter `active_section=rollen` im Bearbeitungsmodus (Häkchen `role_<id>`); ändern: `POST …/ajax_functions_persons.php` `type=24&role=<id>&new_value=1\|0` |
 | Fächer-Matrix einer Klasse | `GET admin.php?page_request=6&klassen_id=<ID>`, dann `POST inc/ajax/lehrpersonen/lehrpersonen_faecher.php` `mode=0` |
 | Fächer einer Lehrperson | `POST inc/ajax/lehrpersonen/zeige_faecher.php` `type=1&lehrperson&fach_id=0&class_id&workgroup_id=0&schoolYear=0` (Häkchen `fach_<id>`) |
@@ -955,3 +960,4 @@ Weitere beobachtete, aber (noch) nicht genutzte Aufrufe, Raster und HTML-Struktu
 | 2.2.3 | 24.12.2026 | Doku: [`ERKUNDUNG.md`](ERKUNDUNG.md) – Erkenntnisse aus der Erkundung der Weboberfläche (14.–16.11.2026: Raster, Stundenplan-HTML, weitere Escola-Aufrufe, Dokumente, Kontakt Escola) aus dem Chat «Escola-API» übernommen, damit er archiviert werden kann; keine Änderung am Service |
 | 2.3.0 | 26.12.2026 | Neu: Personenlisten mit `?umfang=liste` (Vorgabe) oder `alles` und `GET /api/v1/persons/{id}/complete` mit sämtlichen Daten einer Person; fehlende Rechte und nicht gelesene Reiter werden genannt. Nur gegen nachgebaute Antworten geprüft (#347) |
 | 2.3.1 | 28.12.2026 | Verweigert Escola den Zugriff auf ein Dokument, antwortet die API mit 403 statt 404. 404 heisst nur noch «gibt es nicht»; wer löscht, hält eine vorhandene Datei damit nicht mehr für entfernt (#345). CMI-Converter an die Import-Korrekturen vom 27.11.2026 angepasst (#335) |
+| 2.4.0 | 28.12.2026 | «Alles» (`?umfang=alles`, `GET /api/v1/persons/{id}/complete`) liest neu auch Geschwister, Erreichbarkeit, angemeldete Geräte und Passkeys: `geschwister`, `erreichbarkeit`, `geraete`, `passkeys` (#357) |
