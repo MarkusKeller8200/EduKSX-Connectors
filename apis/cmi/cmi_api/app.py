@@ -55,6 +55,7 @@ DossierArt = Literal["schueler", "personal", "klasse"]
 _SITZUNG_VORGABEN = {"DOSSIER_SCHUELER_TYP": "Lernendendossier", "DOSSIER_PERSONAL_TYP": "Personaldossier",
                      "DOSSIER_KLASSE_TYP": "Schulklassendossier",
                      "DOSSIER_KLASSE_EXTERN_TYP": "ExternesSchulklassendossier",
+                     "DOSSIER_SAMMELKLASSE_TYP": "Sammelklassendossier",
                      "DOSSIER_SCHUELER_VORLAGE": "Vorlage/Global/Schulverwaltung",
                      "DOSSIER_PERSONAL_VORLAGE": "Vorlage/Global/Schulverwaltung"}
 
@@ -81,6 +82,7 @@ class Einstellungen:
     klasse_vorlagen: dict | None = None      # Standort → Vorlage Schulklassendossier
     klasse_extern_typ: str = ""
     klasse_extern_vorlage: str = ""
+    sammelklasse_typ: str = "Sammelklassendossier"
     dossier_zugriff: str = "Restriktiv"   # Offen | Restriktiv – Personendossiers standardmässig restriktiv
     geschaeftseigner: str = ""            # GUID, falls die Vorlage keinen Eigner setzt
     # Verknüpfung Kontakt ↔ Dossier (optional): Entität und Feldnamen
@@ -116,6 +118,7 @@ def einstellungen_aus_env() -> Einstellungen:
         personal_vorlagen=_vorlagen_map(_env("DOSSIER_PERSONAL_VORLAGEN")),
         klasse_typ=_env("DOSSIER_KLASSE_TYP"), klasse_vorlagen=_vorlagen_map(_env("DOSSIER_KLASSE_VORLAGEN")),
         klasse_extern_typ=_env("DOSSIER_KLASSE_EXTERN_TYP"), klasse_extern_vorlage=_env("DOSSIER_KLASSE_EXTERN_VORLAGE"),
+        sammelklasse_typ=_env("DOSSIER_SAMMELKLASSE_TYP", "Sammelklassendossier"),
         dossier_zugriff=_env("DOSSIER_ZUGRIFF", "Restriktiv"),
         geschaeftseigner=_env("DOSSIER_EIGNER"),
         beteiligung_entitaet=_env("BETEILIGUNG_ENTITAET"), beteiligung_rolle=_env("BETEILIGUNG_ROLLE"),
@@ -1318,6 +1321,157 @@ def klassen_einteilen(body: EinteilungListe, probelauf: bool = False, _=Depends(
     vollstaendig = all(s["ok"] for e in ergebnisse for s in e["schritte"])
     antwort = {"probelauf": False, "vollstaendig": vollstaendig, "zusammenfassung": zusammenfassung,
                "zuteilungen": ergebnisse}
+    return antwort if vollstaendig else JSONResponse(antwort, status_code=409)
+
+
+# ---------------------------------------------------------------- Planung des Schuljahreswechsels (#366)
+
+class Planung(BaseModel):
+    fremdkey: str = Field(..., min_length=1, description="Schlüssel der Schülerin / des Schülers (Lernendendossier)")
+    sammelklasse: str = Field(..., min_length=1, description="GUID oder Titel des Sammelklassendossiers",
+                              examples=["TEST_Sammelklasse 2027/28"])
+    planklasse: str | None = Field(None, description="GUID oder Titel des künftigen Schulklassendossiers; ohne Angabe "
+                                                     "wird die Person nur eingetragen, noch nicht eingeplant",
+                                   examples=["TEST_A2a 2027/28"])
+
+
+class PlanungListe(BaseModel):
+    schuljahr: str = Field(..., min_length=1, description="GUID des Zielschuljahrs (Stammdaten «Schuljahr»)")
+    ab: date = Field(..., description="Umteilung per, in der Regel der erste Tag des Zielschuljahrs",
+                     examples=["2027-08-01"])
+    planungen: list[Planung] = Field(..., min_length=1, max_length=200)
+
+
+def _gleiche_guid(a: Any, b: Any) -> bool:
+    return bool(a and b) and str(a).replace("-", "").lower() == str(b).replace("-", "").lower()
+
+
+def _planungen_von(c: CMIClient, dossier: dict) -> list[dict]:
+    """Einträge «Schuljahreswechsel» am Lernendendossier (Feld ``schuljahreswechsel``)."""
+    aus = []
+    for v in dossier.get("schuljahreswechsel") or []:
+        w = c.lesen("SchuljahreswechselLernender", guid_von(v))
+        zr = _zeitraum(w.get("vonBis"))
+        aus.append({"guid": w.get("guid"), "ab": zr["von"], "status": _anzeige(w.get("status")),
+                    "grund": _anzeige(w.get("grund")),
+                    "bisherige_klasse": guid_von(w.get("aktuellesSchulklassendossier")),
+                    "sammelklasse": guid_von(w.get("berechnetesSchulklassendossier")),
+                    "planklasse": guid_von(w.get("definitivesSchulklassendossier"))})
+    return aus
+
+
+def _eine_klasse(c: CMIClient, angabe: str, typ: str) -> dict:
+    """Klassendossier per GUID oder vollständigem Titel, genau eines vom verlangten Typ."""
+    if web.GUID.fullmatch(angabe):
+        k = c.lesen(typ, angabe)
+        ist = str(k.get("typeKey") or k.get("typeName") or "")
+        if ist.lower() != typ.lower():
+            raise LookupError(f"{angabe!r} ist kein {typ}")
+        return k
+    treffer = [k for k in _suche(c, "Geschaeft", typeName=typ)
+               if (k.get("titel") or k.get("displayName") or "").strip().lower() == angabe.strip().lower()
+               or (k.get("displayName") or "").strip().lower() == angabe.strip().lower()]
+    if len(treffer) != 1:
+        raise LookupError(f"{typ} {angabe!r} " + ("nicht gefunden" if not treffer else "mehrdeutig"))
+    return treffer[0]
+
+
+@app.post("/api/v1/classes/plan", tags=["Klassen"], dependencies=[Depends(_kz_check)],
+          summary="SuS für den Schuljahreswechsel in ein Sammelklassendossier eintragen und einer Klasse zuplanen")
+def klassen_planen(body: PlanungListe, probelauf: bool = False, _=Depends(schreib_check)):
+    c = client()
+    if not isinstance(c, web.CMIWebClient):
+        raise HTTPException(501, "Die Planung des Schuljahreswechsels ist nur über die Weboberfläche von CMI bekannt; "
+                                 "über die offizielle CMI-API gibt es sie hier nicht")
+    doppelt = sorted({p.fremdkey for p in body.planungen if [x.fremdkey for x in body.planungen].count(p.fremdkey) > 1})
+    if doppelt:
+        raise HTTPException(400, {"meldung": "fremdkey mehrfach in der Eingabe", "betroffene": doppelt})
+    ab, vortag = body.ab.isoformat(), (body.ab - timedelta(days=1)).isoformat()
+    klassen_bekannt: dict[tuple[str, str], dict] = {}
+
+    def klasse(angabe: str, typ: str) -> dict:
+        if (angabe, typ) not in klassen_bekannt:
+            klassen_bekannt[angabe, typ] = _eine_klasse(c, angabe, typ)
+        return klassen_bekannt[angabe, typ]
+
+    fehler, konflikte, plaene = [], [], []
+    for e in body.planungen:
+        try:
+            sammel = klasse(e.sammelklasse, E.sammelklasse_typ)
+            ziel = klasse(e.planklasse, E.klasse_typ) if e.planklasse else None
+            if ziel and not _gleiche_guid(guid_von(ziel.get("schuljahr")), body.schuljahr):
+                raise LookupError(f"Klasse {e.planklasse!r} gehört nicht zum Zielschuljahr")
+            if ziel and len(_klassenstufen(c, ziel["guid"])) != 1:
+                raise LookupError(f"Klasse {e.planklasse!r} braucht genau eine Klassenstufe")
+            dossier = c.lesen(E.schueler_typ, _lernendendossier(c, e.fremdkey)["guid"])
+            laufbahnen = [c.lesen(E.lb_entitaet, guid_von(v)) for v in dossier.get("schullaufbahneintraege") or []]
+            aktiv = _aktiv_am([{**_zeitraum(x.get("vonBis")), "guid": x["guid"]} for x in laufbahnen], vortag)
+            if len(aktiv) != 1:
+                raise LookupError(f"{'keine' if not aktiv else 'mehrere'} Schullaufbahnen am {vortag}")
+            bisher = [x for x in _planungen_von(c, dossier) if x["ab"] == ab]
+        except NichtGefunden:
+            fehler.append({"fremdkey": e.fremdkey, "fehler": "Dossier, Klasse oder Schullaufbahn nicht gefunden"})
+            continue
+        except LookupError as ex:
+            fehler.append({"fremdkey": e.fremdkey, "fehler": str(ex)})
+            continue
+        plan: dict[str, Any] = {"fremdkey": e.fremdkey, "lernendendossier": dossier["guid"],
+                                "schullaufbahn": aktiv[0]["guid"], "schuljahr": body.schuljahr, "ab": ab,
+                                "sammelklasse": sammel["guid"],
+                                "sammelklasse_titel": sammel.get("displayName") or sammel.get("titel"),
+                                "planklasse": ziel["guid"] if ziel else None,
+                                "planklasse_titel": (ziel.get("displayName") or ziel.get("titel")) if ziel else None}
+        # Bestehende Planung nie überschreiben: abweichende Angaben gehören in CMI geklärt
+        if len(bisher) > 1 or any(
+                not _gleiche_guid(x["sammelklasse"], sammel["guid"])
+                or (ziel and x["planklasse"] and not _gleiche_guid(x["planklasse"], ziel["guid"])) for x in bisher):
+            konflikte.append({"fremdkey": e.fremdkey, "planungen": bisher})
+            continue
+        if not bisher:
+            plan["aktion"] = "eintragen_und_zuplanen" if ziel else "eintragen"
+        elif ziel and not bisher[0]["planklasse"]:
+            plan["aktion"], plan["planung"] = "zuplanen", bisher[0]["guid"]
+        else:
+            plan["aktion"], plan["planung"] = "unveraendert", bisher[0]["guid"]
+        plaene.append(plan)
+    if fehler:
+        raise HTTPException(400, {"meldung": "Eingabe ungültig", "betroffene": fehler})
+    if konflikte:
+        raise _konflikt("Es gibt schon eine andere Planung per diesem Datum – bitte in CMI klären", konflikte)
+    zusammenfassung = {a: sum(p["aktion"] == a for p in plaene)
+                       for a in ("eintragen", "eintragen_und_zuplanen", "zuplanen", "unveraendert")}
+    if probelauf:
+        return {"probelauf": True, "zusammenfassung": zusammenfassung, "planungen": plaene}
+
+    def eintrag(p: dict) -> dict | None:
+        treffer = [x for x in _planungen_von(c, c.lesen(E.schueler_typ, p["lernendendossier"]))
+                   if x["ab"] == p["ab"] and _gleiche_guid(x["sammelklasse"], p["sammelklasse"])]
+        return treffer[0] if len(treffer) == 1 else None
+
+    ergebnisse = []
+    for p in plaene:
+        schritte: list[dict] = []
+        schritt = "eintragen"
+        try:
+            if p["aktion"].startswith("eintragen"):
+                c.einplanen(p["schullaufbahn"], p["schuljahr"], p["ab"], p["sammelklasse"])
+                ist = eintrag(p)
+                schritte.append({"schritt": "eintragen", "ok": bool(ist),
+                                 **({} if ist else {"fehler": "CMI zeigt die Planung nicht"})})
+                p["planung"] = ist["guid"] if ist else None
+            if p["aktion"].endswith("zuplanen") and p.get("planung"):
+                schritt = "planklasse_zuweisen"
+                c.planklasse_zuweisen(p["planung"], p["planklasse"])
+                ist = eintrag(p)
+                ok = bool(ist) and _gleiche_guid(ist["planklasse"], p["planklasse"])
+                schritte.append({"schritt": "planklasse_zuweisen", "ok": ok,
+                                 **({} if ok else {"fehler": "CMI zeigt die geplante Klasse nicht"})})
+        except (CMIFehler, NichtGefunden) as ex:
+            schritte.append({"schritt": schritt, "ok": False, "fehler": _schritt_fehler(ex, schritt)})
+        ergebnisse.append({**p, "schritte": schritte})
+    vollstaendig = all(s["ok"] for e in ergebnisse for s in e["schritte"])
+    antwort = {"probelauf": False, "vollstaendig": vollstaendig, "zusammenfassung": zusammenfassung,
+               "planungen": ergebnisse}
     return antwort if vollstaendig else JSONResponse(antwort, status_code=409)
 
 

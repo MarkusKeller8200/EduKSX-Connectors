@@ -206,6 +206,8 @@ def ref(guid: str | None) -> dict | None:
 
 
 def guid_von(verweis: Any) -> str | None:
+    if isinstance(verweis, list):  # Weboberfläche: auch einzelne Verweise kommen als Liste (aufgezeichnet 28.12.2026)
+        return guid_von(verweis[0]) if len(verweis) == 1 else None
     if isinstance(verweis, dict):
         return verweis.get("guid")
     return verweis or None
