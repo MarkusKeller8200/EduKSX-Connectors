@@ -34,6 +34,7 @@ import {
 import type { ReactNode } from 'react';
 import EnvironmentBand from '@/components/environment-band';
 import InertiaLinks from '@/components/inertia-links';
+import PlatformFooter from '@/components/platform-footer';
 import { can } from '@/lib/format';
 import type { PlatformApi, SharedProps } from '@/types/shared';
 
@@ -215,7 +216,7 @@ export default function AppShell({
     const [scheme, setScheme] = useColorScheme();
     const [contrast, setContrast] = useContrast();
     const [align] = useViewAlign();
-    const { auth, flash, version, platform, errors } = page.props;
+    const { auth, flash, version, links, platform, errors } = page.props;
     const fehler = errors?.import ?? errors?.mode;
     const apis = platform?.apis ?? [];
     const groups = buildNav(apis, auth?.can ?? []);
@@ -259,12 +260,14 @@ export default function AppShell({
                 }
                 footer={
                     <>
-                        <SideNavVersion
-                            version={version.version}
-                            build={version.build ?? undefined}
-                            stage="DEV"
-                            href="https://github.com/MarkusKeller8200/EduKSX-Connectors/blob/main/CHANGELOG.md"
-                        />
+                        {links.version ? (
+                            <SideNavVersion
+                                version={version.version}
+                                build={version.build ?? undefined}
+                                stage="DEV"
+                                href={links.version}
+                            />
+                        ) : null}
                         {auth ? (
                             <SideNavUser
                                 name={auth.user.name}
@@ -333,10 +336,14 @@ export default function AppShell({
                         ) : null}
                         {children}
                     </main>
-                    <footer className="border-t border-border px-4 py-3 text-xs text-muted-foreground sm:px-6">
-                        Testplattform DEV {version.version} · nur für
-                        Entwicklung · nur erfundene Testdaten und Testobjekte
-                    </footer>
+                    <p className="px-4 pb-3 text-xs text-muted-foreground sm:px-6">
+                        Nur für Entwicklung · nur erfundene Testdaten und
+                        Testobjekte
+                    </p>
+                    <PlatformFooter
+                        widthClassName="max-w-7xl"
+                        alignClassName={viewAlignClass(align, true)}
+                    />
                 </div>
             </SidebarLayout>
         </>

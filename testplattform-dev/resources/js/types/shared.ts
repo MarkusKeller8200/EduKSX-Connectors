@@ -24,6 +24,11 @@ export type SharedProps = {
     } | null;
     flash: { status: string | null; error: string | null };
     version: { version: string; stage: string; build: string | null };
+    links: {
+        version: string | null;
+        source: string | null;
+        issues: string | null;
+    };
     platform: { apis: PlatformApi[] } | null;
     errors: Record<string, string>;
 };

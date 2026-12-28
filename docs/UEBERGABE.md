@@ -12,7 +12,9 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 | #345: Escola verweigert den Zugriff auf ein Dokument → 403 statt 404 | Im Test |
 | #335: CMI-Converter an die Korrekturen vom 27.11.2026 angepasst; Spaltennamen für Geburtstag, Firma, Abteilung sind Annahmen | Im Test |
 | #285: `pruefen.py` und Tests prüfen Escola und Deepsign gegen die Profile aus EduKSX-Architektur (`shared/profile/`, Kopien) | Im Test |
-| #299 Fusszeile der Testplattform DEV, #336 Stundenplan-PDF als lokales Werkzeug: freigegeben, folgen als eigene Pull Requests | Offen |
+| #299: Fusszeile mit fünf Links, Seiten `/datenschutz` und `/impressum` ohne Anmeldung (MV8-O1); in Chromium auf allen Seiten geprüft. Keine `sitemap.xml`, weil die Plattform mit `noindex` läuft | Im Test |
+| #299: Angaben zur Betreiberin (`TESTPLATTFORM_BETREIBERIN_*`, `TESTPLATTFORM_DATENSCHUTZ_KONTAKT`) auf dem Server eintragen | Offen |
+| #336 Stundenplan-PDF als lokales Werkzeug: freigegeben, folgt als eigener Pull Request | Offen |
 | #357: alle vier restlichen Reiter freigegeben; Aufbau zuerst an einer Testperson ansehen, Projektverantwortliche:r meldet sich an | Offen |
 | Öffentlicher Service: prod-01 von EduKSX (E11), Betreiberin (E22). Vor dem Aufschalten den Platz auf prod-01 prüfen | Offen |
 | Voranfrage an die Datenschutzbeauftragte und Anfrage an Escola zur Anmeldung (#22): Entwürfe liegen vor, Projektverantwortliche:r verschickt | Offen |
