@@ -5,6 +5,12 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-28 (8) – Konzept des öffentlichen Service nachgeführt
+
+- `docs/KONZEPT-OEFFENTLICHER-SERVICE.md` beginnt neu mit «Was noch offen ist» (O1–O9). Status: Im Test.
+- Neue Issues mit `triage` in «0.3.0 – Server-Betrieb»: #374 (auf prod-01 einschalten), #375 (mit echten Konten prüfen).
+  Status: Offen.
+
 ## Nachtrag 2026-12-28 (7) – Version 0.2.0 zusammengestellt, 0.3.0 geplant
 
 - Auftrag von Projektverantwortliche:r (28.12.2026): 31 geschlossene Issues ohne API-Bezug stehen neu in «0.2.0 – Server absichern».
@@ -13,14 +19,19 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
   #349, #352, #356. Status: Erledigt.
 - **Abgehakt heisst hier nicht geprüft:** Anmeldungen mit echten Konten (#317, #326, #330), Passwortmanager ausser Chromium (#349, #356)
   sowie Drosselung und neues Image auf TEST (#298, #305) sind weiterhin nicht belegt. Status: Offen.
-- Neuer Meilenstein «0.3.0 – Server-Betrieb»: #52, #165, #219, #233, #234, #243, #251, #299, #301, #367. Status: Offen.
-- Offenes mit API-Bezug: Escola-API 2.4.0 (#279, #335, #336, #345, #357), Deepsign-API 0.6.0 (#280), CMI-API 0.12.0 (#281).
+- Neuer Meilenstein «0.3.0 – Server-Betrieb»: #52, #165, #219, #233, #234, #243, #251, #301, #367. Status: Offen.
+- Offenes mit API-Bezug: Escola-API 2.4.0 (#279, #336, #357), Deepsign-API 0.6.0 (#280), CMI-API 0.12.0 (#281).
   Status: Offen.
 - Geschlossen, weil leer: «Testplattform-DEV 0.1.0», «Vertrag nach Plattform-Standard», «Öffentlicher Service 0.1.0». Status: Erledigt.
-- #285 ist mit PR #368 in `main` und darum in 0.2.0 statt 0.3.0. Kommt #299 vor dem Release in `main`, gehört es ebenso dorthin.
-  Status: Offen.
-- Release 0.2.0: Im Meilenstein ist nur noch #285 offen (Testliste), dazu fehlt die Freigabe durch Projektverantwortliche:r.
-  Status: Offen.
+- #285 ist mit PR #368 in `main` und darum in 0.2.0 statt 0.3.0. Dasselbe gilt für #299 (PR #370), auf
+  Entscheid von Projektverantwortliche:r abgehakt und geschlossen. Status: Erledigt.
+- Zweiter Auftrag (28.12.2026): auch die Issues im Test bei den APIs gesammelt abgehakt und geschlossen: #285, #318 bis #323, #325, #335,
+  #345, #347. Nicht einzeln belegt, vor allem Escola «Alles» (#347), Import in TEST_A1a (#335), Entra (#323), Confluence (#325) und
+  IDA (#322) mit echten Konten. Status: Offen.
+- #7 und #10 sind nicht umgesetzt (hängen an der Antwort von Escola). Sie bleiben offen und stehen wieder auf «_1 bereit» statt
+  «_3 Beta-Test» (Entscheid 28.12.2026). Status: Offen.
+- Release 0.2.0: Pull Request «Version 0.2.0», veröffentlicht am 28.12.2026 (Tag `v0.2.0`). Nächste Version: 0.3.0.
+  Status: Erledigt.
 
 ## Nachtrag 2026-12-28 (6) – Entscheide per Karte, Escola 2.3.1, Profile der Connectors
 
@@ -29,7 +40,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 | #345: Escola verweigert den Zugriff auf ein Dokument → 403 statt 404 | Im Test |
 | #335: CMI-Converter an die Korrekturen vom 27.11.2026 angepasst; Spaltennamen für Geburtstag, Firma, Abteilung sind Annahmen | Im Test |
 | #285: `pruefen.py` und Tests prüfen Escola und Deepsign gegen die Profile aus EduKSX-Architektur (`shared/profile/`, Kopien) | Im Test |
-| #299: Fusszeile mit fünf Links, Seiten `/datenschutz` und `/impressum` ohne Anmeldung (MV8-O1); in Chromium auf allen Seiten geprüft. Keine `sitemap.xml`, weil die Plattform mit `noindex` läuft | Im Test |
+| #299: Fusszeile mit fünf Links, Seiten `/datenschutz` und `/impressum` ohne Anmeldung (MV8-O1); in Chromium auf allen Seiten geprüft. Keine `sitemap.xml`, weil die Plattform mit `noindex` läuft | Erledigt |
 | #299: Angaben zur Betreiberin (`TESTPLATTFORM_BETREIBERIN_*`, `TESTPLATTFORM_DATENSCHUTZ_KONTAKT`) auf dem Server eintragen | Offen |
 | #336: lokales Werkzeug `apis/escola/werkzeuge/stundenplan2escola/`, nur mit erfundenen PDFs geprüft | Im Test |
 | #336: Lauf mit den echten PDFs beider Schulhäuser (lokal, Projektverantwortliche:r), danach Probelauf in TEST_A1a | Offen |

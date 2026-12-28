@@ -1,9 +1,25 @@
 # Konzept: Öffentlicher Service (#317)
 
-Stand: 2026-12-28 (Meilenstein «Öffentlicher Service 0.1.0») · Status: **IM TEST**
+Stand: 2026-12-28 (gebaut in Version 0.2.0, Betrieb in «0.3.0 – Server-Betrieb») · Status: **IM TEST**
 
 Ein Konzept ist eine Entscheidungsgrundlage. Gebaut ist der Service nach dem Auftrag vom 23.12.2026; der öffentliche
 Betrieb bleibt aus, bis Server, Texte und Freigaben stehen; Systeme mit Personendaten folgen erst nach der DSFA (#301).
+
+## Was noch offen ist
+
+Gebaut ist alles, was das Konzept vorsieht. Offen sind Nachweise, Betrieb und Datenschutz.
+
+| Nr. | Punkt | Wer | Blockiert | Issue | Status |
+|---|---|---|---|---|---|
+| O1 | Freigabe der Schule für das Lesen echter Daten einholen | Projektverantwortliche:r | O2 | #375 | Offen |
+| O2 | Mit echten Konten lesend prüfen (E17), auch den Passwortmanager in 1Password, Edge und Firefox (E21) | Projektverantwortliche:r meldet sich an, KI-Agent behebt Fehler | O7 | #375, #279, #280, #281 | Offen |
+| O3 | App-Registrierung für die Anmeldung mit Microsoft-Konto anlegen (E15) | Projektverantwortliche:r | Test von Entra | #375 | Offen |
+| O4 | Seiten 1–8 der SL-Planer-Dokumentation liefern (E10) | Projektverantwortliche:r | Prüfung SL-Planer | #202 | Offen |
+| O5 | Platz auf prod-01 prüfen, Image des Service veröffentlichen, Stack und DNS einrichten (E11) | Betrieb, KI-Agent | O7 | #374 | Offen |
+| O6 | Texte «Datenschutz» und «Rechtliches» prüfen, Name, Ort und Kontakt der Betreiberin festlegen (E12, E22) | Projektverantwortliche:r | O7 | #374 | Offen |
+| O7 | Einschalten in zwei Schritten: zuerst SBB, Schulferien, GeoAdmin und Glossary (braucht nur O5 und O6), Systeme mit Personendaten erst nach O1, O2 und O8 (E7) | Projektverantwortliche:r gibt frei | – | #374, #301 | Offen |
+| O8 | Voranfrage an die Datenschutzbeauftragte verschicken (Entwurf liegt vor), danach DSFA fertigstellen und einreichen; je Schule ein Vertrag zur Auftragsbearbeitung | Projektverantwortliche:r | O7, zweiter Schritt | #301 | In Arbeit |
+| O9 | Annahmen bestätigt am 28.12.2026: eigener Container (E4), Kontosperre durch Dritte und Neustart bei Speichermangel hingenommen (Abschnitt 4, Sicherheit) | Projektverantwortliche:r | – | – | Erledigt |
 
 ## 1. Ziel
 
@@ -31,9 +47,9 @@ Umstellung der Intranet-Plugins.
 |---|---|---|---|---|---|
 | E1 | Was wird gespeichert? | nichts / verschlüsselte Zugänge | nichts, auch keine Datei | BESCHLOSSEN 23.12.2026 | Erledigt |
 | E2 | Anmeldung ohne API | durchgereichter Login / Browser-Erweiterung | durchgereichter Login mit Sitzungstoken | BESCHLOSSEN 23.12.2026 | Im Test |
-| E3 | Modi | – | normal (Basisdienste) und erweitert (alle Endpunkte) | BESCHLOSSEN 23.12.2026 | Im Test |
-| E4 | Eigener Prozess? | im Connector-Server / eigener Container | eigener Container ohne Zugangsdaten des Servers | EMPFOHLEN | Im Test |
-| E5 | Vorgabe der Rechte | alles / nur Lesen | nur Lesen, Rest wählt die Person | BESCHLOSSEN 23.12.2026 | Im Test |
+| E3 | Modi | – | normal (Basisdienste) und erweitert (alle Endpunkte) | BESCHLOSSEN 23.12.2026 | Erledigt |
+| E4 | Eigener Prozess? | im Connector-Server / eigener Container | eigener Container ohne Zugangsdaten des Servers | BESCHLOSSEN 28.12.2026 | Erledigt |
+| E5 | Vorgabe der Rechte | alles / nur Lesen | nur Lesen, Rest wählt die Person | BESCHLOSSEN 23.12.2026 | Erledigt |
 | E6 | Wer darf den Service nutzen? | alle / freigegebene Schulen / Konto über Ident | nur freigegebene Schulen (`DIENST_FREIGABEN`, leer = niemand), kein eigenes Konto | BESCHLOSSEN 23.12.2026 | Im Test |
 | E7 | Öffentlicher Betrieb nach IDG | alles nach DSFA / vorher nur Systeme ohne Personendaten | SBB, Schulferien, GeoAdmin und Glossary dürfen vorher öffentlich sein, alle übrigen erst nach der DSFA (#301, Entwurf: `docs/DSFA-OEFFENTLICHER-SERVICE.md`) | BESCHLOSSEN 23.12.2026 | Im Test |
 | E8 | Architekturkonzept | – | Abweichung (öffentlich statt intern) als eigener Pull Request in EduKSX-Architektur (#420, gemergt 23.12.2026) | BESCHLOSSEN 23.12.2026 | Erledigt |
@@ -44,10 +60,10 @@ Umstellung der Intranet-Plugins.
 | E13 | IDA, Glossary, Confluence, LMVZ (inoffiziell), SBB über freien Dienst | je aufnehmen / weglassen | alle aufnehmen; der Ausschluss von IDA und Glossary vom 11.12.2026 gilt nicht mehr | BESCHLOSSEN 23.12.2026 | Im Test |
 | E14 | ePost Produktion | – | `https://api.epost.ch`; Vorgabe im Formular bleibt die Testumgebung | BESCHLOSSEN 23.12.2026 | Im Test |
 | E15 | Entra | App-Registrierung / Microsoft-Konto / beides | beides; Anmeldung mit Microsoft-Konto als eigenes Issue (#326), umgesetzt; ein Mandant oder mehrere (`DIENST_MICROSOFT_MANDANT`), Freigabe je Mandant wie bisher | BESCHLOSSEN 23.12.2026 | Im Test |
-| E16 | PHP-Client (EduKSX-Connectors-Client #8) | jetzt / später | nach dem Merge und dem Test mit echten Konten | BESCHLOSSEN 23.12.2026 | Im Test |
-| E17 | Test mit echten Konten | – | Projektverantwortliche:r meldet sich selbst an, zuerst nur lesend; Zugangsdaten gehen nie in den Chat | BESCHLOSSEN 23.12.2026 | Offen |
+| E16 | PHP-Client (EduKSX-Connectors-Client #8) | jetzt / später | gebaut, auf Freigabe vom 28.12.2026 vor dem Test mit echten Konten; der Nachweis folgt mit O2 | BESCHLOSSEN 28.12.2026 | Im Test |
+| E17 | Test mit echten Konten | – | Projektverantwortliche:r meldet sich selbst an, zuerst nur lesend, lokal im Docker; Zugangsdaten gehen nie in den Chat. Die Freigabe der Schule steht aus (#375) | BESCHLOSSEN 23.12.2026, ergänzt 28.12.2026 | Offen |
 | E18 | Umfang der APIs | nur Alltag / ganze Schnittstelle | alles aus den offiziellen Beschreibungen, mindestens alle Funktionen der Intranet-Plugins (`docs/VERGLEICH-INTRANET.md`) | BESCHLOSSEN 23.12.2026 | Im Test |
-| E19 | Oberfläche | statische Seite ergänzen / mit `@eduksx/ui` neu bauen | mit den Bausteinen aus `@eduksx/ui` neu gebaut, Bau im Dockerfile (#339) | BESCHLOSSEN 24.12.2026 | Im Test |
+| E19 | Oberfläche | statische Seite ergänzen / mit `@eduksx/ui` neu bauen | mit den Bausteinen aus `@eduksx/ui` neu gebaut, Bau im Dockerfile (#339) | BESCHLOSSEN 24.12.2026 | Erledigt |
 | E20 | Einmalpasswort-Datei | Testplattform DEV / Service / keine | nicht nötig, der Service hat keine eigenen Konten | BESCHLOSSEN 24.12.2026 | Erledigt |
 | E21 | Logindaten nicht jedes Mal eingeben | Passwortmanager / eigener verschlüsselter Tresor im Browser | Passwortmanager (1Password, Chrome, Edge, Firefox), Einträge mit System im Namen (#349), bei Deepsign Passwort und Client-Secret in einem Eintrag (#356); ein eigener Tresor höchstens später und freiwillig. E1 bleibt | BESCHLOSSEN 26.12.2026 | Im Test |
 | E22 | Wer betreibt den Service? | Schule / projektverantwortliche Person mit EduKSX / offen lassen | projektverantwortliche Person mit EduKSX, für mehrere Schulen mit je einem Vertrag zur Auftragsbearbeitung (#301) | BESCHLOSSEN 28.12.2026 | Offen |
@@ -64,6 +80,7 @@ Umstellung der Intranet-Plugins.
 | Offizielle Aufrufe | `shared/katalog.py`, `<system>_api/schnittstelle.tsv` | jeder beschriebene Aufruf unter dem Originalpfad, mit Rechten je Aufruf |
 | Microsoft-Konto | `server/dienst/microsoft.py`, `server/oberflaeche/src/microsoft.tsx` | Anmeldung bei Microsoft im eigenen Fenster (Authorization Code mit PKCE) |
 | Oberfläche | `server/oberflaeche` | React mit `@eduksx/ui` 0.18.0, gebaut nach `server/dienst/seite` |
+| PHP-Client | EduKSX-Connectors-Client, `PublicService`, `ServiceSession` | Anmeldung und Aufrufe aus PHP; EduKSX-Module nutzen weiterhin nur den internen Connector-Server |
 
 ### Sicherheit
 
@@ -77,8 +94,8 @@ Umstellung der Intranet-Plugins.
 | Fremde Anmeldung unterschieben (Link zu Microsoft an eine andere Person schicken) | den Code löst nur die Seite mit dem Sitzungstoken ein; er kommt im Fragment der Adresse und damit nie an den Server oder ins Protokoll; Zustand, Nonce und PKCE je Anmeldung, einmal gültig | Im Test |
 | Aufruf interner Adressen (SSRF) | nur HTTPS auf öffentliche Adressen (`shared/ausgehend.py`), nur freigegebene Schulen | Im Test |
 | Überlastung | Höchstzahl der Sitzungen, gleichzeitige Aufrufe, Grössen- und Abruflimit, Grenze beim Entpacken, Höchstdauer je Antwort, Dateien nur mit gültiger Sitzung | Im Test |
-| Konto absichtlich sperren (fünf falsche Passwörter) | hingenommen: Sperre gilt nur hier und 15 Minuten, die Anmeldung direkt am Fremdsystem bleibt möglich | Offen |
-| Viele grosse Antworten gleichzeitig von einem selbst betriebenen Server | nur freigegebene Server sind erreichbar (`DIENST_FREIGABEN`); der Container startet bei Speichermangel neu, Sitzungen gehen verloren | Offen |
+| Konto absichtlich sperren (fünf falsche Passwörter) | hingenommen: Sperre gilt nur hier und 15 Minuten, die Anmeldung direkt am Fremdsystem bleibt möglich (BESCHLOSSEN 28.12.2026) | Erledigt |
+| Viele grosse Antworten gleichzeitig von einem selbst betriebenen Server | nur freigegebene Server sind erreichbar (`DIENST_FREIGABEN`); hingenommen: der Container startet bei Speichermangel neu, Sitzungen gehen verloren (BESCHLOSSEN 28.12.2026) | Erledigt |
 | Fremde Inhalte im Browser | Antworten mit `sandbox`, Dateien nur als Download, strenge Inhaltsrichtlinie | Im Test |
 | Login eines Systems geht an ein anderes (gleiche Adresse für alle) | Eintrag im Passwortmanager nennt System und Anmeldeweg; ein fremder Eintrag wird nicht abgeschickt. Einträge ohne System (z. B. aus 1Password) lassen sich nicht prüfen | Im Test |
 | Versehentliches Schreiben | Rechte einzeln, Probelauf, Löschen und Versand getrennt | Im Test |
@@ -86,10 +103,10 @@ Umstellung der Intranet-Plugins.
 ### Abweichungen von EduKSX-UI und Core
 
 - Die Oberfläche ist eine React-Seite mit den Bausteinen aus `@eduksx/ui` (`server/oberflaeche`, #339). Sie wird beim Bau des
-  Images zu statischen Dateien; Node und Laravel sind im fertigen Image nicht enthalten. Status: Im Test.
-- `/sitemap` nutzt den Baustein `Sitemap` aus `@eduksx/ui` 0.14.0 mit den Daten des Menüs. Status: Im Test.
+  Images zu statischen Dateien; Node und Laravel sind im fertigen Image nicht enthalten. Status: Erledigt.
+- `/sitemap` nutzt den Baustein `Sitemap` aus `@eduksx/ui` mit den Daten des Menüs. Status: Erledigt.
 - Alle vier Stile (Klassisch als Vorgabe, Campus, Bühne, Clay) sind freigegeben. Die Inhaltsrichtlinie der Seiten erlaubt dafür
-  `data:` bei Bildern (Modul-Symbole), bei Skripten nicht. Status: Im Test.
+  `data:` bei Bildern (Modul-Symbole), bei Skripten nicht. Status: Erledigt.
 - Kein Modulwechsel und kein Menü der Person: Der Service ist öffentlich und hat keine Konten. Status: Erledigt.
 - Keine eigenen Konten aus Core/Ident (E6). Status: Erledigt.
 
@@ -106,16 +123,24 @@ Umstellung der Intranet-Plugins.
 
 ## 5. Issues
 
-| Issue | Inhalt | Status |
-|---|---|---|
-| #317 | Öffentlicher Service | Im Test |
-| #318–#322 | SBB, Schulferien, GeoAdmin, Glossary, IDA | Im Test |
-| #325 | Confluence (ICT-Wiki) | Im Test |
-| #323 | Entra: Benutzer:innen anlegen und ändern | Im Test |
-| #326 | Entra: Anmeldung mit Microsoft-Konto | Im Test |
-| #330 | Ganze offizielle Schnittstellen und Abläufe der Intranet-Plugins | Im Test |
-| #339 | Oberfläche mit den Bausteinen aus EduKSX-UI | Im Test |
-| #301 | DSFA und Vorabkontrolle, Entwurf in `docs/DSFA-OEFFENTLICHER-SERVICE.md` | In Arbeit |
+Die Issues zum Bau hat die projektverantwortliche Person am 28.12.2026 gesammelt abgehakt und geschlossen. Geschlossen heisst
+nicht, dass alles belegt ist; die Spalte «Nachweis» nennt, was fehlt.
+
+| Issue | Inhalt | Nachweis | Status |
+|---|---|---|---|
+| #317 | Öffentlicher Service | nachgebaute Systeme; echte Konten fehlen (O2) | Erledigt |
+| #318–#321 | SBB, Schulferien, GeoAdmin, Glossary | live lesend geprüft | Erledigt |
+| #322 | IDA | IDA hat noch keine Schnittstelle, darum nicht prüfbar | Erledigt |
+| #323, #326 | Entra: Benutzer:innen anlegen, Anmeldung mit Microsoft-Konto | nachgebaut; echte Konten fehlen (O2, O3) | Erledigt |
+| #325 | Confluence (ICT-Wiki) | nachgebaut; echtes Konto fehlt (O2) | Erledigt |
+| #330 | Ganze offizielle Schnittstellen und Abläufe der Intranet-Plugins | nachgebaut; echte Konten fehlen (O2) | Erledigt |
+| #339 | Oberfläche mit den Bausteinen aus EduKSX-UI | in Chromium geprüft | Erledigt |
+| #349, #356 | Logindaten im Passwortmanager | Chromium, #349 auch Firefox; 1Password und Edge fehlen (O2) | Erledigt |
+| EduKSX-Connectors-Client #8 | PHP-Client | nachgebaute Systeme; echte Konten fehlen (O2) | Im Test |
+| #375 | Mit echten Konten prüfen | – | Offen |
+| #374 | Auf prod-01 einschalten | – | Offen |
+| #202 | SL-Planer: Annahmen klären | wartet auf O4 | Offen |
+| #301 | DSFA und Vorabkontrolle, Entwurf in `docs/DSFA-OEFFENTLICHER-SERVICE.md` | Voranfrage entworfen | In Arbeit |
 
 ## 6. Verlauf
 
@@ -130,3 +155,5 @@ Umstellung der Intranet-Plugins.
 - 2026-12-28: E16, PHP-Client für den Service gemergt (EduKSX-Connectors-Client #8), noch nicht mit echten Konten geprüft.
 - 2026-12-28: E21 ergänzt, Client-Secret von Deepsign im Passwortmanager (#356).
 - 2026-12-28: `@eduksx/ui` 0.18.0 (#339).
+- 2026-12-28: Übersicht «Was noch offen ist» (O1–O9) ergänzt, Status nach dem Abschluss der Issues nachgeführt, E11 (prod-01) und E22 (Betreiberin) neu, Issues #374 und #375.
+- 2026-12-28: E4 und zwei hingenommene Risiken beschlossen (O9).
