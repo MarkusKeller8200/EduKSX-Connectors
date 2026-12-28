@@ -70,8 +70,10 @@ unter derselben Adresse laufen. Den Namen nicht ändern, sonst füllt er nur noc
 | Firefox | Benutzername und Passwort einmal aus `about:logins` kopieren, nach der Anmeldung speichern (die Adresse eines Eintrags lässt sich dort nicht ändern) | Im Test |
 
 - Läuft der Service später unter einer anderen Adresse, gelten die Einträge von `localhost` dort nicht.
-- Token ohne Benutzername heissen z. B. `lmvz.token: Zugriffstoken`. Bei Deepsign wird nur das Passwort gespeichert, das
-  Client-Secret nicht: Ein Eintrag fasst nur eine geheime Angabe.
+- Token ohne Benutzername heissen z. B. `lmvz.token: Zugriffstoken`. Deepsign hat zwei geheime Angaben, ein Eintrag fasst
+  aber nur eine. Darum gibt es dort ein zweites Feld «Passwort und Client-Secret aus dem Eintrag»; im Passwortmanager steht als
+  Passwort `deepsign.api: Client-Secret | Passwort`. Beides füllt der Eintrag in die richtigen Felder. Ein früher gespeicherter
+  Eintrag füllt nur das Passwort: Client-Secret einmal eingeben, anmelden und den Eintrag aktualisieren lassen.
 - An gemeinsam genutzten Geräten nichts speichern.
 
 ## Anmelden und abmelden

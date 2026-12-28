@@ -5,13 +5,20 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
-## Nachtrag 2026-12-28 (4) – GitHub-Blueprint 0.17.0
+## Nachtrag 2026-12-28 (5) – GitHub-Blueprint 0.17.0
 
 - Von 0.16.0 auf 0.17.0. `docs/GITHUB-ABLAUF.md` von Hand zusammengeführt (Texte zu den API-Meilensteinen und zu `release.yml`
   bleiben eigen), `docker/lokal.sh` bleibt die eigene Fassung und hält den Vertrag ein. Status: Im Test.
 - `.github/dependabot.yml`: pip in allen 18 Ordnern statt in sechs, neu `composer` (`testplattform-dev`) und `npm`
   (`server/oberflaeche`, `testplattform-dev`). `@eduksx/ui` kommt als Datei aus dem GitHub-Release und wird weiter von Hand
   nachgeführt. Status: Im Test.
+
+## Nachtrag 2026-12-28 (4) – Client-Secret im Passwortmanager (#356), PHP-Client (E16)
+
+- Deepsign: ein Eintrag fasst Client-Secret und Passwort (`buendeln`, `entbuendeln` in `server/oberflaeche/src/kennung.ts`). In
+  Chromium mit nachgebautem Deepsign geprüft: speichern, wählen, anmelden, Passwort ändern und aktualisieren. Status: Im Test.
+- Damit nicht geprüft: Firefox, Edge, 1Password, echtes Konto. Status: Offen.
+- PHP-Client für den Service gemergt (EduKSX-Connectors-Client #8), nur mit nachgebauten Systemen geprüft. Status: Im Test.
 
 ## Nachtrag 2026-12-28 (3) – Beide Oberflächen auf `@eduksx/ui` 0.18.0 (#339, #352)
 
@@ -73,7 +80,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Neues Feld «Eintrag im Passwortmanager» (`server/oberflaeche/src/kennung.ts`, `anmeldung.tsx`), Entscheid E21. In Chromium und
   Firefox mit nachgebauten Systemen geprüft: speichern, wählen, anmelden, fremder Eintrag. Status: Im Test.
 - Mit 1Password und Edge nicht geprüft. Status: Offen.
-- Deepsign hat zwei geheime Angaben; gespeichert wird nur das Passwort, das Client-Secret nicht. Status: Offen.
+- Client-Secret von Deepsign: mit #356 gelöst. Status: Im Test.
 
 ## Nachtrag 2026-12-26 – Escola-Personen: einfache Liste oder alles (#347)
 
@@ -97,7 +104,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Oberfläche auf `@eduksx/ui` 0.14.0, Sitemap mit dem Baustein des Pakets. Status: Im Test.
 - Entwurf der DSFA in `DSFA-OEFFENTLICHER-SERVICE.md`: Prüfung, Rechtsgrundlagen und Einreichung bei Projektverantwortliche:r
   bzw. Schule; Vorabkontrolle voraussichtlich nötig. Status: In Arbeit.
-- Aus dem Konzept bleiben: Test mit echten Konten (E17), VPS und DNS (E11), SL-Planer (#202), danach PHP-Client (E16). Status: Offen.
+- Aus dem Konzept bleiben: Test mit echten Konten (E17), VPS und DNS (E11), SL-Planer (#202). Status: Offen.
 
 ## Nachtrag 2026-12-24 (1) – Stundenplan-PDF in eine Tabelle (Chat ESCOLA, #336)
 

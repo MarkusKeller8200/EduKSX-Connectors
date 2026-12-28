@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Client-Secret von Deepsign im Passwortmanager (#356):** Der gespeicherte Eintrag füllt im öffentlichen Service neu Passwort und
+  Client-Secret. Früher gespeicherte Einträge gelten weiterhin und lassen sich nach der nächsten Anmeldung aktualisieren.
 - **`@eduksx/ui` 0.18.0 im Service und in der Testplattform DEV (#339, #352):** vierter Stil «Clay», Icon des Moduls oben links, eingeklappte
   Seitenleiste mit einem Eintrag und Kurzwort je Hauptmenü. Die Ansicht «Mobil» und die Modul-Symbole «Campus 3D» entfallen.
 - **Testplattform DEV auf `@eduksx/ui` 0.16.0 (#352):** Kopfzeile neu mit Farbschema, Kontrast und «Erscheinungsbild» (Stil, Theme, Dichte,
