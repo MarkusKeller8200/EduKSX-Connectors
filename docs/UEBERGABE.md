@@ -5,6 +5,12 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-28 (8) – Konzept des öffentlichen Service nachgeführt
+
+- `docs/KONZEPT-OEFFENTLICHER-SERVICE.md` beginnt neu mit «Was noch offen ist» (O1–O9). Status: Im Test.
+- Neue Issues mit `triage` in «0.3.0 – Server-Betrieb»: #374 (auf prod-01 einschalten), #375 (mit echten Konten prüfen).
+  Status: Offen.
+
 ## Nachtrag 2026-12-28 (7) – Version 0.2.0 zusammengestellt, 0.3.0 geplant
 
 - Auftrag von Projektverantwortliche:r (28.12.2026): 31 geschlossene Issues ohne API-Bezug stehen neu in «0.2.0 – Server absichern».

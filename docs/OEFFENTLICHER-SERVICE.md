@@ -232,7 +232,8 @@ eigenen Container ohne `connectors.env`. Es darf nur **ein** Worker laufen, weil
 
 ## Auf dem Server einschalten
 
-Der Service läuft auf dem VPS bei Infomaniak unter `connectors.eduksx.ch` (Entscheid 23.12.2026). In `server/.env`
+Vorgesehen ist prod-01 von EduKSX unter `connectors.eduksx.ch` (Entscheid 28.12.2026). Image und Stack dafür fehlen noch (#374).
+Status: Offen. Auf einem eigenen Server mit Docker geht es so: In `server/.env`
 `COMPOSE_PROFILES=oeffentlich`, `CONNECTORS_DIENST_HOST=connectors.eduksx.ch`, `DIENST_BETREIBER` und `DIENST_KONTAKT`
 setzen, die Texte «Datenschutz» und «Rechtliches» prüfen, den DNS-Eintrag anlegen und `docker compose -f server/compose.yaml up -d --build`
 ausführen. Ausschalten: `docker compose -f server/compose.yaml --profile oeffentlich stop dienst`, danach beide Zeilen
