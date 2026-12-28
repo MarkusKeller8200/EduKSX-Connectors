@@ -9,6 +9,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ### Hinzugefügt
 - **Fertiges Image für den öffentlichen Service (#374):** GitHub baut nach jedem Merge `eduksx-connectors-server`, signiert es und legt es in
   ghcr.io ab. Vorlage für den Stack auf prod-01: `server/compose.prod.yaml`. Eingeschaltet ist damit noch nichts.
+- **Stundenplan-PDF in eine Tabelle umwandeln (#336):** lokales Werkzeug `apis/escola/werkzeuge/stundenplan2escola/`, eine Zeile pro
+  Lektion für beide Schulhäuser, mit Hinweisen zu allem, was im PDF fehlt oder abgeschnitten ist, und Ausgabe für den Stundenplan-Abgleich.
 
 ## [0.2.0] – 2026-12-28
 

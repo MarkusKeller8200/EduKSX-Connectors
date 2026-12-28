@@ -191,7 +191,7 @@
       "id": "openpyxl",
       "group": "entwicklung",
       "name": "openpyxl",
-      "use": "CMI-Converter für Escola (nur lokal, nicht im Service) und dessen Tests",
+      "use": "CMI- und Stundenplan-Converter für Escola (nur lokal, nicht im Service) und deren Tests",
       "license": "MIT",
       "url": "https://foss.heptapod.net/openpyxl/openpyxl",
       "check": {
@@ -200,6 +200,23 @@
       },
       "checked": {
         "version": "3.1.5",
+        "license": "MIT",
+        "date": "2026-12-28"
+      }
+    },
+    {
+      "id": "pdfminer-six",
+      "group": "entwicklung",
+      "name": "pdfminer.six",
+      "use": "Stundenplan-PDF-Converter für Escola (nur lokal, nicht im Service) und dessen Tests",
+      "license": "MIT",
+      "url": "https://github.com/pdfminer/pdfminer.six",
+      "check": {
+        "type": "pypi",
+        "package": "pdfminer.six"
+      },
+      "checked": {
+        "version": "20260107",
         "license": "MIT",
         "date": "2026-12-28"
       }

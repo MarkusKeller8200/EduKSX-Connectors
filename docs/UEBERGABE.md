@@ -38,8 +38,8 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
   IDA (#322) mit echten Konten. Status: Offen.
 - #7 und #10 sind nicht umgesetzt (hängen an der Antwort von Escola). Sie bleiben offen und stehen wieder auf «_1 bereit» statt
   «_3 Beta-Test» (Entscheid 28.12.2026). Status: Offen.
-- Release 0.2.0: Pull Request «Version 0.2.0», Tag und Release legt `release.yml` nach dem Merge an. Nächste Version: 0.3.0.
-  Status: In Arbeit.
+- Release 0.2.0: Pull Request «Version 0.2.0», veröffentlicht am 28.12.2026 (Tag `v0.2.0`). Nächste Version: 0.3.0.
+  Status: Erledigt.
 
 ## Nachtrag 2026-12-28 (6) – Entscheide per Karte, Escola 2.3.1, Profile der Connectors
 
@@ -50,13 +50,14 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 | #285: `pruefen.py` und Tests prüfen Escola und Deepsign gegen die Profile aus EduKSX-Architektur (`shared/profile/`, Kopien) | Im Test |
 | #299: Fusszeile mit fünf Links, Seiten `/datenschutz` und `/impressum` ohne Anmeldung (MV8-O1); in Chromium auf allen Seiten geprüft. Keine `sitemap.xml`, weil die Plattform mit `noindex` läuft | Erledigt |
 | #299: Angaben zur Betreiberin (`TESTPLATTFORM_BETREIBERIN_*`, `TESTPLATTFORM_DATENSCHUTZ_KONTAKT`) auf dem Server eintragen | Offen |
-| #336 Stundenplan-PDF als lokales Werkzeug: freigegeben, folgt als eigener Pull Request | Offen |
+| #336: lokales Werkzeug `apis/escola/werkzeuge/stundenplan2escola/`, nur mit erfundenen PDFs geprüft | Im Test |
+| #336: Lauf mit den echten PDFs beider Schulhäuser (lokal, Projektverantwortliche:r), danach Probelauf in TEST_A1a | Offen |
 | #357: alle vier restlichen Reiter freigegeben; Aufbau zuerst an einer Testperson ansehen, Projektverantwortliche:r meldet sich an | Offen |
 | Öffentlicher Service: prod-01 von EduKSX (E11), Betreiberin (E22). Vor dem Aufschalten den Platz auf prod-01 prüfen | Offen |
 | Voranfrage an die Datenschutzbeauftragte und Anfrage an Escola zur Anmeldung (#22): Entwürfe liegen vor, Projektverantwortliche:r verschickt | Offen |
 | Lesen echter Daten im lokalen Docker erlaubt, Freigabe der Schule steht aus (`docs/DATENSCHUTZ.md`) | Offen |
 | Neue Issues: #366 (CMI «In Planung aufnehmen»), #367 (Testläufe nach 90 Tagen löschen), EduKSX-Architektur #476 (Profil für den PHP-Client) | Offen |
-| #364 (npm): `vite-plus` 1.11.1 verlangt, dass der Alias `vite` in `testplattform-dev/package.json` an beiden Stellen mitsteigt | Offen |
+| npm-Pakete der Testplattform DEV (ersetzt #364): `vite-plus` 1.11.1 zusammen mit dem Alias `vite` (8.4.4001, zwei Stellen in `package.json`). Künftig immer beide anheben | Im Test |
 
 ## Nachtrag 2026-12-28 (5) – GitHub-Blueprint 0.17.0
 
