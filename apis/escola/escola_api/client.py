@@ -8,6 +8,7 @@ Aufrufe strikt nacheinander (Lock) – nie parallel mit derselben Session.
 """
 from __future__ import annotations
 
+import json
 import re
 import threading
 import time
@@ -2173,7 +2174,28 @@ class EscolaClient:
         return data if isinstance(data, list) else []
 
     # Reiter, deren Inhalt `person_komplett` liest (Felder oder eigener Teil). Alle übrigen stehen in `nicht_gelesen`.
-    _REITER_TEILE = {"eltern", "rollen", "documents", "mobile", "activity", "schoolCareer", "certificates"}
+    _REITER_TEILE = {"eltern", "rollen", "documents", "mobile", "activity", "schoolCareer", "certificates",
+                     "siblings", "telephony", "device-list", "web-authn"}
+
+    def _person_api(self, pfad: str, pid: int):
+        """Reiter, die Escola im Browser über eine eigene JSON-Schnittstelle füllt (nur lesen, #357)."""
+        with self._lock:
+            r = self._http.get(f"escola/api/{pfad}", params={"personId": int(pid)}, headers={"Accept": "application/json"})
+            antwort = json.loads(self._check(r))
+        if not isinstance(antwort, dict) or "data" not in antwort:
+            raise RuntimeError(f"Unerwartete Antwort von Escola auf {pfad}")
+        return antwort["data"]
+
+    def _geschwister(self, pid: int, kategorie: str) -> list[dict]:
+        """Reiter „Geschwister“ (nur lesen, #357)."""
+        from . import personen as PP
+        cat = kategorie if kategorie in ("schueler", "allInactive") else "allActive"
+        auswahl = f"pageRequest=154&personCategory={cat}&searchMode=false"
+        with self._lock:
+            if "siblings" not in PP.parse_reiter(self._raw(self.PERS + "show_reiter.php", f"active_person={int(pid)}&{auswahl}")):
+                raise KeyError(f"Reiter Geschwister von Person {pid} nicht sichtbar")
+            html = self._raw(self.PERS + "show_person_details.php", f"active_section=siblings&{auswahl}")
+        return PP.parse_geschwister(html)
 
     def person_komplett(self, pid: int, kategorie: str = "allActive", gesundheit: bool = False,
                         sensibel_zeigen: bool = False, zeugnisse: bool = False, dokumente: bool = False) -> dict:
@@ -2210,6 +2232,13 @@ class EscolaClient:
 
         teil("rollen", lambda: [r for r in self.person_rollen(pid) if r["zugewiesen"]])
         teil("app", lambda: self.app_status(pid))
+        if "siblings" in reiter:
+            teil("geschwister", lambda: self._geschwister(pid, kategorie))
+        for abschnitt, name, pfad, kurz in (("telephony", "erreichbarkeit", "telephony/entries", PP.erreichbarkeit_kurz),
+                                            ("device-list", "geraete", "person/devices", PP.geraete_kurz),
+                                            ("web-authn", "passkeys", "web-authn/credentials", PP.passkeys_kurz)):
+            if abschnitt in reiter:
+                teil(name, lambda pfad=pfad, kurz=kurz: kurz(self._person_api(pfad, pid)))
         if ist_schueler:
             d["klasse"] = {k: eintrag[k] for k in ("klasse_id", "klasse", "schulhaus")} if eintrag else None
             teil("bezugspersonen", lambda: self.bezugspersonen(pid))

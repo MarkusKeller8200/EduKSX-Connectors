@@ -563,8 +563,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         z = {k: d.get(k) for k in ("id", "nachname", "vorname", "art")}
         z.update({f"{a}.{f['name']}": f.get("text", f["wert"])
                   for a, x in (d.get("abschnitte") or {}).items() for f in x["felder"]})
-        for k in ("klasse", "rollen", "app", "bezugspersonen", "kinder", "schullaufbahn", "arbeitsgruppen", "absenzen",
-                  "dokumente", "zeugnisse", "ausgeblendet", "nicht_gelesen", "fehler"):
+        for k in ("klasse", "rollen", "app", "bezugspersonen", "geschwister", "kinder", "schullaufbahn", "arbeitsgruppen", "absenzen",
+                  "erreichbarkeit", "geraete", "passkeys", "dokumente", "zeugnisse", "ausgeblendet", "nicht_gelesen", "fehler"):
             if d.get(k):
                 z[k] = json.dumps(d[k], ensure_ascii=False)
         return z
@@ -1390,8 +1390,8 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
 
     @app.get("/api/v1/persons/{pid}/complete", dependencies=deps, tags=["Personen"], summary="Alles zu einer Person")
     def person_komplett(pid: int, format: Format = F, c: EscolaClient = Depends(get_client)):
-        """Alle Felder, Rollen, App-Status und je nach Person Bezugspersonen, Klasse, Schullaufbahn, Arbeitsgruppen,
-        Absenzen, Dokumente und Zeugnisse (Verzeichnis) bzw. Kinder. `ausgeblendet` nennt, wofür ein Recht fehlt,
+        """Alle Felder, Rollen, App-Status, Erreichbarkeit, angemeldete Geräte, Passkeys und je nach Person
+        Bezugspersonen, Geschwister, Klasse, Schullaufbahn, Arbeitsgruppen, Absenzen, Dokumente und Zeugnisse (Verzeichnis) bzw. Kinder. `ausgeblendet` nennt, wofür ein Recht fehlt,
         `nicht_gelesen` die Reiter ohne Ausgabe, `fehler` die Teile, die Escola nicht geliefert hat."""
         try:
             d = _komplett(c, pid)

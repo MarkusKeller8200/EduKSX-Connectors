@@ -17,8 +17,9 @@ type Person = Zeile & { alles: Alles | null; fehler?: string };
 /** Personen je Aufruf: klein, damit der Fortschritt sichtbar bleibt und kein Aufruf lange dauert. */
 const SCHRITT = 3;
 const TEILE: Record<string, string> = {
-    klasse: 'Klasse', rollen: 'Rollen', bezugspersonen: 'Bezugspersonen', kinder: 'Kinder', schullaufbahn: 'Schullaufbahn',
-    arbeitsgruppen: 'Arbeitsgruppen', absenzen: 'Absenzen', app: 'Escola-App', dokumente: 'Dokumente', zeugnisse: 'Zeugnisse',
+    klasse: 'Klasse', rollen: 'Rollen', bezugspersonen: 'Bezugspersonen', geschwister: 'Geschwister', kinder: 'Kinder', schullaufbahn: 'Schullaufbahn',
+    arbeitsgruppen: 'Arbeitsgruppen', absenzen: 'Absenzen', app: 'Escola-App',
+    erreichbarkeit: 'Erreichbarkeit', geraete: 'Angemeldete Geräte', passkeys: 'Passkeys', dokumente: 'Dokumente', zeugnisse: 'Zeugnisse',
 };
 const SPALTEN: Record<string, string> = {
     ...NAMEN, klasse: 'Klasse', klasse_id: 'Klassen-ID', schulhaus: 'Schulhaus', funktion: 'Funktion', sorgerecht: 'Sorgerecht',
@@ -27,10 +28,15 @@ const SPALTEN: Record<string, string> = {
     bemerkung: 'Bemerkung', erstellt: 'Erstellt', erstellt_von: 'Erstellt von', bestaetigt_am: 'Bestätigt am', bestaetigt_von: 'Bestätigt von',
     von_eltern: 'Von Eltern', definitiv: 'Definitiv', datei: 'Datei', extension: 'Dateityp', app_aktiviert: 'Freigeschaltet',
     app_eingeloggt: 'Schon angemeldet', app_manuell: 'Von Hand freigeschaltet', app_schaltbar: 'Schaltbar', anzahl_logins: 'Anzahl Logins', letzter_login: 'Letzter Login',
+    beziehung: 'Beziehung', alter: 'Alter', bezugspersonen: 'Bezugspersonen',
+    abwesenheiten: 'Abwesenheiten', zeitplaene: 'Zeitpläne für Benachrichtigungen', von: 'Von', bis: 'Bis', tage: 'Tage', aktiv: 'Aktiv',
+    sichtbar_mitarbeitende: 'Sichtbar für Mitarbeitende', sichtbar_schueler_eltern: 'Sichtbar für Schüler:innen und Eltern', typ: 'Typ', system: 'System',
+    programm: 'Programm', version: 'Version', zuletzt_aktiv: 'Letzte Aktivität', gerade_aktiv: 'Gerade aktiv', anzahl_nutzungen: 'Anzahl Nutzungen',
+    zuletzt_benutzt: 'Zuletzt benutzt',
 };
 /** Reiter, die Escola zeigt, die Schnittstelle aber nicht ausliest. */
 const REITER: Record<string, string> = {
-    siblings: 'Geschwister', telephony: 'Erreichbarkeit', 'device-list': 'Angemeldete Geräte', 'web-authn': 'Passkeys', sync: 'Export',
+    classesAndGroups: 'Klassen/Gruppen', specialStudentAccess: 'Spezial-Zugriff', sync: 'Export',
 };
 /** Technische Angaben: nur in der JSON-Datei. */
 const TECHNISCH = new Set(['aenderbar', 'zugewiesen', 'edit_id', 'beziehung_id', 'funktion_id', 'schueler_id', 'ordner_id', 'folderFileId']);

@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-28 (9): Escola-API 2.4.0 – «Alles» liest auch Geschwister, Erreichbarkeit, angemeldete Geräte und Passkeys (#357).
+> Status: Im Test.
+>
 > Stand 2026-12-28 (8): Stundenplan-PDF in eine Tabelle umwandeln, lokales Werkzeug (#336). Mit echten PDFs nicht geprüft. Status: Im Test.
 >
 > Stand 2026-12-28 (7): Version 0.2.0 veröffentlicht, Meilenstein «0.2.0 – Server absichern» ohne offene Issues. Nächste Version:

@@ -358,3 +358,66 @@ def parse_aktivitaet(html: str) -> dict:
     letzt = werte.get("letzter Login", "")
     return {"anzahl_logins": int(n) if n.isdigit() else None,
             "letzter_login": None if (not letzt or "noch nie" in letzt) else letzt}
+
+
+def parse_geschwister(html: str) -> list[dict]:
+    """Reiter „Geschwister“ (Personen mit gleicher Mutter oder gleichem Vater), Aufbau vom 28.12.2026 (_Test-Set)."""
+    aus = []
+    for tr in _soup(html).select("table.niceTableNarrow tr"):
+        name = tr.select_one(".bigger-font-size")
+        spalten = tr.find_all("td", recursive=False)
+        if name is None or len(spalten) < 2:
+            continue
+        verweis = re.search(r"goto_person\((\d+)", str(name))
+        klasse = tr.select_one(".smaller-font-size")
+        zeilen = [_clean(d.get_text(" ")) for d in spalten[1].find_all("div") if not d.find("div")]
+        alter = next((re.search(r"\d+", z) for z in zeilen if re.match(r"Alter\s*:", z)), None)
+        aus.append({"id": int(verweis.group(1)) if verweis else None, "name": _clean(name.get_text(" ")),
+                    "klasse": re.sub(r"^Klasse\s+", "", _clean(klasse.get_text(" "))) if klasse else None,
+                    "beziehung": next((z for z in zeilen if re.search(r"\bvon\b", z) and not re.match(r"[–-]|Alter", z)), None),
+                    "alter": int(alter.group()) if alter else None,
+                    "bezugspersonen": [re.sub(r"^[–-]\s*", "", z) for z in zeilen if re.match(r"[–-]\s*\S", z)]})
+    return aus
+
+
+# ── Reiter mit eigener Escola-Schnittstelle (JSON statt HTML), Aufbau angesehen am 28.12.2026 an TEST TEST (649) ──
+_RRULE_TAGE = {"MO": "Montag", "TU": "Dienstag", "WE": "Mittwoch", "TH": "Donnerstag", "FR": "Freitag",
+               "SA": "Samstag", "SU": "Sonntag"}
+
+
+def geraete_kurz(daten: list[dict] | None) -> list[dict]:
+    """Reiter „Angemeldete Geräte“. Die Geräte-ID bleibt weg: Damit liesse sich nur ein Gerät abmelden."""
+    return [{"typ": g.get("type"), "system": g.get("platform"), "programm": g.get("browser"), "version": g.get("version"),
+             "zuletzt_aktiv": g.get("lastActiveAt"), "gerade_aktiv": g.get("currentlyActive")} for g in daten or []]
+
+
+def passkeys_kurz(daten: list[dict] | None) -> list[dict]:
+    """Reiter „Passkeys“: nur, was Escola anzeigt; Kennung und allfälliges Schlüsselmaterial bleiben weg."""
+    return [{"name": k.get("name"), "anzahl_nutzungen": k.get("usageCount"), "zuletzt_benutzt": k.get("lastUsedAt")}
+            for k in daten or []]
+
+
+def _zeitplan(p: dict) -> dict:
+    """Zeitplan für Benachrichtigungen: Wochentage und Beginn stehen als iCalendar-Regel in `rrule`, `length` in Minuten."""
+    regel = str(p.get("rrule") or "")
+    teile = dict(re.findall(r"([A-Z]+)=([^;\s]+)", regel))
+    aus = {"tage": [_RRULE_TAGE[t] for t in teile.get("BYDAY", "").split(",") if t in _RRULE_TAGE],
+           "von": None, "bis": None, "aktiv": p.get("isActive")}
+    stunde, minute, dauer = teile.get("BYHOUR", ""), teile.get("BYMINUTE", "0"), p.get("length")
+    if stunde.isdigit() and minute.isdigit():
+        von = int(stunde) * 60 + int(minute)
+        aus["von"] = f"{von // 60:02d}:{von % 60:02d}"
+        if isinstance(dauer, (int, float)):
+            bis = int(von + dauer) % (24 * 60)
+            aus["bis"] = f"{bis // 60:02d}:{bis % 60:02d}"
+    return aus
+
+
+def erreichbarkeit_kurz(daten: dict | None) -> dict:
+    """Reiter „Erreichbarkeit“: Abwesenheiten und Zeitpläne für Benachrichtigungen."""
+    daten = daten or {}
+    return {"abwesenheiten": [{"titel": a.get("title"), "von": a.get("start"), "bis": a.get("end"),
+                               "sichtbar_mitarbeitende": a.get("visibleForEmployees"),
+                               "sichtbar_schueler_eltern": a.get("visibleForStudentsAndGuardians")}
+                              for a in daten.get("absences") or []],
+            "zeitplaene": [_zeitplan(p) for p in daten.get("presences") or []]}
