@@ -1,5 +1,7 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-28 (6): Testplattform DEV mit Fusszeile, Datenschutz und Impressum (#299). Status: Im Test.
+>
 > Stand 2026-12-28 (5): Meilenstein «0.2.0 – Server absichern» zusammengestellt, Offenes in «0.3.0 – Server-Betrieb» geplant. Vor dem
 > Release 0.2.0 fehlen noch #285 und die Freigabe. Status: Offen.
 >

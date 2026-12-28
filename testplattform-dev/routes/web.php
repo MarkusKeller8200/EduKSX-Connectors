@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\ConnectionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MailController;
 use App\Http\Controllers\ScenarioController;
 use App\Http\Controllers\StepUpController;
@@ -15,9 +16,13 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Testplattform DEV (#209–#217). Alles nur angemeldet mit bestätigtem zweitem Faktor; Rechte aus config/eduksx.php.
+| Testplattform DEV (#209–#217). Alles nur angemeldet mit bestätigtem zweitem Faktor, ausser Datenschutz und Impressum; Rechte aus config/eduksx.php.
 | Mail-Verbindungen (JSON) kommen aus eduksx/core unter /mail/verbindungen.
 */
+
+// Pflichtseiten der Fusszeile (MV8-O1, #299): ohne Anmeldung lesbar
+Route::get('/datenschutz', [LegalController::class, 'privacy'])->name('datenschutz');
+Route::get('/impressum', [LegalController::class, 'imprint'])->name('impressum');
 
 // Anmeldung (#210): Passwort, dann TOTP bzw. Einrichtung beim ersten Mal
 Route::middleware('guest')->group(function (): void {
