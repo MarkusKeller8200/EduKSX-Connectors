@@ -13,7 +13,25 @@ updates:
       github_actions:
         patterns: ["*"]
   - package-ecosystem: "pip"
-    directories: ["/apis/escola", "/apis/cmi", "/apis/slplaner", "/apis/deepsign", "/apis/_vorlage", "/testplattform"]   # jede API und die Testplattform haben ihre eigene requirements.txt
+    directories:   # jede API und die Testplattform haben ihre eigene requirements.txt
+      - "/apis/_vorlage"
+      - "/apis/clicktime"
+      - "/apis/cmi"
+      - "/apis/confluence"
+      - "/apis/deepsign"
+      - "/apis/entra"
+      - "/apis/epost"
+      - "/apis/escola"
+      - "/apis/geoadmin"
+      - "/apis/glossary"
+      - "/apis/ida"
+      - "/apis/inventory360"
+      - "/apis/jamf"
+      - "/apis/lmvz"
+      - "/apis/sbb"
+      - "/apis/schulferien"
+      - "/apis/slplaner"
+      - "/testplattform"
     schedule:
       interval: "weekly"
     labels:
@@ -22,6 +40,28 @@ updates:
       default-days: 5
     groups:
       pip:
+        patterns: ["*"]
+  - package-ecosystem: "composer"
+    directories: ["/testplattform-dev"]
+    schedule:
+      interval: "weekly"
+    labels:
+      - "abhaengigkeiten"
+    cooldown:
+      default-days: 5
+    groups:
+      composer:
+        patterns: ["*"]
+  - package-ecosystem: "npm"
+    directories: ["/server/oberflaeche", "/testplattform-dev"]
+    schedule:
+      interval: "weekly"
+    labels:
+      - "abhaengigkeiten"
+    cooldown:
+      default-days: 5
+    groups:
+      npm:
         patterns: ["*"]
   - package-ecosystem: "docker"   # Basis-Images per Digest (#305)
     directories: ["/server", "/apis/escola", "/testplattform-dev"]

@@ -72,6 +72,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   vorher brach es beim Start ab. **Übernahme nötig:** `docker build -f apis/escola/Dockerfile -t escola-api .`
 
 ### Geändert
+- **GitHub-Blueprint 0.17.0:** Meilensteine je API gelten als Versions-Meilensteine, darum bleibt ein so abgeschlossenes Issue
+  geschlossen. «Einstellungen anwenden» verkraftet das API-Limit, die gemeinsamen Skills nennen das eigene Projekt. Dependabot
+  prüft neu alle APIs sowie die npm- und Composer-Pakete des öffentlichen Service und der Testplattform DEV.
 - **Einheitlicher Einstieg für lokales Docker (#346):** `docker/lokal.sh` baut und startet den Connector-Service wie in den anderen
   Modulen, ohne Rückfrage und mit Adresse und Commit am Schluss; `--nur-bauen` lässt den laufenden Container stehen.
   `start-docker` ruft ihn auf und braucht unter Windows neu Git für Windows. Der Container startet nach einem Neustart des

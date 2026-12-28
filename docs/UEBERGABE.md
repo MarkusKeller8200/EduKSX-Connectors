@@ -5,6 +5,14 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-28 (3) – GitHub-Blueprint 0.17.0
+
+- Von 0.16.0 auf 0.17.0. `docs/GITHUB-ABLAUF.md` von Hand zusammengeführt (Texte zu den API-Meilensteinen und zu `release.yml`
+  bleiben eigen), `docker/lokal.sh` bleibt die eigene Fassung und hält den Vertrag ein. Status: Im Test.
+- `.github/dependabot.yml`: pip in allen 18 Ordnern statt in sechs, neu `composer` (`testplattform-dev`) und `npm`
+  (`server/oberflaeche`, `testplattform-dev`). `@eduksx/ui` kommt als Datei aus dem GitHub-Release und wird weiter von Hand
+  nachgeführt. Status: Im Test.
+
 ## Nachtrag 2026-12-28 (2) – Testplattform DEV auf `@eduksx/ui` 0.16.0 (#352)
 
 - Paket 0.10.0 → 0.16.0, `lucide-react` durch `@eduksx/ui/lucide` ersetzt, Schriften selbst gehostet, Kopfzeile mit Farbschema, Kontrast
