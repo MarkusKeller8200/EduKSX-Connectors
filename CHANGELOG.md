@@ -9,6 +9,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ### Hinzugefügt
 - **Testplattform DEV, Fusszeile (#299):** Jede Seite verlinkt Version, Datenschutz, Impressum, Quellcode mit Lizenz und «Fehler melden».
   Datenschutz und Impressum sind ohne Anmeldung lesbar; die Angaben zur Betreiberin kommen aus der Umgebung.
+- **Stundenplan-PDF in eine Tabelle umwandeln (#336):** lokales Werkzeug `apis/escola/werkzeuge/stundenplan2escola/`, eine Zeile pro
+  Lektion für beide Schulhäuser, mit Hinweisen zu allem, was im PDF fehlt oder abgeschnitten ist, und Ausgabe für den Stundenplan-Abgleich.
 - **Prüfung gegen die Profile der Connectors (#285):** `python3 pruefen.py` schlägt fehl, wenn Escola oder Deepsign eine Operation der Profile
   aus EduKSX-Architektur nicht mehr anbietet; Tests prüfen die Antworten gegen dieselben Profile.
 - **CMI-Converter (#335):** gibt Geburtstag, Firma und Abteilung der Vertreter mit, wenn der CMI-Export sie enthält, und schreibt die
