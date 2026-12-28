@@ -17,14 +17,15 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 - Offenes mit API-Bezug: Escola-API 2.4.0 (#279, #336, #357), Deepsign-API 0.6.0 (#280), CMI-API 0.12.0 (#281).
   Status: Offen.
 - Geschlossen, weil leer: «Testplattform-DEV 0.1.0», «Vertrag nach Plattform-Standard», «Öffentlicher Service 0.1.0». Status: Erledigt.
-- #285 ist mit PR #368 in `main` und darum in 0.2.0 statt 0.3.0. Dasselbe gilt für #299 (PR #370), das noch im
-  Test ist. Status: Im Test.
+- #285 ist mit PR #368 in `main` und darum in 0.2.0 statt 0.3.0. Dasselbe gilt für #299 (PR #370), auf
+  Entscheid von Projektverantwortliche:r abgehakt und geschlossen. Status: Erledigt.
 - Zweiter Auftrag (28.12.2026): auch die Issues im Test bei den APIs gesammelt abgehakt und geschlossen: #285, #318 bis #323, #325, #335,
   #345, #347. Nicht einzeln belegt, vor allem Escola «Alles» (#347), Import in TEST_A1a (#335), Entra (#323), Confluence (#325) und
   IDA (#322) mit echten Konten. Status: Offen.
 - #7 und #10 sind nicht umgesetzt (hängen an der Antwort von Escola). Sie bleiben offen und stehen wieder auf «_1 bereit» statt
   «_3 Beta-Test» (Entscheid 28.12.2026). Status: Offen.
-- Release 0.2.0: #299 ist noch abzuschliessen, und die Freigabe durch Projektverantwortliche:r fehlt. Status: Offen.
+- Release 0.2.0: Pull Request «Version 0.2.0», Tag und Release legt `release.yml` nach dem Merge an. Nächste Version: 0.3.0.
+  Status: In Arbeit.
 
 ## Nachtrag 2026-12-28 (6) – Entscheide per Karte, Escola 2.3.1, Profile der Connectors
 
@@ -33,7 +34,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 | #345: Escola verweigert den Zugriff auf ein Dokument → 403 statt 404 | Im Test |
 | #335: CMI-Converter an die Korrekturen vom 27.11.2026 angepasst; Spaltennamen für Geburtstag, Firma, Abteilung sind Annahmen | Im Test |
 | #285: `pruefen.py` und Tests prüfen Escola und Deepsign gegen die Profile aus EduKSX-Architektur (`shared/profile/`, Kopien) | Im Test |
-| #299: Fusszeile mit fünf Links, Seiten `/datenschutz` und `/impressum` ohne Anmeldung (MV8-O1); in Chromium auf allen Seiten geprüft. Keine `sitemap.xml`, weil die Plattform mit `noindex` läuft | Im Test |
+| #299: Fusszeile mit fünf Links, Seiten `/datenschutz` und `/impressum` ohne Anmeldung (MV8-O1); in Chromium auf allen Seiten geprüft. Keine `sitemap.xml`, weil die Plattform mit `noindex` läuft | Erledigt |
 | #299: Angaben zur Betreiberin (`TESTPLATTFORM_BETREIBERIN_*`, `TESTPLATTFORM_DATENSCHUTZ_KONTAKT`) auf dem Server eintragen | Offen |
 | #336 Stundenplan-PDF als lokales Werkzeug: freigegeben, folgt als eigener Pull Request | Offen |
 | #357: alle vier restlichen Reiter freigegeben; Aufbau zuerst an einer Testperson ansehen, Projektverantwortliche:r meldet sich an | Offen |
