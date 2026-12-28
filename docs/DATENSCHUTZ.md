@@ -148,6 +148,7 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | 17.12.2026 | Vertrag | Eigener Vertrag `spec/v1/connector` mit benannten Ausnahmen im Architektur-Repo | `docs/PLAN-VERTRAG-2026-12.md` Abschnitt 6, EduKSX-Architektur #188 |
 | 17.12.2026 | Zugriff | Schlüssel je Abnehmer erst nach dem Echtbetrieb der Registry | `docs/PLAN-VERTRAG-2026-12.md` Abschnitt 6, #251 |
 | 28.12.2026 | Tests mit echten Konten | Lesen echter Daten ist im lokalen Docker erlaubt, Schreiben nicht (ändert den Rahmen in #279 und #281, der nur den Server zuliess). Die Freigabe der Schule holt die projektverantwortliche Person ein, sie steht noch aus. | Projektverantwortliche:r, Entscheidkarte |
+| 28.12.2026 | Angaben zur Anmeldung in Escola «Alles» | Angemeldete Geräte und Passkeys werden trotz Datenminimierung gelesen, nur auf Abruf und ohne ihre Kennungen; nichts davon wird gespeichert | Projektverantwortliche:r, Entscheidkarte, #357 |
 | 28.12.2026 | Aufbewahrung | Testläufe der Testplattform DEV 90 Tage, Testszenarien bis zum Löschen von Hand | Projektverantwortliche:r, #367 |
 | 28.12.2026 | Betreiberin des öffentlichen Service | Die projektverantwortliche Person mit EduKSX, für mehrere Schulen; je Schule ein Vertrag zur Auftragsbearbeitung | Projektverantwortliche:r, #301 |
 | 28.12.2026 | Vorabkontrolle | Die Datenschutzbeauftragte wird jetzt mit einer Voranfrage informiert, die projektverantwortliche Person verschickt sie | Projektverantwortliche:r, #301 |
