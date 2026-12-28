@@ -232,8 +232,22 @@ eigenen Container ohne `connectors.env`. Es darf nur **ein** Worker laufen, weil
 
 ## Auf dem Server einschalten
 
-Vorgesehen ist prod-01 von EduKSX unter `connectors.eduksx.ch` (Entscheid 28.12.2026). Image und Stack dafür fehlen noch (#374).
-Status: Offen. Auf einem eigenen Server mit Docker geht es so: In `server/.env`
+Vorgesehen ist prod-01 von EduKSX unter `connectors.eduksx.ch` (Entscheid 28.12.2026, #374).
+
+| Schritt | Wer | Status |
+|---|---|---|
+| Image: `container.yml` baut nach jedem Merge `ghcr.io/markuskeller8200/eduksx-connectors-server` (Tags `main` und `sha-…`, signiert, mit Herkunftsnachweis) | KI-Agent | Im Test |
+| Paket in GitHub einmalig auf «Public» stellen oder prod-01 mit einem Lesetoken anmelden | Projektverantwortliche:r | Offen |
+| Platz prüfen: rund 50 MB Arbeitsspeicher für die vier Systeme ohne Personendaten, rund 70 MB mit allen; Grenze 256 MB bzw. 1 GB (Dokumente); Image 254 MB auf der Platte | Betrieb | Offen |
+| Stack nach `server/compose.prod.yaml` in MarKusSX-Operation, Image mit Digest festlegen | Betrieb | Offen |
+| Proxy: `connectors.eduksx.ch` auf `http://connectors-dienst:8080`, mit HTTPS und `Strict-Transport-Security`; fremde `X-Forwarded-For` ersetzen, sonst greift die Bremse je Absender nicht | Betrieb | Offen |
+| DNS-Eintrag, danach die Testliste in #374 | Betrieb | Offen |
+
+Zurück auf den vorherigen Stand: im Stack den Digest davor eintragen. Sitzungen enden bei jedem Wechsel.
+
+### Auf einem eigenen Server ohne Registry
+
+In `server/.env`
 `COMPOSE_PROFILES=oeffentlich`, `CONNECTORS_DIENST_HOST=connectors.eduksx.ch`, `DIENST_BETREIBER` und `DIENST_KONTAKT`
 setzen, die Texte «Datenschutz» und «Rechtliches» prüfen, den DNS-Eintrag anlegen und `docker compose -f server/compose.yaml up -d --build`
 ausführen. Ausschalten: `docker compose -f server/compose.yaml --profile oeffentlich stop dienst`, danach beide Zeilen

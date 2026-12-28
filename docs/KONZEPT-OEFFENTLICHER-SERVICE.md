@@ -15,7 +15,7 @@ Gebaut ist alles, was das Konzept vorsieht. Offen sind Nachweise, Betrieb und Da
 | O2 | Mit echten Konten lesend prüfen (E17), auch den Passwortmanager in 1Password, Edge und Firefox (E21) | Projektverantwortliche:r meldet sich an, KI-Agent behebt Fehler | O7 | #375, #279, #280, #281 | Offen |
 | O3 | App-Registrierung für die Anmeldung mit Microsoft-Konto anlegen (E15) | Projektverantwortliche:r | Test von Entra | #375 | Offen |
 | O4 | Seiten 1–8 der SL-Planer-Dokumentation liefern (E10) | Projektverantwortliche:r | Prüfung SL-Planer | #202 | Offen |
-| O5 | Platz auf prod-01 prüfen, Image des Service veröffentlichen, Stack und DNS einrichten (E11) | Betrieb, KI-Agent | O7 | #374 | Offen |
+| O5 | Image des Service (Workflow und Stack-Vorlage erstellt); danach Platz auf prod-01 prüfen (rund 50 MB nötig), Stack, Proxy und DNS einrichten (E11) | Betrieb, KI-Agent | O7 | #374 | In Arbeit |
 | O6 | Texte «Datenschutz» und «Rechtliches» prüfen, Name, Ort und Kontakt der Betreiberin festlegen (E12, E22) | Projektverantwortliche:r | O7 | #374 | Offen |
 | O7 | Einschalten in zwei Schritten: zuerst SBB, Schulferien, GeoAdmin und Glossary (braucht nur O5 und O6), Systeme mit Personendaten erst nach O1, O2 und O8 (E7) | Projektverantwortliche:r gibt frei | – | #374, #301 | Offen |
 | O8 | Voranfrage an die Datenschutzbeauftragte verschicken (Entwurf liegt vor), danach DSFA fertigstellen und einreichen; je Schule ein Vertrag zur Auftragsbearbeitung | Projektverantwortliche:r | O7, zweiter Schritt | #301 | In Arbeit |
@@ -138,7 +138,7 @@ nicht, dass alles belegt ist; die Spalte «Nachweis» nennt, was fehlt.
 | #349, #356 | Logindaten im Passwortmanager | Chromium, #349 auch Firefox; 1Password und Edge fehlen (O2) | Erledigt |
 | EduKSX-Connectors-Client #8 | PHP-Client | nachgebaute Systeme; echte Konten fehlen (O2) | Im Test |
 | #375 | Mit echten Konten prüfen | – | Offen |
-| #374 | Auf prod-01 einschalten | – | Offen |
+| #374 | Auf prod-01 einschalten | Image lokal gebaut und gestartet | In Arbeit |
 | #202 | SL-Planer: Annahmen klären | wartet auf O4 | Offen |
 | #301 | DSFA und Vorabkontrolle, Entwurf in `docs/DSFA-OEFFENTLICHER-SERVICE.md` | Voranfrage entworfen | In Arbeit |
 
@@ -157,3 +157,4 @@ nicht, dass alles belegt ist; die Spalte «Nachweis» nennt, was fehlt.
 - 2026-12-28: `@eduksx/ui` 0.18.0 (#339).
 - 2026-12-28: Übersicht «Was noch offen ist» (O1–O9) ergänzt, Status nach dem Abschluss der Issues nachgeführt, E11 (prod-01) und E22 (Betreiberin) neu, Issues #374 und #375.
 - 2026-12-28: E4 und zwei hingenommene Risiken beschlossen (O9).
+- 2026-12-28: Image und Stack-Vorlage für prod-01 (#374).

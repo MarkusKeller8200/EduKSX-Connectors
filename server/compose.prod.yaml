@@ -1,0 +1,38 @@
+# Öffentlicher Service auf prod-01 von EduKSX (#374), Vorlage für den Stack in MarKusSX-Operation: nur der Service mit
+# fertigem Image, ohne Traefik, ohne Connector-Server und ohne dessen Zugangsdaten. HTTPS macht der vorhandene Proxy.
+#
+# Variablen des Stacks:
+#   DIENST_IMAGE       Image mit Digest, z. B. ghcr.io/markuskeller8200/eduksx-connectors-server@sha256:…
+#   DIENST_HOST        connectors.eduksx.ch
+#   DIENST_NETZ        vorhandenes Docker-Netz des Proxys; Ziel dort: http://connectors-dienst:8080
+#   DIENST_BETREIBER, DIENST_KONTAKT   Angaben für «Datenschutz» und «Rechtliches»
+# Ohne DIENST_CONNECTORS laufen nur SBB, Schulferien, GeoAdmin und Glossary. Systeme mit Personendaten kommen erst nach der
+# DSFA dazu (#301). Der Proxy setzt Strict-Transport-Security; Protokolle nach 30 Tagen löschen (#295).
+name: connectors-dienst
+
+services:
+    dienst:
+        image: ${DIENST_IMAGE:?DIENST_IMAGE mit Digest setzen}
+        # Ein Worker: Sitzungen liegen im Speicher und enden mit dem Container.
+        command: [uvicorn, 'dienst.app:app', --host, 0.0.0.0, --port, '8080', --workers, '1', --proxy-headers, '--forwarded-allow-ips=*', --no-server-header, --no-access-log]
+        environment:
+            DIENST_ADRESSE: https://${DIENST_HOST:?DIENST_HOST setzen}
+            DIENST_BETREIBER: ${DIENST_BETREIBER:?DIENST_BETREIBER setzen}
+            DIENST_KONTAKT: ${DIENST_KONTAKT:?DIENST_KONTAKT setzen}
+            DIENST_CONNECTORS: ${DIENST_CONNECTORS:-}
+            DIENST_FREIGABEN: ${DIENST_FREIGABEN:-}
+        read_only: true
+        tmpfs: [/tmp]
+        cap_drop: [ALL]
+        security_opt: ['no-new-privileges:true']
+        # Gemessen: rund 50 MB. Mit Systemen, die Dokumente übertragen (bis 50 MB je Aufruf), DIENST_SPEICHER=1g setzen.
+        mem_limit: ${DIENST_SPEICHER:-256m}
+        networks:
+            proxy:
+                aliases: [connectors-dienst]
+        restart: unless-stopped
+
+networks:
+    proxy:
+        name: ${DIENST_NETZ:?DIENST_NETZ setzen}
+        external: true

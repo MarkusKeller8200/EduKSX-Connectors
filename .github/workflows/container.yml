@@ -1,0 +1,133 @@
+name: container
+
+# GitHub-Blueprint (#166): Container-Images bauen, nach ghcr.io pushen, mit cosign signieren (ohne Schlüssel, über
+# OIDC/Sigstore) und mit Herkunftsnachweis versehen. Was gebaut wird, steht in [container] der .github/blueprint.toml:
+#   basis = true      gemeinsames Basis-Image aus docker/basis/ → ghcr.io/<owner>/<repo>-basis
+#   images            ein Image je Modul, z. B. [{ name = "web", dockerfile = "Dockerfile", kontext = "." }]
+#   signieren         cosign-Signatur und Herkunftsnachweis (Standard true)
+# Pull Requests bauen nur (ohne Push) und prüfen, dass das Image nicht als root läuft. Signatur prüfen:
+#   cosign verify ghcr.io/<owner>/<repo>-<name>@sha256:… \
+#     --certificate-identity-regexp '^https://github.com/<owner>/<repo>/' \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      aktiv: ${{ steps.p.outputs.aktiv }}
+      matrix: ${{ steps.p.outputs.matrix }}
+      signieren: ${{ steps.p.outputs.signieren }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: p
+        name: Plan aus der Konfiguration
+        run: python3 .github/blueprint/ci_plan.py container
+
+  image:
+    needs: plan
+    if: ${{ needs.plan.outputs.aktiv == 'true' }}
+    name: Image · ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write # Push nach ghcr.io
+      id-token: write # cosign ohne Schlüssel und Herkunftsnachweis (Sigstore)
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PUSH: ${{ github.event_name != 'pull_request' }}
+      NAME: ${{ matrix.name }}
+      DOCKERFILE: ${{ matrix.dockerfile }}
+      KONTEXT: ${{ matrix.kontext }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Image-Name und Tags
+        id: tags
+        run: |
+          set -eu
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-${NAME}"
+          tags="${image}:sha-${GITHUB_SHA::12}"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then tags="$tags ${image}:main"; fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then tags="$tags ${image}:${GITHUB_REF_NAME}"; fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+      - name: Bei ghcr.io anmelden
+        if: ${{ env.PUSH == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Bauen
+        id: bau
+        env:
+          TAGS: ${{ steps.tags.outputs.tags }}
+        run: |
+          set -eu
+          docker buildx create --use --driver docker-container >/dev/null
+          args=(--file "$DOCKERFILE" --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
+                --label "org.opencontainers.image.revision=$GITHUB_SHA" --metadata-file /tmp/meta.json)
+          for t in $TAGS; do args+=(--tag "$t"); done
+          if [ "$PUSH" = "true" ]; then
+            args+=(--push --provenance=mode=max --sbom=true)
+          else
+            args+=(--load)
+          fi
+          docker buildx build "${args[@]}" "$KONTEXT"
+          echo "digest=$(python3 -c 'import json; print(json.load(open("/tmp/meta.json")).get("containerimage.digest", ""))')" >> "$GITHUB_OUTPUT"
+      - name: Läuft nicht als root
+        env:
+          IMAGE: ${{ steps.tags.outputs.image }}
+          DIGEST: ${{ steps.bau.outputs.digest }}
+        run: |
+          set -eu
+          ref="${IMAGE}:sha-${GITHUB_SHA::12}"
+          if [ "$PUSH" = "true" ]; then ref="${IMAGE}@${DIGEST}"; docker pull -q "$ref" >/dev/null; fi
+          benutzer="$(docker image inspect --format '{{.Config.User}}' "$ref")"
+          echo "USER im Image: ${benutzer:-(leer = root)}"
+          case "${benutzer%%:*}" in
+            "" | root | 0) echo "::error title=Container::$NAME läuft als root – USER im Dockerfile setzen (Basis-Image: app)"; exit 1 ;;
+          esac
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: ${{ env.PUSH == 'true' && needs.plan.outputs.signieren == 'true' }}
+      - name: Signieren (cosign, ohne Schlüssel)
+        if: ${{ env.PUSH == 'true' && needs.plan.outputs.signieren == 'true' }}
+        env:
+          IMAGE: ${{ steps.tags.outputs.image }}
+          DIGEST: ${{ steps.bau.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+      - name: Herkunftsnachweis
+        if: ${{ env.PUSH == 'true' && needs.plan.outputs.signieren == 'true' }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.tags.outputs.image }}
+          subject-digest: ${{ steps.bau.outputs.digest }}
+          push-to-registry: true
+      - name: Zusammenfassung
+        env:
+          IMAGE: ${{ steps.tags.outputs.image }}
+          DIGEST: ${{ steps.bau.outputs.digest }}
+        run: |
+          {
+            echo "### Image ${NAME}"
+            if [ "$PUSH" = "true" ]; then echo "\`${IMAGE}@${DIGEST}\`"; else echo "nur gebaut (Pull Request)"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
