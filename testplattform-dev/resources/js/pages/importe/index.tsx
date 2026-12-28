@@ -8,6 +8,7 @@ import {
     CardHeader,
     EmptyState,
     Field,
+    FieldRow,
     FileDrop,
     Input,
     NativeSelect,
@@ -81,78 +82,87 @@ export default function ImporteIndex({
                         onSubmit={submit}
                         className="grid gap-4 sm:grid-cols-2"
                     >
-                        <Field label="Ziel" error={form.errors.api} required>
-                            <NativeSelect
-                                value={form.data.api}
-                                onChange={(e) =>
-                                    form.setData('api', e.target.value)
-                                }
-                            >
-                                {apis.map((a) => (
-                                    <option key={a} value={a}>
-                                        {a === 'escola'
-                                            ? 'Escola (Personen einer Klasse)'
-                                            : a === 'cmi'
-                                              ? 'CMI (Kontakte)'
-                                              : a}
-                                    </option>
-                                ))}
-                            </NativeSelect>
-                        </Field>
-                        <Field
-                            label="Titel"
-                            hint="z. B. «Klasse 1a Schuljahr 2027/28»"
-                            error={form.errors.title}
-                            required
-                        >
-                            <Input
-                                value={form.data.title}
-                                onChange={(e) =>
-                                    form.setData('title', e.target.value)
-                                }
-                            />
-                        </Field>
-                        {form.data.api === 'escola' ? (
+                        <FieldRow className="sm:col-span-2">
                             <Field
-                                label="Klassen-ID in Escola (optional)"
-                                hint="Für Klassenbeginn und Kontrolle, z. B. 120 (TEST_A1a)."
-                                error={form.errors.target_ref}
-                            >
-                                <Input
-                                    inputMode="numeric"
-                                    value={form.data.target_ref}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'target_ref',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </Field>
-                        ) : null}
-                        {form.data.api === 'escola' ? (
-                            <Field
-                                label="Weg"
-                                hint="Text: Escola importiert selbst (Text einfügen). Per API: der Assistent legt Schüler:innen und Eltern einzeln an (Schulhaus nötig, Eltern-Zeilen direkt unter dem Kind)."
-                                error={form.errors.method}
+                                label="Ziel"
+                                error={form.errors.api}
                                 required
                             >
                                 <NativeSelect
-                                    value={form.data.method}
+                                    value={form.data.api}
                                     onChange={(e) =>
-                                        form.setData('method', e.target.value)
+                                        form.setData('api', e.target.value)
                                     }
                                 >
-                                    {Object.entries(methods).map(
-                                        ([key, label]) => (
-                                            <option key={key} value={key}>
-                                                {label}
-                                            </option>
-                                        ),
-                                    )}
+                                    {apis.map((a) => (
+                                        <option key={a} value={a}>
+                                            {a === 'escola'
+                                                ? 'Escola (Personen einer Klasse)'
+                                                : a === 'cmi'
+                                                  ? 'CMI (Kontakte)'
+                                                  : a}
+                                        </option>
+                                    ))}
                                 </NativeSelect>
                             </Field>
-                        ) : null}
+                            <Field
+                                label="Titel"
+                                hint="z. B. «Klasse 1a Schuljahr 2027/28»"
+                                error={form.errors.title}
+                                required
+                            >
+                                <Input
+                                    value={form.data.title}
+                                    onChange={(e) =>
+                                        form.setData('title', e.target.value)
+                                    }
+                                />
+                            </Field>
+                            {form.data.api === 'escola' ? (
+                                <Field
+                                    label="Klassen-ID in Escola (optional)"
+                                    hint="Für Klassenbeginn und Kontrolle, z. B. 120 (TEST_A1a)."
+                                    error={form.errors.target_ref}
+                                >
+                                    <Input
+                                        inputMode="numeric"
+                                        value={form.data.target_ref}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'target_ref',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+                            ) : null}
+                            {form.data.api === 'escola' ? (
+                                <Field
+                                    label="Weg"
+                                    hint="Text: Escola importiert selbst (Text einfügen). Per API: der Assistent legt Schüler:innen und Eltern einzeln an (Schulhaus nötig, Eltern-Zeilen direkt unter dem Kind)."
+                                    error={form.errors.method}
+                                    required
+                                >
+                                    <NativeSelect
+                                        value={form.data.method}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'method',
+                                                e.target.value,
+                                            )
+                                        }
+                                    >
+                                        {Object.entries(methods).map(
+                                            ([key, label]) => (
+                                                <option key={key} value={key}>
+                                                    {label}
+                                                </option>
+                                            ),
+                                        )}
+                                    </NativeSelect>
+                                </Field>
+                            ) : null}
+                        </FieldRow>
                         <div className="sm:col-span-2">
                             <FileDrop
                                 files={form.data.datei ? [form.data.datei] : []}

@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- **Testplattform DEV auf `@eduksx/ui` 0.16.0 (#352):** Kopfzeile neu mit Farbschema, Kontrast und «Erscheinungsbild» (Stil, Theme, Dichte,
+  Ausrichtung). Schriften selbst gehostet, Auswahlfelder nicht mehr grau, Zuordnung im Import auf dem Handy ohne seitliches Scrollen.
 - **Stile im öffentlichen Service (#339):** Oberfläche auf `@eduksx/ui` 0.16.0. Unter «Erscheinungsbild» wählt man neu Klassisch (wie
   bisher), Campus oder Bühne und die Modul-Symbole. Dazu das Orange nach CI, die neue Fusszeile und Korrekturen für das Handy.
 - **Logindaten im Passwortmanager (#349):** Im öffentlichen Service lassen sich Logins in 1Password, Chrome, Edge und Firefox speichern und

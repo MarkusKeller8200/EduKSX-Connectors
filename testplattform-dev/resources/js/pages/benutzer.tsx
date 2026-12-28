@@ -91,6 +91,7 @@ export default function Benutzer({
                             <TableCell>
                                 <NativeSelect
                                     aria-label={`Rolle von ${u.name}`}
+                                    className="min-w-44"
                                     value={u.role}
                                     onChange={(e) =>
                                         update(u, { role: e.target.value })

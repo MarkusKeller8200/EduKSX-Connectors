@@ -90,3 +90,4 @@ Meilenstein «Testplattform-DEV 0.1.0».
 - 2026-12-11: Vorschlag mit Bildschirmen, E1 beschlossen; «alle umsetzen»; Version 0.1.0 gemergt (PR #218).
 - 2026-12-11: E2–E5 und CORE/GUI beschlossen; Vier-Augen aus, Escola-Import per API, CI mit PHP 8.5,
   Connector-Server und Deploy für den eigenen VPS (noch 0.1.0, unveröffentlicht).
+- 2026-12-28: `@eduksx/ui` 0.16.0, Farbschema und Erscheinungsbild in der Kopfzeile (#352).
