@@ -255,4 +255,22 @@ und POST neue `KlassenzuteilungLernende` mit `schullaufbahn`, `teilklasse`, `von
 anderes Schuljahr endet auch die Schullaufbahn und eine neue wird angelegt. Die Übertragung offener Zeugnisse macht
 nur der Assistent; über das Objektmodell ist sie nicht nachgebildet (ZU PRÜFEN).
 
-Offen: «In Planung aufnehmen» (Sammelklassendossier) live aufzeichnen.
+## «In Planung für Schuljahreswechsel aufnehmen» angesehen (_TEST_Schueler, 28.12.2026, #366)
+
+Nur angesehen, nichts gespeichert (Entscheid der projektverantwortlichen Person). Weg: Übersicht → Schullaufbahneinträge → «⋮» →
+Klassenumteilung, Option `planungSchuljahreswechsel`. Der Schullaufbahneintrag war danach unverändert.
+
+| Schritt | Felder |
+|---|---|
+| 1 Option (`stepIndex: 0`) | `klasseneinteilungsoptionWizardOptionChoice: ["planungSchuljahreswechsel"]` |
+| 2 Schuljahr – «Zielschuljahr und Datum für die Schuljahreswechsel-Planung wählen» | `schuljahr` (Pflicht, Verweis «Schuljahr», ohne Vorgabe), `umteilungPer` (Pflicht, Tag, ohne Vorgabe) |
+| 3 und folgende | nicht erreicht |
+
+- **Ablauf der Aufrufe:** Jeder Schritt ist ein `POST core/Menu/ExecuteAction` mit `state`, `stepIndex`, `actionId`, `actionArguments`
+  (Schullaufbahn-GUID) und `contextId`. Die Antwort enthält den Stand und die nächsten Schritte.
+- **Kein Zielschuljahr:** Die Auswahl der Schuljahre blieb leer. Vermutung: Sie bietet nur künftige Schuljahre an, und 2027/28 ist im
+  Mandanten noch nicht angelegt (im November gab es 2021/22 bis 2026/27).
+- **Unterschied zur Ersteinteilung:** Dort heissen die Felder `schuljahr` und `vonBis`, hier `schuljahr` und `umteilungPer`.
+
+**Offen (#366):** Schritt 3 mit dem Sammelklassendossier und das Ergebnis in CMI. Nötig sind das Schuljahr 2027/28, eine
+Test-Sammelklasse und die Freigabe, am Testdossier zu speichern. Vorher entsteht kein Endpunkt.
