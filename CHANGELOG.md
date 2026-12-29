@@ -6,6 +6,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Geändert
+- **Deepsign 0.6.0, Abgleich mit der offiziellen Beschreibung (#79):** Löschen und Zurückziehen prüfen zuerst, ob Deepsign es erlaubt;
+  auch unterschriebene Dokumente lassen sich löschen. Erinnert wird nur, wer eingeladen ist. Eine Absage von Deepsign meldet die API nicht
+  mehr als Anmeldefehler. Mit echtem Konto noch nicht geprüft (#280).
+
 ### Hinzugefügt
 - **CMI 0.13.0, gesammelt lesen (#383):** Klassen eines Schuljahres mit Lehrpersonen und Anzahl Mädchen/Knaben, alle SuS (alle oder ausgewählte
   Klassen) und alle Mitarbeitenden mit Kontaktdaten. Es kommt nur, was die angemeldete Person in CMI sieht; besonders schützenswerte Angaben

@@ -17,18 +17,21 @@ geprüft** – Tests laufen nur gegen ein nachgebautes Deepsign.
 
 ### ZU PRÜFEN (mit DeepCloud bzw. am Testkonto)
 
-| Nr | Punkt | Annahme im Code |
-|---|---|---|
-| Z1 | Token-Adresse und Password-Grant für das Konto der Sek Bülach (Partner-Client, Service-User) | `https://deepcloud.swiss/auth/realms/sso/protocol/openid-connect/token`, `grant_type=password` (Doku) |
-| Z2 | Feldnamen der Unterzeichnenden in `GET /documents/{id}` (Beispiel der Doku zeigt leere Liste) | `signeeId`, `signStatus`, `signOrder` wie in den Antworten von `POST …/signees` |
-| Z3 | Einheit und Nullpunkt von `autographPosition` (x, y, width, height) | unverändert durchgereicht; `y` zählt nach der offiziellen Beschreibung ab dem unteren Rand; am Formular ausprobieren |
-| Z4 | Zweiter Faktor bei AES: Mobilnummer der Unterzeichnenden – die Doku nennt beim Hinzufügen kein Feld (`phoneNumber` nur bei Hash Sign) | **kein** Mobilfeld; Deepsign klärt den zweiten Faktor mit der unterzeichnenden Person |
-| Z5 | Form der Kopfzeile `X-DeepSign-Signature-256` (Hex, Base64, Präfix?) | HMAC-SHA256 als Hex, Präfix `sha256=` wird toleriert |
-| Z6 | Liefert `fileUrl` (früher `documentUrl`) nach dem Abschluss das signierte PDF (inkl. Signaturprotokoll)? | ja |
-| Z7 | Löschen signierter Dokumente (Doku: nur Entwurf und zurückgezogen; Auflage 55 verlangt aktives Löschen nach Abholung) | API versucht es; lehnt Deepsign ab, kommt 400 mit Meldung – sonst löscht Deepsign nach 14 Tagen selbst |
-| Z8 | Polling-Grenze: gilt «GET höchstens alle 15 Minuten» je Dokument oder je Konto; welches sind die «Status-Endpunkte» ohne Grenze? | Zwischenspeicher je Dokument, 15 Minuten (`DEEPSIGN_POLL_MINUTEN`); Schreiben, Webhook und PDF-Abruf lesen frisch |
-| Z9 | `sendMail`: Einladungen durch Deepsign an alle ausser Initiator | `others` (`DEEPSIGN_MAIL`) |
-| Z10 | Antwort von `GET /documents/{id}` nach dem Löschen | 404 |
+Abgleich mit der offiziellen Beschreibung vom 29.12.2026 (#79). «Erledigt» heisst: von der Beschreibung belegt und im
+Code so umgesetzt. Am echten System ist noch nichts geprüft, das folgt mit #280.
+
+| Nr | Punkt | Ergebnis | Status |
+|---|---|---|---|
+| Z1 | Token-Adresse und Password-Grant | Belegt: `grant_type=password` mit Service-User, `client_id` und `client_secret`. Token gilt 180 Sekunden. Eigene kostenlose Testumgebung mit eigenen Zugangsdaten (`.env.example`). Offen: Zugang der Schule | 🟢 Erledigt, Anmeldung live: Offen (#280) |
+| Z2 | Feldnamen der Unterzeichnenden | Belegt: `signeeId`, `signStatus`, `signOrder`, aber unter `signeeGroups[].signees`; `signees` am Dokument ist veraltet. Die API liest die Gruppen, `signees` nur als Rückfall | 🟢 Erledigt |
+| Z3 | Einheit und Nullpunkt der Position | Belegt: Punkte (72 dpi), untere linke Ecke des Felds ab der unteren linken Ecke der Seite | 🟢 Erledigt |
+| Z4 | Zweiter Faktor bei AES | Belegt: MobileID oder DeepID (`requiredAuthorityService`: `ras`, `did`); beim Hinzufügen gibt es kein Mobilfeld, Deepsign klärt es mit der Person. Die API gibt keinen Dienst vor | 🟢 Erledigt, Ablauf für Eltern live: Offen (#280) |
+| Z5 | Form der Kopfzeile `X-DeepSign-Signature-256` | Belegt: HMAC-SHA256 über den Rohtext, Hex ohne Präfix | 🟢 Erledigt |
+| Z6 | Liefert `fileUrl` nach dem Abschluss das signierte PDF (inkl. Signaturprotokoll)? | Nicht beschrieben («Resource url of the file»). Annahme: ja | Offen (#280) |
+| Z7 | Löschen unterschriebener Dokumente (Auflage 55) | Belegt: auch unterschriebene, zurückgezogene und abgelehnte, sofern `documentPolicy.canDelete`. Die API prüft das vorher (409). Offen: ob der Service-User dieses Recht hat | 🟢 Erledigt, Recht live: Offen (#280) |
+| Z8 | Polling-Grenze | Belegt: `GET` beim Pollen höchstens alle 15 Minuten; ohne Grenze sind die Status-Aufrufe der Service-Signatur (`/service/…/status`). Nicht beschrieben: je Dokument oder je Konto. Annahme: je Dokument | Offen (#280) |
+| Z9 | `sendMail` | Belegt: `others` = alle ausser Initiator (auch Vorgabe von Deepsign). Deepsign erinnert zudem von selbst alle 7 Tage (`sendReminderMail`) und lässt 30 Tage Zeit (`signWithin`) | 🟢 Erledigt |
+| Z10 | Antwort von `GET /documents/{id}` nach dem Löschen | 404 ist als «Resource not found» beschrieben, nicht ausdrücklich für gelöschte. Annahme: 404 | Offen (#280) |
 
 ## Endpunkte
 
@@ -42,8 +45,8 @@ Zugriff: 🔓 lesen · 🔑 nur mit gesetztem API-Key · ✏️ schreibend (`DEE
 | GET | `/api/v1/documents/{id}` | 🔓 | Status von Dokument und Unterzeichnenden – ohne E-Mail, ohne `documentUrl`; höchstens alle 15 Min. frisch |
 | GET | `/api/v1/documents/{id}/signed` | 🔑 | Signiertes PDF (`Cache-Control: no-store`, Prüfsumme `X-Sha256`), nur bei Status «unterschrieben» |
 | POST | `/api/v1/documents/{id}/start` | ✏️ | Entwurf starten – Deepsign verschickt die Einladungen |
-| POST | `/api/v1/documents/{id}/remind` | ✏️ | Einladung erneut senden (alle Offenen oder `?signee_id=`) |
-| POST | `/api/v1/documents/{id}/withdraw` | ✏️ | Laufende Unterschrift zurückziehen (endgültig) |
+| POST | `/api/v1/documents/{id}/remind` | ✏️ | Einladung erneut senden (alle Eingeladenen, die noch nicht unterschrieben haben, oder `?signee_id=`) |
+| POST | `/api/v1/documents/{id}/withdraw` | ✏️ | Laufende Unterschrift zurückziehen (endgültig); Entwürfe stattdessen löschen |
 | DELETE | `/api/v1/documents/{id}` | ✏️ + `DEEPSIGN_LOESCHEN=1` | Bei Deepsign löschen (laufende zuerst zurückziehen) |
 | POST | `/api/v1/webhook` | HMAC | Benachrichtigung von Deepsign; prüft `X-DeepSign-Signature-256`, braucht keinen API-Key |
 | GET | `/api/v1/events` | 🔓 | Angenommene Webhook-Ereignisse (`?seit=`, `?dokument_id=`), nur im Arbeitsspeicher |
@@ -51,7 +54,8 @@ Zugriff: 🔓 lesen · 🔑 nur mit gesetztem API-Key · ✏️ schreibend (`DEE
 
 Status deutsch → Deepsign: `entwurf` draft · `zur_unterschrift` in-progress · `unterschrieben` signed ·
 `zurueckgezogen` withdrawn · `abgelehnt` rejected. Unterzeichnende: `wartet` on-hold · `eingeladen` pending ·
-`in_bearbeitung` in-progress · `unterschrieben` signed · `abgelehnt` rejected.
+`in_bearbeitung` in-progress · `unterschrieben` signed · `abgelehnt` rejected. Bei Zustimmenden und Gruppen mit nötiger
+Anzahl (nur über die direkten Endpunkte) kommen `approved` und `obsolete` (nicht mehr nötig) unübersetzt.
 
 ### Dokument anlegen
 
@@ -63,9 +67,9 @@ curl -H "X-API-Key: $KEY" -F datei=@formular.pdf -F 'auftrag={
   "modus": "advanced", "rechtsraum": "zertes", "starten": false,
   "unterzeichnende": [
     {"email": "klp.muster@sekbuelach.example", "reihenfolge": 1,
-     "position": {"seite": 2, "x": 60, "y": 700, "breite": 180, "hoehe": 50}},
+     "position": {"seite": 2, "x": 60, "y": 95, "breite": 180, "hoehe": 50}},
     {"email": "eltern.muster@example.org", "reihenfolge": 2,
-     "position": {"seite": 2, "x": 300, "y": 700, "breite": 180, "hoehe": 50}}]}' \
+     "position": {"seite": 2, "x": 300, "y": 95, "breite": 180, "hoehe": 50}}]}' \
   "http://127.0.0.1:8083/api/v1/documents?probelauf=true"
 # -> {"probelauf": true, "dateiname": "Übertrittsformular Sek Bülach – Ref. 3F2A.pdf", "sha256": "…",
 #     "unterzeichnende": [{"nr": 1, "reihenfolge": 1, "position": true}, …], "aufrufe": [...]}
@@ -250,19 +254,21 @@ python3 -m pytest -q        # bzw. aus dem Repo: python3 pruefen.py deepsign
 | `POST /documents/file` | PDF + `data` (Absender, Modus, Rechtsraum, Mailversand, Webhook) → Entwurf |
 | `POST /documents/{id}/signees` | Unterzeichnende mit `signOrder` und `autographPosition` |
 | `PUT /documents/{id}/start` | Starten |
-| `GET /documents/{id}` | Status, Unterzeichnende, `documentUrl` |
-| `GET documentUrl` (ohne Anmeldung) | PDF herunterladen |
+| `GET /documents/{id}` | Status, Unterzeichnende (`signeeGroups`), Rechte (`documentPolicy`), `files[].fileUrl` |
+| `GET files[].fileUrl` (früher `documentUrl`, ohne Anmeldung) | PDF herunterladen |
 | `GET /overview` | Übersicht |
 | `POST /documents/{id}/signees/{signeeId}/resend-invitation` | Erinnern |
 | `PUT /documents/{id}/withdraw` | Zurückziehen |
 | `DELETE /documents/{id}` | Löschen |
 
-Quelle: <https://apidocs.deepcloud.swiss/deepsign-api-docs/index.html> (abgerufen 2026-12-05).
+Quelle: <https://apidocs.deepcloud.swiss/deepsign/intro/> und <https://apidocs.deepcloud.swiss/app/deep-sign-api/> (abgerufen
+2026-12-29).
 
 ## Versionen
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.6.0 | 2026-12-29 | Abgleich mit der offiziellen Beschreibung (#79, Z1–Z10): Unterzeichnende aus `signeeGroups`; Löschen und Zurückziehen prüfen vorher `documentPolicy` (409); Entwürfe lassen sich nicht mehr zurückziehen, nur löschen; Erinnern nur an Eingeladene; 403 von Deepsign ist kein Anmeldefehler mehr (400 statt 401); Link für den Service-Benutzer auf `admin.deepcloud.swiss`. Nicht live geprüft |
 | 0.5.1 | 2026-12-25 | Webhook wird auch im Connector-Server unter `/deepsign/api/v1/webhook` angenommen; vorher verlangte er dort den API-Key (#263) |
 | 0.5.0 | 2026-12-23 | Alle 53 offiziellen Aufrufe unter ihrem Originalpfad (`/api/v1/original/…`), mit Verzeichnis und Rechten je Aufruf (#330). Entwurf auf der DeepSign-Seite vorbereiten, Nachricht und Beobachtende, Stufe `timestamp`; Unterschriftsfelder je Datei (`fileSignatureFields`) und PDF über `files[].fileUrl` wie im Intranet-Plugin. **Anpassen:** `position.y` zählt ab dem unteren Rand |
 | 0.4.0 | 2026-12-23 | Zugang und Rechte je Person im öffentlichen Dienst; Starten, Erinnern und Anlegen mit `starten` brauchen dort das Recht «Versand» (#317) |

@@ -5,6 +5,15 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-29 – Deepsign-API: Punkte Z1 bis Z10 (#79)
+
+| Punkt | Status |
+|---|---|
+| Z1–Z5, Z7 und Z9 mit der offiziellen Beschreibung belegt, Tabelle in `apis/deepsign/README.md` › ZU PRÜFEN | Erledigt |
+| Deepsign-API 0.6.0: `signeeGroups`, `documentPolicy`, Erinnern nur an Eingeladene, 403 kein Anmeldefehler; gegen einen Nachbau geprüft | Im Test |
+| Z6, Z8, Z10 und alle Live-Punkte: brauchen ein Testkonto bei DeepCloud (#280, noch `triage`) | Offen |
+| Profil «deepsign-signature» kennt die Signee-Status `approved` und `obsolete` nicht (nur bei Zustimmenden und Gruppen); Entscheid in EduKSX-Architektur | Offen |
+
 ## Nachtrag 2026-12-28 (12) – CMI: Klassen, SuS und Mitarbeitende gesammelt lesen (#383)
 
 | Punkt | Status |

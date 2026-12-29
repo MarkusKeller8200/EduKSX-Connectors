@@ -1,12 +1,12 @@
 """Tests gegen ein nachgebautes Deepsign (httpx MockTransport), ohne Netzwerk, ohne Mails/SMS, ohne Zugangsdaten.
 
 Das Fake bildet Pfade und Datenformen aus der öffentlichen Doku nach (apidocs.deepcloud.swiss/deepsign-api-docs,
-abgerufen 2026-12-05): Password-Grant am Keycloak, `POST /documents/file` (multipart `data` + `file`) → draft,
-`POST /documents/{id}/signees` → `signeeId`/on-hold, `PUT …/start|withdraw` → 204, `DELETE` nur draft/withdrawn,
-`GET /documents/{id}` mit `documentUrl` (ohne Anmeldung, kurzlebig), `resend-invitation` → 204, `GET /overview`
+abgerufen 2026-12-05, Schemas erneut 2026-12-29): Password-Grant am Keycloak, `POST /documents/file` (multipart `data` + `file`) → draft,
+`POST /documents/{id}/signees` → `signeeId`/on-hold, `PUT …/start|withdraw` → 204, `DELETE` nach `documentPolicy.canDelete`,
+`GET /documents/{id}` mit `signeeGroups`, `files[].fileUrl` (ohne Anmeldung, kurzlebig), `resend-invitation` → 204, `GET /overview`
 mit `documents`/`size`, Webhook mit `X-DeepSign-Signature-256` (HMAC-SHA256).
-Nicht belegt und deshalb angenommen (ZU PRÜFEN): Feldnamen der Signees in den Details (`signeeId`, `signStatus`,
-`signOrder`), Hex-Form der Webhook-Signatur, Antwort 404 nach dem Löschen.
+Nicht belegt und deshalb angenommen (ZU PRÜFEN): `fileUrl` liefert nach dem Abschluss das signierte PDF, `canDelete`
+bei unterschriebenen Dokumenten, Antwort 404 nach dem Löschen.
 Alle Adressen sind erfunden.
 """
 from __future__ import annotations
@@ -41,6 +41,7 @@ class FakeDeepsign:
         self.fehler_bei_signee: int | None = None   # n-ter Signee-Aufruf scheitert
         self.signee_aufrufe = 0
         self.start_ignorieren = False
+        self.loeschen_verboten = False
         self.token_gueltig = "tok-1"
         self.daten_upload: dict | None = None
         self.dateiname_upload: str | None = None
@@ -99,10 +100,17 @@ class FakeDeepsign:
         if d is None:
             return httpx.Response(404, json={"message": "not found"})
         if len(teile) == 2 and m == "GET":
-            return httpx.Response(200, json={**d, "documentUrl": f"https://files.test/x?doc={d['documentId']}&t=gueltig"})
+            gruppen = [{"signeeGroupId": f"g{n}", "signOrder": n, "signees": [s for s in d["signees"] if s["signOrder"] == n]}
+                       for n in sorted({s["signOrder"] for s in d["signees"]})]
+            return httpx.Response(200, json={
+                **{k: v for k, v in d.items() if k != "signees"}, "signeeGroups": gruppen,
+                "files": [{"fileId": "datei-1", "fileUrl": f"https://files.test/x?doc={d['documentId']}&t=gueltig"}]})
         if len(teile) == 2 and m == "DELETE":
-            if d["documentStatus"] not in ("draft", "withdrawn"):
-                return httpx.Response(400, json={"message": "Only draft or withdrawn documents can be deleted"})
+            if self.loeschen_verboten:
+                return httpx.Response(403, json={"error": "Forbidden", "message": "Not allowed"})
+            if d["documentStatus"] == "in-progress":  # Deepsign zieht laufende Dokumente nur zurück
+                d["documentStatus"] = "withdrawn"
+                return httpx.Response(204)
             del self.docs[teile[1]]
             return httpx.Response(204)
         if teile[2:] == ["signees"] and m == "POST":
@@ -237,7 +245,8 @@ def test_anlegen_mit_unterzeichnenden_und_kontrolle(fake, api):
     assert [s["schritt"] for s in d["schritte"]] == ["hochladen", "unterzeichnende", "unterzeichnende", "kontrolle"]
     doc = fake.docs[d["dokument_id"]]
     assert fake.daten_upload == {"initiatorAliasName": "Sekundarschule Bülach", "sendMail": "others",
-                                 "signatureMode": "advanced", "jurisdiction": "zertes", "scanPredefined": False}
+                                 "signatureMode": "advanced", "jurisdiction": "zertes", "scanPredefined": False,
+                                 "visualSignatureRequirement": "optional"}
     assert fake.dateiname_upload.endswith("Ref. 3F2A.pdf")
     assert doc["signees"][0]["felder"] == {"datei-1": {"autographPositions": [
         {"pageNumber": 2, "x": 60, "y": 700, "width": 180, "height": 50}]}}
@@ -441,12 +450,59 @@ def test_loeschen_mit_kontrolle(fake, api):
     assert i not in fake.docs
 
 
-def test_loeschen_laufend_409_und_signiert_von_deepsign_abgelehnt(fake, api):
+def test_loeschen_laufend_409_ohne_aufruf(fake, api):
     assert api.delete(f"/api/v1/documents/{fake.neu('in-progress')}").status_code == 409
+    assert fake.schreibaufrufe() == []
+
+
+def test_loeschen_unterschrieben_nach_document_policy(fake, api):
     i = fake.neu("signed")
-    r = api.delete(f"/api/v1/documents/{i}")  # Deepsign lässt laut Doku nur draft/withdrawn löschen
-    assert r.status_code == 400 and "Deepsign" in r.json()["detail"]
-    assert i in fake.docs
+    fake.docs[i]["documentPolicy"] = {"canDelete": False}
+    assert api.delete(f"/api/v1/documents/{i}").status_code == 409 and fake.schreibaufrufe() == []
+    fake.docs[i]["documentPolicy"] = {"canDelete": True}
+    assert api.delete(f"/api/v1/documents/{i}").json()["geloescht"] and i not in fake.docs
+
+
+def test_403_von_deepsign_ist_kein_anmeldefehler(fake, api):
+    i = fake.neu("signed")
+    fake.loeschen_verboten = True
+    r = api.delete(f"/api/v1/documents/{i}")
+    assert r.status_code == 400 and "Deepsign" in r.json()["detail"] and i in fake.docs
+    api.get("/api/v1/documents")
+    assert fake.token_abrufe == 1  # Token bleibt gültig
+
+
+def test_zurueckziehen_entwurf_oder_nicht_erlaubt_409(fake, api):
+    assert api.post(f"/api/v1/documents/{fake.neu('draft')}/withdraw").status_code == 409
+    i = fake.neu("in-progress")
+    fake.docs[i]["documentPolicy"] = {"canWithdraw": False}
+    assert api.post(f"/api/v1/documents/{i}/withdraw").status_code == 409
+    assert fake.schreibaufrufe() == []
+
+
+def test_erinnern_nur_eingeladene(fake, api):
+    gesperrt = {**fake.signee("pending", 1), "policy": {"canResendInvitation": False}}
+    eingeladen = {**fake.signee("in-progress", 1), "policy": {"canResendInvitation": True}}
+    rest = [fake.signee(s, 2) for s in ("on-hold", "approved", "obsolete")]
+    i = fake.neu("in-progress", [gesperrt, eingeladen, *rest])
+    assert api.post(f"/api/v1/documents/{i}/remind?probelauf=true").json()["erinnern"] == [eingeladen["signeeId"]]
+    assert api.post(f"/api/v1/documents/{i}/remind?signee_id={rest[0]['signeeId']}").status_code == 409
+    assert api.post(f"/api/v1/documents/{fake.neu('in-progress', [fake.signee('on-hold')])}/remind").status_code == 409
+
+
+def test_veraltetes_feld_signees_als_rueckfall():
+    z = A._zusammenfassung({"documentStatus": "signed", "signees": [
+        {"signeeId": "s1", "signOrder": 1, "signStatus": "signed"}]})
+    assert z["unterzeichnende"] == [{"signee_id": "s1", "reihenfolge": 1, "status": "unterschrieben",
+                                     "status_deepsign": "signed"}]
+
+
+def test_webhook_beispiel_aus_der_doku():
+    # Vorgehen wie im Python-Beispiel der Doku: Hex ohne Präfix über den Rohtext
+    from deepsign_api.client import signatur_gueltig
+    roh = b'{"eventType": "document-completed"}'
+    kopf = hmac.new(b"DBFF5B904FFA4EEF9CE03597D0664822", roh, hashlib.sha256).hexdigest()
+    assert signatur_gueltig("DBFF5B904FFA4EEF9CE03597D0664822", roh, kopf)
 
 
 # ================================================================ Webhook
@@ -621,7 +677,7 @@ def test_vorbereiten_liefert_link(fake, api, deepsign_seite):
 
 def test_service_benutzer_und_angebot(fake, api, deepsign_seite):
     assert api.get("/api/v1/service-user/link?umgebung=test").json()["link"] == \
-        "https://admin.int.deepbox.swiss/third-party-connection/?response_type=service_account&client_id=cid&response_mode=copy_paste"
+        "https://admin.int.deepcloud.swiss/third-party-connection/?response_type=service_account&client_id=cid&response_mode=copy_paste"
     d = api.get("/api/v1/overview/signature-options").json()
     assert [(m["mode"], m["identification"]) for m in d["modes"]] == [("timestamp", []), ("advanced", ["MobileID", "DeepID"])]
     assert [x["available"] for x in d["identification"]["qualified"]] == [True, False] and d["seals"][0]["name"] == "Schule"
