@@ -15,6 +15,15 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 | Dauer mit rund 100 Kindern messen (Frist 105 Sekunden, geschätzt 17 Escola-Aufrufe je Kind); wenn zu lang, Excel-Export von Escola prüfen | Offen |
 | Vor echten Daten: Rechtsgrundlage, DSFA und Vertrag durch die Schule (Auflage 2292 der Registry), Punkte in `docs/DATENSCHUTZ.md` | Offen |
 
+## Nachtrag 2026-12-29 – Deepsign-API: Punkte Z1 bis Z10 (#79)
+
+| Punkt | Status |
+|---|---|
+| Z1–Z5, Z7 und Z9 mit der offiziellen Beschreibung belegt, Tabelle in `apis/deepsign/README.md` › ZU PRÜFEN | Erledigt |
+| Deepsign-API 0.6.0: `signeeGroups`, `documentPolicy`, Erinnern nur an Eingeladene, 403 kein Anmeldefehler; gegen einen Nachbau geprüft | Im Test |
+| Z6, Z8, Z10 und alle Live-Punkte: brauchen ein Testkonto bei DeepCloud (#280, noch `triage`) | Offen |
+| Profil «deepsign-signature» kennt die Signee-Status `approved` und `obsolete` nicht (nur bei Zustimmenden und Gruppen); Entscheid in EduKSX-Architektur | Offen |
+
 ## Nachtrag 2026-12-28 (12) – CMI: Klassen, SuS und Mitarbeitende gesammelt lesen (#383)
 
 | Punkt | Status |

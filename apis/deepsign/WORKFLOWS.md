@@ -1,13 +1,13 @@
 # Deepsign-API – Workflows
 
-Stand API: 0.1.0 · erste Fassung 05.12.2026. Übersicht aller Systeme: [docs/workflows.md](../../docs/workflows.md).
+Stand API: 0.6.0 · erste Fassung 05.12.2026. Übersicht aller Systeme: [docs/workflows.md](../../docs/workflows.md).
 
 **Status:** ✅ mit der API vollständig möglich · ⚠️ teilweise · ❌ fehlt noch · 💡 neu, noch nicht geprüft
 **Live:** 🧪 noch nicht live getestet · ✔️ live getestet (Datum)
 
 | Nr | Workflow | Status | Live | Offen |
 |---|---|---|---|---|
-| WF-28 | Formular digital unterschreiben lassen und signiertes PDF ablegen (Übertritt Primar → Sek) | ⚠️ | 🧪 | Zugang/Testkonto Deepsign, ZU PRÜFEN Z1–Z10 (README), Ablage in registry, Escola-Import |
+| WF-28 | Formular digital unterschreiben lassen und signiertes PDF ablegen (Übertritt Primar → Sek) | ⚠️ | 🧪 | Zugang/Testkonto Deepsign, live prüfen (README › ZU PRÜFEN, #280), Ablage in registry, Escola-Import |
 
 Testdaten: nur erfundene PDFs mit Titel «TEST …», Unterzeichnende ausschliesslich Test-Postfächer des
 Projektverantwortlichen; keine echten Eltern, keine Mobilnummern. Mitteilungen (Einladungen von Deepsign) nur nach
@@ -35,4 +35,4 @@ unterschrieben, das signierte PDF in registry beim Kind abgelegt und später ins
 **Aufräumen (Test):** Testdokumente zurückziehen und löschen (`DEEPSIGN_LOESCHEN=1` nur für den Test).
 
 **Lücken:** L1 Mobilnummer/zweiter Faktor bei AES nicht über die API steuerbar (Z4) · L2 Löschen signierter
-Dokumente (Z7) · L3 `accessLevel` beim Escola-Upload (Issue in Escola-API).
+Dokumente braucht das Recht `canDelete` (Z7) · L3 `accessLevel` beim Escola-Upload (Issue in Escola-API).

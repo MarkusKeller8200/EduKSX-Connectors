@@ -6,6 +6,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Geändert
+- **Deepsign 0.6.0, Abgleich mit der offiziellen Beschreibung (#79):** Löschen und Zurückziehen prüfen zuerst, ob Deepsign es erlaubt;
+  auch unterschriebene Dokumente lassen sich löschen. Erinnert wird nur, wer eingeladen ist. Eine Absage von Deepsign meldet die API nicht
+  mehr als Anmeldefehler. Mit echtem Konto noch nicht geprüft (#280).
+
 ### Hinzugefügt
 - **Escola 2.5.0, Klassenlisten für EduKSX-Registry (#386):** Die Registry kann Klassen und Kinder der 6. Klasse aus dem Escola mehrerer
   Schulen lesen, mit der Anmeldung der Person, eigenem Schlüssel und fester Spaltenliste. Personen ohne bestätigtes Sorgerecht fehlen.
