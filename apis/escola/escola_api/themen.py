@@ -16,7 +16,7 @@ THEMEN: list[tuple[str, str]] = [
     ("Arbeitsgruppen", "Arbeitsgruppen lesen, Schüler:innen einteilen und entfernen."),
     ("Bezugspersonen und Eltern-App", "Eltern/Bezugspersonen verknüpfen, anlegen, Sorgerecht; Eltern einer Klasse mit "
                                       "App-Status; App-Status einer Person."),
-    ("Schuljahr vorbereiten", "Klassenlisten, Felder pro Klasse, Vorprüfung von Importlisten."),
+    ("Schuljahr vorbereiten", "Klassenlisten, Felder pro Klasse, Vorprüfung von Importlisten, Klassenlisten für EduKSX-Registry."),
     ("Absenzen", "Absenz-Semester, Absenzarten und Einträge pro Klasse oder Schüler:in (Escola-REST)."),
     ("Dokumente", "Schüler:innen-Dokumente: Ordner lesen, Dateien herunterladen, hochladen, löschen (Schalter ESCOLA_DOKUMENTE)."),
     ("Zeugnisse", "Zeugnis-/Formular-Archiv lesen, Zeugnisse als PDF (Schalter ESCOLA_ZEUGNISSE)."),
@@ -59,7 +59,8 @@ _z("Bezugspersonen und Eltern-App", "GET /api/v1/students/{pid}/guardians", "POS
    "GET /api/v1/persons/{pid}/children", "PATCH /api/v1/students/{pid}/guardians/{relation_id}",
    "DELETE /api/v1/students/{pid}/guardians/{relation_id}", "POST /api/v1/students/{pid}/parents/deactivate",
    "GET /api/v1/classes/{class_id}/parents", "GET /api/v1/persons/{pid}/app")
-_z("Schuljahr vorbereiten", "GET /api/v1/class-lists", "GET /api/v1/classes/{class_id}/fields", "POST /api/v1/import/validate")
+_z("Schuljahr vorbereiten", "GET /api/v1/class-lists", "GET /api/v1/classes/{class_id}/fields", "POST /api/v1/import/validate",
+   "GET /api/v1/import-lists/classes", "POST /api/v1/import-lists")
 _z("Absenzen", "GET /api/v1/classes/{class_id}/absences/selection", "GET /api/v1/classes/{class_id}/absences", "GET /api/v1/students/{pid}/absences")
 _z("Dokumente", "GET /api/v1/students/{pid}/documents", "GET /api/v1/students/{pid}/documents/{file_id}",
    "POST /api/v1/students/{pid}/documents/{folder_id}", "DELETE /api/v1/students/{pid}/documents/{file_id}")

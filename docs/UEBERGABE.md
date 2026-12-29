@@ -5,6 +5,16 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-29 – Escola: Klassenlisten für EduKSX-Registry (#386)
+
+| Punkt | Status |
+|---|---|
+| Escola-API 2.5.0: Anmeldung mit Kürzel und Zweck, `GET /api/v1/import-lists/classes`, `POST /api/v1/import-lists`, geprüft gegen einen Nachbau | Im Test |
+| Am Server `ESCOLA_LISTEN_API_KEY` und `ESCOLA_SCHULEN` setzen (ohne sie ausgeschaltet), denselben Schlüssel in der Registry eintragen | Offen |
+| Testschule mit erfundenen Kindern; Beschriftungen «Gesundheit & Ernährung» bestätigen; zwei Klassen mit dem Export aus Escola vergleichen | Offen |
+| Dauer mit rund 100 Kindern messen (Frist 105 Sekunden, geschätzt 17 Escola-Aufrufe je Kind); wenn zu lang, Excel-Export von Escola prüfen | Offen |
+| Vor echten Daten: Rechtsgrundlage, DSFA und Vertrag durch die Schule (Auflage 2292 der Registry), Punkte in `docs/DATENSCHUTZ.md` | Offen |
+
 ## Nachtrag 2026-12-28 (12) – CMI: Klassen, SuS und Mitarbeitende gesammelt lesen (#383)
 
 | Punkt | Status |
@@ -135,7 +145,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 | Deepsign     | 0.5.1                 | 0.6.0           | #79                               | Offen  |
 | Entra        | 0.4.1                 | 0.5.0           | #323                              | Offen  |
 | ePost        | 0.3.0                 | 0.4.0           | –                                 | Offen  |
-| Escola       | 2.3.1                 | 2.4.0           | #5, #7, #8, #10, #22, #60, #347   | Offen  |
+| Escola       | 2.4.0                 | 2.5.0           | #5, #7, #8, #10, #22, #60, #347   | Offen  |
 | GeoAdmin     | 0.2.0                 | 0.3.0           | #320                              | Offen  |
 | Glossary     | 0.2.0                 | 0.3.0           | #321                              | Offen  |
 | IDA          | 0.1.0                 | 0.2.0           | #322                              | Offen  |

@@ -34,6 +34,10 @@ class SessionAbgelaufen(RuntimeError):
     """Escola hat auf die Login-Seite umgeleitet – Cookie erneuern."""
 
 
+class Zeitlimit(RuntimeError):
+    """Die Frist eines langen Abrufs (``EscolaClient.frist``) ist abgelaufen."""
+
+
 class ZugriffVerweigert(RuntimeError):
     """Escola kennt den Eintrag, das Konto darf ihn aber nicht lesen, ändern oder löschen (HTTP 403)."""
 
@@ -56,6 +60,8 @@ class EscolaClient:
         # Zähler aller Anfragen an Escola (für Fortschrittsanzeige: GET /api/v1/progress)
         self.zaehler = 0
         self.zuletzt = ""
+        # Ende eines langen Abrufs (time.monotonic()), z. B. einer Klassenliste (#386); None = keine Frist
+        self.frist: float | None = None
         self._http = httpx.Client(
             event_hooks={"request": [self._zaehlen]},
             base_url=cfg.base_url,
@@ -78,6 +84,11 @@ class EscolaClient:
     def _zaehlen(self, req: httpx.Request) -> None:
         self.zaehler += 1
         self.zuletzt = req.url.path.rsplit("/", 1)[-1]
+        if self.frist is not None:
+            rest = self.frist - time.monotonic()
+            if rest <= 0:
+                raise Zeitlimit("Zeitlimit erreicht")
+            req.extensions["timeout"] = {k: min(rest, self.cfg.timeout) for k in ("connect", "read", "write", "pool")}
 
     def _check(self, r: httpx.Response) -> str:
         loc = r.headers.get("location", "")
@@ -355,6 +366,8 @@ class EscolaClient:
             return self._raw(url, body, _wiederholt=True)
         if "show_reiter.php" in url:
             self._aktive_person = body
+        elif self.frist is not None and len(text) < 300 and any(m in text for m in (*self._NEU_LADEN, "Es ist ein Fehler aufgetreten")):
+            raise RuntimeError("Escola lieferte eine Fehlerseite")  # sonst fehlten in einem langen Abruf still Personen
         return text
 
     def _personen_kontext(self) -> None:
@@ -422,21 +435,22 @@ class EscolaClient:
             return sorted(res.values(), key=lambda x: (x["nachname"], x["vorname"]))
         return self._cached(f"personen:{kategorie}", load, refresh)
 
+    def schueler_der_klasse(self, k: dict, schuljahr: int = 0) -> list[dict]:
+        """Schüler:innen einer Klasse aus ``klassen()``, ohne die übrigen Klassen zu lesen."""
+        from . import personen as PP
+        unit = self._unit_id(k["schulhaus"]) or next(iter(self.cfg.schuleinheiten), 1)
+        with self._lock:
+            html = self._raw(self.PERS + "show_persons_of_group.php",
+                             f"pageRequest=154&personCategory=schueler&schoolclassId={k['id']}&workgroupId"
+                             f"&schoolUnitId={unit}&schoolYear={schuljahr}&searchMode=false")
+        return [{**p, "klasse_id": k["id"], "klasse": k["name"], "schulhaus": k["schulhaus"]}
+                for p in PP.parse_personenliste(html)]
+
     def schueler(self, refresh: bool = False, schuljahr: int = 0) -> list[dict]:
         """Alle Schüler:innen aller Klassen (schuljahr 0 = aktuelles, 1 = kommendes)."""
-        from . import personen as PP
-
         def load():
-            out = []
             with self._lock:
-                for k in self._klassen_nur(refresh):
-                    unit = self._unit_id(k["schulhaus"]) or 1
-                    html = self._raw(self.PERS + "show_persons_of_group.php",
-                                     f"pageRequest=154&personCategory=schueler&schoolclassId={k['id']}&workgroupId"
-                                     f"&schoolUnitId={unit}&schoolYear={schuljahr}&searchMode=false")
-                    for p in PP.parse_personenliste(html):
-                        out.append({**p, "klasse_id": k["id"], "klasse": k["name"], "schulhaus": k["schulhaus"]})
-            return out
+                return [s for k in self._klassen_nur(refresh) for s in self.schueler_der_klasse(k, schuljahr)]
         return self._cached(f"schueler:{schuljahr}", load, refresh)
 
     def _person_laden(self, pid: int, kategorie: str, abschnitte: list[str] | None, gesundheit: bool):

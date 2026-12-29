@@ -21,8 +21,9 @@ FORMULAR_GRENZE = 256 * 1024
 JSON_GRENZE = 2 * 1024 * 1024  # Connectors ohne Dokumente
 ORIGINAL = "/api/v1/original"
 ABLAGE = "/api/v1/services/documents"
-# Anmeldung und Webhooks der einzelnen APIs: hier übernimmt der Dienst bzw. es gibt keinen eigenen Server
-GESPERRT = re.compile(r"^/api/v1/(?:auth(?:/|$)|webhook(?:/|$)|events(?:/|$))")
+# Anmeldung und Webhooks der einzelnen APIs: hier übernimmt der Dienst bzw. es gibt keinen eigenen Server.
+# Klassenlisten (Escola, #386) gibt es nur am internen Server mit eigenem Schlüssel
+GESPERRT = re.compile(r"^/api/v1/(?:auth|webhook|events|import-lists)(?:/|$)")
 _DATEIEN = {"documents", "document", "content", "thumbnail", "report-cards", "file", "files", "attachments"}
 _ENTFERNT = {b"authorization", b"x-api-key", b"x-escola-session", b"cookie", b"origin"}
 KOPFZEILEN = [
