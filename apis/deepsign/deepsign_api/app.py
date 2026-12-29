@@ -237,13 +237,28 @@ AUFTRAG_BEISPIEL = json.dumps({
 
 # ================================================================ Hilfen
 
+def _signees(d: dict) -> list[dict]:
+    """Unterzeichnende aus ``signeeGroups[].signees``; ``signees`` am Dokument ist bei Deepsign veraltet (Rückfall)."""
+    gruppen = [g for g in d.get("signeeGroups") or [] if isinstance(g, dict)]
+    if not gruppen:
+        return [s for s in d.get("signees") or [] if isinstance(s, dict)]
+    return [{**s, "signOrder": g.get("signOrder") if s.get("signOrder") is None else s["signOrder"]}
+            for g in gruppen for s in g.get("signees") or [] if isinstance(s, dict)]
+
+
+def _erlaubt(d: dict | None, recht: str) -> bool:
+    """``documentPolicy`` von Deepsign; nur ein ausdrückliches Nein sperrt."""
+    policy = (d or {}).get("documentPolicy")
+    return not (isinstance(policy, dict) and policy.get(recht) is False)
+
+
 def _zusammenfassung(d: dict) -> dict:
-    """Details von Deepsign ohne Personendaten und ohne documentUrl. Feldnamen der Signees: ZU PRÜFEN."""
+    """Details von Deepsign ohne Personendaten und ohne documentUrl."""
     status = d.get("documentStatus")
     unterzeichnende = []
-    for s in d.get("signees") or []:
-        ss = s.get("signStatus") or s.get("status")
-        unterzeichnende.append({"signee_id": s.get("signeeId") or s.get("id"), "reihenfolge": s.get("signOrder"),
+    for s in _signees(d):
+        ss = s.get("signStatus")
+        unterzeichnende.append({"signee_id": s.get("signeeId"), "reihenfolge": s.get("signOrder"),
                                 "status": SIGNEE_DE.get(ss, ss), "status_deepsign": ss})
     return {"dokument_id": d.get("documentId"), "titel": d.get("documentName"), "status": STATUS_DE.get(status, status),
             "status_deepsign": status, "erstellt": d.get("creationTime"), "unterzeichnende": unterzeichnende}
@@ -323,7 +338,8 @@ def _absender() -> str:
 def _daten(a: Auftrag) -> dict:
     """`data`-Teil für POST /documents/file."""
     d = {"initiatorAliasName": _absender(), "sendMail": MAIL, "signatureMode": a.modus, "jurisdiction": a.rechtsraum,
-         "scanPredefined": a.vordefinierte_felder, **({"comment": a.nachricht} if a.nachricht else {})}
+         "scanPredefined": a.vordefinierte_felder, "visualSignatureRequirement": "optional",
+         **({"comment": a.nachricht} if a.nachricht else {})}
     url = a.webhook_url or _webhook_vorgabe()
     if url:
         d.update(callbackUrl=url, callbackSecret=WEBHOOK_SECRET, callbackEventTypes=list(EREIGNISSE))
@@ -525,13 +541,19 @@ def erinnern(document_id: str, signee_id: str | None = Query(None, description="
     z, _d = _lesen(document_id)
     if z["status_deepsign"] != "in-progress":
         raise HTTPException(409, f"Erinnern nur bei laufender Unterschrift (Status {z['status']})")
-    offen = [u for u in z["unterzeichnende"] if u["status_deepsign"] not in ("signed", "rejected")]
+    # nur Eingeladene: wer noch wartet (on-hold), hat keine Einladung; «approved» und «obsolete» sind erledigt
+    gesperrt = {s.get("signeeId") for s in _signees(_d or {})
+                if isinstance(s.get("policy"), dict) and s["policy"].get("canResendInvitation") is False}
+    offen = [u for u in z["unterzeichnende"]
+             if u["status_deepsign"] in ("pending", "in-progress") and u["signee_id"] not in gesperrt]
     if signee_id:
         if not ID_RE.match(signee_id):
             raise HTTPException(400, "ungültige signee_id")
         offen = [u for u in offen if u["signee_id"] == signee_id]
         if not offen:
-            raise HTTPException(409, "Diese Person ist nicht (mehr) offen")
+            raise HTTPException(409, "Diese Person lässt sich nicht erinnern (noch nicht eingeladen oder erledigt)")
+    if not offen:
+        raise HTTPException(409, "Niemand zu erinnern (noch nicht eingeladen oder erledigt)")
     ziele = [u["signee_id"] for u in offen if u["signee_id"]]
     if probelauf:
         return {"probelauf": True, "dokument_id": document_id, "erinnern": ziele,
@@ -555,8 +577,12 @@ def erinnern(document_id: str, signee_id: str | None = Query(None, description="
 def zurueckziehen(document_id: str, probelauf: bool = Query(False), _=Depends(schreib_check)):
     _id_pruefen(document_id)
     z, _d = _lesen(document_id)
-    if z["status_deepsign"] not in ("draft", "in-progress"):
-        raise HTTPException(409, f"Zurückziehen nur bei Entwurf oder laufender Unterschrift (Status {z['status']})")
+    if z["status_deepsign"] == "draft":
+        raise HTTPException(409, "Entwürfe lassen sich nicht zurückziehen, sondern löschen (DELETE)")
+    if z["status_deepsign"] != "in-progress":
+        raise HTTPException(409, f"Zurückziehen nur bei laufender Unterschrift (Status {z['status']})")
+    if not _erlaubt(_d, "canWithdraw"):
+        raise HTTPException(409, "Deepsign erlaubt das Zurückziehen dieses Dokuments nicht")
     if probelauf:
         return {"probelauf": True, "dokument_id": document_id, "status": z["status"],
                 "aufrufe": ["PUT /documents/{id}/withdraw", "GET /documents/{id}"]}
@@ -571,9 +597,9 @@ def zurueckziehen(document_id: str, probelauf: bool = Query(False), _=Depends(sc
 
 @app.delete("/api/v1/documents/{document_id}", tags=["Unterschrift"], summary="Dokument bei Deepsign löschen",
             openapi_extra={"x-eduksx": {"permission": "DEEPSIGN_LOESCHEN=1",
-                                        "note": "Laut Doku nur Entwürfe und zurückgezogene Dokumente; laufende zuerst "
-                                                "zurückziehen. Signierte erst nach dem Abholen (ZU PRÜFEN, ob Deepsign "
-                                                "das zulässt)."}})
+                                        "note": "Entwürfe, unterschriebene, zurückgezogene und abgelehnte Dokumente, "
+                                                "sofern Deepsign es erlaubt; laufende zuerst zurückziehen. "
+                                                "Unterschriebene erst nach dem Abholen löschen."}})
 def loeschen(document_id: str, probelauf: bool = Query(False), _=Depends(schreib_check)):
     _id_pruefen(document_id)
     if not probelauf and not sitzung.schalter("deepsign", "LOESCHEN", LOESCHEN):
@@ -581,6 +607,8 @@ def loeschen(document_id: str, probelauf: bool = Query(False), _=Depends(schreib
     z, _d = _lesen(document_id)
     if z["status_deepsign"] == "in-progress":
         raise HTTPException(409, "Laufende Unterschrift zuerst zurückziehen")
+    if not _erlaubt(_d, "canDelete"):
+        raise HTTPException(409, "Deepsign erlaubt das Löschen dieses Dokuments nicht")
     if probelauf:
         return {"probelauf": True, "dokument_id": document_id, "status": z["status"],
                 "aufrufe": ["DELETE /documents/{id}", "GET /documents/{id}"]}
@@ -708,7 +736,7 @@ def vorbereiten(datei: UploadFile = File(..., description="PDF, höchstens 40 MB
         return JSONResponse({"probelauf": True, "titel": name, "bytes": len(inhalt), "geaendert": False}, status_code=200)
     d = client().hochladen(_dateiname(name), inhalt, {
         "documentName": name, "initiatorAliasName": _absender(), "sendMail": MAIL, "signatureMode": modus, "jurisdiction": rechtsraum,
-        **({"comment": nachricht.strip()} if nachricht.strip() else {})})
+        "visualSignatureRequirement": "optional", **({"comment": nachricht.strip()} if nachricht.strip() else {})})
     dok_id = str(d.get("documentId") or "")
     if not ID_RE.match(dok_id):
         raise HTTPException(502, "Deepsign hat keine documentId zurückgegeben")
@@ -727,7 +755,7 @@ def service_benutzer(umgebung: Literal["produktion", "test"] = Query("produktion
     kunde = config_aus_env().client_id
     if not kunde:
         raise HTTPException(409, "Zuerst die Client-ID von DeepCloud eintragen")
-    admin = "https://admin.int.deepbox.swiss" if umgebung == "test" else "https://admin.deepbox.swiss"
+    admin = "https://admin.int.deepcloud.swiss" if umgebung == "test" else "https://admin.deepcloud.swiss"
     return {"link": f"{admin}/third-party-connection/?" + urlencode(
         {"response_type": "service_account", "client_id": kunde, "response_mode": "copy_paste"})}
 

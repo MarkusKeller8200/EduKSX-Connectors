@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-29: Deepsign-API 0.6.0 – Z1 bis Z10 mit der offiziellen Beschreibung abgeglichen (#79), gegen einen Nachbau geprüft.
+> Live-Prüfung mit #280. Status: Im Test.
+>
 > Stand 2026-12-28 (12): CMI-API 0.13.0 – Klassen, SuS und Mitarbeitende gesammelt lesen (#383), gegen einen Nachbau geprüft. Status: Im Test.
 >
 > Stand 2026-12-28 (11): CMI-API 0.12.0 – Schuljahreswechsel planen (#366), gegen einen Nachbau geprüft. Status: Im Test.

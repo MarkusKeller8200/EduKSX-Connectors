@@ -1,6 +1,6 @@
 """Client für die REST-API von Deepsign (DeepCloud AG) – digitale Unterschriften.
 
-Grundlage: öffentliche Doku https://apidocs.deepcloud.swiss/deepsign-api-docs/ (abgerufen 2026-12-04/05):
+Grundlage: öffentliche Doku https://apidocs.deepcloud.swiss/deepsign-api-docs/ (abgerufen 2026-12-04/05, Schemas erneut 2026-12-29):
 
 - Basis `https://api.sign.deepbox.swiss/api/v1`, Bearer-Token aus dem DeepCloud-Keycloak
   (`POST https://deepcloud.swiss/auth/realms/sso/protocol/openid-connect/token`, `grant_type=password` mit
@@ -8,10 +8,11 @@ Grundlage: öffentliche Doku https://apidocs.deepcloud.swiss/deepsign-api-docs/ 
 - `POST /documents/file` (multipart: `data` JSON, `file` PDF ≤ 40 MB) → Entwurf (`documentStatus` draft)
 - `POST /documents/{id}/signees` (`signeeType`, `email`, `signOrder`, `language`, `fileSignatureFields` {fileId:
   {autographPositions: [{pageNumber, x, y, width, height}]}}) → `signeeId`, `signStatus` on-hold
-- `PUT /documents/{id}/start` → 204; `PUT /documents/{id}/withdraw` → 204; `DELETE /documents/{id}` → 204
-  (nur Entwurf oder zurückgezogen)
-- `GET /documents/{id}` → `documentStatus` (draft, in-progress, signed, withdrawn, rejected), `signees`,
-  `files[].fileUrl` bzw. veraltet `documentUrl` (ohne Anmeldung abrufbar, etwa 1 Minute gültig, danach 403)
+- `PUT /documents/{id}/start` → 204; `PUT /documents/{id}/withdraw` → 204 (nur gestartete);
+  `DELETE /documents/{id}` → 204 (löscht Entwurf, unterschrieben, zurückgezogen und abgelehnt, sofern
+  `documentPolicy.canDelete`; ein laufendes Dokument wird dabei nur zurückgezogen)
+- `GET /documents/{id}` → `documentStatus` (draft, in-progress, signed, withdrawn, rejected), `signeeGroups[].signees`
+  (veraltet `signees`), `documentPolicy`, `files[].fileUrl` bzw. veraltet `documentUrl` (ohne Anmeldung abrufbar, etwa 1 Minute gültig, danach 403)
 - `POST /documents/{id}/signees/{signeeId}/resend-invitation` → 204
 - `GET /overview` (`offset`, `limit`, `order`, `filterDocumentStatus`, `filterSignStatus`)
 - Webhook: `callbackUrl`, `callbackSecret`, `callbackEventTypes` (signee-completed, document-completed) im `data`
@@ -47,7 +48,7 @@ for _name in ("httpx", "httpcore"):
     logging.getLogger(_name).setLevel(logging.WARNING)
 
 BASIS_URL = "https://api.sign.deepbox.swiss/api/v1"
-TOKEN_URL = "https://deepcloud.swiss/auth/realms/sso/protocol/openid-connect/token"  # ZU PRÜFEN (Konto der Schule)
+TOKEN_URL = "https://deepcloud.swiss/auth/realms/sso/protocol/openid-connect/token"
 MAX_BYTES = 40 * 1024 * 1024
 EREIGNISSE = ("signee-completed", "document-completed")
 
@@ -157,9 +158,10 @@ class DeepsignClient:
         if r.status_code == 401 and erneut:  # Token abgelaufen → einmal neu anmelden
             self.abmelden()
             return self._senden(methode, pfad, erneut=False, **kw)
-        if r.status_code in (401, 403):
+        if r.status_code == 401:
             self.abmelden()
-            raise AnmeldungFehlt(f"Deepsign lehnt den Zugang ab ({r.status_code})")
+            raise AnmeldungFehlt("Deepsign lehnt den Zugang ab (401)")
+        # 403 heisst laut Doku «für dieses Dokument nicht erlaubt» (documentPolicy/policy), nicht «falsch angemeldet»
         if r.status_code == 404:
             raise NichtGefunden(pfad)
         if r.status_code == 429:
@@ -225,8 +227,8 @@ def signatur_berechnen(geheimnis: str, rohtext: bytes) -> str:
 
 
 def signatur_gueltig(geheimnis: str, rohtext: bytes, kopfzeile: str | None) -> bool:
-    """`X-DeepSign-Signature-256` prüfen: HMAC-SHA256 (hex) über den Rohtext. Ein Präfix «sha256=» wird
-    toleriert (Form in der Doku nicht eindeutig – ZU PRÜFEN)."""
+    """`X-DeepSign-Signature-256` prüfen: HMAC-SHA256 über den Rohtext, als Hex ohne Präfix (Doku «Webhook
+    Callbacks»). Ein Präfix «sha256=» wird toleriert."""
     if not geheimnis or not kopfzeile:
         return False
     wert = kopfzeile.strip()
