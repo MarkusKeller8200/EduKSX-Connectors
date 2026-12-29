@@ -70,6 +70,7 @@ Schreiben ist je Fremdsystem ausgeschaltet, bis `<SYSTEM>_SCHREIBEN=1` gesetzt i
 | Fachdaten der Fremdsysteme | keine Ablage auf Datenträger; der Dienst `connectors` hat kein Volume | nur während der Anfrage | Im Test |
 | Zwischenspeicher Escola (auch Personenlisten) | Arbeitsspeicher | Vorgabe 600 Sekunden, endet mit dem Neustart | Im Test |
 | Sitzungen bei Escola | Arbeitsspeicher | bis 8 Stunden Leerlauf, endet mit dem Neustart | Im Test |
+| Sitzungen und Zwischenspeicher der Klassenlisten (#386) | Arbeitsspeicher | höchstens 15 Minuten, danach bei Escola abgemeldet; die Liste selbst wird nicht aufbewahrt | Im Test |
 | Status und Webhook-Ereignisse Deepsign | Arbeitsspeicher | höchstens 1000 Ereignisse, endet mit dem Neustart | Im Test |
 | Aufrufzähler unter `/api/v1/status` | Arbeitsspeicher | bis zum Neustart | Im Test |
 | Protokolle des Servers: `request_id`, Methode, Pfad-Muster, Status, bei Fehlern Art der Ausnahme; maskierter Fehlertext nur mit Schalter `CONNECTORS_FEHLERTEXT_PROTOKOLL` (dann Namen nicht ausgeschlossen) | Systemjournal des Servers (#295) | 30 Tage (Entscheid 17.12.2026; technisch eingerichtet mit `server/protokolle.sh`, am Server noch auszuführen; rechtliche Bestätigung durch die Schule offen) | In Arbeit |
@@ -93,6 +94,9 @@ Die Aufbewahrung der Fachdaten selbst richtet sich nach dem jeweiligen Fremdsyst
 | Punkt | Stand | Status |
 | --- | --- | --- |
 | Zugang zu den APIs | ein Schlüssel je API (`<NAME>_API_KEY`, Kopfzeile `X-API-Key` oder `Bearer`); ohne Schlüssel wird die API nicht eingebunden; Wechsel mit `<NAME>_API_KEY_VORHER` | Im Test |
+| Klassenlisten für EduKSX-Registry (#386): Zugang | eigener Schlüssel `ESCOLA_LISTEN_API_KEY` nur für Anmeldung und Klassenlisten, Vorgabe aus; nur mit der Anmeldung der Person, deren Rechte in Escola gelten; Adressen nur aus `ESCOLA_SCHULEN`; nicht im öffentlichen Service | Im Test |
+| Klassenlisten für EduKSX-Registry (#386): Umfang | feste Spaltenliste, nur verlangte Spalten; AHV-Nummer, Konfession und Gesundheit sind besondere bzw. sensible Angaben und kommen nur auf Verlangen, ohne die Schalter der übrigen Endpunkte. Welche davon die Schule für die 1. Sek braucht, ist festzulegen, ebenso ob «Bemerkungen» und «Notfallperson» nötig sind (Freitext, kann weitere Personen nennen) | Offen |
+| Klassenlisten für EduKSX-Registry (#386): Rechtsgrundlage | Bekanntgabe von Personendaten der Primarschule an die Sekundarschule, Vertrag und DSFA: durch die Schulen zu klären, bevor echte Daten fliessen (Auflage 2292 der Registry) | Offen |
 | Schlüssel je Abnehmer | heute ein Schlüssel je API für alle Abnehmer; eigene Schlüssel folgen nach dem Echtbetrieb der Registry (#251) | Offen |
 | Zugangsdaten der Fremdsysteme | nur in `.env` auf dem Server (Rechte 600), nie im Repository; werden nicht gespeichert und nicht protokolliert | Im Test |
 | Schalter für heikle Bereiche | Schreiben, Löschen, Gesundheit, Zeugnisse, Dokumente, schützenswerte Felder, Personaldossier, Versand: Vorgabe aus | Im Test |

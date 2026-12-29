@@ -1,5 +1,8 @@
 # EduKSX-Connectors – Projektstand
 
+> Stand 2026-12-29: Escola-API 2.5.0 – Klassenlisten mehrerer Schulen für EduKSX-Registry (#386), gegen einen Nachbau geprüft, ausgeschaltet
+> bis Schlüssel und Adressen gesetzt sind. Status: Im Test.
+>
 > Stand 2026-12-29: Deepsign-API 0.6.0 – Z1 bis Z10 mit der offiziellen Beschreibung abgeglichen (#79), gegen einen Nachbau geprüft.
 > Live-Prüfung mit #280. Status: Im Test.
 >

@@ -143,10 +143,14 @@ docker run -p 8080:8080 --env-file apis/escola/.env escola-api
 | Methode | Endpunkt | Zugriff | Zweck |
 |---|---|---|---|
 | GET | `/api/v1/class-lists?schuljahr=0\|1&schulhaus=…` | 🔑 | Eine Zeile pro Schüler:in mit Klasse, Schulhaus und Klassenlehrperson(en) – für ICT-Zugänge, Drucklisten, Abgleich (WF-13, WF-17) |
+| GET | `/api/v1/import-lists/classes?stufe=6` | 🔑 Liste | Klassen mit Kindern der Stufe, auch gemischte (Klassenlisten für EduKSX-Registry) |
+| POST | `/api/v1/import-lists` | 🔑 Liste | Klassenliste mit den verlangten Spalten, je Kind eine Zeile, nur lesend |
 | GET | `/api/v1/classes/{id}/parents` | 🔑 | Alle Bezugspersonen der Kinder einer Klasse, Kinder ohne Eltern mit leeren Feldern – für App-Onboarding und Zuteilungsbrief (WF-14, WF-15) |
 | GET | `/api/v1/classes/{id}/fields?namen=…&nur_leer=true` | 🔑 | Ausgewählte Felder aller SuS einer Klasse, z. B. Kontrollen Arzt/Zahnarzt; `nur_leer` = Liste der offenen (WF-18) |
 | POST | `/api/v1/import/validate` | 🔑 | Importliste (Schüler:innen, Eltern) mit der Escola-Duplikatprüfung vorprüfen, legt nichts an (WF-11) |
 | POST | `/api/v1/classes/{id}/class-start` | 🔑 ✏️ | Klassenbeginn aller SuS einer Klasse setzen (Standard: 1.8. bzw. späteres Eintrittsdatum) – nach dem Import einer Klasse (WF-11) |
+
+🔑 Liste = eigener Schlüssel `ESCOLA_LISTEN_API_KEY`, siehe [Klassenlisten für EduKSX-Registry](#klassenlisten-für-eduksx-registry-386).
 
 ### Personen (Lehrpersonen, Mitarbeitende, weitere)
 
@@ -458,6 +462,55 @@ Testprotokoll vom 24.11.2026: [`felder/IMPORTTEST-2026-11-24.md`](felder/IMPORTT
 - Escola prüft die **AHV-Prüfziffer**: ungültige Nummern werden nicht übernommen (Meldung mit Namen), die Person wird angelegt.
 - Alle importierbaren Felder (150 + «nicht importieren») und exportierbaren Felder (227, nur aus einer Klasse mit SuS; Vorlage
   «ALLES_DEV_BP» mit 252 Spalten), live erhoben 28.11.2026: [`FELDER.md`](FELDER.md).
+
+### Klassenlisten für EduKSX-Registry (#386)
+
+Die Registry liest die 6. Klassen mehrerer Schulen, jede mit eigener Escola-Adresse. Status: Im Test (nur gegen ein nachgebautes Escola).
+
+Einrichten: `ESCOLA_LISTEN_API_KEY` (eigener Schlüssel) und `ESCOLA_SCHULEN` (Kürzel und Adresse) setzen. Ohne Schlüssel sind die Aufrufe
+ausgeschaltet. Im öffentlichen Service gibt es sie nicht.
+
+```bash
+# 1. Anmelden: Kürzel statt Adresse, danach bei Bedarf der zweite Faktor wie sonst
+curl -X POST …/api/v1/auth/login -H "X-API-Key: $LISTE" -H "Content-Type: application/json" \
+  -d '{"benutzername":"…","passwort":"…","schule":"musterhausen","zweck":"klassenliste"}'
+# 2. Klassen der Stufe
+curl "…/api/v1/import-lists/classes?stufe=6" -H "X-API-Key: $LISTE" -H "X-Escola-Session: $SESSION"
+# {"klassen":[{"id":601,"name":"6a","schulhaus":"Dorf","lehrperson":"…","stufen":[6],"anzahl":21}],"klassen_mit_unklarer_stufe":0,"klassen_ohne_kinder":0}
+# 3. Liste
+curl -X POST …/api/v1/import-lists -H "X-API-Key: $LISTE" -H "X-Escola-Session: $SESSION" -H "Content-Type: application/json" \
+  -d '{"klassen":[601],"stufe":6,"spalten":["S_Name","S_Vorname","Klasse","A_Name","A_Sorgeberechtigt","Stufe"]}'
+# {"spalten":[…],"zeilen":[[…]],"weggelassen":["2 Personen ohne bestätigtes Sorgerecht"]}
+```
+
+- **Getrennt:** Der Schlüssel öffnet nur Anmeldung und Klassenlisten, der Hauptschlüssel keine Klassenlisten. Eine Sitzung mit Zweck
+  `klassenliste` gilt nur hier und endet nach 15 Minuten; dabei meldet sich die API bei Escola ab. `ESCOLA_COOKIE` gilt hier nie.
+- **Spalten:** feste Liste (`SPALTEN` in `escola_api/klassenliste.py`), alles andere wird abgelehnt. AHV-Nummer und Angaben zur Gesundheit kommen
+  nur, wenn sie verlangt sind; `ESCOLA_SENSIBEL_ZEIGEN` und `ESCOLA_GESUNDHEIT` gelten für die übrigen Endpunkte unverändert.
+- **Bezugspersonen:** höchstens zwei je Kind, nur mit «sorgeberechtigt» in Escola. Alle anderen werden nicht gelesen, nur gezählt.
+- **`weggelassen`:** Spalten, die Escola nicht führt oder das Konto nicht sieht, und Anzahlen, nie Namen.
+- **Stufe:** nur die 6. Klasse, aus dem Klassenformular, bei Mischklassen je Kind aus der Schullaufbahn. Kinder ohne erkennbare Stufe fehlen und werden gezählt.
+- **Ganz oder gar nicht:** Nach 105 Sekunden bricht der Abruf mit `zeitlimit` ab. Höchstens zwei Abrufe laufen gleichzeitig.
+- **Ansicht:** Escola zeigt die Felder nur im Bearbeitungsmodus. Er wird für den Abruf eingeschaltet und danach zurückgestellt; Daten ändern sich nicht.
+
+Fehler tragen einen festen Code in `fehler`, nie Text aus Escola:
+
+| Status | Code |
+|---|---|
+| 401 | `anmeldung_fehlgeschlagen`, `code_ungueltig`, `zweiter_faktor_fehlgeschlagen`, `sitzung_abgelaufen` |
+| 403 | `nicht_erlaubt`, `zweck_nicht_erlaubt`, `rechte_fehlen` |
+| 404 | `schule_unbekannt`, `klasse_unbekannt` |
+| 409 | `2fa_einrichtung_noetig`, `passwort_aenderung_noetig` |
+| 422 | `anfrage_ungueltig`, `spalte_nicht_erlaubt` |
+| 429 | `ausgelastet`, `abruf_laeuft` |
+| 502, 503, 504 | `escola_fehler`, `antwort_unerwartet`; `sitzung_abgelaufen`; `zeitlimit` |
+
+| Noch zu klären | Status |
+|---|---|
+| Dauer mit rund 100 Kindern messen. Geschätzt sind etwa 17 Escola-Aufrufe je Kind, das kann über der Frist liegen; dann Klassen aufteilen oder auf den Excel-Export von Escola umstellen | Offen |
+| Beschriftungen im Reiter «Gesundheit & Ernährung» an einem erfundenen Kind bestätigen; ohne Treffer steht die Spalte unter `weggelassen` | Offen |
+| Eltern bei Escola-Adressen mit mehreren Schulhäusern: findet Escola sie nicht, stehen sie als «nicht lesbar» in `weggelassen` | Offen |
+| Testschule mit erfundenen Kindern der 6. Klasse; Liste zweier Klassen mit dem Export aus Escola vergleichen | Offen |
 
 ### Neue Mitarbeitende
 
@@ -961,3 +1014,4 @@ Weitere beobachtete, aber (noch) nicht genutzte Aufrufe, Raster und HTML-Struktu
 | 2.3.0 | 26.12.2026 | Neu: Personenlisten mit `?umfang=liste` (Vorgabe) oder `alles` und `GET /api/v1/persons/{id}/complete` mit sämtlichen Daten einer Person; fehlende Rechte und nicht gelesene Reiter werden genannt. Nur gegen nachgebaute Antworten geprüft (#347) |
 | 2.3.1 | 28.12.2026 | Verweigert Escola den Zugriff auf ein Dokument, antwortet die API mit 403 statt 404. 404 heisst nur noch «gibt es nicht»; wer löscht, hält eine vorhandene Datei damit nicht mehr für entfernt (#345). CMI-Converter an die Import-Korrekturen vom 27.11.2026 angepasst (#335) |
 | 2.4.0 | 28.12.2026 | «Alles» (`?umfang=alles`, `GET /api/v1/persons/{id}/complete`) liest neu auch Geschwister, Erreichbarkeit, angemeldete Geräte und Passkeys: `geschwister`, `erreichbarkeit`, `geraete`, `passkeys` (#357) |
+| 2.5.0 | 29.12.2026 | Neu: Klassenlisten mehrerer Schulen für EduKSX-Registry (`GET /api/v1/import-lists/classes`, `POST /api/v1/import-lists`), Anmeldung mit `schule` und `zweck`, eigener Schlüssel `ESCOLA_LISTEN_API_KEY`, Adressen in `ESCOLA_SCHULEN`. Nur gegen nachgebaute Antworten geprüft (#386) |

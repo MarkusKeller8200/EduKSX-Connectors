@@ -21,9 +21,12 @@ from pathlib import Path
 
 import httpx
 from fastapi import Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse
 
 from . import auth as A
+from . import klassenliste as KL
 from .client import EscolaClient, EscolaConfig, KonfliktFehler, SessionAbgelaufen, ZugriffVerweigert
 
 # Gemeinsame Prüfung des API-Keys (shared/zugang.py, #239). Im Docker-Image nur dieser API fehlt shared/; dort gilt
@@ -68,6 +71,17 @@ class LoginDaten(BaseModel):
     benutzername: str
     passwort: str
     dauer_stunden: int | None = Field(None, description="optional: gewünschte Login-Dauer in Stunden")
+    schule: str | None = Field(None, max_length=40, description="nur für Klassenlisten: Kürzel der Schule aus ESCOLA_SCHULEN, nie "
+                                                                "eine Adresse", examples=["musterhausen"])
+    zweck: Literal["klassenliste"] | None = Field(None, description="«klassenliste»: Die Sitzung gilt nur für /api/v1/import-lists, "
+                                                                    "höchstens 15 Minuten; braucht den eigenen Schlüssel")
+
+
+class KlassenlisteAnfrage(BaseModel):
+    klassen: list[int] = Field(..., min_length=1, max_length=100, description="IDs aus /api/v1/import-lists/classes", examples=[[601, 602]])
+    stufe: int = Field(KL.STUFE, ge=KL.STUFE, le=KL.STUFE, description="Jahrgangsstufe, nur 6; Kinder anderer Stufen fehlen in der Antwort", examples=[6])
+    spalten: list[str] = Field(..., min_length=1, max_length=200, description="verlangte Spalten; unbekannte werden abgelehnt",
+                               examples=[["S_Name", "S_Vorname", "Klasse", "A_Name", "A_Sorgeberechtigt", "Stufe"]])
 
 
 class ImportPerson(BaseModel):
@@ -262,6 +276,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     )
     state = {"client": client}
     api_key = os.getenv("ESCOLA_API_KEY", "")
+    # Eigener Schlüssel nur für Anmeldung und Klassenlisten (#386)
+    listen_key = os.getenv("ESCOLA_LISTEN_API_KEY", "").strip()
+    if listen_key and listen_key in (api_key, os.getenv("ESCOLA_API_KEY_VORHER", "")):
+        A.log.error("ESCOLA_LISTEN_API_KEY ist gleich wie ESCOLA_API_KEY: Klassenlisten bleiben ausgeschaltet")
+        listen_key = ""
+    schulen = KL.schulen()
     sessions = A.SessionSpeicher(_config_from_env(), transport=transport,
                                  max_leerlauf_sek=int(os.getenv("ESCOLA_SESSION_LEERLAUF_SEK", str(8 * 3600))),
                                  keepalive_sek=0 if transport else int(os.getenv("ESCOLA_KEEPALIVE_SEK", "120")))
@@ -293,12 +313,45 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     def _keine_anmeldung():
         raise HTTPException(401, "Nicht bei Escola angemeldet")
 
-    def auth(x_api_key: str = Header(default="")):
+    def _ist_listen_key(x_api_key: str) -> bool:
+        return bool(listen_key) and schluessel_stimmt(listen_key, x_api_key)
+
+    def auth(request: Request, x_api_key: str = Header(default="")):
+        pfad = request.scope["route"].path
         if _sitzung_aktiv():
+            if pfad in KL.PFADE:  # der Dienst sperrt den Pfad schon an der Kante
+                raise KL.ListenFehler(403, "nicht_erlaubt")
             return  # der Dienst hat das Sitzungstoken geprüft
-        if not schluessel_stimmt(api_key, x_api_key):
+        liste = _ist_listen_key(x_api_key)
+        if not liste and not schluessel_stimmt(api_key, x_api_key):
             A.log.warning("API-Key abgelehnt: %s", "kein X-API-Key mitgeschickt" if not x_api_key else "falscher Key")
             raise HTTPException(401, "X-API-Key fehlt oder ist falsch")
+        # Der Schlüssel für Klassenlisten öffnet nur Anmeldung und Klassenlisten, und nur er öffnet sie
+        if liste and pfad not in KL.PFADE and not pfad.startswith("/api/v1/auth/") or not liste and pfad in KL.PFADE:
+            raise KL.ListenFehler(403, "nicht_erlaubt")
+        s = sessions.get(request.headers.get("x-escola-session"))
+        if s is not None and (s.zweck == KL.ZWECK) != liste:
+            if liste:
+                raise KL.ListenFehler(401, "sitzung_abgelaufen")
+            raise HTTPException(401, "Session unbekannt oder abgelaufen – neu anmelden")
+
+    def listen_client(x_escola_session: str = Header(default="")) -> EscolaClient:
+        """Nur die Sitzung der angemeldeten Person, nie ESCOLA_COOKIE."""
+        s = sessions.get(x_escola_session)
+        if s is None or s.zweck != KL.ZWECK or s.status != "angemeldet":
+            raise KL.ListenFehler(401, "sitzung_abgelaufen")
+        return s.client
+
+    @app.exception_handler(KL.ListenFehler)
+    async def _listenfehler(_, exc: KL.ListenFehler):
+        return JSONResponse(status_code=exc.status, content={"fehler": exc.code}, headers={"Cache-Control": "no-store"})
+
+    @app.exception_handler(RequestValidationError)
+    async def _eingabe(request: Request, exc: RequestValidationError):
+        # FastAPI wiederholt sonst die gesendeten Werte, bei der Anmeldung auch das Passwort
+        if _ist_listen_key(request.headers.get("x-api-key", "")):
+            return JSONResponse(status_code=422, content={"fehler": "anfrage_ungueltig"})
+        return await request_validation_exception_handler(request, exc)
 
     @app.exception_handler(SessionAbgelaufen)
     async def _expired(_, exc):
@@ -332,7 +385,9 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             raise HTTPException(401, "Session unbekannt oder abgelaufen – neu anmelden")
         return s
 
-    def _fehler(e: Exception, token: str | None = None, behalten=False):
+    def _fehler(e: Exception, token: str | None = None, behalten=False, code: str = "zweiter_faktor_fehlgeschlagen"):
+        s = sessions.get(token)
+        liste = s is not None and s.zweck == KL.ZWECK
         if token and not behalten:
             sessions.entfernen(token)
         if isinstance(e, A.LoginFehler):  # eigener Text für die Person am Anmeldeformular
@@ -340,7 +395,19 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
             meldung = str(e)
         else:  # Netzwerkfehler tragen Adressen und Antworten des Fremdsystems: nur ins Protokoll
             meldung = _allgemein(401, e, "anmeldung")
+        if liste:  # nur feste Codes, nie Text aus Escola (#386)
+            return JSONResponse(status_code=401, content={"status": "fehler", "fehler": code})
         return JSONResponse(status_code=401, content={"status": "fehler", "meldung": meldung})
+
+    def _faktor(s: A.Sitzung, schritt, *args):
+        """Schritt des zweiten Faktors; in Sitzungen für Klassenlisten wird auch ein Netzfehler zum festen Code."""
+        try:
+            return schritt(s.client, *args)
+        except httpx.HTTPError as e:
+            if s.zweck != KL.ZWECK:
+                raise
+            _allgemein(502, e, "anmeldung")
+            raise KL.ListenFehler(502, "escola_fehler") from None
 
     @app.get("/login", response_class=HTMLResponse, include_in_schema=False)
     def login_seite():
@@ -352,17 +419,32 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         return HTMLResponse((Path(__file__).parent / "testseite.html").read_text(encoding="utf-8"))
 
     @app.post("/api/v1/auth/login", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
-    def auth_login(body: LoginDaten):
+    def auth_login(body: LoginDaten, x_api_key: str = Header(default="")):
         """Schritt 1: Benutzername + Passwort an Escola weiterreichen (nichts wird gespeichert).
-        Antwort `status`: `angemeldet` oder `2fa_erforderlich` (dann POST /api/v1/auth/2fa)."""
-        token, s = sessions.neu()
+        Antwort `status`: `angemeldet` oder `2fa_erforderlich` (dann POST /api/v1/auth/2fa).
+        Für Klassenlisten dazu `schule` (Kürzel) und `zweck`: `klassenliste`, mit dem eigenen Schlüssel."""
+        liste = _ist_listen_key(x_api_key)
+        if liste != (body.zweck == KL.ZWECK) or (body.schule is not None and not liste):
+            raise KL.ListenFehler(403, "zweck_nicht_erlaubt")
+        if liste:
+            if body.schule not in schulen:
+                raise KL.ListenFehler(404, "schule_unbekannt")
+            token, s = sessions.neu(schulen[body.schule], KL.ZWECK, KL.SITZUNG_SEKUNDEN)
+        else:
+            token, s = sessions.neu()
         try:
-            res = A.login_schritt1(s.client, body.benutzername, body.passwort, body.dauer_stunden)
+            res = A.login_schritt1(s.client, body.benutzername, body.passwort, None if liste else body.dauer_stunden)
         except (A.LoginFehler, httpx.HTTPError) as e:
-            return _fehler(e, token)
+            if liste and isinstance(e, httpx.HTTPError):  # Ausfall, kein falsches Passwort
+                sessions.entfernen(token)
+                _allgemein(502, e, "anmeldung")
+                raise KL.ListenFehler(502, "escola_fehler") from None
+            return _fehler(e, token, code="anmeldung_fehlgeschlagen")
         A.log.info("Login-Ergebnis: %s", res.get("status"))
         if res["status"] not in ("angemeldet", "2fa_erforderlich"):
             sessions.entfernen(token)
+            if liste:
+                raise KL.ListenFehler(409, res["status"])  # eigener Status, z. B. passwort_aenderung_noetig
             return JSONResponse(status_code=409, content=res)
         s.status = res["status"]
         return {**res, "session": token}
@@ -370,14 +452,14 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     @app.get("/api/v1/auth/2fa/methods", dependencies=deps, tags=["Anmeldung"], summary="Verfügbare 2FA-Methoden der Sitzung")
     def auth_methoden(x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
-        return {"methoden": A._methoden(A._zwei_faktor_infos(s.client))}
+        return {"methoden": A._methoden(_faktor(s, A._zwei_faktor_infos))}
 
     @app.post("/api/v1/auth/2fa/method", dependencies=deps, tags=["Anmeldung"], summary="2FA-Methode wählen (App, SMS, Escola-App)",
                openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def auth_methode(body: Methode, x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
         try:
-            A.zwei_faktor_methode(s.client, body.methode)
+            _faktor(s, A.zwei_faktor_methode, body.methode)
         except A.LoginFehler as e:
             return _fehler(e, x_escola_session, behalten=True)
         return {"status": "2fa_erforderlich", "methode": body.methode}
@@ -387,7 +469,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     def auth_erneut(x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
         try:
-            return A.zwei_faktor_erneut(s.client)
+            return _faktor(s, A.zwei_faktor_erneut)
         except A.LoginFehler as e:
             return _fehler(e, x_escola_session, behalten=True)
 
@@ -396,9 +478,9 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         """Schritt 2: 2FA-Code (Authentifizierungs-App / SMS) bestätigen."""
         s = _sitzung(x_escola_session)
         try:
-            res = A.zwei_faktor_code(s.client, body.code)
+            res = _faktor(s, A.zwei_faktor_code, body.code)
         except A.LoginFehler as e:
-            return _fehler(e, x_escola_session, behalten=True)  # erneuter Versuch möglich
+            return _fehler(e, x_escola_session, behalten=True, code="code_ungueltig")  # erneuter Versuch möglich
         s.status = res["status"]
         return {**res, "session": x_escola_session}
 
@@ -407,7 +489,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
         """Alternative: Bestätigung in der Escola-App anfordern, danach GET /api/v1/auth/2fa/app/{token} abfragen."""
         s = _sitzung(x_escola_session)
         try:
-            return A.app_anfrage(s.client)
+            return _faktor(s, A.app_anfrage)
         except A.LoginFehler as e:
             return _fehler(e, x_escola_session, behalten=True)
 
@@ -415,12 +497,12 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     def auth_app_status(app_token: str, x_escola_session: str = Header(...)):
         s = _sitzung(x_escola_session)
         try:
-            res = A.app_status(s.client, app_token)
+            res = _faktor(s, A.app_status, app_token)
         except (A.LoginFehler, httpx.HTTPError) as e:
             return _fehler(e, x_escola_session, behalten=True)
         if res["status"] == "angemeldet":
             s.status = "angemeldet"
-        return res
+        return {"status": res["status"]} if s.zweck == KL.ZWECK else res  # ohne Rohwert aus Escola
 
     @app.get("/api/v1/progress", dependencies=deps, tags=["Anmeldung"])
     def fortschritt(c: EscolaClient = Depends(get_client)):
@@ -438,13 +520,7 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     @app.post("/api/v1/auth/logout", dependencies=deps, tags=["Anmeldung"], openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
     def auth_logout(x_escola_session: str = Header(...)):
         """Bei Escola abmelden und Session löschen."""
-        s = sessions.get(x_escola_session)
-        if s is not None:
-            try:
-                A.logout(s.client)
-            except httpx.HTTPError:
-                pass
-            sessions.entfernen(x_escola_session)
+        sessions.abmelden(x_escola_session)
         return {"status": "abgemeldet"}
 
     @app.get("/api/v1/status", dependencies=deps, tags=["System"])
@@ -1402,6 +1478,25 @@ def create_app(client: EscolaClient | None = None, transport: httpx.BaseTranspor
     @app.patch("/api/v1/persons/{pid}", dependencies=deps, tags=["Personen"], summary="Felder einer Person ändern (nur Genanntes)")
     def personen_schreiben(pid: int, body: Aenderung, probelauf: bool = False, c: EscolaClient = Depends(get_client)):
         return _schreiben(c, pid, "allActive", body, probelauf)
+
+    # ------------------------------------------------------------------ Klassenlisten für EduKSX-Registry (#386)
+    @app.get("/api/v1/import-lists/classes", dependencies=deps, tags=["Schuljahr vorbereiten"],
+             summary="Klassen einer Stufe für die Klassenliste")
+    def klassenliste_klassen(antwort: Response, stufe: int = Query(KL.STUFE, ge=KL.STUFE, le=KL.STUFE, description="Jahrgangsstufe, nur 6 (6. Klasse)"),
+                             c: EscolaClient = Depends(listen_client)):
+        """Klassen mit Kindern dieser Stufe, auch gemischte (`stufen` nennt alle). `anzahl` zählt die Kinder der Stufe.
+        Nur mit `ESCOLA_LISTEN_API_KEY` und einer Anmeldung mit Zweck `klassenliste`. Fehler tragen einen festen Code in `fehler`."""
+        antwort.headers["Cache-Control"] = "no-store"
+        return KL.klassen(c, stufe)
+
+    @app.post("/api/v1/import-lists", dependencies=deps, tags=["Schuljahr vorbereiten"], summary="Klassenliste lesen, je Kind eine Zeile",
+              openapi_extra={"x-eduksx": {"effect": "read", "danger": False}})
+    def klassenliste_lesen(body: KlassenlisteAnfrage, antwort: Response, c: EscolaClient = Depends(listen_client)):
+        """Kinder der gewählten Klassen mit den verlangten Spalten und höchstens zwei sorgeberechtigten Personen (`A_`, `B_`).
+        `weggelassen` nennt Spalten, die es in Escola nicht gibt, und die Anzahl weggelassener Personen, nie Namen.
+        Ganz oder gar nicht: Dauert der Abruf zu lange oder bricht er ab, kommt ein Fehler statt einer Teilliste."""
+        antwort.headers["Cache-Control"] = "no-store"
+        return KL.liste(c, body.klassen, body.stufe, body.spalten)
 
     @app.get("/api/v1/export", dependencies=deps, tags=["Stundenplan"])
     def export(refresh: bool = R, c: EscolaClient = Depends(get_client)):

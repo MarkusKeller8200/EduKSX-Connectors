@@ -240,7 +240,7 @@ def keep_alive(c: EscolaClient) -> bool:
     try:
         r = c._http.get(API + "session/keep-alive")
         return r.status_code < 400
-    except httpx.HTTPError:
+    except (httpx.HTTPError, RuntimeError):  # RuntimeError: Sitzung inzwischen geschlossen
         return False
 
 
@@ -251,6 +251,8 @@ class Sitzung:
     erstellt: float = field(default_factory=time.time)
     zuletzt: float = field(default_factory=time.time)
     status: str = "neu"  # neu | 2fa_erforderlich | angemeldet
+    zweck: str = ""  # "klassenliste": gilt nur für Klassenlisten (#386), sonst leer
+    bis: float | None = None  # festes Ende, wird nie verlängert
 
 
 class SessionSpeicher:
@@ -266,24 +268,62 @@ class SessionSpeicher:
         self._lock = threading.Lock()
         self._thread: threading.Thread | None = None
 
-    def neu(self) -> tuple[str, Sitzung]:
-        cfg = EscolaConfig(base_url=self.cfg.base_url, cookie="", schuleinheiten=self.cfg.schuleinheiten,
-                           timeout=self.cfg.timeout, cache_sekunden=self.cfg.cache_sekunden)
+    def neu(self, cfg: EscolaConfig | None = None, zweck: str = "", hoechstens_sek: int | None = None) -> tuple[str, Sitzung]:
+        """Neue Sitzung; ``cfg`` = andere Schule, ``hoechstens_sek`` = festes Ende ab jetzt."""
+        cfg = cfg or self.cfg
+        cfg = EscolaConfig(base_url=cfg.base_url, cookie="", schuleinheiten=cfg.schuleinheiten,
+                           timeout=cfg.timeout, cache_sekunden=cfg.cache_sekunden)
         token = secrets.token_urlsafe(32)
-        s = Sitzung(EscolaClient(cfg, transport=self.transport))
+        s = Sitzung(EscolaClient(cfg, transport=self.transport), zweck=zweck,
+                    bis=time.time() + hoechstens_sek if hoechstens_sek else None)
         with self._lock:
             self._s[token] = s
         return token, s
+
+    def _abgelaufen(self, token: str, s: Sitzung) -> bool:
+        """Abgelaufene Sitzung entfernen; mit festem Ende auch bei Escola abmelden."""
+        jetzt = time.time()
+        if s.bis is not None and jetzt >= s.bis:
+            self.abmelden(token)
+        elif jetzt - s.zuletzt > self.max_leerlauf:
+            self.entfernen(token)
+        else:
+            return False
+        return True
+
+    def abmelden(self, token: str) -> None:
+        """Sitzung sofort sperren und bei Escola abmelden. Ein laufender Abruf darf vorher zu Ende gehen (#386)."""
+        with self._lock:
+            s = self._s.pop(token, None)
+        if s is None:
+            return
+
+        def beenden() -> None:
+            try:
+                logout(s.client)
+            except (httpx.HTTPError, RuntimeError) as e:  # Escola beendet die Sitzung später selbst
+                log.warning("Abmelden fehlgeschlagen: %s", type(e).__name__)
+            finally:
+                s.client.close()
+
+        def warten() -> None:
+            with s.client._lock:
+                beenden()
+
+        if s.client._lock.acquire(blocking=False):
+            try:
+                beenden()
+            finally:
+                s.client._lock.release()
+        else:
+            threading.Thread(target=warten, name="escola-abmelden", daemon=True).start()
 
     def get(self, token: str | None) -> Sitzung | None:
         if not token:
             return None
         with self._lock:
             s = self._s.get(token)
-        if s is None:
-            return None
-        if time.time() - s.zuletzt > self.max_leerlauf:
-            self.entfernen(token)
+        if s is None or self._abgelaufen(token, s):
             return None
         s.zuletzt = time.time()
         return s
@@ -305,9 +345,9 @@ class SessionSpeicher:
             while True:
                 time.sleep(self.keepalive_sek)
                 for tok, s in list(self._s.items()):
-                    if time.time() - s.zuletzt > self.max_leerlauf:
-                        self.entfernen(tok)
-                    elif s.status == "angemeldet" and not keep_alive(s.client):
+                    if self._abgelaufen(tok, s):
+                        continue
+                    if s.status == "angemeldet" and not keep_alive(s.client):
                         s.status = "abgelaufen"
 
         self._thread = threading.Thread(target=loop, name="escola-keepalive", daemon=True)

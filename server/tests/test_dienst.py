@@ -211,7 +211,7 @@ def test_verzeichnis_nennt_alle_apis_des_repositorys(client: TestClient) -> None
         e = client.get(f"/api/v1/connectors/{c['name']}/endpoints").json()
         assert e["anzahl"] > 0
         assert all(x["path"].startswith(f"/{c['name']}/api/v1/") for x in e["endpunkte"])
-        assert not [x for x in e["endpunkte"] if "/auth/" in x["path"] or x["path"].endswith("/webhook")]
+        assert not [x for x in e["endpunkte"] if "/auth/" in x["path"] or "/import-lists" in x["path"] or x["path"].endswith("/webhook")]
         assert client.get(f"/api/v1/connectors/{c['name']}/openapi.json").status_code == 200
     assert client.get("/api/v1/connectors/unbekannt").status_code == 404
     assert client.get("/openapi.json").status_code == 200
