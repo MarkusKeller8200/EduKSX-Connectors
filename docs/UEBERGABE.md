@@ -11,7 +11,7 @@ Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.
 |---|---|
 | <https://connectors-test.eduksx.ch> und <https://connectors.eduksx.ch>, nur SBB, Schulferien, GeoAdmin und Glossary, von aussen geprüft | Im Test |
 | Testliste in #374 durch Projektverantwortliche:r | Offen |
-| Überwachung auf dem Wächter ausrollen (MarKusSX-Operation #390) | Offen |
+| Überwachung auf dem Wächter ausgerollt am 30.12.2026 (MarKusSX-Operation #390) | 🟢 Erledigt |
 | Systeme mit Personendaten erst nach DSFA (#301) und Test mit echten Konten (#375) | Offen |
 
 ## Nachtrag 2026-12-29 – Escola: Klassenlisten für EduKSX-Registry (#386)
