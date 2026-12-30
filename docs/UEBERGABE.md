@@ -5,6 +5,15 @@ Lesen live geprüft; Meilenstein «0.1.0 – Escola live getestet» mit #2–#15
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), Konzepte in `docs/KONZEPT-*.md` (noch keine).
 Kopien im Claude-Projekt ESCOLA: `claude/uebergabe.md` und `claude/projektstand.md` – bei jeder Übergabe beide Orte nachführen.
 
+## Nachtrag 2026-12-29 (2) – Öffentlicher Service läuft (#374)
+
+| Punkt | Status |
+|---|---|
+| <https://connectors-test.eduksx.ch> und <https://connectors.eduksx.ch>, nur SBB, Schulferien, GeoAdmin und Glossary, von aussen geprüft | Im Test |
+| Testliste in #374 durch Projektverantwortliche:r | Offen |
+| Überwachung auf dem Wächter ausrollen (MarKusSX-Operation #390) | Offen |
+| Systeme mit Personendaten erst nach DSFA (#301) und Test mit echten Konten (#375) | Offen |
+
 ## Nachtrag 2026-12-29 – Escola: Klassenlisten für EduKSX-Registry (#386)
 
 | Punkt | Status |

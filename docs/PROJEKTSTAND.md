@@ -30,6 +30,8 @@
 >
 > Stand 2026-12-28 (3): GitHub-Blueprint 0.17.0 übernommen, Dependabot auch für npm und Composer. Status: Im Test.
 >
+> Stand 2026-12-29: Öffentlicher Service läuft auf test-01 und prod-01 (`connectors.eduksx.ch`), nur Systeme ohne Personendaten (#374). Status: Im Test.
+>
 > Stand 2026-12-28 (2): Öffentlicher Service und Testplattform DEV auf `@eduksx/ui` 0.18.0 (#339, #352). Status: Im Test.
 >
 > Stand 2026-12-28: Laufende Version jeder API abgeschlossen, Meilenstein der nächsten Version angelegt; Tabelle in

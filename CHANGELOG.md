@@ -12,6 +12,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   mehr als Anmeldefehler. Mit echtem Konto noch nicht geprüft (#280).
 
 ### Hinzugefügt
+- **Öffentlicher Service in Betrieb (#374):** erreichbar unter `connectors.eduksx.ch`, vorerst nur mit SBB, Schulferien, GeoAdmin und
+  Glossary. Test unter `connectors-test.eduksx.ch`.
 - **Escola 2.5.0, Klassenlisten für EduKSX-Registry (#386):** Die Registry kann Klassen und Kinder der 6. Klasse aus dem Escola mehrerer
   Schulen lesen, mit der Anmeldung der Person, eigenem Schlüssel und fester Spaltenliste. Personen ohne bestätigtes Sorgerecht fehlen.
   Ausgeschaltet, bis `ESCOLA_LISTEN_API_KEY` und `ESCOLA_SCHULEN` gesetzt sind.
