@@ -244,7 +244,7 @@ Einrichtung und Betrieb: Stacks `eduksx-test/connectors` und `eduksx-prod/connec
 | Stack nach `server/compose.prod.yaml` in MarKusSX-Operation, Image mit Digest festgelegt | KI-Agent, im Auftrag | 🟢 Erledigt |
 | Proxy: `connectors.eduksx.ch` auf `http://connectors-dienst:8080`, mit HTTPS und `Strict-Transport-Security`; fremde `X-Forwarded-For` ersetzen, sonst greift die Bremse je Absender nicht | KI-Agent, im Auftrag | 🟢 Erledigt |
 | DNS-Einträge | KI-Agent, im Auftrag | 🟢 Erledigt |
-| Überwachung (Uptime Kuma, Lagekarte, Morgenbericht) ausrollen | Betrieb | Offen |
+| Überwachung (Uptime Kuma, Lagekarte, Morgenbericht) ausgerollt am 30.12.2026 | Betrieb | 🟢 Erledigt |
 | Testliste in #374 | Projektverantwortliche:r | Im Test |
 
 Zurück auf den vorherigen Stand: im Stack den Digest davor eintragen. Sitzungen enden bei jedem Wechsel.
